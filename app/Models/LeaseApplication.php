@@ -238,4 +238,20 @@ class LeaseApplication extends Model
             && $this->flaggedDocuments()->isEmpty()
             && $this->missingMandatoryDocuments()->isEmpty();
     }
+
+    /**
+     * "Village, Taluk, District" of the land, for the survey wizards' location autofill.
+     * Uses the main (first) land parcel row — the District Jurisdiction table on the
+     * dossier; older applications without parcel rows fall back to the application's
+     * own village / taluk / district. Eager-load landParcels.district and district.
+     */
+    public function surveyLocationLabel(): string
+    {
+        $main = $this->landParcels->first();
+        $parts = $main
+            ? [$main->village, $main->taluk, $main->district?->name ?? $this->district?->name]
+            : [$this->village, $this->taluk, $this->district?->name];
+
+        return implode(', ', array_values(array_unique(array_filter(array_map(fn ($v) => trim((string) $v), $parts)))));
+    }
 }

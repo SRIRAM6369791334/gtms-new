@@ -217,10 +217,11 @@ class DgpsSurveyController extends Controller
         if ($step === 1) {
             $data['customers'] = Customer::orderBy('customer_name')
                 ->get(['id', 'customer_name', 'company_name', 'mimas_no', 'mobile_num', 'email', 'address']);
-            $data['leaseApps'] = LeaseApplication::whereNotNull('customer_id')->orderBy('application_no')
-                ->get(['id', 'application_no', 'customer_id', 'area_extent_ha', 'village', 'taluk']);
-            $data['miningApps'] = \App\Models\MiningApplication::whereNotNull('customer_id')->orderBy('application_no')
-                ->get(['id', 'application_no', 'customer_id', 'lease_application_id', 'area_extent_ha', 'village', 'taluk']);
+            $data['leaseApps'] = LeaseApplication::with(['district:id,name', 'landParcels.district:id,name'])
+                ->whereNotNull('customer_id')->orderBy('application_no')
+                ->get(['id', 'application_no', 'customer_id', 'area_extent_ha', 'village', 'taluk', 'district_id']);
+            $data['miningApps'] = \App\Models\MiningApplication::with('district:id,name')->whereNotNull('customer_id')->orderBy('application_no')
+                ->get(['id', 'application_no', 'customer_id', 'lease_application_id', 'area_extent_ha', 'village', 'taluk', 'district_id']);
             $data['envProjects'] = EnvironmentProject::with('miningApplication:id,area_extent_ha,village,taluk', 'leaseApplication:id,area_extent_ha,village,taluk', 'district:id,name')
                 ->where('project_code', 'not like', 'ENV-DRAFT-%')->whereNotNull('customer_id')
                 ->orderBy('project_code')

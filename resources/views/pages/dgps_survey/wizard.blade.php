@@ -90,7 +90,7 @@
                 <select class="form-select {{ $err('lease_application_id') ? 'is-invalid' : '' }}" name="lease_application_id" id="dg_lease">
                   <option value="">-- Not linked --</option>
                   @foreach($leaseApps as $l)
-                    <option value="{{ $l->id }}" data-customer="{{ $l->customer_id }}" data-area="{{ $l->area_extent_ha }}" data-place="{{ trim(($l->village ?? '') . ', ' . ($l->taluk ?? ''), ', ') }}" @selected($selLease === (string) $l->id)>{{ $l->application_no }}</option>
+                    <option value="{{ $l->id }}" data-customer="{{ $l->customer_id }}" data-area="{{ $l->area_extent_ha }}" data-place="{{ $l->surveyLocationLabel() }}" @selected($selLease === (string) $l->id)>{{ $l->application_no }}</option>
                   @endforeach
                 </select>
                 @if($err('lease_application_id'))<div class="invalid-feedback d-block">{{ $err('lease_application_id') }}</div>@endif
@@ -100,7 +100,7 @@
                 <select class="form-select {{ $err('mining_application_id') ? 'is-invalid' : '' }}" name="mining_application_id" id="dg_mining">
                   <option value="">-- Not linked --</option>
                   @foreach($miningApps as $m)
-                    <option value="{{ $m->id }}" data-customer="{{ $m->customer_id }}" data-lease="{{ $m->lease_application_id }}" data-area="{{ $m->area_extent_ha }}" data-place="{{ trim(($m->village ?? '') . ', ' . ($m->taluk ?? ''), ', ') }}" @selected($selMining === (string) $m->id)>{{ $m->application_no }}</option>
+                    <option value="{{ $m->id }}" data-customer="{{ $m->customer_id }}" data-lease="{{ $m->lease_application_id }}" data-area="{{ $m->area_extent_ha }}" data-place="{{ implode(', ', array_filter([trim((string) $m->village), trim((string) $m->taluk), $m->district?->name])) }}" @selected($selMining === (string) $m->id)>{{ $m->application_no }}</option>
                   @endforeach
                 </select>
                 @if($err('mining_application_id'))<div class="invalid-feedback d-block">{{ $err('mining_application_id') }}</div>@endif
@@ -387,7 +387,19 @@ body[data-theme-version="dark"] #gtms-dgps-wizard-page .dg-kpi { background:#0f1
     const CUSTOMERS = {!! json_encode($custJs ?? []) !!};
     const hid = document.getElementById('dg_customer_id'), nameEl = document.getElementById('dg_cust_name'), errEl = document.getElementById('dg_cust_err');
     const lease = document.getElementById('dg_lease'), mining = document.getElementById('dg_mining'), proj = document.getElementById('dg_proj'), ec = document.getElementById('dg_ec');
-    const fillIfEmpty = (id, v) => { const el = document.getElementById(id); if (el && !el.value.trim() && v) el.value = v; };
+    // Autofill: a field is overwritten when it is empty or still holds the value we filled in
+    // last time (data-auto). Anything the user typed themselves is kept.
+    const autoFill = (id, v) => {
+      const el = document.getElementById(id); if (!el) return;
+      const cur = el.value.trim();
+      if (cur === '' || (el.dataset.auto !== undefined && cur === el.dataset.auto)) { el.value = v || ''; el.dataset.auto = el.value; }
+    };
+    const clearAuto = (id) => { const el = document.getElementById(id); if (el && el.dataset.auto !== undefined && el.value.trim() === el.dataset.auto) { el.value = ''; el.dataset.auto = ''; } };
+    // On load, values that match the selected link were filled from it: keep them replaceable
+    const markAuto = (sel) => {
+      const o = sel && sel.selectedOptions[0]; if (!o || !o.value) return;
+      [['dg_area', o.dataset.area], ['dg_loc', o.dataset.place]].forEach(([id, v]) => { const el = document.getElementById(id); if (el && v && el.value.trim() === v) el.dataset.auto = v; });
+    };
     const filter = (sel, ok) => { [...sel.options].forEach((o) => { if (!o.value) return; const y = ok(o); o.hidden = !y; o.disabled = !y; }); if (sel.selectedOptions[0]?.disabled) sel.value = ''; };
     const refilter = () => {
       const cid = hid.value;
@@ -402,13 +414,15 @@ body[data-theme-version="dark"] #gtms-dgps-wizard-page .dg-kpi { background:#0f1
       const c = CUSTOMERS.find((x) => x.mimas && x.mimas === v);
       errEl.classList.toggle('d-none', !!c || !v);
       if (!c) { if (!initial) { hid.value = ''; nameEl.textContent = ''; } refilter(); return; }
+      // another customer: drop the old customer's autofilled area / location
+      if (!initial && hid.value && hid.value !== String(c.id)) { clearAuto('dg_area'); clearAuto('dg_loc'); }
       hid.value = c.id;
       nameEl.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + String(c.name).replace(/</g, '&lt;') + (c.phone ? ' · ' + c.phone : '');
       refilter();
     };
     search.addEventListener('change', () => pickCustomer(false));
     search.addEventListener('input', () => { if (search.value.trim().length >= 3) pickCustomer(false); });
-    const fromOption = (o) => { if (!o || !o.value) return; fillIfEmpty('dg_area', o.dataset.area); fillIfEmpty('dg_loc', o.dataset.place); };
+    const fromOption = (o) => { if (!o || !o.value) return; autoFill('dg_area', o.dataset.area); autoFill('dg_loc', o.dataset.place); };
     lease.addEventListener('change', () => fromOption(lease.selectedOptions[0]));
     mining.addEventListener('change', () => {
       const o = mining.selectedOptions[0];
@@ -426,6 +440,7 @@ body[data-theme-version="dark"] #gtms-dgps-wizard-page .dg-kpi { background:#0f1
       errEl.textContent = search.value.trim() ? 'No customer has this ID.' : 'Select the customer (type the Customer Unique ID).';
       errEl.classList.remove('d-none'); search.classList.add('is-invalid'); search.focus();
     }, true);
+    [lease, mining, proj].forEach(markAuto);
     pickCustomer(true);
   }
 
