@@ -252,7 +252,7 @@
     }
     .pi-doc-title {
       text-align: center;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: bold;
       text-decoration: underline;
       letter-spacing: 1.5px;
@@ -270,7 +270,12 @@
     .pi-consignee-title {
       font-weight: bold;
       margin-bottom: 3px;
+      font-size: 16px;
     }
+    .pi-consignee-box .pi-text-red { font-size: 17.5px; }
+    .pi-sub-ref-box .pi-sub-line { font-size: 16px; }
+    .pi-sub-ref-box .pi-ref-line { font-size: 15.5px; }
+    .pi-total-words { font-weight: bold; font-style: italic; }
     .pi-text-red {
       color: #dc2626;
       font-weight: bold;
@@ -316,6 +321,7 @@
     .pi-contact-table td:last-child {
       text-align: center;
     }
+    table.pi-data-table.pi-contact-table td { font-size: 16px; }
     .pi-sub-ref-box {
       font-size: 15px;
       margin-bottom: 8px;
@@ -407,6 +413,95 @@
       font-weight: bold;
     }
     @include('pages.accounts.partials.proforma_services_footer_styles')
+
+    /* ---- Proforma: same layout as the Temp Proforma print (temp_proforma/print.blade.php), scoped to #doc-proforma ---- */
+    #doc-proforma .pi-fixed-footer { display: none; }
+    #doc-proforma .pi-page {
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 14mm 12mm 12mm 12mm;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      page-break-after: always;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 18px;
+      color: #000000;
+      line-height: 1.35;
+    }
+    #doc-proforma .pi-page .invoice-seal-caption { font-size: 14.5px; }
+    #doc-proforma .gtms-letterhead {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding-top: 6px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #BA1B1F;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    #doc-proforma .gtms-letterhead-logo { flex: 0 0 115px; max-width: 115px; text-align: center; }
+    #doc-proforma .gtms-letterhead-logo img { width: 122%; height: 130px; max-height: 130px; object-fit: contain; display: block; margin: 0 auto; }
+    #doc-proforma .gtms-letterhead-content { flex: 1; text-align: center; }
+    #doc-proforma .gtms-letterhead-title { font-size: 27px; font-weight: bold; color: #BA1B1F; letter-spacing: 0.5px; margin: 0 0 4px 0; line-height: 1.25; }
+    #doc-proforma .gtms-letterhead-accreditation { font-size: 17px; font-weight: bold; color: #000000; margin-bottom: 5px; line-height: 1.4; }
+    #doc-proforma .gtms-letterhead-address { font-size: 16px; color: #000000; margin-bottom: 5px; line-height: 1.45; }
+    #doc-proforma .gtms-letterhead-contact { font-size: 15.5px; color: #000000; line-height: 1.5; }
+    #doc-proforma .pi-doc-title { text-align: center; font-size: 24px; font-weight: bold; text-decoration: underline; letter-spacing: 1.5px; margin-bottom: 8px; }
+    #doc-proforma .pi-top-meta-grid { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15.5px; }
+    #doc-proforma .pi-consignee-box { width: 52%; }
+    #doc-proforma .pi-consignee-title { font-weight: bold; margin-bottom: 3px; font-size: 16px; }
+    #doc-proforma .pi-consignee-box .pi-text-red { font-size: 17.5px; }
+    #doc-proforma table.pi-sub-ref-table tr.pi-sub-line td { font-size: 16px; }
+    #doc-proforma table.pi-sub-ref-table tr.pi-ref-line td { font-size: 15.5px; }
+    #doc-proforma .pi-total-words { font-weight: bold; font-style: italic; }
+    #doc-proforma .pi-text-red { color: #dc2626; font-weight: bold; }
+    #doc-proforma .pi-invoice-meta-table { width: auto; max-width: 45%; margin-left: auto; border-collapse: collapse; border: none; }
+    #doc-proforma .pi-invoice-meta-table td { border: none; padding: 1px 4px; font-size: 15px; }
+    #doc-proforma .pi-invoice-meta-table td:last-child { padding-right: 0; overflow-wrap: anywhere; }
+    #doc-proforma .pi-invoice-meta-table td.lbl { width: 100px; font-weight: bold; }
+    #doc-proforma table.pi-data-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 8px; }
+    #doc-proforma .pi-contact-table td:last-child { text-align: center; }
+    #doc-proforma table.pi-data-table.pi-contact-table td { font-size: 16px; }
+    #doc-proforma table.pi-data-table, #doc-proforma table.pi-data-table th, #doc-proforma table.pi-data-table td { border: 1px solid #000000; }
+    #doc-proforma table.pi-data-table th { padding: 5px; font-weight: bold; text-align: center; }
+    #doc-proforma table.pi-data-table td { padding: 4px 6px; vertical-align: top; }
+    #doc-proforma table.pi-sub-ref-table { width: 100%; border: none !important; border-collapse: collapse; margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
+    #doc-proforma table.pi-sub-ref-table td { border: none !important; padding: 0; }
+    #doc-proforma table.pi-sub-ref-table td.lbl { width: 1%; font-weight: bold; vertical-align: top; white-space: nowrap; padding-right: 6px; }
+    #doc-proforma table.pi-sub-ref-table td.val { vertical-align: top; }
+    #doc-proforma .pi-sub-ref-box { font-size: 15px; margin-bottom: 8px; line-height: 1.35; }
+    #doc-proforma .pi-sub-ref-box .line { margin-bottom: 4px; }
+    #doc-proforma ul.pi-item-list { margin-left: 18px; list-style-type: disc; }
+    #doc-proforma ul.pi-item-list li { margin-bottom: 2px; }
+    #doc-proforma .pi-col-sl { text-align: center; width: 45px; font-weight: bold; }
+    #doc-proforma .pi-col-desc { width: 75%; }
+    #doc-proforma .pi-col-amount { text-align: center; width: 20%; vertical-align: middle; font-weight: bold; }
+    #doc-proforma table.pi-data-table td.pi-col-amount { vertical-align: middle; }
+    #doc-proforma .pi-total-row td.lbl { text-align: right; font-weight: bold; padding-right: 12px; }
+    #doc-proforma .pi-total-row td.val { text-align: center; font-weight: bold; }
+    #doc-proforma .pi-signature-area { display: flex; justify-content: space-between; align-items: flex-start; margin: 12px 0; font-size: 15px; }
+    #doc-proforma .pi-ref-staff { font-weight: bold; }
+    #doc-proforma .pi-sign-box { text-align: center; margin-right: 20px; }
+    #doc-proforma .pi-sign-box .sign-title { font-weight: bold; margin-bottom: 4px; }
+    #doc-proforma .pi-sign-box img { width: 140px; height: auto; display: block; margin: 0 auto; }
+    #doc-proforma .pi-accounts-section { font-size: 15px; margin-bottom: 12px; }
+    #doc-proforma .pi-accounts-title { font-weight: bold; margin-bottom: 4px; }
+    #doc-proforma table.pi-bank-table { width: auto; border-collapse: collapse; font-size: 14.5px; }
+    #doc-proforma table.pi-bank-table, #doc-proforma table.pi-bank-table td { border: 1px solid #000000; padding: 2px 5px; white-space: nowrap; }
+    #doc-proforma table.pi-bank-table td.b-lbl { width: auto; font-weight: bold; padding-right: 12px; }
+    #doc-proforma table.pi-print-flow { width: 100%; height: 100%; flex: 1 1 auto; border-collapse: collapse; border: none; }
+    #doc-proforma table.pi-print-flow > tbody > tr > td { height: 100%; }
+    #doc-proforma table.pi-print-flow > tbody > tr > td, #doc-proforma table.pi-print-flow > thead > tr > td, #doc-proforma table.pi-print-flow > tfoot > tr > td { padding: 0; border: none; vertical-align: top; }
+    #doc-proforma table.pi-print-flow > thead { display: table-header-group; }
+    #doc-proforma table.pi-print-flow > tfoot { display: table-footer-group; }
+    #doc-proforma table.pi-print-flow > tfoot > tr > td { vertical-align: bottom; }
+    #doc-proforma .pi-print-top-space { display: none; }
+    #doc-proforma .pi-fixed-footer { display: none; }
 
     /* ======================================================== */
     /* 3. TAX INVOICE (Reference TI.html EXACT STYLES)          */
@@ -628,6 +723,15 @@
         size: A4 portrait;
         margin: 0;
       }
+      @page proforma {
+        size: A4 portrait;
+        margin: 0 0 7mm 0;
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font: bold 11px Arial, Helvetica, sans-serif;
+          margin-right: 14mm;
+        }
+      }
       body {
         background: transparent !important;
         padding: 0 !important;
@@ -646,35 +750,31 @@
         display: block !important;
         width: 100% !important;
       }
-      .pi-page, .ti-page {
+      .ti-page {
         box-shadow: none !important;
         margin: 0 !important;
         width: 100% !important;
         padding: 16mm 20mm !important;
       }
-      #doc-proforma .pi-page {
-        display: block;
-        min-height: 0;
-        padding: 4mm 20mm !important;
-        line-height: 1.22;
-        page-break-after: always !important;
-      }
-      #doc-proforma .gtms-letterhead {
-        padding-bottom: 5px;
-        margin-bottom: 8px;
-      }
-      #doc-proforma .pi-sub-ref-box {
-        line-height: inherit;
-      }
-      #doc-proforma .pi-signature-area {
-        margin: 8px 0;
-      }
-      #doc-proforma .pi-accounts-section {
-        margin-bottom: 6px;
-      }
-      #doc-proforma .pi-page:last-child {
-        page-break-after: auto !important;
-      }
+      /* Proforma prints like the Temp Proforma: letterhead repeats (thead), footer pinned to the sheet bottom, page numbers */
+      #doc-proforma { page: proforma; }
+      #doc-proforma .pi-page { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 0; padding: 0 14mm !important; display: block; line-height: 1.22; break-after: auto; page-break-after: auto !important; }
+      #doc-proforma .pi-page + .pi-page { break-before: page; }
+      #doc-proforma .gtms-letterhead { padding-top: 0; padding-bottom: 5px; margin-bottom: 8px; }
+      #doc-proforma .gtms-letterhead-logo img { height: 108px !important; max-height: 108px !important; }
+      #doc-proforma .pi-signature-area { margin: 8px 0; }
+      #doc-proforma .pi-accounts-section { margin-bottom: 6px; }
+      #doc-proforma .pi-sub-ref-table { line-height: inherit; }
+      #doc-proforma table.pi-print-flow { height: auto; }
+      #doc-proforma table.pi-print-flow > tbody > tr > td { height: auto; }
+      #doc-proforma .pi-print-top-space { display: block; height: 4mm; }
+      #doc-proforma table.pi-print-flow > tfoot { break-inside: avoid; }
+      #doc-proforma table.pi-print-flow > tfoot .pi-footer-banner { visibility: hidden; }
+      #doc-proforma .pi-fixed-footer { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 0 14mm; }
+      #doc-proforma table.pi-data-table tr,
+      #doc-proforma .pi-signature-area,
+      #doc-proforma .pi-accounts-section,
+      #doc-proforma .pi-sub-ref-table { break-inside: avoid; page-break-inside: avoid; }
     }
 
     /* ======================================================== */
@@ -929,86 +1029,100 @@
   <!-- 2. PROFORMA INVOICE CONTAINER (reference PI.html EXACT TEMPLATE)     -->
   <!-- =================================================================== -->
   <div id="doc-proforma" class="doc-format-container {{ $activeType === 'proforma' ? 'active-doc' : '' }}">
-    @if(count($invoiceData['items']) <= 4)
-      <!-- SINGLE PAGE PROFORMA INVOICE (Auto-Fit for 1 to 4 items) -->
-      <div class="pi-page">
-        <div>
-          <header class="gtms-letterhead">
-            <div class="gtms-letterhead-logo">
-              <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+    @php
+      $piItems = collect($invoiceData['items']);
+      $piChunks = $piItems->count() <= 4 ? collect([$piItems]) : $piItems->chunk(4);
+    @endphp
+    @foreach($piChunks as $pageIndex => $chunkItems)
+      @php $isFirst = ($pageIndex === 0); $isLast = ($pageIndex === $piChunks->count() - 1); @endphp
+      <div class="pi-page {{ $isFirst ? 'pi-page-first' : '' }}">
+        <table class="pi-print-flow">
+          <thead><tr><td>
+            <div class="pi-print-top-space"></div>
+        <header class="gtms-letterhead">
+          <div class="gtms-letterhead-logo">
+            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+          </div>
+          <div class="gtms-letterhead-content">
+            <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
+            <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
+            <div class="gtms-letterhead-address">
+              No: 2/548/D, Thadangam, Thokkampatti (post),<br>
+              Dharmapuri-636705. Tamil Nadu.
             </div>
-            <div class="gtms-letterhead-content">
-              <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
-              <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
-              <div class="gtms-letterhead-address">
-                No: 2/548/D, Thadangam, Thokkampatti (post),<br>
-                Dharmapuri-636705. Tamil Nadu.
-              </div>
-              <div class="gtms-letterhead-contact">
-                <!-- <div><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div> -->
-                <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
-                <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
-              </div>
+            <div class="gtms-letterhead-contact">
+              <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
+              <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
             </div>
-          </header>
+          </div>
+        </header>
+          </td></tr></thead>
+          <tfoot><tr><td>
+            @include('pages.accounts.partials.proforma_services_footer')
+          </td></tr></tfoot>
+          <tbody><tr><td>
 
-          <h1 class="pi-doc-title">Proforma Invoice</h1>
+          @if($isFirst)
+            <h1 class="pi-doc-title">Proforma Invoice</h1>
 
-          <div class="pi-top-meta-grid">
-            <div class="pi-consignee-box">
-              <div class="pi-consignee-title">Consignee Name:</div>
-              <div class="pi-text-red">{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }},</div>
-              @if($receipt->customer->address ?: $receipt->customer->area)<div class=\"pi-text-red\">{{ $receipt->customer->address ?: $receipt->customer->area }},</div>@endif
-              <div class="pi-text-red">{{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ', ' : '' }}Tamil Nadu.</div>
-              @if($receipt->customer->gstin)
-                <div class="pi-text-red" style="font-weight: bold; margin-top: 2px;">GSTIN: {{ $receipt->customer->gstin }}</div>
-              @endif
+            <div class="pi-top-meta-grid">
+              <div class="pi-consignee-box">
+                <div class="pi-consignee-title">Consignee Name:</div>
+                <div class="pi-text-red">{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }},</div>
+                @if($receipt->customer->address ?: $receipt->customer->area)<div class="pi-text-red">{{ $receipt->customer->address ?: $receipt->customer->area }},</div>@endif
+                <div class="pi-text-red">{{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ', ' : '' }}Tamil Nadu.</div>
+                @if($receipt->customer->gstin)
+                  <div class="pi-text-red" style="margin-top: 2px;">GSTIN: {{ $receipt->customer->gstin }}</div>
+                @endif
+              </div>
+              <table class="pi-invoice-meta-table">
+                <tr>
+                  <td class="lbl">Invoice No</td>
+                  <td>: {{ $invoiceData['piInvoiceNo'] }}</td>
+                </tr>
+                <tr>
+                  <td class="lbl">Date</td>
+                  <td>: {{ $invoiceData['invoiceDate'] }}</td>
+                </tr>
+                <tr>
+                  <td class="lbl">GSTIN</td>
+                  <td>: 33AAQFG5164R1ZN</td>
+                </tr>
+                <tr>
+                  <td class="lbl">PAN</td>
+                  <td>: AAQFG5164R</td>
+                </tr>
+              </table>
             </div>
-            <table class="pi-invoice-meta-table">
-              <tr>
-                <td class="lbl">Invoice No</td>
-                <td>: {{ $invoiceData['piInvoiceNo'] }}</td>
+
+            <table class="pi-data-table pi-contact-table" style="width: 100%; margin-bottom: 8px;">
+              <tbody>
+                <tr>
+                  <td style="width: 50%; font-weight: bold;">Work Order via</td>
+                  <td style="width: 50%; font-weight: bold;">{{ $invoiceData['workOrderVia'] }}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold;">Contact Person &amp; Designation</td>
+                  <td>{{ $invoiceData['contactPerson'] }}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold;">Contact No</td>
+                  <td class="pi-text-red">{{ $invoiceData['contactNo'] }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="pi-sub-ref-table">
+              <tr class="pi-sub-line">
+                <td class="lbl" style="padding-bottom: 4px;"><em>Sub:</em></td>
+                <td class="val" style="padding-bottom: 4px; font-weight: bold;"><em>{{ $invoiceData['particulars'] }} – Reg.</em></td>
               </tr>
-              <tr>
-                <td class="lbl">Date</td>
-                <td>: {{ $invoiceData['invoiceDate'] }}</td>
-              </tr>
-              <tr>
-                <td class="lbl">GSTIN</td>
-                <td>: 33AAQFG5164R1ZN</td>
-              </tr>
-              <tr>
-                <td class="lbl">PAN</td>
-                <td>: AAQFG5164R</td>
+              <tr class="pi-ref-line">
+                <td class="lbl">Ref:</td>
+                <td class="val"><span style="color: #dc2626; font-weight: bold;">{{ $invoiceData['mineralName'] }}</span> quarry lease {{ $invoiceData['locationDetails'] }}</td>
               </tr>
             </table>
-          </div>
-
-          <table class="pi-data-table pi-contact-table" style="width: 100%; margin-bottom: 8px;">
-            <tbody>
-              <tr>
-                <td style="width: 50%; font-weight: bold;">Work Order via</td>
-                <td style="width: 50%; font-weight: bold;">{{ $invoiceData['workOrderVia'] }}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold;">Contact Person &amp; Designation</td>
-                <td>{{ $invoiceData['contactPerson'] }}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold;">Contact No</td>
-                <td class="pi-text-red">{{ $invoiceData['contactNo'] }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="pi-sub-ref-box">
-            <div class="line">
-              <strong><em>Sub: {{ $invoiceData['particulars'] }} – Reg.</em></strong>
-            </div>
-            <div class="line">
-              <strong>Ref:</strong> <span style="color: #dc2626;">{{ $invoiceData['mineralName'] }}</span> quarry lease {{ $invoiceData['locationDetails'] }}
-            </div>
-          </div>
+          @endif
 
           <table class="pi-data-table">
             <thead>
@@ -1019,19 +1133,10 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($invoiceData['items'] as $item)
+              @foreach($chunkItems as $item)
               <tr>
                 <td class="pi-col-sl">{{ $item['sl'] }}</td>
                 <td class="pi-col-desc">
-                  <!-- <div style="font-weight: bold; margin-bottom: 2px; color: #0F1E4D;">
-                    {{ $item['service_name'] }}
-                    @if(!empty($item['sac'])) <span style="font-size: 12.5px; font-weight: normal; color: #475569;">[SAC: {{ $item['sac'] }}]</span> @endif
-                  </div> -->
-                  @if(!empty($item['ref']))
-                    <!-- <div style="font-size: 11px; color: #dc2626; font-weight: 600; margin-bottom: 3px; font-style: italic;">
-                      {{ $item['ref'] }}
-                    </div> -->
-                  @endif
                   <ul class="pi-item-list">
                     @foreach($item['bullets'] as $bullet)
                       <li>{{ $bullet }}</li>
@@ -1041,315 +1146,78 @@
                 <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
               </tr>
               @endforeach
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl">Total</td>
-                <td class="val">{{ number_format($invoiceData['subtotal'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic;">SGST @ 9%</td>
-                <td class="val">{{ number_format($invoiceData['sgst'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic;">CGST @ 9%</td>
-                <td class="val">{{ number_format($invoiceData['cgst'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
-                  <strong>Total</strong> ( {{ \App\Models\Quotation::formatRupeesOnly($invoiceData['amountInWords']) }} )
-                </td>
-                <td class="val">{{ number_format($invoiceData['grandTotal'], 2) }}</td>
-              </tr>
+
+              @if($isLast)
+                <tr class="pi-total-row">
+                  <td colspan="2" class="lbl">Total</td>
+                  <td class="val">{{ number_format($invoiceData['subtotal'], 2) }}</td>
+                </tr>
+                <tr class="pi-total-row">
+                  <td colspan="2" class="lbl" style="font-style: italic;">SGST @ 9%</td>
+                  <td class="val">{{ number_format($invoiceData['sgst'], 2) }}</td>
+                </tr>
+                <tr class="pi-total-row">
+                  <td colspan="2" class="lbl" style="font-style: italic;">CGST @ 9%</td>
+                  <td class="val">{{ number_format($invoiceData['cgst'], 2) }}</td>
+                </tr>
+                <tr class="pi-total-row">
+                  <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
+                    <strong style="font-style: normal;">Total</strong> <span class="pi-total-words">( {{ \App\Models\Quotation::formatRupeesOnly($invoiceData['amountInWords']) }} )</span>
+                  </td>
+                  <td class="val">{{ number_format($invoiceData['grandTotal'], 2) }}</td>
+                </tr>
+              @endif
             </tbody>
           </table>
 
-          <div class="pi-signature-area">
-            <div class="pi-ref-staff">Reference Staff of GTMS –</div>
-            <div class="pi-sign-box">
-              <div class="sign-title">Authorized Signatory</div>
-              <div class="invoice-seal-slot">
-                @if(!empty($invoiceData['sealImageUrl']))
-                  <img src="{{ $invoiceData['sealImageUrl'] }}" alt="Authorized Signatory Seal" class="invoice-seal-img">
-                  <div class="seal-empty-space" style="display: none;"></div>
-                @else
-                  <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
-                  <div class="seal-empty-space"></div>
-                @endif
-              </div>
-            </div>
-          </div>
-
-          @if($isCashPayment)
-            <div class="pi-accounts-section">
-              <div class="pi-accounts-title">Payment Mode:</div>
-              <table class="pi-bank-table" style="width: 50%;">
-                <tbody>
-                  <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
-                </tbody>
-              </table>
-            </div>
-          @else
-            <div class="pi-accounts-section">
-              <div class="pi-accounts-title">Official Remittance Account Details:</div>
-              <div style="display: flex; gap: 12px;">
-                <div class="pi-account-block" style="flex: 1;">
-                  <table class="pi-bank-table" style="width: 100%;">
-                    <tbody>
-                      <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
-                      <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $selectedBankAccount->account_number }}</td></tr>
-                      <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : '' }}</td></tr>
-                      <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
-                    </tbody>
-                  </table>
+          @if($isLast)
+            <div class="pi-signature-area">
+              <div class="pi-ref-staff">Reference Staff of GTMS –</div>
+              <div class="pi-sign-box">
+                <div class="sign-title">Authorized Signatory</div>
+                <div class="invoice-seal-slot">
+                  @if(!empty($invoiceData['sealImageUrl']))
+                    <img src="{{ $invoiceData['sealImageUrl'] }}" alt="Authorized Signatory Seal" class="invoice-seal-img">
+                    <div class="seal-empty-space" style="display: none;"></div>
+                  @else
+                    <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
+                    <div class="seal-empty-space"></div>
+                  @endif
                 </div>
               </div>
             </div>
+
+            @if($isCashPayment)
+              <div class="pi-accounts-section">
+                <div class="pi-accounts-title">Payment Mode:</div>
+                <table class="pi-bank-table">
+                  <tbody>
+                    <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            @else
+              <div class="pi-accounts-section">
+                <div class="pi-accounts-title">Account Details:</div>
+                <table class="pi-bank-table">
+                  <tbody>
+                    <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
+                    <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $selectedBankAccount->account_number }}</td></tr>
+                    <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : '' }}</td></tr>
+                    <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            @endif
           @endif
-        </div>
-
-        @include('pages.accounts.partials.proforma_services_footer')
+          </td></tr></tbody>
+        </table>
       </div>
-    @else
-      <!-- MULTI-PAGE PROFORMA INVOICE (Consolidated 5+ items) -->
-      <!-- PAGE 1 OF 2 -->
-      <div class="pi-page">
-        <div>
-          <header class="gtms-letterhead">
-            <div class="gtms-letterhead-logo">
-              <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
-            </div>
-            <div class="gtms-letterhead-content">
-              <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
-              <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
-              <div class="gtms-letterhead-address">
-                No: 2/548/D, Thadangam, Thokkampatti (post),<br>
-                Dharmapuri-636705. Tamil Nadu.
-              </div>
-              <div class="gtms-letterhead-contact">
-                <div><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div>
-                <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
-                <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
-              </div>
-            </div>
-          </header>
+    @endforeach
 
-          <h1 class="pi-doc-title">Proforma Invoice</h1>
-
-          <div class="pi-top-meta-grid">
-            <div class="pi-consignee-box">
-              <div class="pi-consignee-title">Consignee Name:</div>
-              <div class="pi-text-red">{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }},</div>
-              @if($receipt->customer->address ?: $receipt->customer->area)<div class=\"pi-text-red\">{{ $receipt->customer->address ?: $receipt->customer->area }},</div>@endif
-              <div class="pi-text-red">{{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ', ' : '' }}Tamil Nadu.</div>
-              @if($receipt->customer->gstin)
-                <div class="pi-text-red" style="font-weight: bold; margin-top: 2px;">GSTIN: {{ $receipt->customer->gstin }}</div>
-              @endif
-            </div>
-            <table class="pi-invoice-meta-table">
-              <tr>
-                <td class="lbl">Invoice No</td>
-                <td>: {{ $invoiceData['piInvoiceNo'] }}</td>
-              </tr>
-              <tr>
-                <td class="lbl">Date</td>
-                <td>: {{ $invoiceData['invoiceDate'] }}</td>
-              </tr>
-              <tr>
-                <td class="lbl">GSTIN</td>
-                <td>: 33AAQFG5164R1ZN</td>
-              </tr>
-              <tr>
-                <td class="lbl">PAN</td>
-                <td>: AAQFG5164R</td>
-              </tr>
-            </table>
-          </div>
-
-          <table class="pi-data-table pi-contact-table" style="width: 100%; margin-bottom: 8px;">
-            <tbody>
-              <tr>
-                <td style="width: 50%; font-weight: bold;">Work Order via</td>
-                <td style="width: 50%; font-weight: bold;">{{ $invoiceData['workOrderVia'] }}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold;">Contact Person &amp; Designation</td>
-                <td>{{ $invoiceData['contactPerson'] }}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold;">Contact No</td>
-                <td class="pi-text-red">{{ $invoiceData['contactNo'] }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="pi-sub-ref-box">
-            <div class="line">
-              <strong><em>Sub: {{ $invoiceData['particulars'] }} – Reg.</em></strong>
-            </div>
-            <div class="line">
-              <strong>Ref:</strong> <span style="color: #dc2626;">{{ $invoiceData['mineralName'] }}</span> quarry lease {{ $invoiceData['locationDetails'] }}
-            </div>
-          </div>
-
-          <table class="pi-data-table">
-            <thead>
-              <tr>
-                <th style="width: 8%;">Sl.<br>No.</th>
-                <th style="width: 72%;">Description</th>
-                <th style="width: 20%;">Amount<br>Rs.</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach(array_slice($invoiceData['items'], 0, 4) as $item)
-              <tr>
-                <td class="pi-col-sl">{{ $item['sl'] }}</td>
-                <td class="pi-col-desc">
-                  <div style="font-weight: bold; margin-bottom: 2px; color: #0F1E4D;">
-                    {{ $item['service_name'] }}
-                    @if(!empty($item['sac'])) <span style="font-size: 12.5px; font-weight: normal; color: #475569;">[SAC: {{ $item['sac'] }}]</span> @endif
-                  </div>
-                  @if(!empty($item['ref']))
-                    <div style="font-size: 13px; color: #dc2626; font-weight: 600; margin-bottom: 3px; font-style: italic;">
-                      {{ $item['ref'] }}
-                    </div>
-                  @endif
-                  <ul class="pi-item-list">
-                    @foreach($item['bullets'] as $bullet)
-                      <li>{{ $bullet }}</li>
-                    @endforeach
-                  </ul>
-                </td>
-                <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-
-        @include('pages.accounts.partials.proforma_services_footer')
-      </div>
-
-      <!-- PAGE 2 OF 2 -->
-      <div class="pi-page">
-        <div>
-          <header class="gtms-letterhead">
-            <div class="gtms-letterhead-logo">
-              <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
-            </div>
-            <div class="gtms-letterhead-content">
-              <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
-              <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
-              <div class="gtms-letterhead-address">
-                No: 2/548/D, Thadangam, Thokkampatti (post),<br>
-                Dharmapuri-636705. Tamil Nadu.
-              </div>
-              <div class="gtms-letterhead-contact">
-                <div><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div>
-                <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
-                <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
-              </div>
-            </div>
-          </header>
-
-          <table class="pi-data-table">
-            <thead>
-              <tr>
-                <th style="width: 8%;">Sl.<br>No.</th>
-                <th style="width: 72%;">Description</th>
-                <th style="width: 20%;">Amount<br>Rs.</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach(array_slice($invoiceData['items'], 4) as $item)
-              <tr>
-                <td class="pi-col-sl">{{ $item['sl'] }}</td>
-                <td class="pi-col-desc">
-                  <div style="font-weight: bold; margin-bottom: 2px; color: #0F1E4D;">
-                    {{ $item['service_name'] }}
-                    @if(!empty($item['sac'])) <span style="font-size: 12.5px; font-weight: normal; color: #475569;">[SAC: {{ $item['sac'] }}]</span> @endif
-                  </div>
-                  @if(!empty($item['ref']))
-                    <div style="font-size: 13px; color: #dc2626; font-weight: 600; margin-bottom: 3px; font-style: italic;">
-                      {{ $item['ref'] }}
-                    </div>
-                  @endif
-                  <ul class="pi-item-list">
-                    @foreach($item['bullets'] as $bullet)
-                      <li>{{ $bullet }}</li>
-                    @endforeach
-                  </ul>
-                </td>
-                <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
-              </tr>
-              @endforeach
-              <!-- Totals -->
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl">Total</td>
-                <td class="val">{{ number_format($invoiceData['subtotal'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic;">SGST @ 9%</td>
-                <td class="val">{{ number_format($invoiceData['sgst'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic;">CGST @ 9%</td>
-                <td class="val">{{ number_format($invoiceData['cgst'], 2) }}</td>
-              </tr>
-              <tr class="pi-total-row">
-                <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
-                  <strong>Total</strong> ( {{ \App\Models\Quotation::formatRupeesOnly($invoiceData['amountInWords']) }} )
-                </td>
-                <td class="val">{{ number_format($invoiceData['grandTotal'], 2) }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="pi-signature-area">
-            <div class="pi-ref-staff">Reference Staff of GTMS –</div>
-            <div class="pi-sign-box">
-              <div class="sign-title">Authorized Signatory</div>
-              <div class="invoice-seal-slot">
-                @if(!empty($invoiceData['sealImageUrl']))
-                  <img src="{{ $invoiceData['sealImageUrl'] }}" alt="Authorized Signatory Seal" class="invoice-seal-img">
-                  <div class="seal-empty-space" style="display: none;"></div>
-                @else
-                  <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
-                  <div class="seal-empty-space"></div>
-                @endif
-              </div>
-            </div>
-          </div>
-
-          @if($isCashPayment)
-            <div class="pi-accounts-section">
-              <div class="pi-accounts-title">Payment Mode:</div>
-              <table class="pi-bank-table" style="width: 50%;">
-                <tbody>
-                  <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
-                </tbody>
-              </table>
-            </div>
-          @else
-            <div class="pi-accounts-section">
-              <div class="pi-accounts-title">Official Remittance Account Details:</div>
-              <div style="display: flex; gap: 12px;">
-                <div class="pi-account-block" style="flex: 1;">
-                  <table class="pi-bank-table" style="width: 100%;">
-                    <tbody>
-                      <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
-                      <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $selectedBankAccount->account_number }}</td></tr>
-                      <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : '' }}</td></tr>
-                      <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          @endif
-        </div>
-
-        @include('pages.accounts.partials.proforma_services_footer')
-      </div>
-    @endif
+    <div class="pi-fixed-footer">
+      @include('pages.accounts.partials.proforma_services_footer')
+    </div>
   </div>
 
 

@@ -28,7 +28,7 @@ class InvoiceSealController extends Controller
     }
 
     /**
-     * File that stores the one-line caption printed under the seal on every invoice
+     * File that stores the caption (up to 3 lines) printed under the seal on every invoice
      * (e.g. "Authorized by GTMS"). Kept outside public/ so it is not web-readable.
      */
     public static function captionPath(): string
@@ -52,6 +52,19 @@ class InvoiceSealController extends Controller
     }
 
     /**
+     * Keep the user's line breaks (Enter = new line), tidy spaces inside each line,
+     * drop blank lines and keep at most 3 lines, joined with a newline.
+     */
+    public static function normalizeCaption(string $caption): string
+    {
+        $lines = preg_split('/\r\n|\r|\n/', $caption) ?: [];
+        $lines = array_map(fn ($l) => trim(preg_replace('/[ \t]+/', ' ', $l)), $lines);
+        $lines = array_values(array_filter($lines, fn ($l) => $l !== ''));
+
+        return implode("\n", array_slice($lines, 0, 3));
+    }
+
+    /**
      * Save (or clear, when empty) the caption printed under the seal on all invoices.
      */
     public function saveCaption(Request $request): JsonResponse
@@ -62,7 +75,7 @@ class InvoiceSealController extends Controller
             'caption.max' => 'Line below seal must be 120 characters or less.',
         ]);
 
-        $caption = trim(preg_replace('/\s+/', ' ', (string) ($validated['caption'] ?? '')));
+        $caption = self::normalizeCaption((string) ($validated['caption'] ?? ''));
         $path = self::captionPath();
 
         if ($caption === '') {

@@ -239,11 +239,10 @@
     font-weight: bold;
     color: #000000;
     line-height: 16px;
-    height: 16px;
     margin-top: 2px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    /* each Enter in "Line Below Seal" prints as its own centered line */
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
   /* With a caption the slot gives up 18px so seal + caption keep the original 80px
      footprint and no invoice grows onto an extra page. */
@@ -273,6 +272,8 @@
     padding: 8px 10px;
     font-size: 13px;
     font-family: inherit;
+    resize: vertical;
+    line-height: 1.4;
   }
   .seal-caption-input:focus {
     outline: none;
@@ -316,6 +317,26 @@
     .invoice-seal-img {
       max-height: 78px !important;
     }
+  }
+
+  /* Proforma invoices: larger seal (beats the shared 80px slot and `.pi-sign-box img { width:140px }`) */
+  .pi-sign-box .invoice-seal-slot,
+  .pi-sign-box .invoice-seal-slot .seal-empty-space {
+    height: 120px !important;
+    min-height: 120px !important;
+  }
+  .pi-sign-box .invoice-seal-slot.has-caption,
+  .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space {
+    height: 102px !important;
+    min-height: 102px !important;
+  }
+  .pi-sign-box img.invoice-seal-img {
+    width: auto !important;
+    max-width: 210px !important;
+    max-height: 118px !important;
+  }
+  .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img {
+    max-height: 100px !important;
   }
 </style>
 
@@ -392,9 +413,9 @@
         <label for="sealCaptionInput" style="display: block; font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 4px;">
           <i class="fas fa-signature me-1 text-primary"></i> Line Below Seal <span style="font-weight: 400; color: #64748b;">(optional, shows on all invoices)</span>
         </label>
-        <input type="text" id="sealCaptionInput" class="seal-caption-input" maxlength="120" placeholder="e.g. Authorized by GTMS">
+        <textarea id="sealCaptionInput" class="seal-caption-input" rows="3" maxlength="120" placeholder="e.g. Authorized by GTMS&#10;Barath"></textarea>
         <div id="sealCaptionError" class="seal-caption-error"></div>
-        <div style="font-size: 11.5px; color: #64748b; margin-top: 4px;">Leave empty to hide the line. Saved when you click <strong>Apply &amp; Close</strong>.</div>
+        <div style="font-size: 11.5px; color: #64748b; margin-top: 4px;">Press <strong>Enter</strong> for a new line (up to 3 lines, each centered under the seal). Leave empty to hide it. Saved when you click <strong>Apply &amp; Close</strong>.</div>
       </div>
     </div>
 
@@ -449,7 +470,11 @@
       var capInput = document.getElementById('sealCaptionInput');
       var capErr = document.getElementById('sealCaptionError');
       var applyBtn = document.getElementById('sealApplyBtn');
-      var value = capInput ? capInput.value.replace(/\s+/g, ' ').trim() : '';
+      // keep Enter line breaks: tidy spaces per line, drop blank lines, max 3 lines (same as the server)
+      var value = capInput ? capInput.value.split(/\r\n|\r|\n/)
+        .map(function(l) { return l.replace(/[ \t]+/g, ' ').trim(); })
+        .filter(function(l) { return l !== ''; })
+        .slice(0, 3).join('\n') : '';
 
       if (value.length > 120) {
         if (capInput) capInput.classList.add('is-invalid');
@@ -621,7 +646,7 @@
         var img = slot.querySelector('.invoice-seal-img');
         var space = slot.querySelector('.seal-empty-space');
 
-        // One-line caption directly under the seal slot (shown in both modes when set)
+        // Caption directly under the seal slot (shown in both modes when set); line breaks show via white-space: pre-line
         var caption = slot.nextElementSibling;
         if (!caption || !caption.classList.contains('invoice-seal-caption')) {
           caption = document.createElement('div');

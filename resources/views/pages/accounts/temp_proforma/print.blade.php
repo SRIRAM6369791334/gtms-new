@@ -94,10 +94,14 @@
     .gtms-letterhead-address { font-size: 16px; color: #000000; margin-bottom: 5px; line-height: 1.45; }
     .gtms-letterhead-contact { font-size: 15.5px; color: #000000; line-height: 1.5; }
 
-    .pi-doc-title { text-align: center; font-size: 22px; font-weight: bold; text-decoration: underline; letter-spacing: 1.5px; margin-bottom: 8px; }
+    .pi-doc-title { text-align: center; font-size: 24px; font-weight: bold; text-decoration: underline; letter-spacing: 1.5px; margin-bottom: 8px; }
     .pi-top-meta-grid { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15.5px; }
     .pi-consignee-box { width: 52%; }
-    .pi-consignee-title { font-weight: bold; margin-bottom: 3px; }
+    .pi-consignee-title { font-weight: bold; margin-bottom: 3px; font-size: 16px; }
+    .pi-consignee-box .pi-text-red { font-size: 17.5px; }
+    table.pi-sub-ref-table tr.pi-sub-line td { font-size: 16px; }
+    table.pi-sub-ref-table tr.pi-ref-line td { font-size: 15.5px; }
+    .pi-total-words { font-weight: bold; font-style: italic; }
     .pi-text-red { color: #dc2626; font-weight: bold; }
     .pi-invoice-meta-table { width: auto; max-width: 45%; margin-left: auto; border-collapse: collapse; border: none; }
     .pi-invoice-meta-table td { border: none; padding: 1px 4px; font-size: 15px; }
@@ -106,6 +110,7 @@
 
     table.pi-data-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 8px; }
     .pi-contact-table td:last-child { text-align: center; }
+    table.pi-data-table.pi-contact-table td { font-size: 16px; }
     table.pi-data-table, table.pi-data-table th, table.pi-data-table td { border: 1px solid #000000; }
     table.pi-data-table th { padding: 5px; font-weight: bold; text-align: center; }
     table.pi-data-table td { padding: 4px 6px; vertical-align: top; }
@@ -150,6 +155,8 @@
     table.pi-print-flow > tfoot { display: table-footer-group; }
     table.pi-print-flow > tfoot > tr > td { vertical-align: bottom; }
     .pi-print-top-space { display: none; }
+    /* print-only copy of the services footer, pinned to the bottom of every printed sheet */
+    .pi-fixed-footer { display: none; }
 
     @media print {
       @page {
@@ -174,6 +181,9 @@
       table.pi-print-flow > tbody > tr > td { height: auto; }
       .pi-print-top-space { display: block; height: 4mm; }
       table.pi-print-flow > tfoot { break-inside: avoid; }
+      /* tfoot keeps its height as a spacer so content never runs under the pinned footer */
+      table.pi-print-flow > tfoot .pi-footer-banner { visibility: hidden; }
+      .pi-fixed-footer { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 0 14mm; }
       table.pi-data-table tr,
       .pi-signature-area,
       .pi-accounts-section,
@@ -318,7 +328,7 @@
           @if($tempProforma->subject || $tempProforma->reference_mineral || $tempProforma->reference_details)
           <table class="pi-sub-ref-table">
             @if($tempProforma->subject)
-            <tr>
+            <tr class="pi-sub-line">
               <td class="lbl" style="padding-bottom: 4px;"><em>Sub:</em></td>
               <td class="val" style="padding-bottom: 4px; font-weight: bold;"><em>{{ $tempProforma->subject }}</em></td>
             </tr>
@@ -328,7 +338,7 @@
               $refLines = preg_split('/\r\n|\r|\n/', (string) $tempProforma->reference_details) ?: [];
               $refLines = array_values(array_filter(array_map('trim', $refLines), fn($l) => $l !== ''));
             @endphp
-            <tr>
+            <tr class="pi-ref-line">
               <td class="lbl">Ref:</td>
               <td class="val">
                 {{-- Mineral name runs inline with the first reference line (still highlighted red) --}}
@@ -398,7 +408,7 @@
               @endif
               <tr class="pi-total-row">
                 <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
-                  <strong>Total</strong> ( {{ $wordsFormatted }} )
+                  <strong style="font-style: normal;">Total</strong> <span class="pi-total-words">( {{ $wordsFormatted }} )</span>
                 </td>
                 <td class="val">{{ number_format((float) $tempProforma->grand_total, 2) }}</td>
               </tr>
@@ -450,6 +460,10 @@
 
     </div>
   @endforeach
+
+  <div class="pi-fixed-footer">
+    @include('pages.accounts.partials.proforma_services_footer')
+  </div>
 
   @include('pages.accounts.partials.invoice_seal_modal')
 </body>
