@@ -353,22 +353,22 @@
             <div class="row gx-3 gy-3 s1-form-row lz-row">
               <div class="col-md-6">
                 <label class="form-label s1-label lz-label" for="field_pan">
-                  PAN Number <span class="text-danger ms-1">*</span>
+                  PAN Number&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span>
                 </label>
                 <div class="input-group s1-input-group lz-group">
                   <span class="input-group-text s1-addon lz-addon"><i class="bi bi-credit-card-2-front"></i></span>
-                  <input type="text" class="form-control text-uppercase s1-input auto-filled-field lz-input" id="field_pan" name="pan" placeholder="AAACS1234F" required data-v="pan" data-v-label="PAN">
+                  <input type="text" class="form-control text-uppercase s1-input auto-filled-field lz-input" id="field_pan" name="pan" placeholder="AAACS1234F" data-v="pan" data-v-label="PAN">
                 </div>
                 <div class="form-text-hint s1-hint lz-hint">10-character alphanumeric Income Tax PAN.</div>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label s1-label lz-label" for="field_aadhaar_no">
-                  Aadhaar Number <span class="text-danger ms-1">*</span>
+                  Aadhaar Number&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span>
                 </label>
                 <div class="input-group s1-input-group lz-group">
                   <span class="input-group-text s1-addon lz-addon"><i class="bi bi-person-vcard"></i></span>
-                  <input type="text" class="form-control s1-input auto-filled-field aadhaar-format lz-input" id="field_aadhaar_no" name="aadhaar_no" placeholder="9876-5432-1012" required data-v="aadhaar" data-v-label="Aadhaar">
+                  <input type="text" class="form-control s1-input auto-filled-field aadhaar-format lz-input" id="field_aadhaar_no" name="aadhaar_no" placeholder="9876-5432-1012" data-v="aadhaar" data-v-label="Aadhaar">
                 </div>
                 <div class="form-text-hint s1-hint lz-hint">12-digit UIDAI number (automatically formatted).</div>
               </div>

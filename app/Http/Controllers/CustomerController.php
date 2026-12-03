@@ -305,8 +305,8 @@ class CustomerController extends Controller
             'mobile_num'               => ['required', 'regex:/^[6-9][0-9]{9}$/'],
             'secondary_mobile_num'     => ['nullable', 'regex:/^[6-9][0-9]{9}$/', 'different:mobile_num'],
             'email'                    => 'nullable|email|max:255',
-            'pan'                      => ['required', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'],
-            'aadhaar_no'               => ['required', 'regex:/^[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}$/'],
+            'pan'                      => ['nullable', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'],
+            'aadhaar_no'               => ['nullable', 'regex:/^[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}$/'],
             'gstin'                    => ['nullable', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/'],
             'area'                     => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+(\.[0-9]+)*$/'],
             'address'                  => 'nullable|string|max:500',
@@ -337,7 +337,7 @@ class CustomerController extends Controller
 
         // Store Aadhaar in the same XXXX-XXXX-XXXX form the Customers page uses,
         // so lookups and the unique index match across both screens.
-        $validated['aadhaar_no'] = $this->formatAadhaar($validated['aadhaar_no']);
+        $validated['aadhaar_no'] = $this->formatAadhaar($validated['aadhaar_no'] ?? null);
         $validated['lease_period_years'] = isset($validated['lease_period_years']) ? (int) $validated['lease_period_years'] : null;
 
         // Resolve mineral IDs and custom other mineral name
@@ -383,8 +383,8 @@ class CustomerController extends Controller
                 'email'                    => $validated['email'] ?? null,
                 'district_id'              => $validated['district_id'],
                 'mineral_id'               => $primaryMineralId,
-                'pan'                      => $validated['pan'],
-                'aadhaar_no'               => $validated['aadhaar_no'],
+                'pan'                      => $validated['pan'] ?? null,
+                'aadhaar_no'               => $validated['aadhaar_no'] ?? null,
                 'gstin'                    => $validated['gstin'] ?? null,
                 'area'                     => !empty($validated['area']) ? trim($validated['area']) : null,
                 'address'                  => $validated['address'] ?? null,
