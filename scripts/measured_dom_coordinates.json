@@ -1,0 +1,375 @@
+{
+  "figure_2_1_dashboard": {
+    "topNav": {
+      "x": 0,
+      "y": 0,
+      "w": 920,
+      "h": 39
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 39,
+      "w": 148,
+      "h": 521
+    },
+    "kpi1": null,
+    "kpi2": null,
+    "kpi3": null,
+    "kpi4": null,
+    "chart": null,
+    "table": null
+  },
+  "figure_3_1_branch_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 84,
+      "w": 138,
+      "h": 97
+    },
+    "addBtn": {
+      "x": 801,
+      "y": 73,
+      "w": 89,
+      "h": 25
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 289,
+      "w": 738,
+      "h": 176
+    },
+    "actions": {
+      "x": 836,
+      "y": 315,
+      "w": 66,
+      "h": 52
+    }
+  },
+  "figure_3_3_roles_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 84,
+      "w": 138,
+      "h": 97
+    },
+    "addBtn": {
+      "x": 819,
+      "y": 65,
+      "w": 84,
+      "h": 22
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 269,
+      "w": 738,
+      "h": 319
+    },
+    "actions": {
+      "x": 817,
+      "y": 295,
+      "w": 86,
+      "h": 51
+    }
+  },
+  "figure_3_4_users_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 84,
+      "w": 138,
+      "h": 97
+    },
+    "addBtn": {
+      "x": 835,
+      "y": 65,
+      "w": 68,
+      "h": 23
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 288,
+      "w": 738,
+      "h": 72
+    },
+    "roleCol": {
+      "x": 514,
+      "y": 316,
+      "w": 143,
+      "h": 44
+    },
+    "actions": {
+      "x": 822,
+      "y": 316,
+      "w": 80,
+      "h": 44
+    }
+  },
+  "figure_4_1_customers_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 118,
+      "w": 138,
+      "h": 78
+    },
+    "addBtn": {
+      "x": 4,
+      "y": 118,
+      "w": 135,
+      "h": 29
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 273,
+      "w": 738,
+      "h": 131
+    },
+    "actions": {
+      "x": 816,
+      "y": 298,
+      "w": 87,
+      "h": 57
+    }
+  },
+  "figure_4_2_customer_tracking": {
+    "clientSelect": {
+      "x": 274,
+      "y": 386,
+      "w": 256,
+      "h": 27
+    },
+    "summaryCard": {
+      "x": 164,
+      "y": 550,
+      "w": 739,
+      "h": 95
+    },
+    "tabsOrProjects": null,
+    "financialCard": {
+      "x": 164,
+      "y": 550,
+      "w": 739,
+      "h": 95
+    }
+  },
+  "figure_5_1_lease_directory": {
+    "sidebarActive": {
+      "x": 28,
+      "y": 187,
+      "w": 111,
+      "h": 18
+    },
+    "newBtn": null,
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 305,
+      "w": 742,
+      "h": 90
+    },
+    "actions": {
+      "x": 833,
+      "y": 330,
+      "w": 74,
+      "h": 64
+    }
+  },
+  "figure_5_2_lease_step1": {
+    "stepper": {
+      "x": 265,
+      "y": 55,
+      "w": 537,
+      "h": 54
+    },
+    "customerSelect": null,
+    "inputsRow": null,
+    "submitBtn": null
+  },
+  "figure_5_10_lease_dossier": {
+    "header": null,
+    "tabs": null,
+    "content": null,
+    "actions": null
+  },
+  "figure_6_1_mining_directory": {
+    "sidebarActive": {
+      "x": 28,
+      "y": 221,
+      "w": 111,
+      "h": 18
+    },
+    "newBtn": {
+      "x": 795,
+      "y": 77,
+      "w": 91,
+      "h": 23
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 307,
+      "w": 738,
+      "h": 128
+    },
+    "actions": {
+      "x": 759,
+      "y": 332,
+      "w": 144,
+      "h": 57
+    }
+  },
+  "figure_7_1_environment_directory": {
+    "sidebarActive": {
+      "x": 28,
+      "y": 255,
+      "w": 111,
+      "h": 18
+    },
+    "newBtn": null,
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 307,
+      "w": 822,
+      "h": 143
+    },
+    "actions": {
+      "x": 884,
+      "y": 333,
+      "w": 103,
+      "h": 59
+    }
+  },
+  "figure_8_1_ppt_directory": {
+    "sidebarActive": {
+      "x": 28,
+      "y": 290,
+      "w": 111,
+      "h": 18
+    },
+    "newBtn": {
+      "x": 777,
+      "y": 77,
+      "w": 110,
+      "h": 24
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 307,
+      "w": 779,
+      "h": 329
+    },
+    "actions": {
+      "x": 838,
+      "y": 333,
+      "w": 106,
+      "h": 101
+    }
+  },
+  "figure_9_1_dgps_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 290,
+      "w": 135,
+      "h": 29
+    },
+    "newBtn": {
+      "x": 787,
+      "y": 77,
+      "w": 100,
+      "h": 24
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 307,
+      "w": 738,
+      "h": 94
+    },
+    "actions": {
+      "x": 809,
+      "y": 333,
+      "w": 94,
+      "h": 69
+    }
+  },
+  "figure_10_1_drone_directory": {
+    "sidebarActive": {
+      "x": 4,
+      "y": 325,
+      "w": 135,
+      "h": 29
+    },
+    "newBtn": {
+      "x": 787,
+      "y": 77,
+      "w": 100,
+      "h": 24
+    },
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 307,
+      "w": 772,
+      "h": 94
+    },
+    "actions": {
+      "x": 844,
+      "y": 333,
+      "w": 94,
+      "h": 69
+    }
+  },
+  "figure_11_1_accounts_quotations": {
+    "sidebarActive": {
+      "x": 28,
+      "y": 393,
+      "w": 111,
+      "h": 18
+    },
+    "newBtn": {
+      "x": 28,
+      "y": 412,
+      "w": 111,
+      "h": 18
+    },
+    "kpi": {
+      "x": 160,
+      "y": 103,
+      "w": 748,
+      "h": 79
+    },
+    "table": {
+      "x": 165,
+      "y": 334,
+      "w": 738,
+      "h": 82
+    },
+    "actions": {
+      "x": 810,
+      "y": 358,
+      "w": 96,
+      "h": 58
+    }
+  },
+  "figure_12_1_master_pipeline": {
+    "sidebarActive": null,
+    "newBtn": null,
+    "filter": null,
+    "table": {
+      "x": 165,
+      "y": 321,
+      "w": 848,
+      "h": 169
+    },
+    "actions": {
+      "x": 910,
+      "y": 346,
+      "w": 94,
+      "h": 90
+    }
+  }
+}
