@@ -27,6 +27,7 @@ class LeaseApplication extends Model
         'other_mineral_name',
         'taluk',
         'village',
+        'site_details',
         'area_extent_ha',
         'area_extent_acres',
         'start_date',

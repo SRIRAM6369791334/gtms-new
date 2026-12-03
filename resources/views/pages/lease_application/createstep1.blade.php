@@ -2,6 +2,7 @@
 @section('title', 'Lease Application - Step 1 | Applicant Identity & Mining Concession')
 @push('styles')
 <link href="/css/gtms-lease.css?v=3" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
 @endpush
 
 @section('main_content')
@@ -152,108 +153,79 @@
                 </div>
                 <div class="form-text-hint s1-hint lz-hint">Individual, Partnership, Pvt Ltd, etc.</div>
               </div>
-            </div>
-          </div>
 
-          <!-- SECTION 1B: DISTRICT JURISDICTION (repeatable rows) -->
-          @php
-            $parcelRows = $draft['step1']['parcels'] ?? [];
-            if (empty($parcelRows) && !empty($draft['step1']['district_id'])) {
-              $parcelRows = [['district_id' => $draft['step1']['district_id']]];
-            }
-          @endphp
-          <div class="s1-parcel-card mb-3" id="parcels_block">
-            <div class="s1-parcel-head d-flex align-items-center justify-content-between flex-wrap gap-2">
-              <div class="d-flex align-items-center gap-2">
-                <span class="s1-parcel-title fw-bold">
-                  <i class="bi bi-geo-alt-fill me-1.5 text-primary"></i>District Jurisdiction <span class="text-danger ms-1">*</span>
-                </span>
-                <span class="badge s1-parcel-counter rounded-pill" id="parcel_count_badge">1 district</span>
+              <!-- District Jurisdiction: one or more districts (the first one is the main district) -->
+              @php
+                $parcelRows = $draft['step1']['parcels'] ?? [];
+                if (empty($parcelRows) && !empty($draft['step1']['district_id'])) {
+                  $parcelRows = [['district_id' => $draft['step1']['district_id']]];
+                }
+              @endphp
+              <div class="col-12" id="parcels_block">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                  <span class="d-flex align-items-center gap-2">
+                    <label class="form-label s1-label lz-label mb-0">District Jurisdiction <span class="text-danger ms-1">*</span></label>
+                    <span class="badge s1-parcel-counter rounded-pill" id="parcel_count_badge">1 district</span>
+                  </span>
+                  <button type="button" class="btn s1-btn-add-parcel" id="btn_add_parcel">
+                    <i class="bi bi-plus-circle-fill me-1"></i>Add District
+                  </button>
+                </div>
+                <div class="row gx-3 gy-2" id="parcel_rows"></div>
+                <div class="form-text-hint s1-hint lz-hint">District Mining Office where the lease is situated. The first district is the application's main district.</div>
               </div>
-              <button type="button" class="btn s1-btn-add-parcel" id="btn_add_parcel">
-                <i class="bi bi-plus-circle-fill me-1.5"></i>+ Add District
-              </button>
             </div>
-            <div class="s1-parcel-sub">District Mining Office, village and land details where the lease is situated. The first row is the application's main district.</div>
-            <div id="parcel_rows"></div>
           </div>
 
           <template id="parcel_row_template">
-            <div class="s1-parcel-row">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="d-flex align-items-center gap-2">
-                  <span class="s1-row-index"></span>
-                  <span class="s1-row-caption">Main district</span>
-                </span>
-                <button type="button" class="btn s1-btn-remove-row btn-remove-parcel" title="Remove this district row">
+            <div class="col-md-4 s1-district-item">
+              <div class="input-group s1-input-group lz-group">
+                <span class="input-group-text s1-addon lz-addon s1-district-no" title="Main district">1</span>
+                <select class="form-select s1-input lz-input p-district" data-field="district_id" data-v-label="District" required>
+                  <option value="">Select District</option>
+                  @foreach(($districts ?? collect()) as $d)
+                    <option value="{{ $d->id }}">{{ $d->name }}</option>
+                  @endforeach
+                </select>
+                <button type="button" class="btn s1-btn-remove-district btn-remove-parcel" title="Remove this district">
                   <i class="bi bi-trash3-fill"></i>
                 </button>
               </div>
-              <div class="row gx-3 gy-2">
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">District <span class="text-danger ms-1">*</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-geo-alt"></i></span>
-                    <select class="form-select s1-input lz-input p-district" data-field="district_id" data-v-label="District" required>
-                      <option value="">Select District</option>
-                      @foreach(($districts ?? collect()) as $d)
-                        <option value="{{ $d->id }}">{{ $d->name }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Taluk&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-pin-map"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="taluk" data-v-label="Taluk" placeholder="e.g. Salem" maxlength="255" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Village<span class="text-danger ms-1">*</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-house"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="village" data-v-label="Village" required placeholder="e.g. Kanjamalai" maxlength="255" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Survey Number<span class="text-danger ms-1">*</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-signpost-split"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="survey_number" data-v-label="Survey number" required placeholder="e.g. 112/2A, 113/1" maxlength="255" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Patta Number&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-file-earmark-text"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="patta" data-v-label="Patta" placeholder="Patta number" maxlength="255" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Land Type&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-layers"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="land_type" data-v-label="Land type" placeholder="e.g. Patta Land" maxlength="255" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Lease Year&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-calendar3"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="lease_year" data-v="year" data-v-label="Lease year" placeholder="e.g. {{ date('Y') }}" inputmode="numeric" autocomplete="off">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label s1-label lz-label">Extent (Hectares)&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span></label>
-                  <div class="input-group s1-input-group lz-group">
-                    <span class="input-group-text s1-addon lz-addon"><i class="bi bi-bounding-box-circles"></i></span>
-                    <input type="text" class="form-control s1-input lz-input" data-field="hectares" data-v="hectare" data-v-label="Extent" placeholder="000.00.00" inputmode="decimal" autocomplete="off">
-                  </div>
-                </div>
-              </div>
             </div>
           </template>
+
+          <!-- SECTION 1B: SITE DETAILS & LEASE PERIOD -->
+          <div class="s1-section-card mb-3 lz-section">
+            <div class="s1-section-header lz-section-head">
+              <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+              <span class="s1-section-title lz-section-title">Site Details</span>
+            </div>
+
+            <div class="row gx-3 gy-3 s1-form-row lz-row">
+              <div class="col-12">
+                <label class="form-label s1-label lz-label" for="field_site_details">
+                  Site Details <span class="text-danger ms-1">*</span>
+                </label>
+                <textarea class="form-control s1-input lz-input" id="field_site_details" name="site_details" rows="6" data-v-label="Site Details">{{ $draft['step1']['site_details'] ?? '' }}</textarea>
+                <div class="invalid-feedback d-block site_details_error"></div>
+                <div class="form-text-hint s1-hint lz-hint">Taluk, village, survey number, patta number, land type, extent and any other land details.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label s1-label lz-label" for="field_lease_period_years">
+                  Lease Period&nbsp;<span class="s1-opt-tag lz-opt">(Optional)</span>
+                </label>
+                <div class="input-group s1-input-group lz-group">
+                  <span class="input-group-text s1-addon lz-addon"><i class="bi bi-calendar3"></i></span>
+                  <input type="number" class="form-control s1-input lz-input" id="field_lease_period_years" name="lease_period_years"
+                         min="1" max="99" step="1" inputmode="numeric" placeholder="e.g. 5" data-v-label="Lease period"
+                         value="{{ $draft['step1']['lease_period_years'] ?? '' }}">
+                  <span class="input-group-text s1-addon lz-addon s1-years-addon">Years</span>
+                </div>
+                <div class="form-text-hint s1-hint lz-hint">Number of years, e.g. 5 or 10.</div>
+              </div>
+            </div>
+          </div>
 
           <!-- SECTION 2: MINERAL CONCESSION TYPE(S) -->
           <div class="s1-section-card mb-3 lz-section">
@@ -715,6 +687,38 @@
     border: 1px solid #e2e8f0;
   }
   #gtms-step1-page .s1-row-caption { font-size: 0.76rem; font-weight: 600; color: #64748b; }
+  /* District Jurisdiction items (Applicant & Business Profile) */
+  #gtms-step1-page .s1-district-no { font-weight: 700; min-width: 38px; justify-content: center; }
+  /* Lease Period: "Years" box at the right end of the field */
+  #gtms-step1-page .lz-group .lz-addon.s1-years-addon {
+    width: auto;
+    padding: 0 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-right: 1.5px solid var(--lz-border-strong) !important;
+    border-left: none !important;
+    border-radius: 0 10px 10px 0;
+  }
+  #gtms-step1-page .lz-group #field_lease_period_years { border-right: none !important; border-radius: 0 !important; -moz-appearance: textfield; }
+  #gtms-step1-page #field_lease_period_years::-webkit-outer-spin-button,
+  #gtms-step1-page #field_lease_period_years::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #gtms-step1-page .s1-btn-remove-district {
+    border: 1.5px solid #fecdd3;
+    background: #fff1f2;
+    color: #e11d48;
+    padding: 0 12px;
+    font-size: 0.80rem;
+  }
+  #gtms-step1-page .s1-btn-remove-district:hover { background: #e11d48; color: #ffffff; border-color: #e11d48; }
+  /* Site Details editor (Summernote Lite) */
+  #gtms-step1-page .note-editor.note-frame { border: 1.5px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 0; }
+  #gtms-step1-page .note-editor.note-frame.s1-note-invalid { border-color: #dc3545; }
+  #gtms-step1-page .note-editor .note-toolbar { background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  #gtms-step1-page .note-editor .note-editable { background: #ffffff; color: #1e293b; font-size: 0.86rem; line-height: 1.55; }
+  #gtms-step1-page .note-editor .note-placeholder { font-size: 0.86rem; }
+  body[data-theme-version="dark"] #gtms-step1-page .note-editor.note-frame { border-color: #2e3236; }
+  body[data-theme-version="dark"] #gtms-step1-page .note-editor .note-toolbar { background: #1f2225; border-color: #2e3236; }
+  body[data-theme-version="dark"] #gtms-step1-page .note-editor .note-editable { background: #17191b; color: #e2e8f0; }
   #gtms-step1-page .s1-btn-remove-row {
     width: 30px;
     height: 30px;
@@ -905,18 +909,71 @@ body[data-theme-version="dark"] #gtms-step1-page .field-autofilled {
   }
 </style>
 
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
 <script>
 $(document).ready(function() {
-  // ── District Jurisdiction rows (Add / Remove, same pattern as Step 6) ──
+  // ── Site Details: rich-text box (Summernote Lite) ──
+  var $site = $('#field_site_details');
+  var siteEditorOn = !!$.fn.summernote;
+  if (siteEditorOn) {
+    $site.summernote({
+      placeholder: 'Taluk, village, survey number, patta number, land type, extent ...',
+      height: 200,
+      disableDragAndDrop: true,
+      toolbar: [
+        ['style', ['bold', 'italic', 'underline', 'clear']],
+        ['para', ['ul', 'ol', 'paragraph']],
+        ['table', ['table']],
+        ['misc', ['undo', 'redo']]
+      ],
+      callbacks: {
+        onChange: function() { setSiteError(''); }
+      }
+    });
+  }
+  function siteHtml() {
+    return siteEditorOn ? $site.summernote('code') : $site.val();
+  }
+  function siteIsBlank(html) {
+    return (new DOMParser().parseFromString(html || '', 'text/html').body.textContent || '').replace(/\u00a0/g, ' ').trim() === '';
+  }
+  function setSiteError(msg) {
+    $('.site_details_error').text(msg || '');
+    $site.next('.note-editor').toggleClass('s1-note-invalid', !!msg);
+  }
+  // Copy the editor into the textarea before the form is sent; false when empty
+  function syncSiteDetails() {
+    var html = siteHtml();
+    if (siteIsBlank(html)) {
+      $site.val('');
+      setSiteError('Site Details is required.');
+      return false;
+    }
+    $site.val(html);
+    setSiteError('');
+    return true;
+  }
+  // Server-side error for Site Details: outline the editor too
+  new MutationObserver(function() {
+    $site.next('.note-editor').toggleClass('s1-note-invalid', $.trim($('.site_details_error').text()) !== '');
+  }).observe(document.querySelector('.site_details_error'), { childList: true, characterData: true, subtree: true });
+  function focusSiteDetails() {
+    var target = $site.next('.note-editor').length ? $site.next('.note-editor') : $site;
+    $('html, body').animate({ scrollTop: target.offset().top - 120 }, 300);
+    if (siteEditorOn) $site.summernote('focus');
+  }
+
+  // ── District Jurisdiction: Add / Remove districts ──
   var parcelRowsBox = document.getElementById('parcel_rows');
   var parcelTpl = document.getElementById('parcel_row_template');
-  var parcelFields = ['district_id', 'taluk', 'village', 'survey_number', 'patta', 'land_type', 'lease_year', 'hectares'];
+  var parcelFields = ['district_id'];
 
   function renumberParcels() {
-    var rows = parcelRowsBox.querySelectorAll('.s1-parcel-row');
+    var rows = parcelRowsBox.querySelectorAll('.s1-district-item');
     rows.forEach(function(row, i) {
-      row.querySelector('.s1-row-index').textContent = i + 1;
-      row.querySelector('.s1-row-caption').textContent = i === 0 ? 'Main district' : 'Additional district';
+      var no = row.querySelector('.s1-district-no');
+      no.textContent = i + 1;
+      no.title = i === 0 ? 'Main district' : 'Additional district';
       parcelFields.forEach(function(f) {
         var el = row.querySelector('[data-field="' + f + '"]');
         if (el) el.name = 'parcels[' + i + '][' + f + ']';
@@ -929,7 +986,7 @@ $(document).ready(function() {
   function addParcelRow(data, focus) {
     data = data || {};
     var frag = parcelTpl.content.cloneNode(true);
-    var row = frag.querySelector('.s1-parcel-row');
+    var row = frag.querySelector('.s1-district-item');
     parcelFields.forEach(function(f) {
       var el = row.querySelector('[data-field="' + f + '"]');
       if (el && data[f] !== undefined && data[f] !== null) el.value = String(data[f]);
@@ -951,15 +1008,15 @@ $(document).ready(function() {
   $('#btn_add_parcel').on('click', function() { addParcelRow({}, true); });
 
   $(parcelRowsBox).on('click', '.btn-remove-parcel', function() {
-    var row = this.closest('.s1-parcel-row');
-    if (parcelRowsBox.querySelectorAll('.s1-parcel-row').length <= 1) {
+    var row = this.closest('.s1-district-item');
+    if (parcelRowsBox.querySelectorAll('.s1-district-item').length <= 1) {
       // Keep one row: clear it instead
       row.querySelectorAll('input, select').forEach(function(el) {
         el.value = '';
         el.classList.remove('is-invalid', 'is-valid');
       });
       row.querySelectorAll('.gt-v-error').forEach(function(b) { b.textContent = ''; });
-      if (typeof toastr !== 'undefined') toastr.info('Cleared the row. At least one district row is needed.');
+      if (typeof toastr !== 'undefined') toastr.info('Cleared the district. At least one district is needed.');
       return;
     }
     row.remove();
@@ -1024,7 +1081,7 @@ $(document).ready(function() {
           $('#field_address').val(c.address || '');
 
           if (c.district_id) {
-            var firstDistrict = parcelRowsBox.querySelector('.s1-parcel-row .p-district');
+            var firstDistrict = parcelRowsBox.querySelector('.s1-district-item .p-district');
             if (firstDistrict && !firstDistrict.value) {
               firstDistrict.value = c.district_id;
               firstDistrict.classList.add('field-autofilled');
@@ -1177,10 +1234,15 @@ $(document).ready(function() {
     var form = document.getElementById('step1_form');
     // Field rules (gtms-validate.js): errors appear under each field, no popup
     if (form && window.GTMSValidate && !GTMSValidate.validateForm(form)) {
+      syncSiteDetails();
       return;
     }
     if (form && !window.GTMSValidate && !form.checkValidity()) {
       form.reportValidity();
+      return;
+    }
+    if (!syncSiteDetails()) {
+      focusSiteDetails();
       return;
     }
     if (!validateMinerals()) {
@@ -1244,10 +1306,15 @@ $(document).ready(function() {
     var form = document.getElementById('step1_form');
     // Field rules (gtms-validate.js): errors appear under each field, no popup
     if (form && window.GTMSValidate && !GTMSValidate.validateForm(form)) {
+      syncSiteDetails();
       return;
     }
     if (form && !window.GTMSValidate && !form.checkValidity()) {
       form.reportValidity();
+      return;
+    }
+    if (!syncSiteDetails()) {
+      focusSiteDetails();
       return;
     }
     if (!validateMinerals()) {

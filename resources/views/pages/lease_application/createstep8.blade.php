@@ -262,39 +262,33 @@
                   <span class="s8-tile-label mb-0"><i class="bi bi-geo-alt-fill me-1 text-primary"></i>District Jurisdiction</span>
                   <a href="{{ route('step1') }}" class="btn btn-sm s8-btn-edit"><i class="bi bi-pencil-square me-1"></i>Edit Step 1</a>
                 </div>
-                <div class="table-responsive">
-                  <table class="table s8-table mb-0" id="s8_land_parcels">
-                    <thead>
-                      <tr>
-                        <th style="width:50px;" class="text-center">#</th>
-                        <th>District</th>
-                        <th>Taluk</th>
-                        <th>Village</th>
-                        <th>Survey Number</th>
-                        <th>Patta</th>
-                        <th>Land Type</th>
-                        <th>Lease Year</th>
-                        <th class="text-end">Hectares</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @foreach($previewData['land_parcels'] as $pIdx => $parcel)
-                        <tr>
-                          <td class="text-center fw-bold text-muted">{{ $pIdx + 1 }}</td>
-                          <td class="fw-bold text-navy">{{ $parcel['district_name'] }}</td>
-                          <td>{{ $parcel['taluk'] ?: '—' }}</td>
-                          <td>{{ $parcel['village'] ?: '—' }}</td>
-                          <td>{{ $parcel['survey_number'] ?: '—' }}</td>
-                          <td>{{ $parcel['patta'] ?: '—' }}</td>
-                          <td>{{ $parcel['land_type'] ?: '—' }}</td>
-                          <td>{{ $parcel['lease_year'] ?: '—' }}</td>
-                          <td class="text-end">{{ ($parcel['hectares'] !== null && $parcel['hectares'] !== '') ? $parcel['hectares'] . ' Ha' : '—' }}</td>
-                        </tr>
-                      @endforeach
-                    </tbody>
-                  </table>
+                <div class="d-flex flex-wrap gap-2" id="s8_land_parcels">
+                  @foreach($previewData['land_parcels'] as $pIdx => $parcel)
+                    <span class="badge rounded-pill border bg-light text-dark fw-semibold px-3 py-2">
+                      {{ $pIdx + 1 }}. {{ $parcel['district_name'] }}@if($pIdx === 0) <span class="text-muted fw-normal">(Main)</span>@endif
+                    </span>
+                  @endforeach
                 </div>
               @endif
+
+              <div class="row g-3 mt-1">
+                <div class="col-lg-9">
+                  <span class="s8-tile-label"><i class="bi bi-card-text me-1 text-primary"></i>Site Details</span>
+                  <div class="s8-site-details border rounded-3 p-3 mt-1" id="s8_site_details">
+                    @if(!\App\Support\HtmlSanitizer::isBlank($previewData['site_details'] ?? ''))
+                      {!! \App\Support\HtmlSanitizer::clean($previewData['site_details']) !!}
+                    @else
+                      <span class="text-muted">—</span>
+                    @endif
+                  </div>
+                </div>
+                <div class="col-lg-3">
+                  <div class="s8-data-tile">
+                    <span class="s8-tile-label">Lease Period</span>
+                    <span class="s8-tile-value">{{ !empty($previewData['lease_period_years']) ? (int) $previewData['lease_period_years'] . ' Years' : '—' }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 

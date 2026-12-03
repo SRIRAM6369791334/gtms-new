@@ -1582,38 +1582,20 @@
         </div>
 
         @if($application->relationLoaded('landParcels') && $application->landParcels->isNotEmpty())
-          <div class="data-cell-label mt-3 mb-2"><i class="bi bi-geo-alt-fill text-primary me-1"></i>District Jurisdiction ({{ $application->landParcels->count() }})</div>
-          <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0" id="dossier_land_parcels">
-              <thead>
-                <tr>
-                  <th class="text-center" style="width:44px;">#</th>
-                  <th>District</th>
-                  <th>Taluk</th>
-                  <th>Village</th>
-                  <th>Survey Number</th>
-                  <th>Patta</th>
-                  <th>Land Type</th>
-                  <th>Lease Year</th>
-                  <th class="text-end">Hectares</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach($application->landParcels as $pIdx => $parcel)
-                  <tr>
-                    <td class="text-center fw-bold text-muted">{{ $pIdx + 1 }}</td>
-                    <td class="fw-semibold">{{ $parcel->district->name ?? 'N/A' }}</td>
-                    <td>{{ $parcel->taluk ?: '—' }}</td>
-                    <td>{{ $parcel->village ?: '—' }}</td>
-                    <td>{{ $parcel->survey_number ?: '—' }}</td>
-                    <td>{{ $parcel->patta ?: '—' }}</td>
-                    <td>{{ $parcel->land_type ?: '—' }}</td>
-                    <td>{{ $parcel->lease_year ?: '—' }}</td>
-                    <td class="text-end">{{ ($parcel->hectares !== null && $parcel->hectares !== '') ? $parcel->hectares . ' Ha' : '—' }}</td>
-                  </tr>
-                @endforeach
-              </tbody>
-            </table>
+          <div class="data-cell-label mt-3 mb-2"><span><i class="bi bi-geo-alt-fill text-primary me-1"></i>District Jurisdiction ({{ $application->landParcels->count() }})</span></div>
+          <div class="d-flex flex-wrap gap-2" id="dossier_land_parcels">
+            @foreach($application->landParcels as $pIdx => $parcel)
+              <span class="badge rounded-pill border bg-light text-dark fw-semibold px-3 py-2">
+                {{ $pIdx + 1 }}. {{ $parcel->district->name ?? 'N/A' }}@if($pIdx === 0) <span class="text-muted fw-normal">(Main)</span>@endif
+              </span>
+            @endforeach
+          </div>
+        @endif
+
+        @if(!\App\Support\HtmlSanitizer::isBlank($application->site_details))
+          <div class="data-cell-label mt-3 mb-2"><span><i class="bi bi-card-text text-primary me-1"></i>Site Details</span></div>
+          <div class="dossier-site-details border rounded-3 p-3" id="dossier_site_details">
+            {!! \App\Support\HtmlSanitizer::clean($application->site_details) !!}
           </div>
         @endif
       </div>

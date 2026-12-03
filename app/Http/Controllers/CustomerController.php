@@ -197,74 +197,61 @@ class CustomerController extends Controller
     }
 
     /**
-     * Clean District Jurisdiction rows: trim text, empty strings become null.
-     * Row order (and so the index used in error keys) is kept.
+     * Clean District Jurisdiction rows: only the district is entered now (the land
+     * details moved to the Site Details box). Row order (and so the index used in
+     * error keys) is kept.
      */
     private function normaliseParcelRows($rows): array
     {
         $out = [];
         foreach (array_values(is_array($rows) ? $rows : []) as $row) {
-            $row = is_array($row) ? $row : [];
-            $clean = [];
-            foreach (['district_id', 'taluk', 'village', 'survey_number', 'patta', 'land_type', 'lease_year', 'hectares'] as $field) {
-                $value = $row[$field] ?? null;
-                $value = is_string($value) ? trim($value) : $value;
-                $clean[$field] = ($value === '' ? null : $value);
-            }
-            if (is_numeric($clean['district_id'])) {
-                $clean['district_id'] = (int) $clean['district_id'];
-            }
-            if (is_numeric($clean['lease_year']) && (string) (int) $clean['lease_year'] === (string) $clean['lease_year']) {
-                $clean['lease_year'] = (int) $clean['lease_year'];
-            }
-            $out[] = $clean;
+            $value = is_array($row) ? ($row['district_id'] ?? null) : null;
+            $value = is_string($value) ? trim($value) : $value;
+            $out[] = ['district_id' => ($value === '' || $value === null) ? null : (is_numeric($value) ? (int) $value : $value)];
         }
         return $out;
     }
 
-    /** Replace an application's District Jurisdiction rows with the given ones. */
+    /**
+     * Save an application's districts (first = main district). A row that already
+     * exists for a district is kept as it is, so the land details entered before
+     * Site Details existed (taluk, village, survey number, ...) stay in the table.
+     */
     private function syncLandParcels(LeaseApplication $leaseApp, array $rows): void
     {
         DB::transaction(function () use ($leaseApp, $rows) {
-            LeaseLandParcel::where('lease_application_id', $leaseApp->id)->delete();
+            $existing = LeaseLandParcel::where('lease_application_id', $leaseApp->id)
+                ->orderBy('sort_order')->orderBy('id')->get();
+            $keep = [];
             foreach (array_values($rows) as $i => $row) {
                 if (empty($row['district_id'])) {
                     continue;
                 }
-                LeaseLandParcel::create([
-                    'lease_application_id' => $leaseApp->id,
-                    'district_id'          => $row['district_id'],
-                    'taluk'                => $row['taluk'] ?? null,
-                    'village'              => $row['village'] ?? null,
-                    'survey_number'        => $row['survey_number'] ?? null,
-                    'patta'                => $row['patta'] ?? null,
-                    'land_type'            => $row['land_type'] ?? null,
-                    'lease_year'           => $row['lease_year'] ?? null,
-                    'hectares'             => isset($row['hectares']) && $row['hectares'] !== '' ? $row['hectares'] : null,
-                    'sort_order'           => $i,
-                ]);
+                $match = $existing->first(fn ($p) => (int) $p->district_id === (int) $row['district_id'] && !in_array($p->id, $keep, true));
+                if ($match) {
+                    $match->update(['sort_order' => $i]);
+                    $keep[] = $match->id;
+                } else {
+                    $keep[] = LeaseLandParcel::create([
+                        'lease_application_id' => $leaseApp->id,
+                        'district_id'          => $row['district_id'],
+                        'sort_order'           => $i,
+                    ])->id;
+                }
             }
+            LeaseLandParcel::where('lease_application_id', $leaseApp->id)->whereNotIn('id', $keep ?: [0])->delete();
         });
     }
 
-    /** District Jurisdiction rows for the wizard: saved rows, else the single district. */
+    /** District rows for the wizard: saved rows, else the single district. */
     private function landParcelRowsFor(LeaseApplication $app): array
     {
         $rows = LeaseLandParcel::where('lease_application_id', $app->id)
             ->orderBy('sort_order')->orderBy('id')->get()
-            ->map(fn ($p) => [
-                'district_id'   => $p->district_id,
-                'taluk'         => $p->taluk,
-                'village'       => $p->village,
-                'survey_number' => $p->survey_number,
-                'patta'         => $p->patta,
-                'land_type'     => $p->land_type,
-                'lease_year'    => $p->lease_year,
-                'hectares'      => $p->hectares,
-            ])->toArray();
+            ->map(fn ($p) => ['district_id' => $p->district_id])->toArray();
 
         if (empty($rows) && $app->district_id) {
-            $rows = [['district_id' => $app->district_id, 'village' => $app->village, 'survey_number' => null, 'patta' => null, 'lease_year' => null, 'hectares' => null]];
+            $rows = [['district_id' => $app->district_id]];
         }
         return $rows;
     }
@@ -282,8 +269,7 @@ class CustomerController extends Controller
             'email' => $request->filled('email') ? trim($request->input('email')) : null,
         ], fn ($v) => $v !== null));
 
-        // District Jurisdiction rows (district, village, survey no, patta,
-        // lease year, hectares). The first row's district stays the
+        // District Jurisdiction: one or more districts. The first one stays the
         // application's main district_id so filters and reports keep working.
         // Requests without rows (older clients) keep the single district_id.
         $hasParcels = $request->has('parcels');
@@ -295,17 +281,16 @@ class CustomerController extends Controller
             ]);
         }
 
+        // Site Details (rich text): keep basic formatting only; an editor left
+        // with just "<p><br></p>" counts as empty.
+        $siteDetails = \App\Support\HtmlSanitizer::clean($request->input('site_details'));
+        $request->merge(['site_details' => \App\Support\HtmlSanitizer::isBlank($siteDetails) ? '' : $siteDetails]);
+
         $validated = $request->validate([
             'parcels'                  => $hasParcels ? 'required|array|min:1|max:50' : 'nullable|array',
-            'parcels.*.district_id'    => 'required|integer|exists:districts,id',
-            'parcels.*.taluk'          => 'nullable|string|max:255',
-            'parcels.*.village'        => 'required|string|max:255',
-            'parcels.*.survey_number'  => 'required|string|max:255',
-            'parcels.*.patta'          => 'nullable|string|max:255',
-            'parcels.*.land_type'      => 'nullable|string|max:100',
-            'parcels.*.lease_year'     => 'nullable|integer|digits:4',
-            // Decimal hectares (1.25) or Hectare.Are.SqM revenue format (1.25.20)
-            'parcels.*.hectares'       => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+(\.[0-9]+){0,2}$/'],
+            'parcels.*.district_id'    => 'required|integer|distinct|exists:districts,id',
+            'site_details'             => 'required|string|max:60000',
+            'lease_period_years'       => 'nullable|integer|min:1|max:99',
             'customer_id'              => 'nullable|integer',
             'mimas_no'                 => 'required|string|max:50',
             'client_name'              => 'required|string|max:255',
@@ -336,24 +321,16 @@ class CustomerController extends Controller
             'parcels.*.district_id.required'      => 'District is required.',
             'parcels.*.district_id.exists'        => 'Select a valid district.',
             'parcels.*.district_id.integer'       => 'Select a valid district.',
-            'parcels.*.village.required'          => 'Village is required.',
-            'parcels.*.village.max'               => 'Village may not be longer than 255 characters.',
-            'parcels.*.survey_number.required'    => 'Survey number is required.',
-            'parcels.*.survey_number.max'         => 'Survey number may not be longer than 255 characters.',
-            'parcels.*.patta.max'                 => 'Patta may not be longer than 255 characters.',
-            'parcels.*.lease_year.integer'        => 'Lease year must be a 4-digit year (e.g. 2026).',
-            'parcels.*.lease_year.digits'         => 'Lease year must be a 4-digit year (e.g. 2026).',
-            'parcels.*.hectares.regex'            => 'Enter hectares like 1.25 or 1.25.20.',
-            'parcels.*.hectares.max'              => 'Hectares value is too long.',
+            'parcels.*.district_id.distinct'      => 'This district is already added.',
+            'site_details.required'               => 'Site Details is required.',
+            'site_details.max'                    => 'Site Details is too long.',
+            'lease_period_years.integer'          => 'Lease period must be a whole number of years (e.g. 5 or 10).',
+            'lease_period_years.min'              => 'Lease period must be at least 1 year.',
+            'lease_period_years.max'              => 'Lease period may not be more than 99 years.',
         ]);
 
         if ($hasParcels) {
             $validated['parcels'] = $this->normaliseParcelRows($validated['parcels']);
-            // Quarry Area left empty: use the total of the rows' hectares.
-            $totalHa = array_sum(array_map(fn ($r) => (float) ($this->parseAreaExtentToFloat(isset($r['hectares']) ? (string) $r['hectares'] : null) ?? 0), $validated['parcels']));
-            if (empty($validated['area']) && $totalHa > 0) {
-                $validated['area'] = rtrim(rtrim(number_format($totalHa, 4, '.', ''), '0'), '.');
-            }
         } else {
             unset($validated['parcels']);
         }
@@ -361,6 +338,7 @@ class CustomerController extends Controller
         // Store Aadhaar in the same XXXX-XXXX-XXXX form the Customers page uses,
         // so lookups and the unique index match across both screens.
         $validated['aadhaar_no'] = $this->formatAadhaar($validated['aadhaar_no']);
+        $validated['lease_period_years'] = isset($validated['lease_period_years']) ? (int) $validated['lease_period_years'] : null;
 
         // Resolve mineral IDs and custom other mineral name
         $mineralIds = $request->input('mineral_ids', []);
@@ -444,6 +422,8 @@ class CustomerController extends Controller
                 'mineral_id'               => $primaryMineralId,
                 'other_mineral_name'       => $otherMineralName,
                 'taluk'                    => $validated['address'] ?? null,
+                'site_details'             => $validated['site_details'],
+                'lease_period_years'       => $validated['lease_period_years'],
                 'area_extent_ha'           => !empty($validated['area']) ? trim($validated['area']) : null,
                 'contact_person'           => $validated['client_name'],
                 'secondary_contact_person' => $validated['secondary_contact_person'] ?? ($customer->secondary_contact_person ?? null),
@@ -465,6 +445,8 @@ class CustomerController extends Controller
                 'mineral_id'               => $primaryMineralId,
                 'other_mineral_name'       => $otherMineralName,
                 'taluk'                    => $validated['address'] ?? $leaseApp->taluk,
+                'site_details'             => $validated['site_details'],
+                'lease_period_years'       => $validated['lease_period_years'],
                 'area_extent_ha'           => !empty($validated['area']) ? trim($validated['area']) : $leaseApp->area_extent_ha,
                 'secondary_contact_person' => $validated['secondary_contact_person'] ?? $leaseApp->secondary_contact_person,
                 'secondary_contact_mobile' => $validated['secondary_mobile_num'] ?? $leaseApp->secondary_contact_mobile,
@@ -1568,6 +1550,8 @@ class CustomerController extends Controller
                 'mimas_no'     => $app->customer->mimas_no ?? '',
                 'district_id'  => $app->district_id,
                 'parcels'      => $this->landParcelRowsFor($app),
+                'site_details' => $app->site_details,
+                'lease_period_years' => $app->lease_period_years !== null ? (int) $app->lease_period_years : null,
                 'applicant_type_id' => $app->applicant_type_id ?? ($app->customer->applicant_type_id ?? null),
                 'mineral_id'   => $app->mineral_id,
                 'mineral_ids'  => ($app->minerals && $app->minerals->isNotEmpty()) ? $app->minerals->pluck('id')->toArray() : ($app->mineral_id ? [$app->mineral_id] : []),
@@ -1748,14 +1732,10 @@ class CustomerController extends Controller
         $parcelDistrictNames = District::whereIn('id', array_filter(array_column($parcelRows, 'district_id')))->pluck('name', 'id');
         $preview['land_parcels'] = array_map(fn ($r) => [
             'district_name' => $parcelDistrictNames[$r['district_id'] ?? 0] ?? 'N/A',
-            'taluk'         => $r['taluk'] ?? null,
-            'village'       => $r['village'] ?? null,
-            'survey_number' => $r['survey_number'] ?? null,
-            'patta'         => $r['patta'] ?? null,
-            'land_type'     => $r['land_type'] ?? null,
-            'lease_year'    => $r['lease_year'] ?? null,
-            'hectares'      => $r['hectares'] ?? null,
         ], array_values($parcelRows));
+        $siteApp = (!array_key_exists('site_details', $step1) && $appId) ? LeaseApplication::find($appId) : null;
+        $preview['site_details'] = $step1['site_details'] ?? $siteApp?->site_details;
+        $preview['lease_period_years'] = $step1['lease_period_years'] ?? $siteApp?->lease_period_years;
         $allDistricts = array_values(array_unique(array_filter(array_column($preview['land_parcels'], 'district_name'), fn ($n) => $n !== 'N/A')));
         if (count($allDistricts) > 1) {
             $preview['district_name'] = implode(', ', $allDistricts);
@@ -1999,7 +1979,8 @@ class CustomerController extends Controller
                     // Default lease term only when none is recorded yet; never overwrite
                     'start_date'         => $leaseApp->start_date ?? "{$currentYear}-10-01",
                     'end_date'           => $leaseApp->end_date ?? (($currentYear + 5) . "-09-30"),
-                    'lease_period_years' => $leaseApp->lease_period_years ?? 5,
+                    'lease_period_years' => $step1['lease_period_years'] ?? ($leaseApp->lease_period_years ?? 5),
+                    'site_details'       => array_key_exists('site_details', $step1) ? $step1['site_details'] : $leaseApp->site_details,
                     'contact_person'           => $step2['contact_person'] ?? ($step1['client_name'] ?? $customer->customer_name),
                     'secondary_contact_person' => $step2['secondary_contact_person'] ?? ($step1['secondary_contact_person'] ?? ($customer->secondary_contact_person ?? null)),
                     'contact_mobile'           => $step2['contact_mobile'] ?? ($step1['mobile_num'] ?? $customer->mobile_num),
@@ -2023,7 +2004,8 @@ class CustomerController extends Controller
                     'area_extent_acres'        => $acresStr,
                     'start_date'               => "{$currentYear}-10-01",
                     'end_date'                 => ($currentYear + 5) . "-09-30",
-                    'lease_period_years'       => 5,
+                    'lease_period_years'       => $step1['lease_period_years'] ?? 5,
+                    'site_details'             => $step1['site_details'] ?? null,
                     'contact_person'           => $step2['contact_person'] ?? ($step1['client_name'] ?? $customer->customer_name),
                     'secondary_contact_person' => $step2['secondary_contact_person'] ?? ($step1['secondary_contact_person'] ?? ($customer->secondary_contact_person ?? null)),
                     'contact_mobile'           => $step2['contact_mobile'] ?? ($step1['mobile_num'] ?? $customer->mobile_num),
