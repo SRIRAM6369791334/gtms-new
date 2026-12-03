@@ -624,6 +624,7 @@
       font-weight: bold;
       text-align: center;
       padding: 6px;
+      font-size: 14.5px;
     }
     .ti-desc-cell {
       width: 75%;
@@ -636,6 +637,7 @@
     }
     .ti-desc-cell li {
       margin-bottom: 5px;
+      font-size: 14.5px;
     }
     .ti-amount-cell {
       width: 25%;
@@ -777,163 +779,11 @@
       #doc-proforma .pi-sub-ref-table { break-inside: avoid; page-break-inside: avoid; }
     }
 
-    /* ======================================================== */
-    /* 4. TAX BILL (simple GST layout)                           */
-    /* ======================================================== */
-    .tb-page { background:#fff; width:210mm; min-height:297mm; padding:8mm 10mm; box-sizing:border-box; box-shadow:0 4px 15px rgba(0,0,0,0.2); font-family:Arial, Helvetica, sans-serif; color:#111; font-size:12px; }
-    .tb-frame { border:1.5px solid #222; display:flex; flex-direction:column; min-height:280mm; box-sizing:border-box; }
-    .tb-title-row { position:relative; display:flex; align-items:center; justify-content:center; background:#f3d5e0; border-bottom:1.5px solid #222; min-height:36px; padding: 4px 12px; }
-    .tb-title { font-weight:800; font-size:16px; letter-spacing:.08em; text-transform:uppercase; color:#1e293b; }
-    .tb-title-meta { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; line-height:1.4; text-align:right; }
-    .tb-title-meta span { color:#475569; font-weight:600; }
-    .tb-pad { margin:0 !important; padding:10px 14px !important; border-bottom:1.5px solid #222; }
-
-    /* 2-Column Party & Order Reference Grid */
-    .tb-party-grid {
-      display: flex;
-      border-bottom: 1.5px solid #222;
-      font-size: 11.5px;
-      line-height: 1.45;
-      background: #ffffff;
-    }
-    .tb-party-col-left {
-      width: 55%;
-      padding: 10px 14px;
-      border-right: 1.5px solid #222;
-      box-sizing: border-box;
-    }
-    .tb-party-col-right {
-      width: 45%;
-      padding: 10px 14px;
-      box-sizing: border-box;
-    }
-    .tb-party-section-title {
-      font-weight: 800;
-      font-size: 11px;
-      color: #1e3a8a;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      border-bottom: 1px dashed #cbd5e1;
-      padding-bottom: 3px;
-    }
-    .tb-party-name {
-      font-weight: 800;
-      font-size: 13.5px;
-      color: #b91c1c;
-      margin-bottom: 4px;
-      letter-spacing: 0.02em;
-    }
-    .tb-party-line {
-      margin-bottom: 3px;
-      color: #1f2937;
-    }
-
-    /* Items Table */
-    .tb-items { width:100%; border-collapse:collapse; flex:1 1 auto; }
-    .tb-items th { font-size:11.5px; font-weight:700; text-align:left; padding:7px 8px; border-bottom:1.5px solid #222; border-right:1px solid #222; background:#f8fafc; color:#0f172a; }
-    .tb-items td { padding:7px 8px; border-right:1px solid #222; vertical-align:top; font-size:11.5px; }
-    .tb-items th:last-child, .tb-items td:last-child { border-right:0; }
-    .tb-c-desc { width: 50%; }
-    .tb-c-hsn { width: 12%; text-align: center !important; }
-    .tb-c-qty { width: 8%; text-align: center !important; }
-    .tb-c-rate { width: 15%; text-align: right !important; }
-    .tb-c-amt { width: 15%; text-align: right !important; }
-    .tb-item-name { font-weight: 700; color: #0f172a; font-size: 12px; }
-    .tb-item-ref { font-size: 11px; color: #b91c1c; margin-top: 2px; font-weight: 600; font-style: italic; }
-    .tb-item-bullets { margin: 4px 0 2px 18px; padding: 0; font-size: 10.5px; color: #334155; list-style-type: disc; }
-    .tb-item-bullets li { margin-bottom: 2px; line-height: 1.35; }
-    .tb-filler td { height: 22px; }
-
-    /* Bottom: Remittance & Totals */
-    .tb-bottom { display:flex; border-top:1.5px solid #222; }
-    .tb-terms { width: 58%; padding:8px 12px; border-right:1.5px solid #222; font-size:11.5px; box-sizing: border-box; }
-    .tb-terms-title { font-weight:800; font-size:11px; color:#1e3a8a; text-transform:uppercase; margin-bottom:5px; border-bottom:1px dashed #cbd5e1; padding-bottom:3px; }
-    .tb-bank { border-collapse:collapse; width: 100%; }
-    .tb-bank td { padding:2px 8px 2px 0; vertical-align:top; font-size:11.5px; }
-    .tb-bank td:first-child { color:#475569; font-weight: 600; width: 100px; white-space:nowrap; }
-    .tb-mono { font-family:'Courier New', monospace; font-weight:700; }
-    .tb-terms-note { margin-top:6px; color:#1f2937; font-size: 11px; }
-    .tb-totals { width: 42%; border-collapse:collapse; font-size:11.5px; box-sizing: border-box; }
-    .tb-totals td { padding:5px 10px; border-bottom:1px solid #222; }
-    .tb-totals td:last-child { text-align:right; border-left:1px solid #222; width:45%; font-weight:700; }
-    .tb-totals tr:last-child td { border-bottom:0; }
-    .tb-grand td { background:#f3d5e0; font-weight:800 !important; font-size:12.5px; color:#0f172a; }
-
-    /* Total in Words */
-    .tb-words { border-top:1.5px solid #222; padding:7px 12px; font-size:11.5px; background: #fff; }
-    .tb-words span { font-style:italic; text-decoration:underline; font-weight:700; color:#334155; }
-    .tb-words strong, .tb-words em { font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic; }
-
-    /* Signatures Row */
-    .tb-sign-row {
-      border-top: 1.5px solid #222;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      box-sizing: border-box;
-      background: #ffffff;
-    }
-    .tb-sign-terms {
-      width: 52%;
-      font-size: 10.5px;
-      line-height: 1.4;
-      color: #334155;
-    }
-    .tb-sign-terms-title {
-      font-weight: 700;
-      text-decoration: underline;
-      margin-bottom: 3px;
-      color: #0f172a;
-    }
-    .tb-sign-box {
-      width: 44%;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .tb-sign-for {
-      font-weight: 700;
-      font-style: italic;
-      font-size: 11.5px;
-      margin-bottom: 4px;
-      color: #0f172a;
-    }
-    #doc-taxbill .invoice-seal-slot.tb-seal {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 4px auto;
-      width: 100%;
-    }
-    #doc-taxbill .tb-seal .invoice-seal-img {
-      max-width: 130px;
-      max-height: 85px;
-      margin: 0 auto;
-      display: block;
-    }
-    #doc-taxbill .tb-seal .seal-empty-space {
-      height: 55px;
-      width: 130px;
-    }
-    .tb-sign-label {
-      font-weight: 700;
-      font-style: italic;
-      font-size: 11.5px;
-      color: #0f172a;
-    }
-    @media print {
-      /* one A4 page: 297mm minus 8mm top/bottom padding on .tb-page */
-      .tb-page { box-shadow:none !important; width:100% !important; min-height:0 !important; padding:8mm 10mm !important; }
-      .tb-frame { min-height:276mm !important; }
-      .tb-sign, .tb-bottom, .tb-words { break-inside:avoid; page-break-inside:avoid; }
-      .tb-title-row, .tb-grand td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    }
+    @include('pages.accounts.partials.taxbill_styles')
     @include('pages.accounts.partials.tax_invoice_header_styles')
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
+  @include('pages.accounts.partials.proforma_print_sizes')
 </head>
 <body>
   @php $isCashPayment = strtolower(trim((string) $receipt->payment_mode)) === 'cash'; @endphp
@@ -963,6 +813,9 @@
         <a href="{{ route('accounts.receipts.index') }}" class="action-btn secondary">
           <i class="fas fa-list"></i> Receipts
         </a>
+        <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+          <i class="fas fa-file-pdf"></i> Download PDF
+        </button>
         <button type="button" class="action-btn" onclick="window.print()">
           <i class="fas fa-print"></i> Print Document
         </button>
@@ -1104,7 +957,7 @@
                 </tr>
                 <tr>
                   <td style="font-weight: bold;">Contact Person &amp; Designation</td>
-                  <td>{{ $invoiceData['contactPerson'] }}</td>
+                  <td class="pi-text-red">{{ $invoiceData['contactPerson'] }}</td>
                 </tr>
                 <tr>
                   <td style="font-weight: bold;">Contact No</td>
@@ -1172,8 +1025,34 @@
           </table>
 
           @if($isLast)
+          {{-- Own row: in print the free space of a one-page invoice goes above it (see proforma_print_sizes) --}}
+          </td></tr><tr class="pi-sig-row"><td>
             <div class="pi-signature-area">
-              <div class="pi-ref-staff">Reference Staff of GTMS –</div>
+              <div class="pi-sign-left">
+                <div class="pi-ref-staff">Reference Staff of GTMS –</div>
+                @if($isCashPayment)
+                  <div class="pi-accounts-section">
+                    <div class="pi-accounts-title">Payment Mode:</div>
+                    <table class="pi-bank-table">
+                      <tbody>
+                        <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                @else
+                  <div class="pi-accounts-section">
+                    <div class="pi-accounts-title">Account Details:</div>
+                    <table class="pi-bank-table">
+                      <tbody>
+                        <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
+                        <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $selectedBankAccount->account_number }}</td></tr>
+                        <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : '' }}</td></tr>
+                        <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                @endif
+              </div>
               <div class="pi-sign-box">
                 <div class="sign-title">Authorized Signatory</div>
                 <div class="invoice-seal-slot">
@@ -1188,28 +1067,6 @@
               </div>
             </div>
 
-            @if($isCashPayment)
-              <div class="pi-accounts-section">
-                <div class="pi-accounts-title">Payment Mode:</div>
-                <table class="pi-bank-table">
-                  <tbody>
-                    <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            @else
-              <div class="pi-accounts-section">
-                <div class="pi-accounts-title">Account Details:</div>
-                <table class="pi-bank-table">
-                  <tbody>
-                    <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
-                    <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $selectedBankAccount->account_number }}</td></tr>
-                    <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : '' }}</td></tr>
-                    <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            @endif
           @endif
           </td></tr></tbody>
         </table>
@@ -1596,5 +1453,6 @@
   @if(!$isCashPayment)
     @include('pages.accounts.partials.receipt_bank_modal')
   @endif
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

@@ -577,6 +577,9 @@
         </button>
         @if($isIssued)
         <span class="action-btn secondary" style="cursor:default;" title="Saved invoice number {{ $invoiceNo }}"><i class="fa fa-circle-check"></i> Issued &bull; {{ $invoiceNo }}</span>
+        <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+          <i class="fa fa-file-pdf"></i> Download PDF
+        </button>
         <button type="button" class="action-btn" onclick="window.print()">
           <i class="fa fa-print"></i> Print Invoice
         </button>
@@ -1171,5 +1174,6 @@
   </script>
 
   @include('pages.accounts.partials.invoice_seal_modal')
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

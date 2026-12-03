@@ -190,6 +190,7 @@
         @endforeach
       </select>
       <button type="button" class="btn-seal" id="btn_open_print_seal"><i class="fa fa-stamp"></i> Seal &amp; Sign</button>
+      <button type="button" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save"><i class="fa fa-file-pdf"></i> Download PDF</button>
       <button type="button" onclick="window.print()"><i class="fa fa-print"></i> Print / PDF</button>
     </div>
   </div>
@@ -436,5 +437,6 @@
       }).then(r => r.json()).then(res => { if (res.status === 1) window.location.reload(); });
     });
   </script>
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

@@ -191,8 +191,9 @@
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
+  @include('pages.accounts.partials.proforma_print_sizes')
 </head>
-<body>
+<body id="pi-temp">
   <div class="no-print-bar">
     <div class="brand-info">
       <strong style="color: #60a5fa;"><i class="fas fa-file-alt"></i> Temp Proforma Invoice (Standalone)</strong> &bull;
@@ -211,6 +212,9 @@
       <a href="{{ route('accounts.receipts.proforma', ['tab' => 'temp']) }}" class="action-btn secondary">
         <i class="fas fa-arrow-left"></i> Back to PI List
       </a>
+      <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+        <i class="fas fa-file-pdf"></i> Download PDF
+      </button>
       <button type="button" class="action-btn" onclick="window.print()">
         <i class="fas fa-print"></i> Print Proforma Invoice
       </button>
@@ -310,7 +314,7 @@
               </tr>
               <tr>
                 <td style="font-weight: bold;">Contact Person &amp; Designation</td>
-                <td>{{ $tempProforma->contact_person ?: $tempProforma->consignee_name }}</td>
+                <td class="pi-text-red">{{ $tempProforma->contact_person ?: $tempProforma->consignee_name }}</td>
               </tr>
               <tr>
                 <td style="font-weight: bold;">Contact No</td>
@@ -417,8 +421,33 @@
         </table>
 
         @if($isLast)
+        {{-- Own row: in print the free space of a one-page invoice goes above it (see proforma_print_sizes) --}}
+        </td></tr><tr class="pi-sig-row"><td>
           <div class="pi-signature-area">
-            <div class="pi-ref-staff">Reference Staff of GTMS – {{ $tempProforma->reference_staff }}</div>
+            <div class="pi-sign-left">
+              <div class="pi-ref-staff">Reference Staff of GTMS – {{ $tempProforma->reference_staff }}</div>
+              @if($tempProforma->bank_account_name || $tempProforma->bank_account_number || $tempProforma->bank_name_branch || $tempProforma->bank_ifsc_code)
+              <div class="pi-accounts-section">
+                <div class="pi-accounts-title">Account Details:</div>
+                <table class="pi-bank-table">
+                  <tbody>
+                    @if($tempProforma->bank_account_name)
+                      <tr><td class="b-lbl">Name</td><td>{{ $tempProforma->bank_account_name }}</td></tr>
+                    @endif
+                    @if($tempProforma->bank_account_number)
+                      <tr><td class="b-lbl">Account No.</td><td style="font-family: monospace; font-weight: bold;">{{ $tempProforma->bank_account_number }}</td></tr>
+                    @endif
+                    @if($tempProforma->bank_name_branch)
+                      <tr><td class="b-lbl">Bank / Branch</td><td>{{ $tempProforma->bank_name_branch }}</td></tr>
+                    @endif
+                    @if($tempProforma->bank_ifsc_code)
+                      <tr><td class="b-lbl">IFSC Code</td><td style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $tempProforma->bank_ifsc_code }}</td></tr>
+                    @endif
+                  </tbody>
+                </table>
+              </div>
+              @endif
+            </div>
             <div class="pi-sign-box">
               <div class="sign-title">{{ $tempProforma->authorized_signatory_label ?: 'Authorized Signatory' }}</div>
               <div class="invoice-seal-slot">
@@ -433,27 +462,6 @@
             </div>
           </div>
 
-          @if($tempProforma->bank_account_name || $tempProforma->bank_account_number || $tempProforma->bank_name_branch || $tempProforma->bank_ifsc_code)
-          <div class="pi-accounts-section">
-            <div class="pi-accounts-title">Account Details:</div>
-            <table class="pi-bank-table">
-              <tbody>
-                @if($tempProforma->bank_account_name)
-                  <tr><td class="b-lbl">Name</td><td>{{ $tempProforma->bank_account_name }}</td></tr>
-                @endif
-                @if($tempProforma->bank_account_number)
-                  <tr><td class="b-lbl">Account No.</td><td style="font-family: monospace; font-weight: bold;">{{ $tempProforma->bank_account_number }}</td></tr>
-                @endif
-                @if($tempProforma->bank_name_branch)
-                  <tr><td class="b-lbl">Bank / Branch</td><td>{{ $tempProforma->bank_name_branch }}</td></tr>
-                @endif
-                @if($tempProforma->bank_ifsc_code)
-                  <tr><td class="b-lbl">IFSC Code</td><td style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $tempProforma->bank_ifsc_code }}</td></tr>
-                @endif
-              </tbody>
-            </table>
-          </div>
-          @endif
         @endif
         </td></tr></tbody>
       </table>
@@ -466,5 +474,6 @@
   </div>
 
   @include('pages.accounts.partials.invoice_seal_modal')
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

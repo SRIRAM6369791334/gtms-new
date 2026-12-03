@@ -2,14 +2,14 @@
       width: 100%;
       margin-top: auto;
       border-top: 1px solid #ba1b1f;
-      padding: 7px 0 0 3%;
+      padding: 9px 0 0 1.5%;
       display: flex;
       justify-content: space-between;
       gap: 10px;
       font-family: Arial, Helvetica, sans-serif;
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 800;
-      line-height: 1.3;
+      line-height: 1.35;
     }
     .pi-footer-banner ul {
       flex: 0 1 auto;
@@ -18,18 +18,19 @@
     }
     .pi-footer-banner li {
       position: relative;
-      padding-left: 15px;
+      padding-left: 18px;
+      white-space: nowrap;
     }
     .pi-footer-banner li + li {
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .pi-footer-banner li::before {
       content: "";
       position: absolute;
       left: 0;
       top: 0;
-      width: 12px;
-      height: 1.3em;
+      width: 13px;
+      height: 1.35em;
       background: url("{{ asset('images/invoices/star_icon.png') }}") center / contain no-repeat;
       print-color-adjust: exact;
     }

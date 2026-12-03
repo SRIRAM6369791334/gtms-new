@@ -349,6 +349,9 @@
       </span>
     </div>
     <div style="display: flex; gap: 10px;">
+      <button onclick="gtmsDownloadPdf()" style="background: #dc2626;" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+        <i class="fas fa-file-pdf"></i> Download PDF
+      </button>
       <button onclick="window.print()" style="background: #059669;">
         <i class="fas fa-print"></i> Print / Save as PDF
       </button>
@@ -597,5 +600,6 @@
     <div class="page-footer-num">-- Page 2 of 2 --</div>
   </div>
 
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

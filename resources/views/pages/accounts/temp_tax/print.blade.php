@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Tax Invoice &bull; {{ $tempTax->invoice_no }} &bull; {{ $tempTax->consignee_name }} &bull; GTMS</title>
+  @php
+    $activeType = request('type') === 'taxbill' ? 'taxbill' : 'tax';
+  @endphp
+  <title>{{ $activeType === 'taxbill' ? 'Invoice' : 'Tax Invoice' }} &bull; {{ $tempTax->invoice_no }} &bull; {{ $tempTax->consignee_name }} &bull; GTMS</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -58,6 +61,26 @@
     .action-btn.secondary { background: #334155; }
     .action-btn.secondary:hover { background: #1e293b; }
 
+    /* Format switch: Tax Invoice / Invoice (same as the Receipt print) */
+    .bar-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bar-section-label { white-space: nowrap; font-weight: 600; color: #94a3b8; font-size: 11.5px; margin-right: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .format-switcher-group { display: inline-flex; background: #1e293b; padding: 3px; border-radius: 6px; gap: 4px; }
+    .doc-switch-btn { background: transparent; color: #cbd5e1; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.2; transition: all 0.15s ease; text-decoration: none; }
+    .doc-switch-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .doc-switch-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4); }
+    .doc-format-container { display: none; width: 210mm; }
+    .doc-format-container.active-doc { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+    /* Invoice (#doc-taxbill) letterhead: same as the Receipt print */
+    #doc-taxbill .gtms-letterhead { display: flex; align-items: center; justify-content: center; gap: 16px; padding-bottom: 8px; border-bottom: 2px solid #BA1B1F; margin-bottom: 12px; width: 100%; }
+    #doc-taxbill .gtms-letterhead-logo { flex: 0 0 100px; max-width: 100px; text-align: center; }
+    #doc-taxbill .gtms-letterhead-logo img { width: 122%; height: 116px; max-height: 113px; object-fit: contain; display: block; margin: 0 auto; }
+    #doc-taxbill .gtms-letterhead-content { flex: 1; text-align: center; font-family: "Times New Roman", Times, serif; }
+    #doc-taxbill .gtms-letterhead-title { font-size: 21px; font-weight: bold; color: #BA1B1F; letter-spacing: 0.5px; margin: 0 0 2px 0; line-height: 1.15; }
+    #doc-taxbill .gtms-letterhead-accreditation { font-size: 13px; font-weight: bold; color: #000000; margin-bottom: 2px; line-height: 1.25; }
+    #doc-taxbill .gtms-letterhead-address { font-size: 12px; color: #000000; line-height: 1.35; margin-bottom: 2px; }
+    #doc-taxbill .gtms-letterhead-contact { font-size: 11.5px; color: #000000; line-height: 1.35; }
+
     /* ======================================================== */
     /* TAX INVOICE — same layout as Receipt Tax Invoice (TI)     */
     /* ======================================================== */
@@ -99,10 +122,10 @@
     .ti-value-col { width: 50% !important; }
     .ti-items-table { table-layout: fixed; width: 100%; margin-top: -1px; border-top: none !important; }
     .ti-items-table tr:first-child th, .ti-items-table tr:first-child td { border-top: none !important; }
-    .ti-table-header th { font-weight: bold; text-align: center; padding: 6px; }
+    .ti-table-header th { font-weight: bold; text-align: center; padding: 6px; font-size: 14.5px; }
     .ti-desc-cell { width: 75%; padding: 12px 10px; vertical-align: top; }
     .ti-desc-cell ul { margin-left: 20px; list-style-type: disc; }
-    .ti-desc-cell li { margin-bottom: 5px; }
+    .ti-desc-cell li { margin-bottom: 5px; font-size: 14.5px; }
     .ti-amount-cell { width: 25%; text-align: center; vertical-align: middle; font-weight: bold; }
     .ti-subtotal-row td.subtotal-label { text-align: right; padding-right: 14px; font-weight: bold; }
     .ti-subtotal-row td.subtotal-val { text-align: center; font-weight: bold; }
@@ -152,6 +175,10 @@
       .no-print-bar { display: none !important; }
       .ti-page { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 0 !important; padding: 0 15mm !important; display: block !important; }
       .ti-print-top-space { display: block; height: 12mm; }
+      .doc-format-container:not(.active-doc) { display: none !important; }
+      .doc-format-container.active-doc { display: block !important; width: 100% !important; }
+      #doc-taxbill { page: taxbill; }
+      @page taxbill { size: A4 portrait; margin: 0; }
       /* item rows, totals and the bank + seal box never split across pages */
       .ti-items-table tr.ti-subtotal-row,
       .ti-items-table tr.ti-total-row,
@@ -159,6 +186,7 @@
       .ti-client-table tr { break-inside: avoid; page-break-inside: avoid; }
       .ti-footer-table { break-before: avoid; page-break-before: avoid; }
     }
+    @include('pages.accounts.partials.taxbill_styles')
     @include('pages.accounts.partials.tax_invoice_header_styles')
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
@@ -169,6 +197,17 @@
       <strong style="color: #60a5fa;"><i class="fas fa-file-alt"></i> Temp Tax Invoice (Standalone)</strong> &bull;
       No: <strong>{{ $tempTax->invoice_no }}</strong> &bull;
       <span>{{ $tempTax->consignee_name }}</span>
+    </div>
+    <div class="bar-group">
+      <span class="bar-section-label">Invoice:</span>
+      <div class="format-switcher-group">
+        <button type="button" id="btn-tax" class="doc-switch-btn format-btn {{ $activeType === 'tax' ? 'active' : '' }}" onclick="switchDocFormat('tax')">
+          <i class="fas fa-receipt"></i> Tax Invoice (TI)
+        </button>
+        <button type="button" id="btn-taxbill" class="doc-switch-btn format-btn {{ $activeType === 'taxbill' ? 'active' : '' }}" onclick="switchDocFormat('taxbill')">
+          <i class="fas fa-file-invoice-dollar"></i> Invoice
+        </button>
+      </div>
     </div>
     <div class="action-links">
       <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
@@ -182,8 +221,11 @@
       <a href="{{ route('accounts.receipts.proforma', ['tab' => 'temp-tax']) }}" class="action-btn secondary">
         <i class="fas fa-arrow-left"></i> Back to TI List
       </a>
+      <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+        <i class="fas fa-file-pdf"></i> Download PDF
+      </button>
       <button type="button" class="action-btn" onclick="window.print()">
-        <i class="fas fa-print"></i> Print Tax Invoice
+        <i class="fas fa-print"></i> <span id="printBtnLabel">{{ $activeType === 'taxbill' ? 'Print Invoice' : 'Print Tax Invoice' }}</span>
       </button>
     </div>
   </div>
@@ -216,6 +258,7 @@
     $hasBank = $tempTax->bank_account_name || $tempTax->bank_account_number || $tempTax->bank_name_branch || $tempTax->bank_ifsc_code;
   @endphp
 
+  <div id="doc-tax" class="doc-format-container {{ $activeType === 'tax' ? 'active-doc' : '' }}">
   <div class="ti-page">
     <table class="ti-print-flow">
     <thead><tr><td>
@@ -332,7 +375,32 @@
     </td></tr></tbody>
     </table>
   </div>
+  </div>
+
+  @include('pages.accounts.partials.temp_tax_invoice_bill', ['tempTax' => $tempTax, 'activeType' => $activeType, 'sealImageUrl' => $sealImageUrl])
+
+  <script>
+    /* Switch between Tax Invoice and Invoice without reloading (same as the Receipt print) */
+    function switchDocFormat(type) {
+      document.querySelectorAll('.doc-format-container').forEach(function (el) { el.classList.remove('active-doc'); });
+      document.querySelectorAll('.format-btn').forEach(function (btn) { btn.classList.remove('active'); });
+      var doc = document.getElementById('doc-' + type);
+      var btn = document.getElementById('btn-' + type);
+      if (doc) { doc.classList.add('active-doc'); }
+      if (btn) { btn.classList.add('active'); }
+      var label = type === 'taxbill' ? 'Invoice' : 'Tax Invoice';
+      document.title = label + ' \u2022 ' + @json($tempTax->invoice_no) + ' \u2022 ' + @json((string) $tempTax->consignee_name) + ' \u2022 GTMS';
+      var printLbl = document.getElementById('printBtnLabel');
+      if (printLbl) { printLbl.textContent = 'Print ' + label; }
+      if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('type', type);
+        window.history.replaceState(null, '', url.toString());
+      }
+    }
+  </script>
 
   @include('pages.accounts.partials.invoice_seal_modal')
+@include('pages.accounts.partials.print_pdf_download')
 </body>
 </html>

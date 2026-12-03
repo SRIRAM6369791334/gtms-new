@@ -65,7 +65,7 @@
       </tr>
       <tr>
         <td>Ph: +91 9443937841, 7010076633.</td>
-        <td class="tih-lbl" rowspan="2">Ofc Ph.:</td>
+        <td class="tih-lbl tih-span-to-end" rowspan="2">Ofc Ph.:</td>
         <td>04342-232777</td>
       </tr>
       <tr>
