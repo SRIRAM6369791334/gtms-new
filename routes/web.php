@@ -99,12 +99,11 @@ Route::middleware('auth')->group(function () {
         // Recent applications
         $recentLeases = \App\Models\LeaseApplication::with(['customer.district', 'district', 'mineral', 'minerals'])->orderBy('created_at', 'desc')->take(5)->get();
         $recentApplications = $recentLeases->map(function($lease) {
-            // Show customer's district (e.g. Erode) — the client's home district
-            $customerDistrict = $lease->customer?->district?->name;
-            // Application district (e.g. Chennai) — where the lease is filed
+            // Application district (District Mining Office where the lease is filed) — the same
+            // value the application dossier shows; the customer's home district is only a fallback
             $appDistrict = $lease->district?->name;
-            // Prefer customer district; fall back to application district
-            $districtDisplay = $customerDistrict ?? $appDistrict ?? 'N/A';
+            $customerDistrict = $lease->customer?->district?->name;
+            $districtDisplay = $appDistrict ?? $customerDistrict ?? 'N/A';
 
             // Show ALL minerals from the pivot table (BelongsToMany)
             // Replace "Others" with the actual other_mineral_name from the application
