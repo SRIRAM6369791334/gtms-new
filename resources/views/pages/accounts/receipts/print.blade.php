@@ -931,6 +931,7 @@
       .tb-sign, .tb-bottom, .tb-words { break-inside:avoid; page-break-inside:avoid; }
       .tb-title-row, .tb-grand td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
+    @include('pages.accounts.partials.tax_invoice_header_styles')
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
 </head>
@@ -1226,105 +1227,26 @@
   <!-- =================================================================== -->
   <div id="doc-tax" class="doc-format-container {{ $activeType === 'tax' ? 'active-doc' : '' }}">
     <div class="ti-page">
-      <!-- 1. Header Table (Exact 50% / 50% Center Alignment) -->
-      <table class="ti-invoice-grid ti-header-table">
-        <colgroup>
-          <col style="width: 50%;">
-          <col style="width: 50%;">
-        </colgroup>
-        <tbody>
-          <!-- Top Row: Logo & Heading -->
-          <tr>
-            <td class="ti-top-logo-cell">
-              <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
-            </td>
-            <td class="ti-top-title-cell">
-              <div class="ti-tax-invoice-heading">TAX INVOICE</div>
-            </td>
-          </tr>
-
-          <!-- Company Details & Invoice Meta -->
-          <tr>
-            <td class="ti-company-info-cell">
-              <div class="ti-company-name">GEO TECHNICAL MINING SOLUTIONS</div>
-              <div class="ti-company-iso">(A NABET Accredited &amp; ISO Certified)</div>
-              <div>No: 2/548/D, Thadangam, Thokkampatti (post),</div>
-              <div>Dharmapuri-636705. Tamil Nadu.</div>
-              <!-- <div style="margin-top: 3px;"><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div> -->
-              <!-- <div style="margin-top: 2px;"><strong>Mob:</strong> +91 7010076633, +91 9790462882</div> -->
-              <div style="margin-top: 2px;"><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;</div>
-            </td>
-            <td class="ti-company-meta-cell">
-              <table class="ti-meta-sub-table">
-                <tr>
-                  <td class="m-lbl">Invoice No.:</td>
-                  <td><strong>{{ $invoiceData['tiInvoiceNo'] }}</strong></td>
-                </tr>
-                <tr>
-                  <td class="m-lbl">Invoice Date:</td>
-                  <td><strong>{{ $invoiceData['invoiceDate'] }}</strong></td>
-                </tr>
-                <tr>
-                  <td class="m-lbl">GSTIN:</td>
-                  <td><strong>33AAQFG5164R1ZN</strong></td>
-                </tr>
-                <tr>
-                  <td class="m-lbl">PAN:</td>
-                  <td><strong>AAQFG5164R</strong></td>
-                </tr>
-                <tr>
-                  <td class="m-lbl">Web:</td>
-                  <td>www.gtmsind.com</td>
-                </tr>
-                <tr>
-                  <td class="m-lbl">Mob:</td>
-                  <td>+91 9790462882<br>+91 7010076633</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Client Info Rows (Exact 50% / 50% Center Alignment) -->
-          <tr>
-            <td class="ti-label-col">CLIENT NAME</td>
-            <td class="ti-value-col" style="color: #c00000; font-style: italic; font-weight: bold;">
-              {{ strtoupper($receipt->customer->company_name ?: $receipt->customer->customer_name) }}
-            </td>
-          </tr>
-          <tr>
-            <td class="ti-label-col">CLIENT ADDRESS</td>
-            <td class="ti-value-col" style="font-style: italic;">
-              {{ $receipt->customer->address ?: ($receipt->customer->area ?: ($invoiceData['districtName'] ? $invoiceData['districtName'] . ' District, ' : '') . 'Tamil Nadu') }}
-            </td>
-          </tr>
-          <tr>
-            <td class="ti-label-col">GSTIN</td>
-            <td class="ti-value-col">
-              {{ $receipt->customer->gstin ?: 'Unregistered / Exempt' }}@if(!$receipt->customer->gstin && $receipt->customer->pan) &nbsp;|&nbsp; PAN: {{ $receipt->customer->pan }}@endif
-            </td>
-          </tr>
-          <tr>
-            <td class="ti-label-col">WORK AUTHORIZED BY</td>
-            <td class="ti-value-col">
-              Dr.S.Karuppannan,<br>
-              Managing Partner,<br>
-              Geo Technical Mining Solutions.
-            </td>
-          </tr>
-          <tr>
-            <td class="ti-label-col">PARTICULARS</td>
-            <td class="ti-value-col">
-              <strong><em>{{ $invoiceData['particulars'] }}</em></strong>
-            </td>
-          </tr>
-          <tr>
-            <td class="ti-label-col">REFERENCE</td>
-            <td class="ti-value-col">
-              <em>{{ $invoiceData['mineralName'] }} quarry lease {{ $invoiceData['locationDetails'] }}</em>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      @php
+        $tiCust = $receipt->customer;
+        $tiAddress = $tiCust->address ?: ($tiCust->area ?: ($invoiceData['districtName'] ? $invoiceData['districtName'] . ' District, ' : '') . 'Tamil Nadu');
+        $tiGstin = $tiCust->gstin ?: ('Unregistered / Exempt' . (!$tiCust->gstin && $tiCust->pan ? ' | PAN: ' . $tiCust->pan : ''));
+        $tih = [
+          'invoiceNo'      => $invoiceData['tiInvoiceNo'],
+          'invoiceDate'    => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
+          'gstin'          => '33AAQFG5164R1ZN',
+          'pan'            => 'AAQFG5164R',
+          'clientName'     => $tiCust->company_name ?: $tiCust->customer_name,
+          'addressLines'   => array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $tiAddress) ?: []))),
+          'clientGstin'    => $tiGstin,
+          'authLines'      => ['Dr.S. Karuppannan,', 'Managing Partner,', 'Geo Technical Mining Solutions.'],
+          'particulars'    => $invoiceData['particulars'],
+          'referenceLines' => [trim($invoiceData['mineralName'] . ' quarry lease ' . $invoiceData['locationDetails'])],
+        ];
+      @endphp
+      <!-- 1. Logo + TAX INVOICE, company & invoice meta, client rows (shared with Temp Tax Invoice) -->
+      @include('pages.accounts.partials.tax_invoice_header', ['part' => 'logo'])
+      @include('pages.accounts.partials.tax_invoice_header', ['part' => 'details'])
 
       <!-- 3. Work Description, Items & Totals Table -->
       <table class="ti-invoice-grid ti-items-table">

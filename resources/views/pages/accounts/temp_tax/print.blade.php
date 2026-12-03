@@ -159,6 +159,7 @@
       .ti-client-table tr { break-inside: avoid; page-break-inside: avoid; }
       .ti-footer-table { break-before: avoid; page-break-before: avoid; }
     }
+    @include('pages.accounts.partials.tax_invoice_header_styles')
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
 </head>
@@ -200,6 +201,18 @@
     $authLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $tempTax->work_authorized_by) ?: [])));
     $referenceText = trim(trim((string) $tempTax->reference_mineral) . ' ' . trim((string) $tempTax->reference_details));
     $referenceLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $referenceText) ?: [])));
+    $tih = [
+      'invoiceNo'      => $tempTax->invoice_no,
+      'invoiceDate'    => $tempTax->invoice_date?->format('d.m.Y'),
+      'gstin'          => $tempTax->gstin,
+      'pan'            => $tempTax->pan,
+      'clientName'     => $tempTax->consignee_name,
+      'addressLines'   => !empty($addressLines) ? $addressLines : array_filter([$locLine]),
+      'clientGstin'    => $tempTax->consignee_gstin,
+      'authLines'      => $authLines,
+      'particulars'    => $tempTax->subject,
+      'referenceLines' => $referenceLines,
+    ];
     $hasBank = $tempTax->bank_account_name || $tempTax->bank_account_number || $tempTax->bank_name_branch || $tempTax->bank_ifsc_code;
   @endphp
 
@@ -207,125 +220,13 @@
     <table class="ti-print-flow">
     <thead><tr><td>
     <div class="ti-print-top-space"></div>
-    <!-- 1. Logo + TAX INVOICE row (repeats on every printed page; kept short because
-         Chrome does not repeat a table header taller than about a quarter page) -->
-    <table class="ti-invoice-grid ti-header-table">
-      <colgroup>
-        <col style="width: 50%;">
-        <col style="width: 50%;">
-      </colgroup>
-      <tbody>
-        <tr>
-          <td class="ti-top-logo-cell">
-            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
-          </td>
-          <td class="ti-top-title-cell">
-            <div class="ti-tax-invoice-heading">TAX INVOICE</div>
-          </td>
-        </tr>
-
-
-      </tbody>
-    </table>
+    <!-- 1. Logo + TAX INVOICE row (repeats on every printed page) -->
+    @include('pages.accounts.partials.tax_invoice_header', ['part' => 'logo'])
     </td></tr></thead>
     <tbody><tr><td>
 
     <!-- Company & invoice meta + client rows (first page only) -->
-    <table class="ti-invoice-grid ti-client-table">
-      <colgroup>
-        <col style="width: 50%;">
-        <col style="width: 50%;">
-      </colgroup>
-      <tbody>
-        <tr>
-          <td class="ti-company-info-cell">
-            <div class="ti-company-name">GEO TECHNICAL MINING SOLUTIONS</div>
-            <div class="ti-company-iso">(A NABET Accredited &amp; ISO Certified)</div>
-            <div>No: 2/548/D, Thadangam, Thokkampatti (post),</div>
-            <div>Dharmapuri-636705. Tamil Nadu.</div>
-            <div style="margin-top: 2px;"><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;</div>
-          </td>
-          <td class="ti-company-meta-cell">
-            <table class="ti-meta-sub-table">
-              <tr>
-                <td class="m-lbl">Invoice No.:</td>
-                <td><strong>{{ $tempTax->invoice_no }}</strong></td>
-              </tr>
-              <tr>
-                <td class="m-lbl">Invoice Date:</td>
-                <td><strong>{{ $tempTax->invoice_date?->format('d/m/Y') }}</strong></td>
-              </tr>
-              <tr>
-                <td class="m-lbl">GSTIN:</td>
-                <td><strong>{{ $tempTax->gstin ?: '33AAQFG5164R1ZN' }}</strong></td>
-              </tr>
-              <tr>
-                <td class="m-lbl">PAN:</td>
-                <td><strong>{{ $tempTax->pan ?: 'AAQFG5164R' }}</strong></td>
-              </tr>
-              <tr>
-                <td class="m-lbl">Web:</td>
-                <td>www.gtmsind.com</td>
-              </tr>
-              <tr>
-                <td class="m-lbl">Mob:</td>
-                <td>+91 9790462882<br>+91 7010076633</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">CLIENT NAME</td>
-          <td class="ti-value-col" style="color: #c00000; font-style: italic; font-weight: bold;">
-            {{ strtoupper($tempTax->consignee_name) }}
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">CLIENT ADDRESS</td>
-          <td class="ti-value-col" style="font-style: italic;">
-            @forelse($addressLines as $line)
-              {{ $line }}@if(!$loop->last)<br>@endif
-            @empty
-              {{ $locLine ?: '-' }}
-            @endforelse
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">GSTIN</td>
-          <td class="ti-value-col">
-            {{ $tempTax->consignee_gstin ?: 'Unregistered / Exempt' }}
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">WORK AUTHORIZED BY</td>
-          <td class="ti-value-col">
-            @forelse($authLines as $line)
-              {{ $line }}@if(!$loop->last)<br>@endif
-            @empty
-              -
-            @endforelse
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">PARTICULARS</td>
-          <td class="ti-value-col">
-            <strong><em>{{ $tempTax->subject ?: '-' }}</em></strong>
-          </td>
-        </tr>
-        <tr>
-          <td class="ti-label-col">REFERENCE</td>
-          <td class="ti-value-col">
-            <em>
-              @forelse($referenceLines as $line)
-                {{ $line }}@if(!$loop->last)<br>@endif
-              @empty
-                -
-              @endforelse
-            </em>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    @include('pages.accounts.partials.tax_invoice_header', ['part' => 'details'])
 
     <!-- 2. Work Description, Items & Totals Table -->
     <table class="ti-invoice-grid ti-items-table">
