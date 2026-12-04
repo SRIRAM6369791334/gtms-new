@@ -244,6 +244,7 @@ class TempTaxInvoiceController extends Controller implements HasMiddleware
             'items'                      => 'required|array|min:1',
             'items.*.service_title'      => 'nullable|string|max:255',
             'items.*.sac_code'           => ['nullable', 'regex:/^[0-9]{4,8}$/'],
+            'items.*.qty'                => 'nullable|numeric|min:0.01|max:99999',
             'items.*.item_ref'           => 'nullable|string|max:255',
             'items.*.description_bullets'=> [
                 'required',
@@ -277,6 +278,7 @@ class TempTaxInvoiceController extends Controller implements HasMiddleware
             'gst_rate.max'                         => 'GST Rate cannot exceed 100%.',
             'items.required'                       => 'Add at least one line item.',
             'items.*.sac_code.regex'               => 'SAC Code must be 4 to 8 digits.',
+            'items.*.qty.min'                      => 'Qty must be greater than 0.',
             'items.*.description_bullets.required' => 'Enter the work description for every row.',
             'items.*.description_bullets.min'      => 'Description must be at least 3 characters.',
             'items.*.amount.required'              => 'Enter the amount for every row.',
@@ -323,6 +325,7 @@ class TempTaxInvoiceController extends Controller implements HasMiddleware
                 'sort_order'               => $index + 1,
                 'service_title'            => $item['service_title'] ?? null,
                 'sac_code'                 => $item['sac_code'] ?? null,
+                'qty'                      => (isset($item['qty']) && $item['qty'] !== '' && $item['qty'] !== null) ? round((float) $item['qty'], 2) : 1,
                 'item_ref'                 => $item['item_ref'] ?? null,
                 'description_bullets'      => trim((string) $item['description_bullets']),
                 'amount'                   => round((float) $item['amount'], 2),

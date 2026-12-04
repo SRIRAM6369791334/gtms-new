@@ -17,6 +17,7 @@ class TempTaxInvoiceItem extends Model
         'sort_order',
         'service_title',
         'sac_code',
+        'qty',
         'item_ref',
         'description_bullets',
         'amount',
@@ -25,6 +26,7 @@ class TempTaxInvoiceItem extends Model
     protected $casts = [
         'sort_order' => 'integer',
         'amount'     => 'decimal:2',
+        'qty'        => 'decimal:2',
     ];
 
     public function invoice(): BelongsTo

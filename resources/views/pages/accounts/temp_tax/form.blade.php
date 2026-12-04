@@ -21,11 +21,15 @@
         if ($tempTax && $tempTax->items->isNotEmpty()) {
             $initialItems = $tempTax->items->map(fn ($it) => [
                 'description_bullets' => $it->description_bullets,
+                'sac_code'            => $it->sac_code,
+                'qty'                 => rtrim(rtrim(number_format((float) ($it->qty ?? 1), 2, '.', ''), '0'), '.'),
                 'amount'              => $it->amount,
             ])->toArray();
         } else {
             $initialItems = [[
                 'description_bullets' => '',
+                'sac_code'            => '',
+                'qty'                 => '1',
                 'amount'              => '',
             ]];
         }
@@ -230,10 +234,20 @@
                                 </button>
                             </div>
                             <div class="row g-2">
-                                <div class="col-md-10">
+                                <div class="col-md-7">
                                     <label class="form-label small fw-semibold mb-1">Work Description <span class="text-danger">*</span> <span class="text-muted fw-normal">(each new line becomes a bullet point in print)</span></label>
                                     <textarea name="items[{{ $idx }}][description_bullets]" rows="3" class="form-control form-control-sm @error("items.$idx.description_bullets") is-invalid @enderror" minlength="3" data-v-label="Work Description" placeholder="Enter work description lines (one bullet per line)..." required>{{ $item['description_bullets'] ?? '' }}</textarea>
                                     @error("items.$idx.description_bullets")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold mb-1">HSN / SAC</label>
+                                    <input type="text" name="items[{{ $idx }}][sac_code]" class="form-control form-control-sm font-monospace @error("items.$idx.sac_code") is-invalid @enderror" inputmode="numeric" maxlength="8" placeholder="998349" value="{{ $item['sac_code'] ?? '' }}">
+                                    @error("items.$idx.sac_code")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label small fw-semibold mb-1">Qty</label>
+                                    <input type="number" step="0.01" min="0.01" name="items[{{ $idx }}][qty]" class="form-control form-control-sm text-center @error("items.$idx.qty") is-invalid @enderror" placeholder="1" value="{{ $item['qty'] ?? '1' }}">
+                                    @error("items.$idx.qty")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label small fw-bold mb-1">Amount (₹) <span class="text-danger">*</span></label>
@@ -479,9 +493,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 </button>
             </div>
             <div class="row g-2">
-                <div class="col-md-10">
+                <div class="col-md-7">
                     <label class="form-label small fw-semibold mb-1">Work Description <span class="text-danger">*</span> <span class="text-muted fw-normal">(each new line becomes a bullet point in print)</span></label>
                     <textarea name="items[${idx}][description_bullets]" rows="3" class="form-control form-control-sm" minlength="3" data-v-label="Work Description" placeholder="Enter work description lines (one bullet per line)..." required></textarea>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">HSN / SAC</label>
+                    <input type="text" name="items[${idx}][sac_code]" class="form-control form-control-sm font-monospace" inputmode="numeric" maxlength="8" placeholder="998349">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small fw-semibold mb-1">Qty</label>
+                    <input type="number" step="0.01" min="0.01" name="items[${idx}][qty]" class="form-control form-control-sm text-center" placeholder="1" value="1">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small fw-bold mb-1">Amount (₹) <span class="text-danger">*</span></label>

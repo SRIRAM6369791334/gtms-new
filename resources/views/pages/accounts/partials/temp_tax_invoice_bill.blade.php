@@ -134,9 +134,10 @@
                   </ul>
                 @endif
               </td>
+              @php $tbQty = (float) ($item->qty ?? 1) > 0 ? (float) $item->qty : 1.0; @endphp
               <td class="tb-c-hsn">{{ $item->sac_code ?: '998349' }}</td>
-              <td class="tb-c-qty">1</td>
-              <td class="tb-c-rate">{{ number_format((float) $item->amount, 2) }}</td>
+              <td class="tb-c-qty">{{ rtrim(rtrim(number_format($tbQty, 2, '.', ''), '0'), '.') }}</td>
+              <td class="tb-c-rate">{{ number_format((float) $item->amount / $tbQty, 2) }}</td>
               <td class="tb-c-amt">{{ number_format((float) $item->amount, 2) }}</td>
             </tr>
           @endforeach
