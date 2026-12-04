@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Accounts;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\IssuedInvoice;
 use App\Models\PaymentReceipt;
 use App\Models\Quotation;
 use App\Models\TempProformaInvoice;
@@ -14,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PaymentReceiptController extends Controller implements HasMiddleware
@@ -343,6 +345,9 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         }
 
         $activeScope = request('scope', 'auto');
+        if (!in_array($activeScope, ['auto', 'single', 'consolidated'], true)) {
+            $activeScope = 'auto';
+        }
         $invoiceData = $this->applyIssuedInvoices($receipt, $this->buildReceiptInvoiceData($receipt, $activeScope), $activeScope);
         // Proforma Invoice is shown first (default); Tax Invoice second
         $activeType = request('type', request('format', 'proforma'));
@@ -386,6 +391,33 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $data['invInvoiceNo'] = $set['taxbill']->invoice_no;
         $data['invoiceDate']  = $set['proforma']->invoice_date->format('d/m/Y');
         return $data;
+    }
+
+    public function updateTaxbillLines(Request $request, PaymentReceipt $receipt): JsonResponse
+    {
+        $scope = $request->validate(['scope' => 'required|in:auto,single,consolidated'])['scope'];
+        $issued = IssuedInvoice::where('receipt_id', $receipt->id)
+            ->where('invoice_type', 'proforma')
+            ->first();
+        $items = $issued?->snapshot[$scope]['items'] ?? [];
+        abort_if($items === [], 409, 'Reopen the invoice before editing its lines.');
+
+        $lines = $request->validate([
+            'lines' => ['required', 'array', 'list', 'size:' . count($items)],
+            'lines.*' => ['required', 'array:hsn,qty'],
+            'lines.*.hsn' => ['nullable', 'string', 'regex:/\A[0-9]{1,8}\z/'],
+            'lines.*.qty' => ['required', 'numeric', 'gt:0', 'regex:/\A[0-9]{1,12}(?:\.[0-9]{1,12})?\z/'],
+        ])['lines'];
+
+        DB::transaction(function () use ($receipt, $scope, $lines) {
+            $lockedReceipt = PaymentReceipt::query()->lockForUpdate()->findOrFail($receipt->id);
+            $details = $lockedReceipt->taxbill_line_details ?? [];
+            $details[$scope] = $lines;
+            $lockedReceipt->taxbill_line_details = $details;
+            $lockedReceipt->save();
+        });
+
+        return response()->json(['success' => true]);
     }
 
     /**

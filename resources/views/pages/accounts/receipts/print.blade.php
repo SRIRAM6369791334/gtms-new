@@ -807,6 +807,11 @@
         <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
           <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
         </button>
+        @can('account.edit')
+          <button type="button" class="action-btn secondary" id="taxbillLinesBtn" aria-haspopup="dialog" @if($activeType !== 'taxbill') hidden @endif>
+            <i class="fas fa-pen" aria-hidden="true"></i> Edit HSN
+          </button>
+        @endcan
         <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="action-btn secondary">
           <i class="fas fa-arrow-left"></i> Details
         </a>
@@ -1278,6 +1283,7 @@
   @php
     $tbCust = $receipt->customer;
     $tbItems = $invoiceData['items'];
+    $tbLineDetails = $receipt->taxbill_line_details[$activeScope] ?? [];
     $tbSub = (float) $invoiceData['subtotal'];
     $tbRate = $tbSub > 0 ? round(((float) $invoiceData['cgst']) / $tbSub * 100, 2) : 9;
     $tbRateLbl = rtrim(rtrim(number_format($tbRate, 2), '0'), '.');
@@ -1367,7 +1373,11 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($tbItems as $item)
+            @foreach($tbItems as $index => $item)
+              @php
+                $line = $tbLineDetails[$index] ?? [];
+                $qty = $line['qty'] ?? '1';
+              @endphp
               <tr class="tb-item-row" data-amount="{{ (float) $item['amount'] }}">
                 <td class="tb-c-desc">
                   <!-- <div class="tb-item-name">{{ $item['sl'] }}. {{ $item['service_name'] }}</div>
@@ -1380,10 +1390,9 @@
                     </ul>
                   @endif
                 </td>
-                {{-- HSN / SAC and Qty: click to type on screen (see tb-edit script below); Rate = Amount / Qty --}}
-                <td class="tb-c-hsn tb-edit" contenteditable="true" spellcheck="false" data-field="hsn" data-default="{{ $item['sac'] ?? '998349' }}" title="Click to edit HSN / SAC">{{ $item['sac'] ?? '998349' }}</td>
-                <td class="tb-c-qty tb-edit" contenteditable="true" spellcheck="false" data-field="qty" data-default="1" inputmode="decimal" title="Click to edit Qty (Rate = Amount / Qty)">1</td>
-                <td class="tb-c-rate">{{ number_format((float) $item['amount'], 2) }}</td>
+                <td class="tb-c-hsn">{{ $line['hsn'] ?? '-' }}</td>
+                <td class="tb-c-qty">{{ $qty }}</td>
+                <td class="tb-c-rate">{{ number_format((float) $item['amount'] / (float) $qty, 2) }}</td>
                 <td class="tb-c-amt">{{ number_format((float) $item['amount'], 2) }}</td>
               </tr>
             @endforeach
@@ -1392,10 +1401,7 @@
             @endfor
           </tbody>
         </table>
-        <div class="tb-add-line-bar">
-          <button type="button" id="tbAddLineBtn" class="tb-add-line-btn"><i class="fas fa-plus"></i> Add Line</button>
-          <span>Added lines and the HSN / SAC, Qty you type stay in this browser for this receipt (not saved to the server).</span>
-        </div>
+       
 
         {{-- Terms (remittance) + totals --}}
         <div class="tb-bottom">
@@ -1451,8 +1457,11 @@
     </div>
   </div>
 
-  <!-- Invoice format: editable HSN / SAC and Qty, and extra lines added with "Add Line".
-       Kept in this browser per receipt (localStorage); nothing is saved to the server. -->
+  @can('account.edit')
+    @include('pages.accounts.partials.taxbill_lines_modal')
+  @endcan
+
+  <!-- Additional lines are kept in this browser per receipt. -->
   <style>
     .tb-add-line-bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-top: 1px dashed #93c5fd; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11px; color: #64748b; }
     .tb-add-line-btn { background: #2563eb; color: #fff; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
@@ -1553,9 +1562,11 @@
         };
       }
 
+      var legacyCells = [];
+
       function save() {
         var data = {
-          cells: itemRows().filter(function (r) { return !r.classList.contains('tb-extra-row'); }).map(rowData),
+          cells: legacyCells,
           extra: extraRows().map(function (r) {
             var d = rowData(r);
             d.desc = Array.prototype.map.call(r.querySelectorAll('ul.tb-item-bullets li'), function (li) { return li.textContent.trim(); })
@@ -1615,7 +1626,7 @@
           '<td class="tb-c-desc"><ul class="tb-item-bullets tb-edit" contenteditable="true" spellcheck="false" data-field="desc" title="Type the particulars (Enter = new bullet)">' +
             desc.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
             '<button type="button" class="tb-row-del" title="Remove this line">&times;</button></td>' +
-          '<td class="tb-c-hsn tb-edit" contenteditable="true" spellcheck="false" data-field="hsn" data-default="998349" title="Click to edit HSN / SAC">' + esc(d.hsn || '998349') + '</td>' +
+          '<td class="tb-c-hsn tb-edit" contenteditable="true" spellcheck="false" data-field="hsn" data-default="-" title="Click to edit HSN / SAC">' + esc(d.hsn || '-') + '</td>' +
           '<td class="tb-c-qty tb-edit" contenteditable="true" spellcheck="false" data-field="qty" data-default="1" title="Click to edit Qty (Rate = Amount / Qty)">' + esc(d.qty || '1') + '</td>' +
           '<td class="tb-c-rate"></td>' +
           '<td class="tb-c-amt tb-edit" contenteditable="true" spellcheck="false" data-field="amt" title="Type the Amount (Rs.)">' + (amt ? fmt(amt) : '') + '</td>';
@@ -1630,23 +1641,12 @@
         return tr;
       }
 
-      // Existing receipt lines: HSN / SAC and Qty are editable
-      itemRows().forEach(function (row) {
-        row.querySelectorAll('.tb-edit').forEach(function (c) { wireCell(row, c); });
-      });
-
-      // Restore what was typed / added before for this receipt (older saves were a plain array)
+      // Older versions stored the receipt line edits alongside the added lines.
       try {
         var saved = JSON.parse(localStorage.getItem(key) || 'null');
-        var cells = Array.isArray(saved) ? saved : (saved && saved.cells) || [];
-        itemRows().forEach(function (row, i) {
-          if (!cells[i]) { return; }
-          if (cells[i].hsn) { row.querySelector('[data-field="hsn"]').textContent = cells[i].hsn; }
-          if (cells[i].qty) { row.querySelector('[data-field="qty"]').textContent = cells[i].qty; }
-        });
+        legacyCells = Array.isArray(saved) ? saved : (saved && saved.cells) || [];
         if (saved && Array.isArray(saved.extra)) { saved.extra.forEach(function (d) { addRow(d); }); }
       } catch (e) {}
-      itemRows().forEach(applyRate);
       syncFillers();
       applyTotals();
 
@@ -1680,6 +1680,10 @@
       }
       if (targetBtn) {
         targetBtn.classList.add('active');
+      }
+      var taxbillLinesBtn = document.getElementById('taxbillLinesBtn');
+      if (taxbillLinesBtn) {
+        taxbillLinesBtn.hidden = type !== 'taxbill';
       }
 
       // 4. Update Document Title

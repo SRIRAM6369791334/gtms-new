@@ -38,6 +38,7 @@ class PaymentReceipt extends Model
         'balance_due'      => 'decimal:2',
         'previous_paid'    => 'decimal:2',
         'transaction_date' => 'date',
+        'taxbill_line_details' => 'array',
     ];
 
     /**

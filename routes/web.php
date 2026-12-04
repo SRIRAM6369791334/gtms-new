@@ -732,6 +732,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:account.view')
             ->name('receipts.update-bank-account');
 
+        Route::patch('/receipts/{receipt}/taxbill-lines', [PaymentReceiptController::class, 'updateTaxbillLines'])
+            ->middleware(['permission:account.view', 'permission:account.edit'])
+            ->name('receipts.update-taxbill-lines');
+
         // Customer Financial Ledger & Statement of Account
         Route::get('/ledger', [CustomerLedgerController::class, 'index'])
             ->middleware('permission:account.view')
