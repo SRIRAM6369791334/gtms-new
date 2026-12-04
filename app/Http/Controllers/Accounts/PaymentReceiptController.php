@@ -8,6 +8,7 @@ use App\Models\PaymentReceipt;
 use App\Models\Quotation;
 use App\Models\TempProformaInvoice;
 use App\Models\TempTaxInvoice;
+use App\Models\TempBill;
 use App\Models\BankAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -239,6 +240,23 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             $tempTaxInvoices = $ttQuery->get();
         }
 
+        $tempBills = collect();
+        if ($invoiceType === 'proforma') {
+            $tbQuery = TempBill::with('items')->latest('id');
+            if ($request->filled('q') || $request->filled('search')) {
+                $tq = trim($request->get('q', $request->get('search')));
+                $tbQuery->where(function ($sub) use ($tq) {
+                    $sub->where('bill_no', 'like', "%{$tq}%")
+                        ->orWhere('consignee_name', 'like', "%{$tq}%")
+                        ->orWhere('contact_person', 'like', "%{$tq}%")
+                        ->orWhere('contact_no', 'like', "%{$tq}%")
+                        ->orWhere('subject', 'like', "%{$tq}%")
+                        ->orWhere('reference_details', 'like', "%{$tq}%");
+                });
+            }
+            $tempBills = $tbQuery->get();
+        }
+
         return view($viewName, compact(
             'receipts',
             'customers',
@@ -248,7 +266,8 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'installmentMap',
             'invoicePage',
             'tempProformaInvoices',
-            'tempTaxInvoices'
+            'tempTaxInvoices',
+            'tempBills'
         ));
     }
 
@@ -327,7 +346,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $invoiceData = $this->applyIssuedInvoices($receipt, $this->buildReceiptInvoiceData($receipt, $activeScope), $activeScope);
         // Proforma Invoice is shown first (default); Tax Invoice second
         $activeType = request('type', request('format', 'proforma'));
-        if (!in_array($activeType, ['tax', 'proforma', 'taxbill'])) {
+        if (!in_array($activeType, ['tax', 'proforma', 'taxbill', 'bill'])) {
             $activeType = 'proforma';
         }
 

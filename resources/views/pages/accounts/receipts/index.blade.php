@@ -229,7 +229,7 @@
 
     @if($pageType === 'proforma')
         @php
-            $activePiTab = in_array(request('tab'), ['tax', 'temp', 'temp-tax'], true) ? request('tab') : 'receipts';
+            $activePiTab = in_array(request('tab'), ['tax', 'temp', 'temp-tax', 'temp-bill'], true) ? request('tab') : 'receipts';
             if ($activePiTab === 'tax') {
                 $printType  = 'tax';
                 $printTitle = 'Print Tax Invoice (TI)';
@@ -262,6 +262,12 @@
                     <span class="badge bg-white text-dark ms-1">{{ isset($tempTaxInvoices) ? $tempTaxInvoices->count() : 0 }}</span>
                 </a>
             </li>
+            <li class="nav-item" role="presentation">
+                <a href="{{ $piTabUrl('temp-bill') }}" class="nav-link fw-semibold {{ $activePiTab === 'temp-bill' ? 'active' : '' }}" id="tab-temp-bill-btn">
+                    <i class="fas fa-file-invoice me-1"></i> Temp Bills (Standalone)
+                    <span class="badge bg-white text-dark ms-1">{{ isset($tempBills) ? $tempBills->count() : 0 }}</span>
+                </a>
+            </li>
         </ul>
 
         <div class="tab-content" id="proformaModeTabsContent">
@@ -270,6 +276,9 @@
             </div>
             <div class="tab-pane fade {{ $activePiTab === 'temp-tax' ? 'show active' : '' }}" id="pane-temp-ti" role="tabpanel">
                 @include('pages.accounts.temp_tax._list_section', ['tempTaxInvoices' => $tempTaxInvoices ?? collect()])
+            </div>
+            <div class="tab-pane fade {{ $activePiTab === 'temp-bill' ? 'show active' : '' }}" id="pane-temp-bill" role="tabpanel">
+                @include('pages.accounts.temp_bill._list_section', ['tempBills' => $tempBills ?? collect()])
             </div>
             <div class="tab-pane fade {{ in_array($activePiTab, ['receipts', 'tax'], true) ? 'show active' : '' }}" id="pane-receipt-pi" role="tabpanel">
     @endif

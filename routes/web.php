@@ -26,6 +26,7 @@ use App\Http\Controllers\Accounts\PaymentCollectionController;
 use App\Http\Controllers\Accounts\PaymentReceiptController;
 use App\Http\Controllers\Accounts\TempProformaInvoiceController;
 use App\Http\Controllers\Accounts\TempTaxInvoiceController;
+use App\Http\Controllers\Accounts\TempBillController;
 use App\Http\Controllers\Accounts\CustomerLedgerController;
 use App\Http\Controllers\Accounts\FinancialReportController;
 use App\Http\Controllers\ChunkUploadController;
@@ -677,6 +678,28 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:account.view')
                 ->name('print');
             Route::delete('/{tempTax}', [TempTaxInvoiceController::class, 'destroy'])
+                ->middleware('permission:account.delete')
+                ->name('destroy');
+        });
+
+        // Standalone Temp Bills, no GST (zero coupling with receipts, ledger, reports)
+        Route::prefix('temp-bill')->name('temp-bill.')->group(function () {
+            Route::get('/create', [TempBillController::class, 'create'])
+                ->middleware('permission:account.create')
+                ->name('create');
+            Route::post('/', [TempBillController::class, 'store'])
+                ->middleware('permission:account.create')
+                ->name('store');
+            Route::get('/{tempBill}/edit', [TempBillController::class, 'edit'])
+                ->middleware('permission:account.edit')
+                ->name('edit');
+            Route::put('/{tempBill}', [TempBillController::class, 'update'])
+                ->middleware('permission:account.edit')
+                ->name('update');
+            Route::get('/{tempBill}/print', [TempBillController::class, 'print'])
+                ->middleware('permission:account.view')
+                ->name('print');
+            Route::delete('/{tempBill}', [TempBillController::class, 'destroy'])
                 ->middleware('permission:account.delete')
                 ->name('destroy');
         });

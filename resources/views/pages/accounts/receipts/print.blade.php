@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{{ $activeType === 'proforma' ? 'Proforma Invoice' : ($activeType === 'taxbill' ? 'Invoice' : 'Tax Invoice') }} &bull; {{ $activeType === 'proforma' ? $invoiceData['piInvoiceNo'] : ($activeType === 'taxbill' ? $invoiceData['invInvoiceNo'] : $invoiceData['tiInvoiceNo']) }} &bull; {{ $receipt->customer->company_name ?: $receipt->customer->customer_name }} &bull; GTMS</title>
+  <title>{{ $activeType === 'bill' ? 'Bill' : ($activeType === 'proforma' ? 'Proforma Invoice' : ($activeType === 'taxbill' ? 'Invoice' : 'Tax Invoice')) }} &bull; {{ $activeType === 'bill' ? $receipt->receipt_number : ($activeType === 'proforma' ? $invoiceData['piInvoiceNo'] : ($activeType === 'taxbill' ? $invoiceData['invInvoiceNo'] : $invoiceData['tiInvoiceNo'])) }} &bull; {{ $receipt->customer->company_name ?: $receipt->customer->customer_name }} &bull; GTMS</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     /* Global Reset & Base Setup */
@@ -181,12 +181,12 @@
       color: #000000;
       line-height: 1.35;
     }
-    #doc-proforma .pi-page { font-size: 18px; }
-    #doc-proforma .gtms-letterhead-title { font-size: 23px; }
-    #doc-proforma .gtms-letterhead-accreditation { font-size: 15px; }
-    #doc-proforma .gtms-letterhead-address { font-size: 14px; }
-    #doc-proforma .gtms-letterhead-contact { font-size: 13.5px; }
-    #doc-proforma .invoice-seal-caption { font-size: 14.5px; }
+    :is(#doc-proforma, #doc-bill) .pi-page { font-size: 18px; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-title { font-size: 23px; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-accreditation { font-size: 15px; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-address { font-size: 14px; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-contact { font-size: 13.5px; }
+    :is(#doc-proforma, #doc-bill) .invoice-seal-caption { font-size: 14.5px; }
     .pi-header-banner {
       width: 100%;
       margin-bottom: 8px;
@@ -414,9 +414,9 @@
     }
     @include('pages.accounts.partials.proforma_services_footer_styles')
 
-    /* ---- Proforma: same layout as the Temp Proforma print (temp_proforma/print.blade.php), scoped to #doc-proforma ---- */
-    #doc-proforma .pi-fixed-footer { display: none; }
-    #doc-proforma .pi-page {
+    /* ---- Proforma: same layout as the Temp Proforma print (temp_proforma/print.blade.php), scoped to :is(#doc-proforma, #doc-bill) ---- */
+    :is(#doc-proforma, #doc-bill) .pi-fixed-footer { display: none; }
+    :is(#doc-proforma, #doc-bill) .pi-page {
       background: #ffffff;
       width: 210mm;
       min-height: 297mm;
@@ -432,8 +432,8 @@
       color: #000000;
       line-height: 1.35;
     }
-    #doc-proforma .pi-page .invoice-seal-caption { font-size: 14.5px; }
-    #doc-proforma .gtms-letterhead {
+    :is(#doc-proforma, #doc-bill) .pi-page .invoice-seal-caption { font-size: 14.5px; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -444,64 +444,64 @@
       margin-bottom: 20px;
       width: 100%;
     }
-    #doc-proforma .gtms-letterhead-logo { flex: 0 0 115px; max-width: 115px; text-align: center; }
-    #doc-proforma .gtms-letterhead-logo img { width: 122%; height: 130px; max-height: 130px; object-fit: contain; display: block; margin: 0 auto; }
-    #doc-proforma .gtms-letterhead-content { flex: 1; text-align: center; }
-    #doc-proforma .gtms-letterhead-title { font-size: 27px; font-weight: bold; color: #BA1B1F; letter-spacing: 0.5px; margin: 0 0 4px 0; line-height: 1.25; }
-    #doc-proforma .gtms-letterhead-accreditation { font-size: 17px; font-weight: bold; color: #000000; margin-bottom: 5px; line-height: 1.4; }
-    #doc-proforma .gtms-letterhead-address { font-size: 16px; color: #000000; margin-bottom: 5px; line-height: 1.45; }
-    #doc-proforma .gtms-letterhead-contact { font-size: 15.5px; color: #000000; line-height: 1.5; }
-    #doc-proforma .pi-doc-title { text-align: center; font-size: 24px; font-weight: bold; text-decoration: underline; letter-spacing: 1.5px; margin-bottom: 8px; }
-    #doc-proforma .pi-top-meta-grid { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15.5px; }
-    #doc-proforma .pi-consignee-box { width: 52%; }
-    #doc-proforma .pi-consignee-title { font-weight: bold; margin-bottom: 3px; font-size: 16px; }
-    #doc-proforma .pi-consignee-box .pi-text-red { font-size: 17.5px; }
-    #doc-proforma table.pi-sub-ref-table tr.pi-sub-line td { font-size: 16px; }
-    #doc-proforma table.pi-sub-ref-table tr.pi-ref-line td { font-size: 15.5px; }
-    #doc-proforma .pi-total-words { font-weight: bold; font-style: italic; }
-    #doc-proforma .pi-text-red { color: #dc2626; font-weight: bold; }
-    #doc-proforma .pi-invoice-meta-table { width: auto; max-width: 45%; margin-left: auto; border-collapse: collapse; border: none; }
-    #doc-proforma .pi-invoice-meta-table td { border: none; padding: 1px 4px; font-size: 15px; }
-    #doc-proforma .pi-invoice-meta-table td:last-child { padding-right: 0; overflow-wrap: anywhere; }
-    #doc-proforma .pi-invoice-meta-table td.lbl { width: 100px; font-weight: bold; }
-    #doc-proforma table.pi-data-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 8px; }
-    #doc-proforma .pi-contact-table td:last-child { text-align: center; }
-    #doc-proforma table.pi-data-table.pi-contact-table td { font-size: 16px; }
-    #doc-proforma table.pi-data-table, #doc-proforma table.pi-data-table th, #doc-proforma table.pi-data-table td { border: 1px solid #000000; }
-    #doc-proforma table.pi-data-table th { padding: 5px; font-weight: bold; text-align: center; }
-    #doc-proforma table.pi-data-table td { padding: 4px 6px; vertical-align: top; }
-    #doc-proforma table.pi-sub-ref-table { width: 100%; border: none !important; border-collapse: collapse; margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
-    #doc-proforma table.pi-sub-ref-table td { border: none !important; padding: 0; }
-    #doc-proforma table.pi-sub-ref-table td.lbl { width: 1%; font-weight: bold; vertical-align: top; white-space: nowrap; padding-right: 6px; }
-    #doc-proforma table.pi-sub-ref-table td.val { vertical-align: top; }
-    #doc-proforma .pi-sub-ref-box { font-size: 15px; margin-bottom: 8px; line-height: 1.35; }
-    #doc-proforma .pi-sub-ref-box .line { margin-bottom: 4px; }
-    #doc-proforma ul.pi-item-list { margin-left: 18px; list-style-type: disc; }
-    #doc-proforma ul.pi-item-list li { margin-bottom: 2px; }
-    #doc-proforma .pi-col-sl { text-align: center; width: 45px; font-weight: bold; }
-    #doc-proforma .pi-col-desc { width: 75%; }
-    #doc-proforma .pi-col-amount { text-align: center; width: 20%; vertical-align: middle; font-weight: bold; }
-    #doc-proforma table.pi-data-table td.pi-col-amount { vertical-align: middle; }
-    #doc-proforma .pi-total-row td.lbl { text-align: right; font-weight: bold; padding-right: 12px; }
-    #doc-proforma .pi-total-row td.val { text-align: center; font-weight: bold; }
-    #doc-proforma .pi-signature-area { display: flex; justify-content: space-between; align-items: flex-start; margin: 12px 0; font-size: 15px; }
-    #doc-proforma .pi-ref-staff { font-weight: bold; }
-    #doc-proforma .pi-sign-box { text-align: center; margin-right: 20px; }
-    #doc-proforma .pi-sign-box .sign-title { font-weight: bold; margin-bottom: 4px; }
-    #doc-proforma .pi-sign-box img { width: 140px; height: auto; display: block; margin: 0 auto; }
-    #doc-proforma .pi-accounts-section { font-size: 15px; margin-bottom: 12px; }
-    #doc-proforma .pi-accounts-title { font-weight: bold; margin-bottom: 4px; }
-    #doc-proforma table.pi-bank-table { width: auto; border-collapse: collapse; font-size: 14.5px; }
-    #doc-proforma table.pi-bank-table, #doc-proforma table.pi-bank-table td { border: 1px solid #000000; padding: 2px 5px; white-space: nowrap; }
-    #doc-proforma table.pi-bank-table td.b-lbl { width: auto; font-weight: bold; padding-right: 12px; }
-    #doc-proforma table.pi-print-flow { width: 100%; height: 100%; flex: 1 1 auto; border-collapse: collapse; border: none; }
-    #doc-proforma table.pi-print-flow > tbody > tr > td { height: 100%; }
-    #doc-proforma table.pi-print-flow > tbody > tr > td, #doc-proforma table.pi-print-flow > thead > tr > td, #doc-proforma table.pi-print-flow > tfoot > tr > td { padding: 0; border: none; vertical-align: top; }
-    #doc-proforma table.pi-print-flow > thead { display: table-header-group; }
-    #doc-proforma table.pi-print-flow > tfoot { display: table-footer-group; }
-    #doc-proforma table.pi-print-flow > tfoot > tr > td { vertical-align: bottom; }
-    #doc-proforma .pi-print-top-space { display: none; }
-    #doc-proforma .pi-fixed-footer { display: none; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-logo { flex: 0 0 115px; max-width: 115px; text-align: center; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-logo img { width: 122%; height: 130px; max-height: 130px; object-fit: contain; display: block; margin: 0 auto; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-content { flex: 1; text-align: center; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-title { font-size: 27px; font-weight: bold; color: #BA1B1F; letter-spacing: 0.5px; margin: 0 0 4px 0; line-height: 1.25; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-accreditation { font-size: 17px; font-weight: bold; color: #000000; margin-bottom: 5px; line-height: 1.4; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-address { font-size: 16px; color: #000000; margin-bottom: 5px; line-height: 1.45; }
+    :is(#doc-proforma, #doc-bill) .gtms-letterhead-contact { font-size: 15.5px; color: #000000; line-height: 1.5; }
+    :is(#doc-proforma, #doc-bill) .pi-doc-title { text-align: center; font-size: 24px; font-weight: bold; text-decoration: underline; letter-spacing: 1.5px; margin-bottom: 8px; }
+    :is(#doc-proforma, #doc-bill) .pi-top-meta-grid { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15.5px; }
+    :is(#doc-proforma, #doc-bill) .pi-consignee-box { width: 52%; }
+    :is(#doc-proforma, #doc-bill) .pi-consignee-title { font-weight: bold; margin-bottom: 3px; font-size: 16px; }
+    :is(#doc-proforma, #doc-bill) .pi-consignee-box .pi-text-red { font-size: 17.5px; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table tr.pi-sub-line td { font-size: 16px; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table tr.pi-ref-line td { font-size: 15.5px; }
+    :is(#doc-proforma, #doc-bill) .pi-total-words { font-weight: bold; font-style: italic; }
+    :is(#doc-proforma, #doc-bill) .pi-text-red { color: #dc2626; font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) .pi-invoice-meta-table { width: auto; max-width: 45%; margin-left: auto; border-collapse: collapse; border: none; }
+    :is(#doc-proforma, #doc-bill) .pi-invoice-meta-table td { border: none; padding: 1px 4px; font-size: 15px; }
+    :is(#doc-proforma, #doc-bill) .pi-invoice-meta-table td:last-child { padding-right: 0; overflow-wrap: anywhere; }
+    :is(#doc-proforma, #doc-bill) .pi-invoice-meta-table td.lbl { width: 100px; font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 8px; }
+    :is(#doc-proforma, #doc-bill) .pi-contact-table td:last-child { text-align: center; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table.pi-contact-table td { font-size: 16px; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table, :is(#doc-proforma, #doc-bill) table.pi-data-table th, :is(#doc-proforma, #doc-bill) table.pi-data-table td { border: 1px solid #000000; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table th { padding: 5px; font-weight: bold; text-align: center; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table td { padding: 4px 6px; vertical-align: top; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table { width: 100%; border: none !important; border-collapse: collapse; margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td { border: none !important; padding: 0; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td.lbl { width: 1%; font-weight: bold; vertical-align: top; white-space: nowrap; padding-right: 6px; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td.val { vertical-align: top; }
+    :is(#doc-proforma, #doc-bill) .pi-sub-ref-box { font-size: 15px; margin-bottom: 8px; line-height: 1.35; }
+    :is(#doc-proforma, #doc-bill) .pi-sub-ref-box .line { margin-bottom: 4px; }
+    :is(#doc-proforma, #doc-bill) ul.pi-item-list { margin-left: 18px; list-style-type: disc; }
+    :is(#doc-proforma, #doc-bill) ul.pi-item-list li { margin-bottom: 2px; }
+    :is(#doc-proforma, #doc-bill) .pi-col-sl { text-align: center; width: 45px; font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) .pi-col-desc { width: 75%; }
+    :is(#doc-proforma, #doc-bill) .pi-col-amount { text-align: center; width: 20%; vertical-align: middle; font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table td.pi-col-amount { vertical-align: middle; }
+    :is(#doc-proforma, #doc-bill) .pi-total-row td.lbl { text-align: right; font-weight: bold; padding-right: 12px; }
+    :is(#doc-proforma, #doc-bill) .pi-total-row td.val { text-align: center; font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) .pi-signature-area { display: flex; justify-content: space-between; align-items: flex-start; margin: 12px 0; font-size: 15px; }
+    :is(#doc-proforma, #doc-bill) .pi-ref-staff { font-weight: bold; }
+    :is(#doc-proforma, #doc-bill) .pi-sign-box { text-align: center; margin-right: 20px; }
+    :is(#doc-proforma, #doc-bill) .pi-sign-box .sign-title { font-weight: bold; margin-bottom: 4px; }
+    :is(#doc-proforma, #doc-bill) .pi-sign-box img { width: 140px; height: auto; display: block; margin: 0 auto; }
+    :is(#doc-proforma, #doc-bill) .pi-accounts-section { font-size: 15px; margin-bottom: 12px; }
+    :is(#doc-proforma, #doc-bill) .pi-accounts-title { font-weight: bold; margin-bottom: 4px; }
+    :is(#doc-proforma, #doc-bill) table.pi-bank-table { width: auto; border-collapse: collapse; font-size: 14.5px; }
+    :is(#doc-proforma, #doc-bill) table.pi-bank-table, :is(#doc-proforma, #doc-bill) table.pi-bank-table td { border: 1px solid #000000; padding: 2px 5px; white-space: nowrap; }
+    :is(#doc-proforma, #doc-bill) table.pi-bank-table td.b-lbl { width: auto; font-weight: bold; padding-right: 12px; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow { width: 100%; height: 100%; flex: 1 1 auto; border-collapse: collapse; border: none; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow > tbody > tr > td { height: 100%; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow > tbody > tr > td, :is(#doc-proforma, #doc-bill) table.pi-print-flow > thead > tr > td, :is(#doc-proforma, #doc-bill) table.pi-print-flow > tfoot > tr > td { padding: 0; border: none; vertical-align: top; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow > thead { display: table-header-group; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow > tfoot { display: table-footer-group; }
+    :is(#doc-proforma, #doc-bill) table.pi-print-flow > tfoot > tr > td { vertical-align: bottom; }
+    :is(#doc-proforma, #doc-bill) .pi-print-top-space { display: none; }
+    :is(#doc-proforma, #doc-bill) .pi-fixed-footer { display: none; }
 
     /* ======================================================== */
     /* 3. TAX INVOICE (Reference TI.html EXACT STYLES)          */
@@ -739,7 +739,7 @@
         padding: 0 !important;
         gap: 0 !important;
       }
-      body:has(#doc-proforma.active-doc) {
+      body:has(:is(#doc-proforma, #doc-bill).active-doc) {
         display: block;
       }
       .no-print-bar {
@@ -759,24 +759,24 @@
         padding: 16mm 20mm !important;
       }
       /* Proforma prints like the Temp Proforma: letterhead repeats (thead), footer pinned to the sheet bottom, page numbers */
-      #doc-proforma { page: proforma; }
-      #doc-proforma .pi-page { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 0; padding: 0 14mm !important; display: block; line-height: 1.22; break-after: auto; page-break-after: auto !important; }
-      #doc-proforma .pi-page + .pi-page { break-before: page; }
-      #doc-proforma .gtms-letterhead { padding-top: 0; padding-bottom: 5px; margin-bottom: 8px; }
-      #doc-proforma .gtms-letterhead-logo img { height: 108px !important; max-height: 108px !important; }
-      #doc-proforma .pi-signature-area { margin: 8px 0; }
-      #doc-proforma .pi-accounts-section { margin-bottom: 6px; }
-      #doc-proforma .pi-sub-ref-table { line-height: inherit; }
-      #doc-proforma table.pi-print-flow { height: auto; }
-      #doc-proforma table.pi-print-flow > tbody > tr > td { height: auto; }
-      #doc-proforma .pi-print-top-space { display: block; height: 4mm; }
-      #doc-proforma table.pi-print-flow > tfoot { break-inside: avoid; }
-      #doc-proforma table.pi-print-flow > tfoot .pi-footer-banner { visibility: hidden; }
-      #doc-proforma .pi-fixed-footer { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 0 14mm; }
-      #doc-proforma table.pi-data-table tr,
-      #doc-proforma .pi-signature-area,
-      #doc-proforma .pi-accounts-section,
-      #doc-proforma .pi-sub-ref-table { break-inside: avoid; page-break-inside: avoid; }
+      :is(#doc-proforma, #doc-bill) { page: proforma; }
+      :is(#doc-proforma, #doc-bill) .pi-page { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 0; padding: 0 14mm !important; display: block; line-height: 1.22; break-after: auto; page-break-after: auto !important; }
+      :is(#doc-proforma, #doc-bill) .pi-page + .pi-page { break-before: page; }
+      :is(#doc-proforma, #doc-bill) .gtms-letterhead { padding-top: 0; padding-bottom: 5px; margin-bottom: 8px; }
+      :is(#doc-proforma, #doc-bill) .gtms-letterhead-logo img { height: 108px !important; max-height: 108px !important; }
+      :is(#doc-proforma, #doc-bill) .pi-signature-area { margin: 8px 0; }
+      :is(#doc-proforma, #doc-bill) .pi-accounts-section { margin-bottom: 6px; }
+      :is(#doc-proforma, #doc-bill) .pi-sub-ref-table { line-height: inherit; }
+      :is(#doc-proforma, #doc-bill) table.pi-print-flow { height: auto; }
+      :is(#doc-proforma, #doc-bill) table.pi-print-flow > tbody > tr > td { height: auto; }
+      :is(#doc-proforma, #doc-bill) .pi-print-top-space { display: block; height: 4mm; }
+      :is(#doc-proforma, #doc-bill) table.pi-print-flow > tfoot { break-inside: avoid; }
+      :is(#doc-proforma, #doc-bill) table.pi-print-flow > tfoot .pi-footer-banner { visibility: hidden; }
+      :is(#doc-proforma, #doc-bill) .pi-fixed-footer { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 0 14mm; }
+      :is(#doc-proforma, #doc-bill) table.pi-data-table tr,
+      :is(#doc-proforma, #doc-bill) .pi-signature-area,
+      :is(#doc-proforma, #doc-bill) .pi-accounts-section,
+      :is(#doc-proforma, #doc-bill) .pi-sub-ref-table { break-inside: avoid; page-break-inside: avoid; }
     }
 
     @include('pages.accounts.partials.taxbill_styles')
@@ -835,6 +835,9 @@
           </button>
           <button type="button" id="btn-taxbill" class="doc-switch-btn format-btn {{ $activeType === 'taxbill' ? 'active' : '' }}" onclick="switchDocFormat('taxbill')">
             <i class="fas fa-file-invoice-dollar"></i> Invoice
+          </button>
+          <button type="button" id="btn-bill" class="doc-switch-btn format-btn {{ $activeType === 'bill' ? 'active' : '' }}" onclick="switchDocFormat('bill')">
+            <i class="fas fa-file-invoice"></i> Bill
           </button>
         </div>
       </div>
@@ -1076,6 +1079,42 @@
     <div class="pi-fixed-footer">
       @include('pages.accounts.partials.proforma_services_footer')
     </div>
+  </div>
+
+
+  <!-- =================================================================== -->
+  <!-- 2b. BILL CONTAINER (no GST, Proforma layout: partials/bill_document) -->
+  <!-- =================================================================== -->
+  <div id="doc-bill" class="doc-format-container {{ $activeType === 'bill' ? 'active-doc' : '' }}">
+    @php
+      $billCustomer = $receipt->customer;
+      $billSubtotal = (float) $invoiceData['subtotal'];
+      $receiptBill = [
+        'date'            => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
+        'gstin'           => '33AAQFG5164R1ZN',
+        'pan'             => 'AAQFG5164R',
+        'consignee_lines' => [
+            $billCustomer->company_name ?: $billCustomer->customer_name,
+            $billCustomer->address ?: $billCustomer->area,
+            $invoiceData['districtName'] ? $invoiceData['districtName'] . ' District' : '',
+            'Tamil Nadu',
+        ],
+        'work_order_via'  => $invoiceData['workOrderVia'],
+        'contact_person'  => $invoiceData['contactPerson'],
+        'contact_no'      => $invoiceData['contactNo'],
+        'consignee_gstin' => $billCustomer->gstin,
+        'subject'         => $invoiceData['particulars'] . ' – Reg',
+        'ref_mineral'     => $invoiceData['mineralName'],
+        'ref_lines'       => ['quarry lease ' . $invoiceData['locationDetails']],
+        'items'           => collect($invoiceData['items'])->map(fn ($it) => ['sl' => $it['sl'], 'bullets' => $it['bullets'], 'amount' => (float) $it['amount']])->all(),
+        'total'           => $billSubtotal,
+        'words'           => \App\Models\Quotation::formatRupeesOnly(\App\Models\Quotation::convertToIndianCurrencyWords($billSubtotal)),
+        'reference_staff' => '',
+        'signatory_label' => 'Authorized Signatory',
+        'seal_url'        => $invoiceData['sealImageUrl'] ?? null,
+      ];
+    @endphp
+    @include('pages.accounts.partials.bill_document', ['bill' => $receiptBill])
   </div>
 
 
@@ -1423,7 +1462,9 @@
       }
 
       // 4. Update Document Title
-      if (type === 'proforma') {
+      if (type === 'bill') {
+        document.title = "Bill • " + "{{ $receipt->receipt_number }}" + " • GTMS";
+      } else if (type === 'proforma') {
         document.title = "Proforma Invoice • " + "{{ $invoiceData['piInvoiceNo'] }}" + " • GTMS";
       } else if (type === 'taxbill') {
         document.title = "Invoice • " + "{{ $invoiceData['invInvoiceNo'] }}" + " • GTMS";
