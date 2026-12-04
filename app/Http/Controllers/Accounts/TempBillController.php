@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Accounts;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankAccount;
 use App\Models\Customer;
 use App\Models\TempBill;
 use App\Models\TempBillItem;
@@ -34,6 +35,9 @@ class TempBillController extends Controller implements HasMiddleware
 
     public function create(): View
     {
+        $bankAccounts = $this->bankAccounts();
+        $defaultBank = $bankAccounts->firstWhere('is_default', true) ?? $bankAccounts->first();
+
         $defaults = [
             'bill_no'                    => TempBill::nextBillNumber(),
             'bill_date'                  => date('Y-m-d'),
@@ -42,11 +46,18 @@ class TempBillController extends Controller implements HasMiddleware
             'consignee_state'            => 'Tamil Nadu',
             'work_order_via'             => 'Telephonic Discussion',
             'authorized_signatory_label' => 'Authorized Signatory',
+            'bank_account_name'          => $defaultBank?->account_name ?? 'Geo Technical Mining Solutions',
+            'bank_account_number'        => $defaultBank?->account_number ?? '107302000001265',
+            'bank_name_branch'           => $defaultBank
+                ? ($defaultBank->bank_name . ($defaultBank->branch_name ? '/ ' . $defaultBank->branch_name : ''))
+                : 'Indian Overseas Bank/ Oddapatti, Dharmapuri',
+            'bank_ifsc_code'             => $defaultBank?->ifsc_code ?? 'IOBA0001073',
         ];
 
         return view('pages.accounts.temp_bill.form', [
             'tempBill'        => null,
             'defaults'        => $defaults,
+            'bankAccounts'    => $bankAccounts,
             'customers'       => $this->customerHelperList(),
             'submissionToken' => old('submission_token') ?: (string) Str::uuid(),
         ]);
@@ -92,6 +103,7 @@ class TempBillController extends Controller implements HasMiddleware
         return view('pages.accounts.temp_bill.form', [
             'tempBill'        => $tempBill,
             'defaults'        => [],
+            'bankAccounts'    => $this->bankAccounts(),
             'customers'       => $this->customerHelperList(),
             'submissionToken' => null,
         ]);
@@ -120,6 +132,11 @@ class TempBillController extends Controller implements HasMiddleware
 
         return redirect()->route('accounts.receipts.proforma', ['tab' => 'temp-bill'])
             ->with('success', "Temp Bill {$billNo} removed.");
+    }
+
+    protected function bankAccounts()
+    {
+        return BankAccount::where('is_active', true)->orderByDesc('is_default')->get();
     }
 
     protected function customerHelperList()
@@ -167,6 +184,7 @@ class TempBillController extends Controller implements HasMiddleware
             'pan'             => $request->filled('pan') ? strtoupper(trim((string) $request->input('pan'))) : null,
             'consignee_gstin' => $request->filled('consignee_gstin') ? strtoupper(trim((string) $request->input('consignee_gstin'))) : null,
             'contact_no'      => $request->filled('contact_no') ? trim((string) $request->input('contact_no')) : null,
+            'bank_ifsc_code'  => $request->filled('bank_ifsc_code') ? strtoupper(trim((string) $request->input('bank_ifsc_code'))) : null,
         ]);
 
         return $request->validate([
@@ -191,6 +209,10 @@ class TempBillController extends Controller implements HasMiddleware
             'reference_details'          => 'nullable|string|min:3|max:3000',
             'reference_staff'            => 'nullable|string|min:2|max:255',
             'authorized_signatory_label' => 'nullable|string|max:255',
+            'bank_account_name'          => 'nullable|string|min:2|max:255',
+            'bank_account_number'        => ['nullable', 'regex:/^[0-9]{6,25}$/'],
+            'bank_name_branch'           => 'nullable|string|min:2|max:255',
+            'bank_ifsc_code'             => ['nullable', 'regex:/^[A-Z]{4}0[A-Z0-9]{6}$/'],
             'notes'                      => 'nullable|string|max:2000',
             'items'                      => 'required|array|min:1',
             'items.*.description_bullets'=> [
@@ -215,6 +237,8 @@ class TempBillController extends Controller implements HasMiddleware
             'consignee_address.min'                => 'Consignee Address must be at least 5 characters.',
             'consignee_gstin.regex'                => 'Consignee GSTIN must be valid 15 characters (e.g. 33ABCDE1234F1Z5).',
             'contact_no.regex'                     => 'Contact No may contain only digits, spaces, + and - (e.g. +91 7639 709 919).',
+            'bank_account_number.regex'            => 'Account No. must be 6 to 25 digits only.',
+            'bank_ifsc_code.regex'                 => 'IFSC Code must be 11 characters (e.g. IOBA0001073).',
             'items.required'                       => 'Add at least one line item.',
             'items.*.description_bullets.required' => 'Enter the work description for every row.',
             'items.*.description_bullets.min'      => 'Description must be at least 3 characters.',
@@ -243,6 +267,10 @@ class TempBillController extends Controller implements HasMiddleware
             'reference_details'          => $validated['reference_details'] ?? null,
             'reference_staff'            => $validated['reference_staff'] ?? null,
             'authorized_signatory_label' => ($validated['authorized_signatory_label'] ?? '') ?: 'Authorized Signatory',
+            'bank_account_name'          => $validated['bank_account_name'] ?? null,
+            'bank_account_number'        => $validated['bank_account_number'] ?? null,
+            'bank_name_branch'           => $validated['bank_name_branch'] ?? null,
+            'bank_ifsc_code'             => $validated['bank_ifsc_code'] ?? null,
             'notes'                      => $validated['notes'] ?? null,
         ];
     }

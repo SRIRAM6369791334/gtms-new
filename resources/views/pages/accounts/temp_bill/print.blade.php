@@ -245,6 +245,12 @@
       'reference_staff' => $tempBill->reference_staff,
       'signatory_label' => $tempBill->authorized_signatory_label,
       'seal_url'        => $sealImageUrl ?? null,
+      'bank'            => [
+          'name'   => $tempBill->bank_account_name,
+          'number' => $tempBill->bank_account_number,
+          'branch' => $tempBill->bank_name_branch,
+          'ifsc'   => $tempBill->bank_ifsc_code,
+      ],
     ];
   @endphp
 

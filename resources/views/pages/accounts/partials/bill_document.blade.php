@@ -10,6 +10,7 @@
     'items'            => [['sl' => 1, 'bullets' => [...], 'amount' => 25000.0], ...],
     'total', 'words'   (e.g. "Fifty Thousand Rupees Only"),
     'reference_staff', 'signatory_label', 'seal_url',
+    'bank'             => ['mode' => 'cash'] or ['name', 'number', 'branch', 'ifsc'] (optional: Account Details),
   ]
 --}}
 @php
@@ -171,6 +172,37 @@
         <div class="pi-signature-area">
           <div class="pi-sign-left">
             <div class="pi-ref-staff">Reference Staff of GTMS – {{ $bill['reference_staff'] ?? '' }}</div>
+            @if(($bill['bank']['mode'] ?? null) === 'cash')
+              <div class="pi-accounts-section">
+                <div class="pi-accounts-title">Payment Mode:</div>
+                <table class="pi-bank-table">
+                  <tbody>
+                    <tr><td class="b-lbl">Payment Mode</td><td style="font-weight: bold;">Cash</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            @elseif(!empty($bill['bank']) && (($bill['bank']['name'] ?? '') . ($bill['bank']['number'] ?? '') . ($bill['bank']['branch'] ?? '') . ($bill['bank']['ifsc'] ?? '')) !== '')
+              {{-- dyn-bank-* classes: the Receipt page's bank switcher updates these cells --}}
+              <div class="pi-accounts-section">
+                <div class="pi-accounts-title">Account Details:</div>
+                <table class="pi-bank-table">
+                  <tbody>
+                    @if(!empty($bill['bank']['name']))
+                      <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $bill['bank']['name'] }}</td></tr>
+                    @endif
+                    @if(!empty($bill['bank']['number']))
+                      <tr><td class="b-lbl">Account No.</td><td class="dyn-bank-acc-num" style="font-family: monospace; font-weight: bold;">{{ $bill['bank']['number'] }}</td></tr>
+                    @endif
+                    @if(!empty($bill['bank']['branch']))
+                      <tr><td class="b-lbl">Bank / Branch</td><td class="dyn-bank-branch-name">{{ $bill['bank']['branch'] }}</td></tr>
+                    @endif
+                    @if(!empty($bill['bank']['ifsc']))
+                      <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $bill['bank']['ifsc'] }}</td></tr>
+                    @endif
+                  </tbody>
+                </table>
+              </div>
+            @endif
           </div>
           <div class="pi-sign-box">
             <div class="sign-title" style="font-weight: normal;">{{ ($bill['signatory_label'] ?? '') ?: 'Authorized Signatory' }}</div>

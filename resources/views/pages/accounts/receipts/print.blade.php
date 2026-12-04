@@ -1112,6 +1112,12 @@
         'reference_staff' => '',
         'signatory_label' => 'Authorized Signatory',
         'seal_url'        => $invoiceData['sealImageUrl'] ?? null,
+        'bank'            => $isCashPayment ? ['mode' => 'cash'] : [
+            'name'   => $selectedBankAccount->account_name ?? '',
+            'number' => $selectedBankAccount->account_number ?? '',
+            'branch' => ($selectedBankAccount->bank_name ?? '') . (!empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : ''),
+            'ifsc'   => $selectedBankAccount->ifsc_code ?? '',
+        ],
       ];
     @endphp
     @include('pages.accounts.partials.bill_document', ['bill' => $receiptBill])

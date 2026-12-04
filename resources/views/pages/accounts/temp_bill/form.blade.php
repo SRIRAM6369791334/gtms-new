@@ -312,7 +312,21 @@
         {{-- 5. Signatory --}}
         <div class="tpi-card">
             <div class="tpi-card-header">
-                <span><i class="fas fa-signature me-2 text-primary"></i>5. Reference Staff &amp; Signatory</span>
+                <span><i class="fas fa-university me-2 text-primary"></i>5. Signatory &amp; Account Details</span>
+                <div style="min-width: 260px;">
+                    <select id="helper_bank_autofill" class="form-select form-select-sm" title="Quick-copy from saved bank accounts">
+                        <option value="">-- Quick-copy company bank account --</option>
+                        @foreach($bankAccounts as $b)
+                            <option value="{{ $b->id }}"
+                                    data-accname="{{ $b->account_name }}"
+                                    data-accnum="{{ $b->account_number }}"
+                                    data-bank="{{ $b->bank_name }}{{ $b->branch_name ? '/ ' . $b->branch_name : '' }}"
+                                    data-ifsc="{{ $b->ifsc_code }}">
+                                {{ $b->bank_name }} (..{{ substr($b->account_number, -4) }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
             <div class="p-4">
                 <div class="row g-3">
@@ -323,6 +337,27 @@
                     <div class="col-md-6">
                         <label class="form-label small fw-bold">Signatory Label</label>
                         <input type="text" name="authorized_signatory_label" class="form-control form-control-sm" value="{{ $v('authorized_signatory_label', 'Authorized Signatory') }}">
+                    </div>
+                    <div class="col-12 small text-muted">Account Details are printed under "Reference Staff". Leave all four blank to print no Account Details.</div>
+                    <div class="col-md-3 col-sm-6">
+                        <label class="form-label small fw-bold">Account Name</label>
+                        <input type="text" name="bank_account_name" id="f_bank_acc_name" class="form-control form-control-sm @error('bank_account_name') is-invalid @enderror" maxlength="255" value="{{ $v('bank_account_name') }}">
+                        @error('bank_account_name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <label class="form-label small fw-bold">Account No.</label>
+                        <input type="text" name="bank_account_number" id="f_bank_acc_num" class="form-control form-control-sm font-monospace @error('bank_account_number') is-invalid @enderror" inputmode="numeric" maxlength="25" placeholder="6 to 25 digits" value="{{ $v('bank_account_number') }}">
+                        @error('bank_account_number')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-4 col-sm-6">
+                        <label class="form-label small fw-bold">Bank / Branch</label>
+                        <input type="text" name="bank_name_branch" id="f_bank_name_branch" class="form-control form-control-sm @error('bank_name_branch') is-invalid @enderror" maxlength="255" value="{{ $v('bank_name_branch') }}">
+                        @error('bank_name_branch')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label class="form-label small fw-bold">IFSC Code</label>
+                        <input type="text" name="bank_ifsc_code" id="f_bank_ifsc" class="form-control form-control-sm font-monospace text-uppercase @error('bank_ifsc_code') is-invalid @enderror" maxlength="11" placeholder="e.g. IOBA0001073" value="{{ $v('bank_ifsc_code') }}">
+                        @error('bank_ifsc_code')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                 </div>
             </div>
@@ -457,7 +492,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Client-side checks (Bill No min, Contact No format, Amount > 0, Description)
+    // Optional bank quick-copy helper
+    const bankHelper = document.getElementById('helper_bank_autofill');
+    if (bankHelper) {
+        bankHelper.addEventListener('change', function () {
+            const opt = this.options[this.selectedIndex];
+            if (!opt || !opt.value) return;
+            document.getElementById('f_bank_acc_name').value = opt.dataset.accname || '';
+            document.getElementById('f_bank_acc_num').value = opt.dataset.accnum || '';
+            document.getElementById('f_bank_name_branch').value = opt.dataset.bank || '';
+            document.getElementById('f_bank_ifsc').value = opt.dataset.ifsc || '';
+        });
+    }
+
+    // Client-side checks (Bill No min, Contact No format, Bank A/C, IFSC, Amount > 0, Description)
     const form = document.getElementById('tempBillForm');
     if (form) {
         function setCustomErr(el, msg) {
@@ -487,6 +535,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 checkCustom(phone, /^\+?[0-9][0-9 \-,\/]{5,}$/.test(phone.value.trim()), 'Contact No may contain only digits, spaces, + and - (e.g. +91 7639 709 919).');
             } else if (phone) {
                 setCustomErr(phone, '');
+            }
+
+            const accNum = document.getElementById('f_bank_acc_num');
+            if (accNum && accNum.value.trim() !== '') {
+                checkCustom(accNum, /^[0-9]{6,25}$/.test(accNum.value.trim()), 'Account No. must be 6 to 25 digits.');
+            } else if (accNum) {
+                setCustomErr(accNum, '');
+            }
+
+            const ifsc = document.getElementById('f_bank_ifsc');
+            if (ifsc && ifsc.value.trim() !== '') {
+                ifsc.value = ifsc.value.trim().toUpperCase();
+                checkCustom(ifsc, /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.value), 'IFSC must be 11 characters (e.g. IOBA0001073).');
+            } else if (ifsc) {
+                setCustomErr(ifsc, '');
             }
 
             container.querySelectorAll('.tpi-item-row').forEach(row => {
