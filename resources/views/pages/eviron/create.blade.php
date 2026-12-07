@@ -2087,6 +2087,16 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  // Enter in a text field must not submit the wizard (the browser's implicit
+  // submit would create the project from any step). Users move on with the
+  // step buttons only. Textareas keep new lines; field-specific Enter actions
+  // (MIMAS lookup, add custom document) run first on their own elements.
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const el = e.target;
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') e.preventDefault();
+  });
+
   // Final submit: validate, then guard against double submission
   form.addEventListener('submit', (e) => {
     if (editMode) {

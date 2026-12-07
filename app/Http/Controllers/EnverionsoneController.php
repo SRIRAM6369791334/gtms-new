@@ -2163,18 +2163,19 @@ class EnverionsoneController extends Controller
             ->whereIn('name', $folderNames)
             ->get();
 
-        // Documents this category does not use (e.g. B2 has no ToR request / Executive Summary)
-        $excludedNames = EnvironmentProject::excludedFieldNamesFor($project->category);
-        if ($excludedNames) {
-            // Drop empty placeholder slots left from earlier checklists; uploaded files are kept
-            EnvironmentDocument::where('environment_project_id', $project->id)
-                ->whereNull('file_path')
-                ->whereIn('document_field_id', DocumentField::whereIn('folder_id', $folders->pluck('id'))
-                    ->whereIn('name', $excludedNames)->select('id'))
-                ->forceDelete();
-        }
-
         foreach ($folders as $folder) {
+            // Documents this category does not use in this folder
+            // (B2: no ToR request / Executive Summary; B1: no B2-only signed copies)
+            $excludedNames = EnvironmentProject::excludedFieldNamesFor($project->category, $folder->name);
+            if ($excludedNames) {
+                // Drop empty placeholder slots left from earlier checklists; uploaded files are kept
+                EnvironmentDocument::where('environment_project_id', $project->id)
+                    ->whereNull('file_path')
+                    ->whereIn('document_field_id', DocumentField::where('folder_id', $folder->id)
+                        ->whereIn('name', $excludedNames)->select('id'))
+                    ->forceDelete();
+            }
+
             $fields = DocumentField::where('folder_id', $folder->id)
                 ->where('status', 1)
                 ->whereNotIn('name', $excludedNames)

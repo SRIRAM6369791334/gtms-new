@@ -105,19 +105,50 @@ class EnvironmentProject extends Model
     }
 
     /**
-     * Checklist documents (document_fields.name) that a category does not use,
-     * although they sit in a folder it shares with another category.
+     * B2-only signed copies in the Signed Reports folder (hidden from B1).
+     */
+    public const B2_SIGNED_REPORT_FIELDS = [
+        'NABET Certificate',
+        'Baseline Studies Report',
+        'Mining Plan Approved Letter',
+        'Approved Mining Plan',
+        '500m Radius Letter',
+        'Hydrogeological Report',
+        'VAO Letter',
+        'KML',
+    ];
+
+    /**
+     * Checklist documents a category does not use, although they sit in a
+     * folder it shares with another category: category => folder => field names.
+     * Keyed by folder because the same name can live in several folders.
      */
     public const EXCLUDED_FIELDS = [
+        'B1' => [
+            'Signed Reports' => self::B2_SIGNED_REPORT_FIELDS,
+        ],
         'B2' => [
-            'Request for Terms of Reference (ToR)',
-            'Executive Summary',
+            'Report' => [
+                'Request for Terms of Reference (ToR)',
+                'Executive Summary',
+            ],
         ],
     ];
 
-    public static function excludedFieldNamesFor(?string $category): array
+    /**
+     * Excluded field names per folder name for a category (B2 when none yet).
+     */
+    public static function excludedFieldsFor(?string $category): array
     {
         return self::EXCLUDED_FIELDS[$category ?: 'B2'] ?? [];
+    }
+
+    /**
+     * Excluded field names of one folder for a category.
+     */
+    public static function excludedFieldNamesFor(?string $category, string $folderName): array
+    {
+        return self::excludedFieldsFor($category)[$folderName] ?? [];
     }
 
     /**
