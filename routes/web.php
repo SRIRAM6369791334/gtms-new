@@ -379,6 +379,8 @@ Route::middleware('auth')->group(function () {
 
         // Unified Project Show (dynamic folder tabs — SC1 / SC2 / B2)
         Route::get('/eviron/{id}', [EnverionsoneController::class, 'show'])->whereNumber('id')->name('eviron.show');
+        Route::get('/eviron/{id}/edit', [EnverionsoneController::class, 'edit'])->whereNumber('id')->name('eviron.edit');
+        Route::post('/eviron/{id}/edit-step', [EnverionsoneController::class, 'updateStep'])->whereNumber('id')->name('eviron.update-step');
         Route::get('/eviron/{id}/draft-documents', [EnverionsoneController::class, 'draftDocuments'])->whereNumber('id')->name('eviron.draft-documents');
 
         // Create Wizard — Step 1: Category Selection, Step 2: Project Details

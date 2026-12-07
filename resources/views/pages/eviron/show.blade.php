@@ -375,10 +375,15 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 
           {{-- Stage Action Buttons --}}
           <div class="d-flex gap-2 align-items-center">
+            @if(\App\Support\CompletedEdit::allowed())
+            <a href="{{ route('eviron.edit', $project) }}" class="btn btn-primary btn-sm">
+              <i class="fa fa-pen-to-square me-1"></i> Edit Application
+            </a>
+            @endif
             @canany(['environment.b2.upload', 'environment.create', 'environment.edit', 'environment.b2.create'])
-            @if(!$project->isCompleted() || \App\Support\CompletedEdit::allowed())
+            @if(!$project->isCompleted() && !\App\Support\CompletedEdit::allowed())
             <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditEnvDetails">
-              <i class="fa fa-pen-to-square me-1"></i> Edit Details{{ $project->isCompleted() ? ' (Super Admin)' : '' }}
+              <i class="fa fa-pen-to-square me-1"></i> Edit Details
             </button>
             @endif
             @endcanany
@@ -1452,13 +1457,13 @@ body[data-theme-version="dark"] .table-admin .doc-name {
         @foreach($folders as $idx => $folder)
           @php
             $fPalette = $folderPalettes[$folder->name] ?? ['#0F1E4D', '#f1f5f9'];
-            $docs = $documentsByFolder[$folder->id] ?? collect();
-            $approvedCount = $docs->where('status', 'approved')->count();
+            $uploadedCount = ($documentsByFolder[$folder->id] ?? collect())
+                ->filter(fn ($doc) => !empty($doc->file_path))->count();
           @endphp
           <div class="admin-tab {{ $idx === 0 ? 'active' : '' }}" data-target="folder-tab-{{ $folder->id }}" style="--tab-color:{{ $fPalette[0] }}; --tab-tint:{{ $fPalette[1] }};">
             <span class="badge-num" style="background:{{ $fPalette[0] }}; color:#fff;">{{ $idx + 1 }}</span>
             {{ $folder->name }}
-            <span class="cnt">{{ $docs->count() }}</span>
+            <span class="cnt" title="Uploaded documents">{{ $uploadedCount }}</span>
           </div>
         @endforeach
       </div>
@@ -1531,6 +1536,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   };
                 @endphp
                 <tr class="enviro-doc-row"
+                    data-has-file="{{ $hasFile ? '1' : '0' }}"
                     data-mandatory="{{ $isMandatory ? '1' : '0' }}"
                     data-doc-id="{{ $doc->id }}"
                     data-project-id="{{ $project->id }}"
@@ -2464,6 +2470,15 @@ document.addEventListener('DOMContentLoaded', function() {
   const tabs = document.querySelectorAll('.admin-tab');
   const panels = document.querySelectorAll('.tab-panel');
 
+  function updateFolderUploadCount(row, hasFile) {
+    row.dataset.hasFile = hasFile ? '1' : '0';
+    const panel = row.closest('.tab-panel');
+    const counter = document.querySelector('.admin-tab[data-target="' + panel.id + '"] .cnt');
+    if (counter) {
+      counter.textContent = panel.querySelectorAll('.enviro-doc-row[data-has-file="1"]').length;
+    }
+  }
+
   tabs.forEach(tab => {
     tab.addEventListener('click', function() {
       tabs.forEach(t => t.classList.remove('active'));
@@ -2798,6 +2813,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       if (data.status === 1 || data.success) {
+        updateFolderUploadCount(row, true);
         const isZip = data.is_zip || (data.file_name && data.file_name.toLowerCase().endsWith('.zip'));
         const fileCell = row.querySelector('.col-file-cell .file-cell-wrapper');
         const sizeStr = data.file_size ? '(' + data.file_size + ')' : '';
@@ -2907,6 +2923,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       if (data.status === 1 || data.success) {
+        updateFolderUploadCount(row, false);
         const fileInput = row.querySelector('.row-file-input');
         if (fileInput) fileInput.value = '';
 

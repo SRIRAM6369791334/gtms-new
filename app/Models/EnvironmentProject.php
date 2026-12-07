@@ -105,6 +105,22 @@ class EnvironmentProject extends Model
     }
 
     /**
+     * Checklist documents (document_fields.name) that a category does not use,
+     * although they sit in a folder it shares with another category.
+     */
+    public const EXCLUDED_FIELDS = [
+        'B2' => [
+            'Request for Terms of Reference (ToR)',
+            'Executive Summary',
+        ],
+    ];
+
+    public static function excludedFieldNamesFor(?string $category): array
+    {
+        return self::EXCLUDED_FIELDS[$category ?: 'B2'] ?? [];
+    }
+
+    /**
      * EC folder names for a category / sub category (B2 when none yet).
      */
     public static function folderNamesFor(?string $category, ?string $subCategory = null): array

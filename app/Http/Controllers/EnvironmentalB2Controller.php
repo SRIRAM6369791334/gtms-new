@@ -158,6 +158,7 @@ class EnvironmentalB2Controller extends Controller
 
             $fields = DocumentField::whereIn('folder_id', $b2FolderIds)
                 ->where('status', 1)
+                ->whereNotIn('name', EnvironmentProject::excludedFieldNamesFor('B2'))
                 ->orderBy('folder_id')
                 ->orderBy('sort_order')
                 ->get();

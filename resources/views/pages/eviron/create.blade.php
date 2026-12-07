@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'New Environment Clearance Application')
+@section('title', $editProject ? 'Edit Environment Clearance Application' : 'New Environment Clearance Application')
 @section('main_content')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 
@@ -11,12 +11,12 @@
       <div class="col-md-6">
         <ol class="breadcrumb mb-0">
           <li class="breadcrumb-item"><a href="{{ route('eviron.index') }}">Environment Clearance</a></li>
-          <li class="breadcrumb-item active"><a href="javascript:void(0)">New Application (5-Step Wizard)</a></li>
+          <li class="breadcrumb-item active">{{ $editProject ? 'Edit ' . $editProject->project_code : 'New Application (5-Step Wizard)' }}</li>
         </ol>
       </div>
       <div class="col-md-6 text-end">
-        <a href="{{ route('eviron.index') }}" class="btn btn-outline-secondary btn-sm">
-          <i class="fa fa-arrow-left me-1"></i> Back to Applications
+        <a href="{{ $editProject ? route('eviron.show', $editProject) : route('eviron.index') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="fa fa-arrow-left me-1"></i> {{ $editProject ? 'Back to Project' : 'Back to Applications' }}
         </a>
       </div>
     </div>
@@ -56,12 +56,16 @@
     </div>
 
     {{-- Multi-Step Intake Form with File Upload Support --}}
-    <form method="POST" action="{{ route('eviron.store') }}" id="newEvironForm" enctype="multipart/form-data" novalidate>
+    <form method="POST" action="{{ $editProject ? route('eviron.update-step', $editProject) : route('eviron.store') }}" id="newEvironForm" enctype="multipart/form-data" novalidate>
       @csrf
       <input type="hidden" name="resume_id" id="field_draft_id" value="{{ $draft->id ?? '' }}">
       @if(!empty($draft) && $draft->mining_application_id)
         <input type="hidden" name="mining_application_id" value="{{ $draft->mining_application_id }}">
       @endif
+      @if($editProject)
+        <div class="alert alert-info mb-4" role="status">Choose a step to edit. Save each step with its save button.</div>
+        <div id="edit_step_error" class="alert alert-danger d-none" role="alert"></div>
+      @else
       <div class="alert alert-warning d-flex align-items-start gap-2 mb-4 {{ empty($draft) ? 'd-none' : '' }}" role="status" id="draft_banner">
         <i class="fa fa-play-circle mt-1"></i>
         <div class="small">
@@ -77,6 +81,7 @@
           @endif
         </div>
       </div>
+      @endif
 
       {{-- ========================================================================= --}}
       {{-- STEP 1: CLEARANCE CATEGORY & STATUTORY FRAMEWORK                           --}}
@@ -100,7 +105,7 @@
           <div class="col-md-6">
             <div class="category-select-card h-100 p-3 rounded-3 border position-relative" id="card_cat_b1" style="cursor:pointer; transition: all 0.2s;">
               <div class="d-flex align-items-start gap-3">
-                <input type="radio" name="category" value="B1" id="radio_cat_b1" class="form-check-input mt-1" {{ old('category', $category) === 'B1' ? 'checked' : '' }} required>
+                <input type="radio" name="category" value="B1" id="radio_cat_b1" class="form-check-input mt-1" @checked(old('category', $category) === 'B1') @disabled($categoryLocked) required>
                 <div class="flex-grow-1">
                   <label for="radio_cat_b1" class="d-flex align-items-center justify-content-between mb-1" style="cursor:pointer; width:100%;">
                     <span class="fw-bold fs-6 text-navy" style="color:#0F1E4D;">Category B1</span>
@@ -121,13 +126,14 @@
                     <div class="p-3 rounded border" id="pill_sc1" style="background:#f0fdf4; border-color:#86efac !important;">
                       <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
-                          <input type="radio" name="sub_category" value="TOR" id="radio_sc1" class="form-check-input mt-0" checked>
+                          @php $isEiaEdit = $editProject && in_array($subCat, ['EIA', 'ETA', 'SC2'], true); @endphp
+                          <input type="radio" name="sub_category" value="{{ $isEiaEdit ? 'EIA' : 'TOR' }}" id="radio_sc1" class="form-check-input mt-0" checked @disabled($categoryLocked)>
                           <div>
-                            <span class="small fw-bold text-success">TOR</span>
-                            <div class="text-muted" style="font-size:0.75rem;">ToR &amp; Mining Documents (5 Folders)</div>
+                            <span class="small fw-bold text-success">{{ $isEiaEdit ? 'EIA' : 'TOR' }}</span>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ $isEiaEdit ? 'EIA & TNPCB Submission' : 'ToR & Mining Documents (5 Folders)' }}</div>
                           </div>
                         </div>
-                        <span class="badge bg-success text-white" style="font-size:10px;">Stage 1 Active</span>
+                        <span class="badge bg-success text-white" style="font-size:10px;">{{ $isEiaEdit ? 'Stage 2' : 'Stage 1' }} Active</span>
                       </div>
                     </div>
                     <div class="alert alert-info py-2 px-3 small mt-2 mb-0" style="font-size:0.78rem; background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1;">
@@ -144,7 +150,7 @@
           <div class="col-md-6">
             <div class="category-select-card h-100 p-3 rounded-3 border position-relative" id="card_cat_b2" style="cursor:pointer; transition: all 0.2s;">
               <div class="d-flex align-items-start gap-3">
-                <input type="radio" name="category" value="B2" id="radio_cat_b2" class="form-check-input mt-1" {{ old('category', $category) === 'B2' || (!old('category') && !$category) ? 'checked' : '' }} required>
+                <input type="radio" name="category" value="B2" id="radio_cat_b2" class="form-check-input mt-1" @checked(old('category', $category) === 'B2' || (!old('category') && !$category)) @disabled($categoryLocked) required>
                 <div class="flex-grow-1">
                   <label for="radio_cat_b2" class="d-flex align-items-center justify-content-between mb-1" style="cursor:pointer; width:100%;">
                     <span class="fw-bold fs-6 text-navy" style="color:#0F1E4D;">Category B2</span>
@@ -163,15 +169,18 @@
         </div>
 
 
+        @if($categoryLocked)
+          <p class="text-muted small">The category is locked because this project has moved to a later stage.</p>
+        @endif
         {{-- Wizard Action Buttons for Step 1 --}}
         <div class="wizard-actions d-flex justify-content-between align-items-center pt-3 border-top">
           <a href="{{ route('eviron.index') }}" class="btn btn-outline-secondary px-4">
             <i class="fa fa-times me-1"></i> Cancel
           </a>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>
+            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> {{ $editProject ? 'Save & Close' : 'Save Draft & Exit' }}</button>
             <button type="button" class="btn btn-navy px-4 py-2" id="btn_step1_next" style="background:#0F1E4D; color:#fff;" onclick="nextStep(2)">
-              Continue to Applicant Details <i class="fa fa-arrow-right ms-1"></i>
+              {{ $editProject && !$categoryLocked ? 'Save & Continue to Applicant Details' : 'Continue to Applicant Details' }} <i class="fa fa-arrow-right ms-1"></i>
             </button>
           </div>
         </div>
@@ -194,6 +203,9 @@
           <div class="text-dark small">Enter client credentials, MIMAS registration, revenue boundaries, and quarry site specifications</div>
         </div>
 
+        @if($editProject)
+          <p class="text-muted small">Applicant name, company and MIMAS number update the linked customer profile.</p>
+        @else
         {{-- CUSTOMER UNIQUE ID LOOKUP CARD --}}
         <div class="s1-lookup-card mb-4">
           <div class="d-flex align-items-center justify-content-between mb-2">
@@ -225,6 +237,7 @@
 
           <div id="mimas_feedback_box" class="mt-2" style="display:none;"></div>
         </div>
+        @endif
 
         <input type="hidden" name="customer_id" id="field_customer_id" value="{{ old('customer_id', $pf['customer_id'] ?? '') }}">
         <input type="hidden" name="lease_application_id" id="field_lease_id" value="{{ old('lease_application_id', $pf['lease_application_id'] ?? '') }}">
@@ -376,6 +389,17 @@
             <input type="text" class="form-control auto-filled-field" name="mimas_no" id="mimas_no" value="{{ old('mimas_no', $pf['mimas_no'] ?? '') }}" placeholder="e.g. TN-MMS-SLM-001">
           </div>
 
+          @if($editProject)
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="env_pan">PAN</label>
+              <input type="text" class="form-control text-uppercase" name="pan" id="env_pan" maxlength="10" value="{{ $pf['pan'] ?? '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="env_gstin">GSTIN</label>
+              <input type="text" class="form-control text-uppercase" name="gstin" id="env_gstin" maxlength="15" value="{{ $pf['gstin'] ?? '' }}">
+            </div>
+          @endif
+
           {{-- Parivesh Portal Password --}}
           <div class="col-md-6">
             <label class="form-label fw-semibold">
@@ -417,9 +441,9 @@
             <i class="fa fa-arrow-left me-1"></i> Back to Category
           </button>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>
+            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> {{ $editProject ? 'Save & Close' : 'Save Draft & Exit' }}</button>
             <button type="button" class="btn btn-navy px-4 py-2" id="btn_step2_next" style="background:#0F1E4D; color:#fff;" onclick="nextStep(3)">
-              Continue to Statutory Documents <i class="fa fa-arrow-right ms-1"></i>
+              {{ $editProject ? 'Save & Continue to Statutory Documents' : 'Continue to Statutory Documents' }} <i class="fa fa-arrow-right ms-1"></i>
             </button>
           </div>
         </div>
@@ -474,7 +498,7 @@
             <span class="fw-semibold small text-dark">Pre-uploading documents at intake is optional</span>
           </div>
           <p class="text-dark small mb-0">
-            Each file is uploaded and saved to this draft as soon as you choose it (large files upload in parts and can be resumed). Pending files can also be uploaded later in the <strong>Project Dossier</strong>.
+            {{ $editProject ? 'Document changes are saved as you make them.' : 'Files are saved to the draft as soon as you upload them. Pending files can also be uploaded from the Project Dossier.' }}
           </p>
         </div>
 
@@ -484,7 +508,7 @@
             <i class="fa fa-arrow-left me-1"></i> Back to Applicant Details
           </button>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>
+            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> {{ $editProject ? 'Save & Close' : 'Save Draft & Exit' }}</button>
             <button type="button" class="btn btn-navy px-4 py-2" id="btn_step3_next" style="background:#0F1E4D; color:#fff;" onclick="nextStep(4)">
               Continue to Handling Team <i class="fa fa-arrow-right ms-1"></i>
             </button>
@@ -533,6 +557,9 @@
               <tr>
                 <td class="text-center fw-bold row-num">{{ $hi + 1 }}</td>
                 <td>
+                  @if($editProject && $h->id)
+                    <input type="hidden" name="handlers[{{ $hi }}][id]" value="{{ $h->id }}">
+                  @endif
                   <input type="text" name="handlers[{{ $hi }}][person_name]" class="form-control form-control-sm handler-name" value="{{ $h->name ?? '' }}" data-v="name" data-v-label="Person name" placeholder="e.g. Ramesh Kumar">
                 </td>
                 <td>
@@ -542,7 +569,7 @@
                   <input type="text" name="handlers[{{ $hi }}][notes]" class="form-control form-control-sm" value="{{ $h->notes ?? '' }}" placeholder="e.g. Site inspection, Public hearing liaison">
                 </td>
                 <td class="text-center">
-                  <button type="button" class="btn btn-sm btn-outline-danger btn-remove-handler {{ $hRows->count() === 1 ? 'disabled' : '' }}" style="{{ $hRows->count() === 1 ? 'opacity:0.4;' : '' }}" aria-label="Remove person">
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-remove-handler {{ !$editProject && $hRows->count() === 1 ? 'disabled' : '' }}" aria-label="Remove person">
                     <i class="fa fa-trash"></i>
                   </button>
                 </td>
@@ -562,9 +589,9 @@
             <i class="fa fa-arrow-left me-1"></i> Back to Documents
           </button>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>
+            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> {{ $editProject ? 'Save & Close' : 'Save Draft & Exit' }}</button>
             <button type="button" class="btn btn-navy px-4 py-2" id="btn_step4_next" style="background:#0F1E4D; color:#fff;" onclick="nextStep(5)">
-              Continue to Financial Settlement <i class="fa fa-arrow-right ms-1"></i>
+              {{ $editProject ? 'Save & Continue to Financial Settlement' : 'Continue to Financial Settlement' }} <i class="fa fa-arrow-right ms-1"></i>
             </button>
           </div>
         </div>
@@ -624,7 +651,7 @@
             <label class="form-label fw-semibold">Paid Amount (₹) - Advance Paid Amount *</label>
             <div class="input-group">
               <span class="input-group-text bg-white fw-bold text-success">₹</span>
-              <input type="number" step="0.01" min="0" name="paid_amount" id="env_paid_amount" class="form-control fw-bold text-success" placeholder="0.00" value="{{ old('paid_amount', number_format((float) ($pf['paid_amount'] ?? 0), 2, '.', '')) }}" required>
+              <input type="number" step="0.01" min="0" name="paid_amount" id="env_paid_amount" class="form-control fw-bold text-success" placeholder="0.00" value="{{ old('paid_amount', number_format((float) ($pf['paid_amount'] ?? 0), 2, '.', '')) }}" @readonly($paidAmountLocked) required>
             </div>
           </div>
           <div class="col-md-4">
@@ -651,7 +678,7 @@
               <option value="pending" {{ old('payment_status', $pf['payment_status'] ?? '') === 'pending' ? 'selected' : '' }}>Pending (Full Balance Due)</option>
               <option value="partial" {{ old('payment_status', $pf['payment_status'] ?? '') === 'partial' ? 'selected' : '' }}>Partial Payment Received</option>
               <option value="paid" {{ old('payment_status', $pf['payment_status'] ?? '') === 'paid' ? 'selected' : '' }}>Paid (Fully Settled)</option>
-              <option value="free" {{ old('payment_status', $pf['payment_status'] ?? '') === 'free' ? 'selected' : '' }}>Free — fee waived (no charge)</option>
+              <option value="free" @selected(old('payment_status', $pf['payment_status'] ?? '') === 'free') @disabled($paidAmountLocked)>Free — fee waived (no charge)</option>
             </select>
           </div>
 
@@ -670,9 +697,16 @@
             </div>
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Payment Notes / Reference</label>
-            <input type="text" class="form-control" name="payment_notes" id="env_payment_notes" value="{{ old('payment_notes') }}" placeholder="e.g. Advance paid via Cheque #1029 / NEFT Ref">
+            <label class="form-label fw-semibold" for="env_payment_notes">Payment Notes / Reference</label>
+            @if($editProject)
+              <textarea class="form-control" name="payment_notes" id="env_payment_notes" rows="2">{{ $paymentNotes }}</textarea>
+            @else
+              <input type="text" class="form-control" name="payment_notes" id="env_payment_notes" value="{{ old('payment_notes') }}" placeholder="e.g. Advance paid via Cheque #1029 / NEFT Ref">
+            @endif
           </div>
+          @if($paidAmountLocked)
+            <p class="text-muted small">The paid amount is locked because this project has issued receipts.</p>
+          @endif
           <div class="col-12">
             <label class="form-label fw-semibold" for="env_payment_remark">Remark <span class="text-muted fw-normal">(Optional)</span></label>
             <textarea class="form-control" name="payment_remark" id="env_payment_remark" rows="2" maxlength="1000" data-v-label="Remark"
@@ -712,9 +746,9 @@
             <i class="fa fa-arrow-left me-1"></i> Back to Handling Team
           </button>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>
+            @unless($editProject)<button type="button" class="btn btn-outline-primary px-3 btn-save-draft"><i class="fa fa-save me-1"></i> Save Draft &amp; Exit</button>@endunless
             <button type="submit" class="btn btn-navy px-5 py-2.5 fw-bold" id="btnSubmitEviron" style="background:#0F1E4D; color:#fff;">
-              <i class="fa fa-check-circle me-1 text-success"></i> Create Project &amp; Initialize Folders
+              <i class="fa fa-check-circle me-1 text-success"></i> {{ $editProject ? 'Save Payment & Close' : 'Create Project & Initialize Folders' }}
             </button>
           </div>
         </div>
@@ -992,7 +1026,8 @@ function refreshStep5Review() {
   const isB1 = document.getElementById('radio_cat_b1')?.checked;
   const revCat = document.getElementById('rev_category');
   if (revCat) {
-    revCat.textContent = isB1 ? 'Category B1 (ToR Intake)' : 'Category B2 (Direct EC)';
+    const subCategory = document.getElementById('radio_sc1')?.value;
+    revCat.textContent = isB1 ? 'Category B1 (' + (subCategory === 'EIA' ? 'EIA' : 'ToR Intake') + ')' : 'Category B2 (Direct EC)';
   }
 
   const clientName = document.getElementById('client_name')?.value || '—';
@@ -1268,6 +1303,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // ====== FINANCIAL LEDGER & PRESETS ======
   const inpVal = document.getElementById('env_product_value');
   const inpPaid = document.getElementById('env_paid_amount');
+  const paidAmountLocked = @json($paidAmountLocked);
   const inpPending = document.getElementById('env_pending_amount');
   const selStatus = document.getElementById('env_payment_status');
   const dispVal = document.getElementById('disp_env_product_val');
@@ -1313,9 +1349,9 @@ document.addEventListener('DOMContentLoaded', function() {
   function syncFreeMode(focus) {
     const free = isFree();
     if (waiverBox) waiverBox.classList.toggle('d-none', !free);
-    inpPaid.readOnly = free;   // readOnly (not disabled) so 0 is still submitted
-    inpPaid.classList.toggle('bg-light', free);
-    presetBtns.forEach((b) => (b.disabled = free));
+    inpPaid.readOnly = free || paidAmountLocked;
+    inpPaid.classList.toggle('bg-light', inpPaid.readOnly);
+    presetBtns.forEach((b) => (b.disabled = inpPaid.readOnly));
     calcFinance();
     if (free && focus && waiverInput) waiverInput.focus();
   }
@@ -1381,7 +1417,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const btn = e.target.closest('.btn-remove-handler');
       if (btn && !btn.classList.contains('disabled')) {
         const tr = btn.closest('tr');
-        if (tr && handlersTbody.children.length > 1) {
+        if (tr && (@json((bool) $editProject) || handlersTbody.children.length > 1)) {
           tr.remove();
           reindexHandlers();
         }
@@ -1398,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       const removeBtn = row.querySelector('.btn-remove-handler');
       if (removeBtn) {
-        if (rows.length === 1) {
+        if (!@json((bool) $editProject) && rows.length === 1) {
           removeBtn.classList.add('disabled');
           removeBtn.style.opacity = '0.4';
         } else {
@@ -1444,19 +1480,30 @@ document.addEventListener('DOMContentLoaded', function() {
    EC INTAKE WIZARD — DRAFT, AUTOSAVE & STEP 3 UPLOADS (Lease / Mining parity)
    ===================================================================== */
 (function () {
-  const AUTOSAVE_URL = @json(route('eviron.autosave'));
-  const DRAFT_DOCS_URL = @json(url('/eviron')) + '/__ID__/draft-documents';
+  const editMode = @json((bool) $editProject);
+  const categoryLocked = @json($categoryLocked);
+  const AUTOSAVE_URL = @json($editProject ? route('eviron.update-step', $editProject) : route('eviron.autosave'));
+  const dossierUrl = @json($editProject ? route('eviron.show', $editProject) : null);
   const CUSTOM_DOC_URL = @json(url('/eviron')) + '/__ID__/documents/custom';
   const INDEX_URL = @json(route('eviron.index'));
   const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || document.querySelector('#newEvironForm input[name="_token"]')?.value || '';
   const CHUNK_THRESHOLD = 20 * 1024 * 1024;   // same as Lease Step 5
   const form = document.getElementById('newEvironForm');
   const draftInput = document.getElementById('field_draft_id');
+  const editError = document.getElementById('edit_step_error');
   let draftDocs = @json($draftDocs ?? []);
   let savedCategory = @json(($draft->category ?? null) ? ($draft->category . '|' . ($draft->sub_category ?? '')) : null);
 
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = (icon, text) => { if (window.GTMS && GTMS.toast) GTMS.toast(icon, text); else if (window.toastr) toastr[icon === 'error' ? 'error' : 'success'](text); };
+  function showSaveError(message) {
+    if (editError) {
+      editError.textContent = message;
+      editError.classList.remove('d-none');
+    } else {
+      toast('error', message);
+    }
+  }
 
   // ---------- Field errors (under the field, no popups) ----------
   function fieldError(el, msg) {
@@ -1499,7 +1546,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (String(el.value || '').trim() && !GTMSValidate.check(el)) ok = false;
       });
     }
-    if (step === 3 && typeof draftDocs !== 'undefined' && draftDocs.length) {
+    if (!editMode && step === 3 && draftDocs.length) {
       // Mandatory documents must be uploaded (or switched to Optional) before moving on
       const root = document.getElementById('step3_docs_root');
       root.querySelectorAll('.env-doc-error.env-mand-err').forEach((e) => { e.textContent = ''; e.classList.add('d-none'); e.classList.remove('env-mand-err'); });
@@ -1545,15 +1592,31 @@ document.addEventListener('DOMContentLoaded', function() {
   function formPayload(step) {
     const fd = new FormData(form);
     fd.delete('_method');
+    if (editMode) {
+      const pane = document.getElementById('pane_step_' + step);
+      const stepFields = new Set(Array.from(pane.querySelectorAll('[name]'), field => field.name));
+      for (const name of Array.from(fd.keys())) {
+        if (!stepFields.has(name)) fd.delete(name);
+      }
+    }
     fd.set('current_step', step);
     return fd;
   }
   async function autosave(step) {
-    const res = await fetch(AUTOSAVE_URL, {
-      method: 'POST',
-      headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-      body: formPayload(step),
-    });
+    editError?.classList.add('d-none');
+    if (editMode && (step === 3 || (step === 1 && categoryLocked))) return;
+
+    let res;
+    try {
+      res = await fetch(AUTOSAVE_URL, {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: formPayload(step),
+      });
+    } catch (error) {
+      showSaveError('Could not reach the server. Please try again.');
+      throw error;
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 422) {
       const errs = data.errors || {};
@@ -1562,15 +1625,38 @@ document.addEventListener('DOMContentLoaded', function() {
         const parts = k.split('.');
         const name = parts[0] + parts.slice(1).map((x) => '[' + x + ']').join('');
         const el = form.querySelector('[name="' + k + '"]') || form.querySelector('[name="' + name + '"]');
-        if (el) { fieldError(el, errs[k][0]); shown = true; }
+        if (el && el.type !== 'radio' && el.type !== 'hidden') { fieldError(el, errs[k][0]); shown = true; }
       });
-      if (!shown) toast('error', data.message || 'Please check the highlighted fields.');
+      if (!shown) showSaveError(Object.values(errs)[0]?.[0] || data.message || 'Please check the highlighted fields.');
       focusFirstInvalid(form);
       throw new Error('validation');
     }
     if (!res.ok || !data.status) {
-      toast('error', data.message || 'Could not save the draft. Please try again.');
+      showSaveError(data.message || 'Could not save. Please try again.');
       throw new Error('save');
+    }
+    if (editMode) {
+      if (Array.isArray(data.documents)) {
+        draftDocs = data.documents;
+        savedCategory = data.category + '|' + (data.sub_category || '');
+        renderChecklist();
+      }
+      if (Array.isArray(data.handler_ids)) {
+        const ids = data.handler_ids.slice();
+        form.querySelectorAll('.handler-name').forEach((field) => {
+          if (!field.value.trim()) return;
+          const name = field.name.replace('[person_name]', '[id]');
+          let idInput = field.parentElement.querySelector('input[type="hidden"]');
+          if (!idInput) {
+            idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = name;
+            field.before(idInput);
+          }
+          idInput.value = ids.shift();
+        });
+      }
+      return data;
     }
     draftInput.value = data.draft_id;
     if (data.customer_id) { const ci = document.getElementById('field_customer_id'); if (ci) ci.value = data.customer_id; }
@@ -1606,24 +1692,31 @@ document.addEventListener('DOMContentLoaded', function() {
     finally { busy = false; btns.forEach((b) => (b.disabled = false)); }
   };
   window.jumpToStep = function (target) {
+    if (busy) return;
+    if (editMode) {
+      editError?.classList.add('d-none');
+      goToStep(target);
+      return;
+    }
     if (target <= currentStep) goToStep(target);
     else if (target === currentStep + 1) window.nextStep(target);
   };
 
+  async function saveAndClose(btn) {
+    if (busy || (editMode && !validatePane(currentStep))) return;
+    busy = true;
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Saving...';
+    try {
+      const d = await autosave(currentStep);
+      window.location.href = editMode ? dossierUrl : INDEX_URL + '?draft_saved=' + encodeURIComponent(d.project_code);
+    } catch (e) {
+      btn.disabled = false; btn.innerHTML = orig; busy = false;
+    }
+  }
   document.querySelectorAll('.btn-save-draft').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      const orig = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Saving...';
-      try {
-        const d = await autosave(currentStep);
-        window.location.href = INDEX_URL + '?draft_saved=' + encodeURIComponent(d.project_code);
-      } catch (e) {
-        btn.disabled = false; btn.innerHTML = orig; busy = false;
-      }
-    });
+    btn.addEventListener('click', () => saveAndClose(btn));
   });
 
   // Category change: the checklist follows the saved category (re-saved on Continue)
@@ -1675,7 +1768,8 @@ document.addEventListener('DOMContentLoaded', function() {
       updateStep3CompletionStats();
       return;
     }
-    const active = root.querySelector('.nav-link.active')?.dataset.folderId;
+    const selected = root.querySelector('.nav-link.active')?.dataset.folderId;
+    const active = draftDocs.some((folder) => String(folder.id) === selected) ? selected : null;
     let tabs = '<ul class="nav nav-pills gap-2 mb-3 flex-wrap" role="tablist">';
     let panes = '<div class="tab-content border rounded-3 p-3 bg-white mb-4">';
     draftDocs.forEach((f, i) => {
@@ -1687,7 +1781,7 @@ document.addEventListener('DOMContentLoaded', function() {
       panes += '<div class="tab-pane fade ' + (isActive ? 'show active' : '') + '" id="env-f-' + f.id + '" role="tabpanel">' +
         '<div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom"><strong class="text-navy" style="color:#0F1E4D;">' + esc(f.name) + '</strong><span class="badge bg-light text-dark border">' + f.docs.length + ' Items</span></div>' +
         (f.docs.length ? f.docs.map(rowHtml).join('') : '<div class="text-muted small">No checklist items in this folder.</div>') +
-        '<div class="env-add-doc" data-folder-id="' + f.id + '">' +
+        (f.accepts_new === false ? '' : '<div class="env-add-doc" data-folder-id="' + f.id + '">' +
           '<div class="env-add-doc-title"><i class="fa fa-plus-circle me-1"></i> Add another document to ' + esc(f.name) + '</div>' +
           '<div class="env-add-doc-fields">' +
             '<div class="env-add-doc-name"><input type="text" class="form-control form-control-sm env-add-name" maxlength="255" placeholder="Document name, e.g. Additional Survey Sketch" aria-label="New document name"></div>' +
@@ -1695,7 +1789,7 @@ document.addEventListener('DOMContentLoaded', function() {
             '<button type="button" class="env-act env-act-upload env-add-btn"><i class="fa fa-plus"></i><span class="env-act-label">Add Document</span></button>' +
           '</div>' +
           '<div class="text-danger small env-add-error d-none" style="font-size:11px;"></div>' +
-        '</div>' +
+        '</div>') +
       '</div>';
     });
     tabs += '</ul>';
@@ -1908,9 +2002,10 @@ document.addEventListener('DOMContentLoaded', function() {
       if (e.target.closest('.env-doc-remove')) {
         const doc = findDoc(row.dataset.docId);
         if (!doc) return;
+        const removeMessage = editMode ? 'Remove this file from the application?' : 'Remove this file from the draft?';
         const ask = (window.GTMS && GTMS.confirm)
-          ? GTMS.confirm('Remove this file from the draft?', { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true })
-          : Promise.resolve(window.confirm('Remove this file from the draft?'));
+          ? GTMS.confirm(removeMessage, { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true })
+          : Promise.resolve(window.confirm(removeMessage));
         const ok = await ask;
         if (!ok) return;
         const btn = e.target.closest('.env-doc-remove');
@@ -1994,6 +2089,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Final submit: validate, then guard against double submission
   form.addEventListener('submit', (e) => {
+    if (editMode) {
+      e.preventDefault();
+      saveAndClose(e.submitter || document.getElementById('btnSubmitEviron'));
+      return;
+    }
     if (form.dataset.submitting === '1') { e.preventDefault(); return; }
     for (let s = 1; s <= 5; s++) {
       if (!validatePane(s)) { e.preventDefault(); if (s !== currentStep) { goToStep(s); validatePane(s); } return; }
