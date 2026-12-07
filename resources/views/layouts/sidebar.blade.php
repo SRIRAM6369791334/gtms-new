@@ -556,7 +556,7 @@
                     <li class="{{ request()->routeIs('accounts.receipts.tax') ? 'mm-active' : '' }}" style="display: none;">
                         <a href="{{ route('accounts.receipts.tax') }}" class="{{ request()->routeIs('accounts.receipts.tax') ? 'mm-active' : '' }}">Tax Invoice (TI)</a>
                     </li>
-                    <li class="{{ request()->routeIs('accounts.receipts.invoice') ? 'mm-active' : '' }}">
+                    <li class="{{ request()->routeIs('accounts.receipts.invoice') ? 'mm-active' : '' }}" style="display: none;">
                         <a href="{{ route('accounts.receipts.invoice') }}" class="{{ request()->routeIs('accounts.receipts.invoice') ? 'mm-active' : '' }}">Invoice</a>
                     </li>
                     @endcan

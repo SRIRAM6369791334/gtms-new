@@ -433,6 +433,11 @@
                                                         <i class="fas fa-file-invoice-dollar text-success me-2"></i> Invoice
                                                     </a>
                                                 </li>
+                                                <li>
+                                                    <a class="dropdown-item py-1" href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => 'bill']) }}" target="_blank">
+                                                        <i class="fas fa-file-invoice text-danger me-2"></i> Bill
+                                                    </a>
+                                                </li>
                                             </ul>
                                         </div>
                                     </div>
@@ -547,6 +552,11 @@
                                     <li>
                                         <a class="dropdown-item py-1" href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => 'taxbill']) }}" target="_blank">
                                             <i class="fas fa-file-invoice-dollar text-success me-2"></i> Invoice
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-1" href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => 'bill']) }}" target="_blank">
+                                            <i class="fas fa-file-invoice text-danger me-2"></i> Bill
                                         </a>
                                     </li>
                                 </ul>
