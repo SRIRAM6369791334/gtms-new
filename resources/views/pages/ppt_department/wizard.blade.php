@@ -497,10 +497,10 @@
                     <i class="bi bi-cash-stack" style="color:#8b5cf6;"></i>
                   </div>
                   <div class="fw-bold text-success">
-                    ₹ {{ number_format((float) ($app->isFree() ? 0 : $app->paid_amount), 2) }}
+                    ₹ {{ inr((float) ($app->isFree() ? 0 : $app->paid_amount)) }}
                   </div>
                   <div class="mt-1 d-flex justify-content-between align-items-center">
-                    <span class="small text-muted" style="font-size:11px;">Due: ₹ {{ number_format((float) ($app->isFree() ? 0 : $app->pending_amount), 2) }}</span>
+                    <span class="small text-muted" style="font-size:11px;">Due: ₹ {{ inr((float) ($app->isFree() ? 0 : $app->pending_amount)) }}</span>
                     <span class="badge {{ $app->isFree() ? 'text-white' : ($paySt === 'paid' ? 'bg-success text-white' : ($paySt === 'partial' ? 'bg-warning text-dark' : 'bg-danger text-white')) }}" style="font-size:10.5px;{{ $app->isFree() ? 'background:#6D28D9;' : '' }}">
                       {{ $app->isFree() ? 'Free (Waived)' : ucfirst($paySt) }}
                     </span>
@@ -840,7 +840,7 @@
                     <div class="row g-3 small">
                       <div class="col-md-4">
                         <span class="text-muted d-block">Quoted Service Value:</span>
-                        <strong class="text-dark">{{ (float) $app->waived_amount > 0 ? '₹ ' . number_format((float) $app->waived_amount, 2) : 'Not quoted' }}</strong>
+                        <strong class="text-dark">{{ (float) $app->waived_amount > 0 ? '₹ ' . inr((float) $app->waived_amount) : 'Not quoted' }}</strong>
                       </div>
                       <div class="col-md-4">
                         <span class="text-muted d-block">Amount Due / Invoiced:</span>
@@ -861,19 +861,19 @@
                     <div class="col-lg-3 col-md-6">
                       <div class="rv-tile h-100">
                         <div class="text-uppercase text-muted fw-bold" style="font-size:10.5px; letter-spacing:0.04em;">Presentation Product Value</div>
-                        <div class="fw-bold text-dark mt-1">₹ {{ number_format((float) $app->product_value, 2) }}</div>
+                        <div class="fw-bold text-dark mt-1">₹ {{ inr((float) $app->product_value) }}</div>
                       </div>
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="rv-tile h-100">
                         <div class="text-uppercase text-muted fw-bold" style="font-size:10.5px; letter-spacing:0.04em;">Amount Remitted / Paid</div>
-                        <div class="fw-bold text-success mt-1">₹ {{ number_format((float) $app->paid_amount, 2) }}</div>
+                        <div class="fw-bold text-success mt-1">₹ {{ inr((float) $app->paid_amount) }}</div>
                       </div>
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="rv-tile h-100">
                         <div class="text-uppercase text-muted fw-bold" style="font-size:10.5px; letter-spacing:0.04em;">Balance Due / Pending</div>
-                        <div class="fw-bold text-danger mt-1">₹ {{ number_format((float) $app->pending_amount, 2) }}</div>
+                        <div class="fw-bold text-danger mt-1">₹ {{ inr((float) $app->pending_amount) }}</div>
                       </div>
                     </div>
                     <div class="col-lg-3 col-md-6">

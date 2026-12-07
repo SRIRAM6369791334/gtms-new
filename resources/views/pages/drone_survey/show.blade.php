@@ -578,14 +578,14 @@
               <i class="bi bi-cash-stack"></i>
             </div>
           </div>
-          <div class="kpi-val">@if($survey->isFree())<span style="color:#7c3aed;"><i class="fa fa-gift me-1"></i>Free</span>@else₹ {{ number_format($productVal, 2) }}@endif</div>
+          <div class="kpi-val">@if($survey->isFree())<span style="color:#7c3aed;"><i class="fa fa-gift me-1"></i>Free</span>@else₹ {{ inr($productVal) }}@endif</div>
           <div class="kpi-sub d-flex align-items-center gap-1">
             @if($survey->isFree())
-              <span class="text-muted" title="{{ $survey->waiver_reason }}">Fee waived (quoted ₹ {{ number_format((float) $survey->waived_amount, 2) }}){{ $survey->waivedByUser ? ' by ' . $survey->waivedByUser->name : '' }}</span>
+              <span class="text-muted" title="{{ $survey->waiver_reason }}">Fee waived (quoted ₹ {{ inr((float) $survey->waived_amount) }}){{ $survey->waivedByUser ? ' by ' . $survey->waivedByUser->name : '' }}</span>
             @elseif($pendingAmt <= 0)
               <span class="text-success fw-bold"><i class="bi bi-shield-check me-1"></i>Fully Settled (₹0 Due)</span>
             @else
-              <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle me-1"></i>₹ {{ number_format($pendingAmt, 2) }} Balance Due</span>
+              <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle me-1"></i>₹ {{ inr($pendingAmt) }} Balance Due</span>
             @endif
           </div>
         </div>
@@ -675,7 +675,7 @@
                         <td class="font-monospace">{{ $fl->pilot_rpc_no ?: '—' }}</td>
                         <td class="font-monospace">{{ $fl->drone_uin_no ?: '—' }}</td>
                         <td>{{ $fl->drone_model ?: '—' }}</td>
-                        <td>{{ $fl->altitude_meters !== null ? rtrim(rtrim(number_format((float) $fl->altitude_meters, 2), '0'), '.') . ' m' : '—' }}</td>
+                        <td>{{ $fl->altitude_meters !== null ? rtrim(rtrim(inr((float) $fl->altitude_meters), '0'), '.') . ' m' : '—' }}</td>
                         <td>{{ $fl->gsd_cm_px !== null ? rtrim(rtrim(number_format((float) $fl->gsd_cm_px, 2), '0'), '.') . ' cm/px' : '—' }}</td>
                       </tr>
                     @endforeach
@@ -949,15 +949,15 @@
           <div class="dossier-card-body">
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size:0.84rem;">
               <span class="text-muted">Quoted Volumetric Fee:</span>
-              <strong style="color:var(--ds-text-title); font-size:0.92rem;">₹ {{ number_format($productVal, 2) }}</strong>
+              <strong style="color:var(--ds-text-title); font-size:0.92rem;">₹ {{ inr($productVal) }}</strong>
             </div>
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size:0.84rem;">
               <span class="text-muted">Paid Advance Remittance:</span>
-              <strong class="text-success" style="font-size:0.92rem;">₹ {{ number_format($paidAmt, 2) }}</strong>
+              <strong class="text-success" style="font-size:0.92rem;">₹ {{ inr($paidAmt) }}</strong>
             </div>
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size:0.84rem;">
               <span class="text-muted">Outstanding Balance Due:</span>
-              <strong class="{{ $pendingAmt > 0 ? 'text-danger' : 'text-success' }}" style="font-size:0.92rem;">₹ {{ number_format($pendingAmt, 2) }}</strong>
+              <strong class="{{ $pendingAmt > 0 ? 'text-danger' : 'text-success' }}" style="font-size:0.92rem;">₹ {{ inr($pendingAmt) }}</strong>
             </div>
 
             @php

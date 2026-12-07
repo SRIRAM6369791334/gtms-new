@@ -198,7 +198,7 @@
                     <td><input type="text" name="items[{{ $idx }}][sac_code]" class="form-control form-control-sm font-monospace" value="{{ $item->sac_code ?? '998349' }}"></td>
                     <td><input type="number" name="items[{{ $idx }}][quantity]" class="form-control form-control-sm inv-qty" value="{{ (float)($item->quantity ?? 1) }}" min="0.01" step="0.01" required></td>
                     <td><input type="number" name="items[{{ $idx }}][unit_price]" class="form-control form-control-sm inv-price" value="{{ (float)($item->unit_price ?? 0) }}" min="0" step="0.01" required></td>
-                    <td class="text-end fw-bold inv-line-total pe-2">{{ number_format($lineAmt, 2) }}</td>
+                    <td class="text-end fw-bold inv-line-total pe-2">{{ inr($lineAmt) }}</td>
                     <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 btn-rm-inv-row"><i class="bi bi-x"></i></button></td>
                   </tr>
                 @endforeach

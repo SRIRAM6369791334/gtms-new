@@ -2111,7 +2111,7 @@ class CustomerTrackingController extends Controller
                     'bullets'      => $app['bullets'],
                     'is_free'      => !empty($app['is_free']),
                     'waiver_note'  => !empty($app['is_free'])
-                        ? 'Free of charge — application fee waived' . (!empty($app['waived_amount']) && is_numeric($app['waived_amount']) ? ' (₹ ' . number_format((float) $app['waived_amount'], 2) . ' waived)' : '') . '. Reason: ' . ($app['waiver_reason'] ?: 'Not recorded')
+                        ? 'Free of charge — application fee waived' . (!empty($app['waived_amount']) && is_numeric($app['waived_amount']) ? ' (₹ ' . inr((float) $app['waived_amount']) . ' waived)' : '') . '. Reason: ' . ($app['waiver_reason'] ?: 'Not recorded')
                         : null,
                 ];
             } else {
@@ -2130,7 +2130,7 @@ class CustomerTrackingController extends Controller
                     'bullets'      => $app['bullets'],
                     'is_free'      => !empty($app['is_free']),
                     'waiver_note'  => !empty($app['is_free'])
-                        ? 'Free of charge — application fee waived' . (!empty($app['waived_amount']) && is_numeric($app['waived_amount']) ? ' (₹ ' . number_format((float) $app['waived_amount'], 2) . ' waived)' : '') . '. Reason: ' . ($app['waiver_reason'] ?: 'Not recorded')
+                        ? 'Free of charge — application fee waived' . (!empty($app['waived_amount']) && is_numeric($app['waived_amount']) ? ' (₹ ' . inr((float) $app['waived_amount']) . ' waived)' : '') . '. Reason: ' . ($app['waiver_reason'] ?: 'Not recorded')
                         : null,
                 ];
             }

@@ -53,7 +53,7 @@
           <div class="nabet-kpi-card d-flex align-items-center justify-content-between" style="--kpi-accent:#0F1E4D;">
             <div>
               <span class="text-dark text-uppercase fw-bold" style="font-size:0.69rem;">Total Billed</span>
-              <h4 class="fw-bold mb-0 mt-1 text-dark">₹ {{ number_format($kpis['total_billed'], 2) }}</h4>
+              <h4 class="fw-bold mb-0 mt-1 text-dark">₹ {{ inr($kpis['total_billed']) }}</h4>
               <span class="nabet-kpi-pill nabet-kpi-pill-navy">{{ $kpis['count'] }} Invoice{{ $kpis['count'] === 1 ? '' : 's' }}</span>
             </div>
             <div class="nabet-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
@@ -63,7 +63,7 @@
           <div class="nabet-kpi-card d-flex align-items-center justify-content-between" style="--kpi-accent:#15803d;">
             <div>
               <span class="text-dark text-uppercase fw-bold" style="font-size:0.69rem;">Total Collected</span>
-              <h4 class="fw-bold mb-0 mt-1 text-success">₹ {{ number_format($kpis['total_paid'], 2) }}</h4>
+              <h4 class="fw-bold mb-0 mt-1 text-success">₹ {{ inr($kpis['total_paid']) }}</h4>
               <span class="nabet-kpi-pill nabet-kpi-pill-green">{{ $kpis['paid_count'] }} Fully Paid</span>
             </div>
             <div class="nabet-kpi-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></div>
@@ -73,7 +73,7 @@
           <div class="nabet-kpi-card d-flex align-items-center justify-content-between" style="--kpi-accent:#d97706;">
             <div>
               <span class="text-dark text-uppercase fw-bold" style="font-size:0.69rem;">Balance Due</span>
-              <h4 class="fw-bold mb-0 mt-1 text-warning">₹ {{ number_format($kpis['total_balance'], 2) }}</h4>
+              <h4 class="fw-bold mb-0 mt-1 text-warning">₹ {{ inr($kpis['total_balance']) }}</h4>
               <span class="nabet-kpi-pill nabet-kpi-pill-amber">{{ $kpis['unpaid_count'] }} Open / Partial</span>
             </div>
             <div class="nabet-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
@@ -164,9 +164,9 @@
                     </span>
                     <div class="small text-muted mt-1">{{ $inv->invoice_date?->format('d M Y') }}</div>
                   </td>
-                  <td class="text-end fw-bold text-dark">₹ {{ number_format((float)$inv->grand_total, 2) }}</td>
-                  <td class="text-end text-success fw-semibold">₹ {{ number_format((float)$inv->paid_amount, 2) }}</td>
-                  <td class="text-end text-danger fw-semibold">₹ {{ number_format((float)$inv->balance_due, 2) }}</td>
+                  <td class="text-end fw-bold text-dark">₹ {{ inr((float)$inv->grand_total) }}</td>
+                  <td class="text-end text-success fw-semibold">₹ {{ inr((float)$inv->paid_amount) }}</td>
+                  <td class="text-end text-danger fw-semibold">₹ {{ inr((float)$inv->balance_due) }}</td>
                   <td>
                     @if($inv->status === 'paid')
                       <span class="nabet-nc-status nabet-nc-status-verified">Paid</span>

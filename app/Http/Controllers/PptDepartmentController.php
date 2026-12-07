@@ -119,7 +119,8 @@ class PptDepartmentController extends Controller
     private function pptFolders()
     {
         $moduleId = DB::table('modules')->where('code', self::PPT_MODULE_CODE)->value('id');
-        return \App\Models\Folder::where('module_id', $moduleId)->orderBy('sort_order')->get();
+        // status 0 = entry no longer used (e.g. CER Affidavit)
+        return \App\Models\Folder::where('module_id', $moduleId)->where('status', 1)->orderBy('sort_order')->get();
     }
 
     /**
@@ -451,7 +452,7 @@ class PptDepartmentController extends Controller
                     ]
                 );
                 if ($status === 'free' && !$wasFree) {
-                    $this->logPpt($app, 'fee_waived', 'Fee waived (Free). Quoted value ₹' . number_format((float) $waiverCols['waived_amount'], 2) . '. Reason: ' . $waiverCols['waiver_reason']);
+                    $this->logPpt($app, 'fee_waived', 'Fee waived (Free). Quoted value ₹' . inr((float) $waiverCols['waived_amount']) . '. Reason: ' . $waiverCols['waiver_reason']);
                 } elseif ($wasFree && $status !== 'free') {
                     $this->logPpt($app, 'fee_waiver_removed', "Fee waiver removed; payment status is now {$status}.");
                 }

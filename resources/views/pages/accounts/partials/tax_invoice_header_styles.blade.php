@@ -34,11 +34,11 @@
     /* Seal in the bank + signature box: larger (beats the shared 80px seal slot) */
     .ti-sign-box-cell { padding: 6px 8px !important; }
     .ti-sign-box-cell .invoice-seal-slot,
-    .ti-sign-box-cell .invoice-seal-slot .seal-empty-space { height: 120px !important; min-height: 120px !important; margin: 0 !important; }
+    .ti-sign-box-cell .invoice-seal-slot .seal-empty-space { height: 150px !important; min-height: 150px !important; margin: 0 !important; }
     .ti-sign-box-cell .invoice-seal-slot.has-caption,
-    .ti-sign-box-cell .invoice-seal-slot.has-caption .seal-empty-space { height: 104px !important; min-height: 104px !important; }
-    .ti-sign-box-cell img.invoice-seal-img { width: auto !important; max-width: 220px !important; max-height: 118px !important; margin: 0 auto !important; }
-    .ti-sign-box-cell .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 102px !important; }
+    .ti-sign-box-cell .invoice-seal-slot.has-caption .seal-empty-space { height: 144px !important; min-height: 144px !important; }
+    .ti-sign-box-cell img.invoice-seal-img { width: auto !important; max-width: 260px !important; max-height: 148px !important; margin: 0 auto !important; }
+    .ti-sign-box-cell .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 142px !important; }
     /* Bank rows stretch to the height of the (taller) seal box: no empty band above "Name" */
     table.ti-footer-table > tbody > tr > td:first-child { height: 1px; }
     table.ti-footer-table table.ti-bank-inner-table { height: 100%; }

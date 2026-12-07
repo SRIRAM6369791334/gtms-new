@@ -453,13 +453,13 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
             @if($certificate->isFree())
               <div class="ecs-free">
                 <div class="fw-semibold"><i class="fa fa-gift me-1"></i>Fee waived (Free)</div>
-                <div class="small mt-1">Quoted {{ (float) $certificate->waived_amount > 0 ? '₹ ' . number_format((float) $certificate->waived_amount, 2) : 'value not entered' }}{{ $certificate->waivedByUser ? ' · by ' . $certificate->waivedByUser->name : '' }}{{ $certificate->waived_at ? ' · ' . $certificate->waived_at->format('d M Y') : '' }}</div>
+                <div class="small mt-1">Quoted {{ (float) $certificate->waived_amount > 0 ? '₹ ' . inr((float) $certificate->waived_amount) : 'value not entered' }}{{ $certificate->waivedByUser ? ' · by ' . $certificate->waivedByUser->name : '' }}{{ $certificate->waived_at ? ' · ' . $certificate->waived_at->format('d M Y') : '' }}</div>
                 @if($certificate->waiver_reason)<div class="small mt-1">{{ $certificate->waiver_reason }}</div>@endif
               </div>
             @else
-              <div class="ecs-row"><span>Fee</span><strong>₹ {{ number_format((float) $certificate->product_value, 2) }}</strong></div>
-              <div class="ecs-row"><span>Paid</span><strong class="text-success">₹ {{ number_format((float) $certificate->paid_amount, 2) }}</strong></div>
-              <div class="ecs-row"><span>Pending</span><strong class="{{ (float) $certificate->pending_amount > 0 ? 'text-danger' : 'text-success' }}">₹ {{ number_format((float) $certificate->pending_amount, 2) }}</strong></div>
+              <div class="ecs-row"><span>Fee</span><strong>₹ {{ inr((float) $certificate->product_value) }}</strong></div>
+              <div class="ecs-row"><span>Paid</span><strong class="text-success">₹ {{ inr((float) $certificate->paid_amount) }}</strong></div>
+              <div class="ecs-row"><span>Pending</span><strong class="{{ (float) $certificate->pending_amount > 0 ? 'text-danger' : 'text-success' }}">₹ {{ inr((float) $certificate->pending_amount) }}</strong></div>
               <div class="ecs-row"><span>Status</span><span class="ecs-pill {{ $certificate->payment_status === 'paid' ? 'ecs-pill-green' : ($certificate->payment_status === 'partial' ? 'ecs-pill-amber' : 'ecs-pill-red') }}">{{ ucfirst($certificate->payment_status ?: 'pending') }}</span></div>
               @if($paymentNote)<div class="ecs-note small mt-2">{{ $paymentNote }}</div>@endif
             @endif

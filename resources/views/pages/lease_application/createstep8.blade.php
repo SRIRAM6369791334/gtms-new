@@ -134,9 +134,9 @@
                   <span class="s8-kpi-label">Billing Ledger</span>
                   <div class="s8-kpi-icon-badge s8-kpi-icon-purple"><i class="bi bi-cash-stack"></i></div>
                 </div>
-                <div class="s8-kpi-val text-success">₹ {{ number_format($pay['paid_amount'], 2) }}</div>
+                <div class="s8-kpi-val text-success">₹ {{ inr($pay['paid_amount']) }}</div>
                 <div class="s8-kpi-sub d-flex justify-content-between align-items-center">
-                  <span class="text-dark small">Due: ₹ {{ number_format($pay['pending_amount'], 2) }}</span>
+                  <span class="text-dark small">Due: ₹ {{ inr($pay['pending_amount']) }}</span>
                   <span class="badge {{ $st === 'free' ? 'text-white' : ($st === 'paid' ? 'bg-success text-white' : ($st === 'partial' ? 'bg-warning text-dark' : 'bg-danger text-white')) }} rounded-pill px-2 py-0.5" style="font-size:10.5px;{{ $st === 'free' ? 'background:#6D28D9;' : '' }}">
                     {{ $st === 'free' ? 'Free (Waived)' : ucfirst($st) }}
                   </span>
@@ -363,21 +363,21 @@
                 <div class="col-lg-3 col-md-6">
                   <div class="s8-ledger-card s8-ledger-contract">
                     <span class="s8-ledger-sub">Product Value</span>
-                    <div class="s8-ledger-amount text-navy">₹ {{ number_format($pay['product_value'], 2) }}</div>
+                    <div class="s8-ledger-amount text-navy">₹ {{ inr($pay['product_value']) }}</div>
                     <span class="s8-ledger-hint text-muted">Total Application Fee</span>
                   </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                   <div class="s8-ledger-card s8-ledger-paid">
                     <span class="s8-ledger-sub text-success">Paid Amount</span>
-                    <div class="s8-ledger-amount text-success">₹ {{ number_format($pay['paid_amount'], 2) }}</div>
+                    <div class="s8-ledger-amount text-success">₹ {{ inr($pay['paid_amount']) }}</div>
                     <span class="s8-ledger-hint text-muted">Advance Received</span>
                   </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                   <div class="s8-ledger-card s8-ledger-pending">
                     <span class="s8-ledger-sub text-danger">Pending Balance</span>
-                    <div class="s8-ledger-amount text-danger">₹ {{ number_format($pay['pending_amount'], 2) }}</div>
+                    <div class="s8-ledger-amount text-danger">₹ {{ inr($pay['pending_amount']) }}</div>
                     <span class="s8-ledger-hint text-muted">Outstanding Dues</span>
                   </div>
                 </div>
@@ -780,7 +780,7 @@
           </div>
           <div class="d-flex justify-content-between py-1 border-bottom border-light-subtle small">
             <span class="text-muted">Financial Settlement:</span>
-            <span class="fw-bold text-success">₹ {{ number_format($pay['paid_amount'], 2) }} Paid ({{ ucfirst($st) }})</span>
+            <span class="fw-bold text-success">₹ {{ inr($pay['paid_amount']) }} Paid ({{ ucfirst($st) }})</span>
           </div>
           <div class="d-flex justify-content-between py-1 small">
             <span class="text-muted">Assigned Team:</span>

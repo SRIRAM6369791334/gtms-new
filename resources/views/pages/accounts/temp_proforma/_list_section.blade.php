@@ -61,9 +61,9 @@
                             @endif
                         </td>
                         <td class="text-end financial-number">
-                            <div class="fw-bold text-primary fs-6">₹ {{ number_format((float) $tpi->grand_total, 2) }}</div>
+                            <div class="fw-bold text-primary fs-6">₹ {{ inr((float) $tpi->grand_total) }}</div>
                             <div class="small text-muted" style="font-size: 0.7rem;">
-                                GST {{ rtrim(rtrim(number_format((float) $tpi->gst_rate, 2), '0'), '.') }}%
+                                GST {{ rtrim(rtrim(inr((float) $tpi->gst_rate), '0'), '.') }}%
                             </div>
                         </td>
                         <td class="text-center">

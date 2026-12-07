@@ -1459,7 +1459,7 @@
                                             <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
                                             <span class="s7-kpi-label" id="mining_kpi_contract_label">{{ $isFreeM ? 'Quoted · Waived' : 'Contract Value' }}</span>
                                         </div>
-                                        <div class="s7-kpi-value" id="disp_mining_product_val">₹ {{ number_format($pvM, 2) }}</div>
+                                        <div class="s7-kpi-value" id="disp_mining_product_val">₹ {{ inr($pvM) }}</div>
                                         <div class="s7-kpi-sub">Total quoted service value</div>
                                     </div>
                                 </div>
@@ -1469,7 +1469,7 @@
                                             <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
                                             <span class="s7-kpi-label">Paid / Advance</span>
                                         </div>
-                                        <div class="s7-kpi-value" id="disp_mining_paid_val">₹ {{ number_format($paM, 2) }}</div>
+                                        <div class="s7-kpi-value" id="disp_mining_paid_val">₹ {{ inr($paM) }}</div>
                                         <div class="s7-kpi-sub">Received via Cash / Bank / NEFT</div>
                                     </div>
                                 </div>
@@ -1479,7 +1479,7 @@
                                             <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
                                             <span class="s7-kpi-label">Balance Due</span>
                                         </div>
-                                        <div class="s7-kpi-value" id="disp_mining_pending_val">₹ {{ number_format($peM, 2) }}</div>
+                                        <div class="s7-kpi-value" id="disp_mining_pending_val">₹ {{ inr($peM) }}</div>
                                         <div class="s7-kpi-sub">Remaining balance to collect</div>
                                     </div>
                                 </div>

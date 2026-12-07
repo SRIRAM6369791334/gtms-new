@@ -56,7 +56,11 @@ class EnvironmentClearanceDocumentFieldsSeeder extends Seeder
                     ['name' => 'Baseline Environmental Study Report', 'required' => false],
                     ['name' => 'Hydrogeological Report & Water Balance', 'required' => true],
                     ['name' => 'Statutory Undertaking Affidavit', 'required' => true],
-                    ['name' => 'Checklist for Category B1 / B2 Appraisal', 'required' => true],
+                    // one per category (the other one is hidden: EnvironmentProject::EXCLUDED_FIELDS)
+                    ['name' => 'Checklist for Category B1 Appraisal', 'required' => true],
+                    ['name' => 'Checklist for Category B2 Appraisal', 'required' => true],
+                    ['name' => 'Draft Checklist', 'required' => false],
+                    ['name' => 'Checklist', 'required' => false],
                     ['name' => 'SEAC Defense PPT Presentation', 'required' => true],
                 ],
             ],

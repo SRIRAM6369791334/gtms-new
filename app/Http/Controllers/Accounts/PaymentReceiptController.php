@@ -26,8 +26,8 @@ class PaymentReceiptController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:receipt.view', only: ['index', 'taxInvoices', 'invoices', 'show', 'print', 'getApplicationReceipts', 'updateBankAccount', 'updateTaxbillLines']),
-            new Middleware('permission:receipt.edit', only: ['updateBankAccount', 'updateTaxbillLines']),
+            new Middleware('permission:receipt.view', only: ['index', 'taxInvoices', 'invoices', 'show', 'print', 'getApplicationReceipts', 'updateBankAccount', 'updateTaxbillLines', 'updateInvoiceContent', 'editInvoice']),
+            new Middleware('permission:receipt.edit', only: ['updateBankAccount', 'updateTaxbillLines', 'updateInvoiceContent', 'editInvoice']),
             // The PI page also hosts the Temp PI / TI / Bill tabs
             new Middleware('permission:receipt.view|temp_bill.view', only: ['proformaInvoices']),
         ];
@@ -360,7 +360,9 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         if (!in_array($activeScope, ['auto', 'single', 'consolidated'], true)) {
             $activeScope = 'auto';
         }
-        $invoiceData = $this->applyIssuedInvoices($receipt, $this->buildReceiptInvoiceData($receipt, $activeScope), $activeScope);
+        // Each document (PI, TI, Invoice, Bill) prints from its own saved content
+        $docData = $this->issuedInvoiceDocs($receipt, $this->buildReceiptInvoiceData($receipt, $activeScope), $activeScope);
+        $invoiceData = $docData['proforma'];
         // Proforma Invoice is shown first (default); Tax Invoice second
         $activeType = request('type', request('format', 'proforma'));
         if (!in_array($activeType, ['tax', 'proforma', 'taxbill', 'bill'])) {
@@ -370,6 +372,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         return view('pages.accounts.receipts.print', compact(
             'receipt',
             'invoiceData',
+            'docData',
             'activeType',
             'activeScope',
             'selectedBankAccount',
@@ -378,31 +381,345 @@ class PaymentReceiptController extends Controller implements HasMiddleware
     }
 
     /**
-     * Saved invoice numbers, date and amounts of this receipt. The numbers are issued
-     * once (per type, per financial year); the first print freezes the amounts, so a
-     * reprint shows exactly the same invoice.
+     * Full page to edit the content of this receipt's issued PI / TI / Invoice
+     * (one scope). Saving goes through updateInvoiceContent().
      */
-    protected function applyIssuedInvoices(PaymentReceipt $receipt, array $data, string $scope): array
+    public function editInvoice(PaymentReceipt $receipt): View
+    {
+        $receipt->load([
+            'customer.district',
+            'customer.mineral',
+            'customer.miningApplications.district',
+            'customer.miningApplications.mineral',
+            'customer.leaseApplications',
+            'customer.environmentProjects',
+            'customer.ecCertificates',
+            'customer.ecCompliances',
+            'customer.pptApplications',
+            'customer.dgpsSurveys',
+            'customer.droneSurveys',
+            'quotation.items',
+        ]);
+
+        $activeScope = request('scope', 'auto');
+        if (!in_array($activeScope, ['auto', 'single', 'consolidated'], true)) {
+            $activeScope = 'auto';
+        }
+        $activeType = request('type', 'tax');
+        if (!in_array($activeType, ['tax', 'proforma', 'taxbill', 'bill'], true)) {
+            $activeType = 'tax';
+        }
+        $base = $this->buildReceiptInvoiceData($receipt, $activeScope);
+        $docDefaults = \Illuminate\Support\Arr::only($base, ['workOrderVia', 'contactPerson', 'contactNo', 'authLines']);
+        $docData = $this->issuedInvoiceDocs($receipt, $base, $activeScope);
+        $invoiceData = $docData[$activeType];
+        $billHalfRate = self::billHalfRate($docData['proforma']);
+        $lineDetails = $receipt->taxbill_line_details[$activeScope] ?? [];
+        // Which other documents have the same content as this one right now
+        $sameAs = collect($docData)->except($activeType)
+            ->map(fn ($d) => self::contentOf($d) == self::contentOf($invoiceData))->all();
+
+        // Where "Back" and "Save & View" go: the print page of each document
+        $returnUrls = collect(['proforma', 'tax', 'taxbill', 'bill'])->mapWithKeys(fn ($type) => [$type => route('accounts.receipts.print', array_filter([
+            'receipt'         => $receipt->id,
+            'type'            => $type,
+            'scope'           => $activeScope === 'auto' ? null : $activeScope,
+            'bank_account_id' => request()->integer('bank_account_id') ?: null,
+        ]))])->all();
+        $returnUrl = $returnUrls[$activeType];
+        // The same page for another document of this receipt (the switcher)
+        $editUrls = collect(self::DOC_TYPES)->mapWithKeys(fn ($type) => [$type => route('accounts.receipts.edit-invoice', array_filter([
+            'receipt'         => $receipt->id,
+            'type'            => $type,
+            'scope'           => $activeScope === 'auto' ? null : $activeScope,
+            'from'            => in_array(request('from'), ['pi-list', 'ti-list', 'inv-list', 'receipt-list', 'ledger'], true) ? request('from') : null,
+            'bank_account_id' => request()->integer('bank_account_id') ?: null,
+        ]))])->all();
+
+        // Opened from a list (Proforma / Tax Invoice / Invoice / Receipts) or the Customer Ledger: Back / Cancel return to that list
+        $backUrl = $returnUrl;
+        $backLabel = null;
+        if (request('from') === 'pi-list') {
+            $backUrl = route('accounts.receipts.proforma', $activeType === 'tax' ? ['tab' => 'tax'] : []);
+            $backLabel = $activeType === 'tax' ? 'Tax Invoice List' : 'Proforma Invoice List';
+        } elseif (request('from') === 'ti-list') {
+            $backUrl = route('accounts.receipts.tax');
+            $backLabel = 'Tax Invoice List';
+        } elseif (request('from') === 'inv-list') {
+            $backUrl = route('accounts.receipts.invoice');
+            $backLabel = 'Invoice List';
+        } elseif (request('from') === 'receipt-list') {
+            $backUrl = route('accounts.receipts.index');
+            $backLabel = 'Receipts List';
+        } elseif (request('from') === 'ledger' && $receipt->customer) {
+            $backUrl = route('accounts.ledger.show', $receipt->customer->slug ?: $receipt->customer->id);
+            $backLabel = 'Customer Ledger';
+        }
+
+        return view('pages.accounts.receipts.edit_invoice', compact('receipt', 'invoiceData', 'activeScope', 'activeType', 'returnUrl', 'returnUrls', 'backUrl', 'backLabel', 'docDefaults', 'lineDetails', 'sameAs', 'editUrls', 'billHalfRate'));
+    }
+
+    /** Keys of the saved content of one document (items, amounts, particulars, reference). */
+    protected const SNAPSHOT_KEYS = ['items', 'piItems', 'tiBullets', 'subtotal', 'cgst', 'sgst', 'grandTotal', 'amountInWords',
+        'particulars', 'locationDetails', 'mineralName', 'districtName', 'isConsolidated', 'customerAppsCount'];
+
+    /** The four documents of a receipt. The Bill has no invoice number of its own: its content is kept on the Proforma row. */
+    protected const DOC_TYPES = ['proforma', 'tax', 'taxbill', 'bill'];
+
+    /** SGST (= CGST) rate a Bill uses when its GST box is ticked: the PI's own rate, else 9%. */
+    public static function billHalfRate(array $piData): float
+    {
+        $sub = (float) ($piData['subtotal'] ?? 0);
+        $cgst = (float) ($piData['cgst'] ?? 0);
+        return $sub > 0 && $cgst > 0 ? round($cgst / $sub, 4) : 0.09;
+    }
+
+    /** What a document prints, for comparing two documents. */
+    protected static function contentOf(array $data): array
+    {
+        return \Illuminate\Support\Arr::only($data, ['items', 'subtotal', 'particulars', 'locationDetails', 'mineralName', 'districtName']);
+    }
+
+    /** Where a document's content is saved: its IssuedInvoice row and the key inside its snapshot. */
+    protected static function snapshotSlot(string $doc, string $scope): array
+    {
+        return $doc === 'bill' ? ['proforma', 'bill:' . $scope] : [$doc, $scope];
+    }
+
+    /**
+     * Saved invoice numbers, date and content of this receipt, per document. The numbers
+     * are issued once (per type, per financial year); the first print freezes the amounts,
+     * so a reprint shows exactly the same invoice. Each document (PI, TI, Invoice, Bill)
+     * can then be edited on its own; one never edited prints the Proforma's content.
+     *
+     * @return array<string, array> proforma / tax / taxbill / bill => invoice data
+     */
+    protected function issuedInvoiceDocs(PaymentReceipt $receipt, array $data, string $scope): array
     {
         $set = app(\App\Services\InvoiceNumbering::class)->forReceipt($receipt);
 
-        $keys = ['items', 'piItems', 'tiBullets', 'subtotal', 'cgst', 'sgst', 'grandTotal', 'amountInWords',
-                 'particulars', 'locationDetails', 'mineralName', 'districtName', 'isConsolidated', 'customerAppsCount'];
-        $snapshot = $set['proforma']->snapshot ?? [];
-        if (isset($snapshot[$scope])) {
-            $data = array_merge($data, $snapshot[$scope]);
-        } else {
-            $snapshot[$scope] = \Illuminate\Support\Arr::only($data, $keys);
+        if (!isset(($set['proforma']->snapshot ?? [])[$scope])) {
+            $frozen = \Illuminate\Support\Arr::only($data, self::SNAPSHOT_KEYS);
             foreach ($set as $invoice) {
-                $invoice->update(['snapshot' => $snapshot]);
+                $snapshot = $invoice->snapshot ?? [];
+                if (!isset($snapshot[$scope])) {
+                    $snapshot[$scope] = $frozen;
+                    $invoice->update(['snapshot' => $snapshot]);
+                }
             }
         }
+        $shared = $set['proforma']->snapshot[$scope];
 
-        $data['piInvoiceNo']  = $set['proforma']->invoice_no;
-        $data['tiInvoiceNo']  = $set['tax']->invoice_no;
-        $data['invInvoiceNo'] = $set['taxbill']->invoice_no;
-        $data['invoiceDate']  = $set['proforma']->invoice_date->format('d/m/Y');
-        return $data;
+        $fixed = [
+            'piInvoiceNo'  => $set['proforma']->invoice_no,
+            'tiInvoiceNo'  => $set['tax']->invoice_no,
+            'invInvoiceNo' => $set['taxbill']->invoice_no,
+            'invoiceDate'  => $set['proforma']->invoice_date->format('d/m/Y'),
+        ];
+
+        $docs = [];
+        foreach (self::DOC_TYPES as $doc) {
+            [$row, $key] = self::snapshotSlot($doc, $scope);
+            $own = $set[$row]->snapshot[$key] ?? $shared;
+            $docs[$doc] = array_merge($data, $own, $fixed);
+        }
+        return $docs;
+    }
+
+    /** The Proforma's data (kept for callers that need one set). */
+    protected function applyIssuedInvoices(PaymentReceipt $receipt, array $data, string $scope): array
+    {
+        return $this->issuedInvoiceDocs($receipt, $data, $scope)['proforma'];
+    }
+
+    /**
+     * Edit the content of an issued PI / TI / Invoice (one scope). The invoice
+     * numbers and date stay; items, particulars and location are replaced in the
+     * saved snapshot and the totals are recalculated at the invoice's GST rate.
+     */
+    public function updateInvoiceContent(Request $request, PaymentReceipt $receipt): JsonResponse
+    {
+        $data = $request->validate([
+            'scope'                 => 'required|in:auto,single,consolidated',
+            // The document being edited; without it (older screens) all four change
+            'doc'                   => 'nullable|in:proforma,tax,taxbill,bill',
+            // Other documents to give the same content (items, particulars, reference)
+            'also'                  => 'nullable|array|max:3',
+            'also.*'                => 'distinct|in:proforma,tax,taxbill,bill',
+            // Bill only: add GST (SGST + CGST at the PI's rate) to this Bill
+            'billGst'               => 'sometimes|boolean',
+            'particulars'           => 'nullable|string|max:500',
+            'locationDetails'       => 'nullable|string|max:1000',
+            'mineralName'           => 'nullable|string|max:150',
+            'districtName'          => 'nullable|string|max:150',
+            'items'                 => 'required|array|list|min:1|max:50',
+            'items.*'               => 'required|array:orig,service_name,ref,sac,bullets,amount,hsn,qty',
+            'items.*.orig'          => 'nullable|integer|min:0',
+            'items.*.service_name'  => 'required|string|max:255',
+            'items.*.ref'           => 'nullable|string|max:255',
+            'items.*.sac'           => ['nullable', 'string', 'regex:/\A[0-9]{1,8}\z/'],
+            'items.*.bullets'       => 'nullable|array|list|max:20',
+            'items.*.bullets.*'     => 'required|string|max:500',
+            'items.*.amount'        => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            // Invoice (tax bill) only: HSN and Qty of each line
+            'items.*.hsn'           => ['nullable', 'string', 'regex:/\A[0-9]{1,8}\z/'],
+            'items.*.qty'           => ['nullable', 'numeric', 'gt:0', 'regex:/\A[0-9]{1,12}(?:\.[0-9]{1,12})?\z/'],
+            // Document-wise details; blank = the default (from the receipt / customer)
+            'docs'                  => 'sometimes|array:workOrderVia,contactPerson,contactNo,authLines',
+            'docs.workOrderVia'     => 'nullable|string|max:255',
+            'docs.contactPerson'    => 'nullable|string|max:150',
+            'docs.contactNo'        => 'nullable|string|max:60',
+            'docs.authLines'        => 'nullable|array|list|max:6',
+            'docs.authLines.*'      => 'nullable|string|max:150',
+        ], [
+            'items.*.service_name.required' => 'Every item needs a service name.',
+            'items.*.sac.regex'             => 'SAC / HSN must be digits only (up to 8).',
+            'items.*.hsn.regex'             => 'HSN must be digits only (up to 8).',
+            'items.*.qty.gt'                => 'Qty must be more than 0.',
+            'items.*.qty.regex'             => 'Qty must be a number, e.g. 1 or 2.5.',
+            'docs.authLines.max'            => 'Work Authorized By can have up to 6 lines.',
+            'docs.workOrderVia.max'         => 'Work Order Via can be up to 255 characters.',
+            'docs.contactPerson.max'        => 'Contact Person can be up to 150 characters.',
+            'docs.contactNo.max'            => 'Contact No can be up to 60 characters.',
+        ]);
+        $scope = $data['scope'];
+
+        $labels = ['proforma' => 'PI', 'tax' => 'TI', 'taxbill' => 'Invoice', 'bill' => 'Bill'];
+        $main = $data['doc'] ?? null;
+        $targets = $main === null
+            ? self::DOC_TYPES
+            : array_values(array_unique(array_merge([$main], $data['also'] ?? [])));
+
+        $result = DB::transaction(function () use ($receipt, $data, $scope, $main, $targets, $labels) {
+            $invoices = IssuedInvoice::where('receipt_id', $receipt->id)->lockForUpdate()->get()->keyBy('invoice_type');
+            $shared = $invoices->get('proforma')?->snapshot[$scope] ?? null;
+            abort_if(!$shared || empty($shared['items']), 409, 'Open the invoice print once before editing it.');
+
+            $items = [];
+            foreach ($data['items'] as $i => $row) {
+                $items[] = [
+                    'sl'           => $i + 1,
+                    'service_name' => trim($row['service_name']),
+                    'ref'          => trim((string) ($row['ref'] ?? '')),
+                    'sac'          => trim((string) ($row['sac'] ?? '')),
+                    'bullets'      => array_values(array_filter(array_map('trim', $row['bullets'] ?? []), 'strlen')),
+                    'amount'       => round((float) $row['amount'], 2),
+                ];
+            }
+            $subtotal = round(collect($items)->sum('amount'), 2);
+
+            $snapshots = $invoices->map(fn ($invoice) => $invoice->snapshot ?? [])->all();
+            $saved = [];
+            foreach ($targets as $doc) {
+                [$row, $key] = self::snapshotSlot($doc, $scope);
+                if (!isset($snapshots[$row])) continue;
+                $old = $snapshots[$row][$key] ?? $shared;
+
+                // Keep the document's own GST rate (from its quotation or 18%). The Bill has no GST
+                // unless its GST box is ticked; then it uses the PI's rate.
+                $oldSub = (float) ($old['subtotal'] ?? 0);
+                $billGst = $doc === 'bill'
+                    ? (bool) (($doc === $main && array_key_exists('billGst', $data)) ? $data['billGst'] : ($old['billGst'] ?? false))
+                    : false;
+                if ($doc === 'bill') {
+                    $halfRate = $billGst ? self::billHalfRate($shared) : 0.0;
+                } else {
+                    $halfRate = $oldSub > 0 ? ((float) ($old['cgst'] ?? 0)) / $oldSub : 0.09;
+                }
+                $cgst = round($subtotal * $halfRate, 2);
+                $grandTotal = round($subtotal + $cgst + $cgst, 2);
+
+                $new = array_merge($old, [
+                    'items'           => $items,
+                    'piItems'         => $items,
+                    'tiBullets'       => collect($items)->flatMap(fn ($it) => $it['bullets'])->values()->all(),
+                    'subtotal'        => $subtotal,
+                    'cgst'            => $cgst,
+                    'sgst'            => $cgst,
+                    'grandTotal'      => $grandTotal,
+                    'amountInWords'   => Quotation::convertToIndianCurrencyWords($grandTotal),
+                    'particulars'     => trim((string) ($data['particulars'] ?? '')),
+                    'locationDetails' => trim((string) ($data['locationDetails'] ?? '')),
+                    'mineralName'     => trim((string) ($data['mineralName'] ?? '')),
+                    'districtName'    => trim((string) ($data['districtName'] ?? '')),
+                ]);
+                if ($doc === 'bill') {
+                    $new['billGst'] = $billGst;
+                }
+
+                // Document-wise details belong to the document being edited (all of them on older screens):
+                // a value replaces the default, blank brings the default back
+                if (array_key_exists('docs', $data) && ($main === null || $doc === $main)) {
+                    $docs = $data['docs'] ?? [];
+                    foreach (['workOrderVia', 'contactPerson', 'contactNo'] as $field) {
+                        $value = trim((string) ($docs[$field] ?? ''));
+                        if ($value === '') unset($new[$field]); else $new[$field] = $value;
+                    }
+                    $authLines = array_values(array_filter(array_map(fn ($l) => trim((string) $l), $docs['authLines'] ?? []), 'strlen'));
+                    if ($authLines === []) unset($new['authLines']); else $new['authLines'] = $authLines;
+                }
+
+                $snapshots[$row][$key] = $new;
+                $oldTotal = $doc === 'bill' && empty($old['billGst']) ? ($old['subtotal'] ?? 0) : ($old['grandTotal'] ?? 0);
+                $saved[$doc] = ['old' => (float) $oldTotal, 'new' => $grandTotal, 'data' => $new];
+            }
+            foreach ($invoices as $type => $invoice) {
+                if ($snapshots[$type] !== ($invoice->snapshot ?? [])) {
+                    $invoice->update(['snapshot' => $snapshots[$type]]);
+                }
+            }
+
+            // Invoice HSN / Qty lines (only when the Invoice itself changed): as sent from
+            // the Invoice's edit page, otherwise they follow their items (new items start empty)
+            if (in_array('taxbill', $targets, true)) {
+                $lockedReceipt = PaymentReceipt::query()->lockForUpdate()->findOrFail($receipt->id);
+                $details = $lockedReceipt->taxbill_line_details ?? [];
+                $sentLines = collect($data['items'])->contains(fn ($row) => array_key_exists('hsn', $row) || array_key_exists('qty', $row));
+                if ($sentLines) {
+                    $details[$scope] = array_map(fn ($row) => [
+                        'hsn' => ($hsn = trim((string) ($row['hsn'] ?? ''))) === '' ? null : $hsn,
+                        'qty' => ($qty = trim((string) ($row['qty'] ?? ''))) === '' ? '1' : $qty,
+                    ], $data['items']);
+                    $lockedReceipt->taxbill_line_details = $details;
+                    $lockedReceipt->save();
+                } elseif (isset($details[$scope])) {
+                    $details[$scope] = array_map(
+                        fn ($row) => isset($row['orig']) ? ($details[$scope][$row['orig']] ?? ['hsn' => null, 'qty' => '1']) : ['hsn' => null, 'qty' => '1'],
+                        $data['items']
+                    );
+                    $lockedReceipt->taxbill_line_details = $details;
+                    $lockedReceipt->save();
+                }
+            }
+
+            $numbers = ['proforma' => $invoices->get('proforma')?->invoice_no, 'tax' => $invoices->get('tax')?->invoice_no,
+                        'taxbill' => $invoices->get('taxbill')?->invoice_no, 'bill' => $receipt->receipt_number];
+            \App\Models\ActivityLog::create([
+                'loggable_type' => PaymentReceipt::class,
+                'loggable_id'   => $receipt->id,
+                'user_id'       => auth()->id(),
+                'action'        => 'Invoice Content Edited',
+                'description'   => sprintf(
+                    '%s content edited (%s scope): %d item(s); %s; by %s.',
+                    implode(' / ', array_map(fn ($doc) => $labels[$doc] . ' ' . ($numbers[$doc] ?? '-'), array_keys($saved))),
+                    $scope,
+                    count($items),
+                    implode(', ', array_map(fn ($doc, $t) => $labels[$doc] . ' Rs. ' . inr($t['old']) . ' -> Rs. ' . inr($t['new']), array_keys($saved), $saved)),
+                    auth()->user()->name ?? 'user'
+                ),
+                'ip_address'    => request()->ip(),
+            ]);
+
+            return $saved[$main ?? 'proforma'] ?? reset($saved);
+        });
+
+        $savedLabels = array_map(fn ($doc) => $labels[$doc], $targets);
+        return response()->json([
+            'success'    => true,
+            'message'    => 'Saved: ' . implode(', ', $savedLabels) . '. Invoice numbers and date are unchanged.',
+            'saved'      => $targets,
+            'grandTotal' => $result['data']['grandTotal'],
+        ]);
     }
 
     public function updateTaxbillLines(Request $request, PaymentReceipt $receipt): JsonResponse
@@ -411,7 +728,8 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $issued = IssuedInvoice::where('receipt_id', $receipt->id)
             ->where('invoice_type', 'proforma')
             ->first();
-        $items = $issued?->snapshot[$scope]['items'] ?? [];
+        $taxbill = IssuedInvoice::where('receipt_id', $receipt->id)->where('invoice_type', 'taxbill')->first();
+        $items = $taxbill?->snapshot[$scope]['items'] ?? $issued?->snapshot[$scope]['items'] ?? [];
         abort_if($items === [], 409, 'Reopen the invoice before editing its lines.');
 
         $lines = $request->validate([
@@ -823,6 +1141,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'workOrderVia'      => $receipt->reference_number ? 'Ref: ' . $receipt->reference_number : '—',
             'contactPerson'     => $customer?->customer_name ?: 'Authorized Representative',
             'contactNo'         => $customer?->mobile_num ?: '—',
+            'authLines'         => ['Dr.S. Karuppannan,', 'Managing Partner,', 'Geo Technical Mining Solutions.'],
             'sealImageUrl'      => \App\Http\Controllers\Accounts\InvoiceSealController::getCustomSealUrl(),
         ];
     }

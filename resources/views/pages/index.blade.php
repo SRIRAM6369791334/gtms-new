@@ -2066,7 +2066,7 @@
                                 <div class="fin-metric-box fin-invoiced">
                                     <span class="fin-ic"><i class="bi bi-receipt"></i></span>
                                     <div class="fin-label">Total Invoiced</div>
-                                    <div class="fin-value">₹{{ number_format($totalBilled, 2) }}</div>
+                                    <div class="fin-value">₹{{ inr($totalBilled) }}</div>
                                     <div class="fin-caption">Combined ledger</div>
                                 </div>
                             </div>
@@ -2074,7 +2074,7 @@
                                 <div class="fin-metric-box fin-paid">
                                     <span class="fin-ic"><i class="bi bi-cash-stack"></i></span>
                                     <div class="fin-label">Paid Realized</div>
-                                    <div class="fin-value">₹{{ number_format($totalPaid, 2) }}</div>
+                                    <div class="fin-value">₹{{ inr($totalPaid) }}</div>
                                     <div class="fin-caption">Verified payments</div>
                                 </div>
                             </div>
@@ -2082,7 +2082,7 @@
                                 <div class="fin-metric-box fin-pending">
                                     <span class="fin-ic"><i class="bi bi-hourglass-split"></i></span>
                                     <div class="fin-label">Pending Dues</div>
-                                    <div class="fin-value">₹{{ number_format($totalPending, 2) }}</div>
+                                    <div class="fin-value">₹{{ inr($totalPending) }}</div>
                                     <div class="fin-caption">Awaiting collection</div>
                                 </div>
                             </div>

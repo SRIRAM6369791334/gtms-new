@@ -301,7 +301,7 @@
     <!-- Header Letterhead -->
     <header class="gtms-letterhead">
       <div class="gtms-letterhead-logo">
-        <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+        <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
       </div>
       <div class="gtms-letterhead-content">
         <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -386,7 +386,7 @@
             <td><b>Opening Balance Brought Forward</b></td>
             <td class="text-end">—</td>
             <td class="text-end">—</td>
-            <td class="text-end fw-bold">{{ number_format($openingBalance, 2) }}</td>
+            <td class="text-end fw-bold">{{ inr($openingBalance) }}</td>
           </tr>
         @endif
 
@@ -397,9 +397,9 @@
             <td class="text-center">{{ $tx->type === 'charge' ? 'Fee' : ($tx->type === 'app_payment' ? 'Paid in app' : ($tx->type === 'quotation' ? 'Invoice' : 'Receipt')) }}</td>
             <td style="font-family: monospace; font-weight: bold;">{{ $tx->ref_no }}</td>
             <td>{{ $tx->description }}</td>
-            <td class="text-end">{{ $tx->debit > 0 ? number_format($tx->debit, 2) : '—' }}</td>
-            <td class="text-end">{{ $tx->credit > 0 ? number_format($tx->credit, 2) : '—' }}</td>
-            <td class="text-end fw-bold">{{ number_format($tx->running_balance, 2) }}</td>
+            <td class="text-end">{{ $tx->debit > 0 ? inr($tx->debit) : '—' }}</td>
+            <td class="text-end">{{ $tx->credit > 0 ? inr($tx->credit) : '—' }}</td>
+            <td class="text-end fw-bold">{{ inr($tx->running_balance) }}</td>
           </tr>
         @empty
           <tr>
@@ -412,9 +412,9 @@
       <tfoot>
         <tr style="background-color: #f1f5f9; font-weight: bold;">
           <td colspan="5" class="text-end">STATEMENT TOTALS:</td>
-          <td class="text-end">{{ number_format($periodBilled, 2) }}</td>
-          <td class="text-end">{{ number_format($periodReceived, 2) }}</td>
-          <td class="text-end" style="color: #0F1E4D; font-size: 10pt;">₹ {{ number_format(abs($netBalance), 2) }}{{ $netBalance < 0 ? ' Cr' : '' }}</td>
+          <td class="text-end">{{ inr($periodBilled) }}</td>
+          <td class="text-end">{{ inr($periodReceived) }}</td>
+          <td class="text-end" style="color: #0F1E4D; font-size: 10pt;">₹ {{ inr(abs($netBalance)) }}{{ $netBalance < 0 ? ' Cr' : '' }}</td>
         </tr>
       </tfoot>
     </table>
@@ -450,15 +450,15 @@
           <table class="summary-box">
             <tr>
               <td>Total Billed (Application Fees):</td>
-              <td class="text-end fw-bold">₹ {{ number_format($allTimeBilled, 2) }}</td>
+              <td class="text-end fw-bold">₹ {{ inr($allTimeBilled) }}</td>
             </tr>
             <tr>
               <td>Total Payments Received:</td>
-              <td class="text-end fw-bold" style="color: green;">₹ {{ number_format($allTimeReceived, 2) }}</td>
+              <td class="text-end fw-bold" style="color: green;">₹ {{ inr($allTimeReceived) }}</td>
             </tr>
             <tr style="background: #f1f5f9;">
               <td style="font-weight: bold; color: #0F1E4D;">NET BALANCE DUE:</td>
-              <td class="text-end fw-bold" style="color: #b91c1c; font-size: 10.5pt;">₹ {{ number_format(abs($netBalance), 2) }}{{ $netBalance < 0 ? ' Cr' : '' }}</td>
+              <td class="text-end fw-bold" style="color: #b91c1c; font-size: 10.5pt;">₹ {{ inr(abs($netBalance)) }}{{ $netBalance < 0 ? ' Cr' : '' }}</td>
             </tr>
           </table>
         </td>

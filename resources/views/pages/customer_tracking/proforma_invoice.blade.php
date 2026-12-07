@@ -603,9 +603,9 @@
       </div>
       <div>
         <span>Mode: <strong>{{ $isConsolidated ? 'Consolidated (' . count($items) . ' Applications)' : 'Single Application' }}</strong></span>
-        &bull; <span>Subtotal: <strong>₹{{ number_format($subtotal, 2) }}</strong></span>
-        &bull; <span>GST: <strong>₹{{ number_format($cgst + $sgst, 2) }}</strong></span>
-        &bull; <span>Grand Total: <strong style="color:#34d399;">₹{{ number_format($grandTotal, 2) }}</strong></span>
+        &bull; <span>Subtotal: <strong>₹{{ inr($subtotal) }}</strong></span>
+        &bull; <span>GST: <strong>₹{{ inr($cgst + $sgst) }}</strong></span>
+        &bull; <span>Grand Total: <strong style="color:#34d399;">₹{{ inr($grandTotal) }}</strong></span>
       </div>
     </div>
   </div>
@@ -616,7 +616,7 @@
       <div>
         <header class="gtms-letterhead">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -724,22 +724,22 @@
                   </ul>
                 @endif
               </td>
-              <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
+              <td class="pi-col-amount">{{ inr($item['amount']) }}</td>
             </tr>
             @endforeach
             <tr class="pi-total-row">
               <td colspan="2" class="lbl">Total</td>
-              <td class="val">{{ number_format($subtotal, 2) }}</td>
+              <td class="val">{{ inr($subtotal) }}</td>
             </tr>
             <tr class="pi-total-row">
               <td colspan="2" class="lbl" style="font-style: italic;">S G S T &amp; C G S T @ 18%</td>
-              <td class="val">{{ number_format($sgst + $cgst, 2) }}</td>
+              <td class="val">{{ inr($sgst + $cgst) }}</td>
             </tr>
             <tr class="pi-total-row">
               <td colspan="2" class="lbl" style="text-align: left; padding-left: 8px;">
                 Total ( {{ $amountInWords }} )
               </td>
-              <td class="val">{{ number_format($grandTotal, 2) }}</td>
+              <td class="val">{{ inr($grandTotal) }}</td>
             </tr>
           </tbody>
         </table>
@@ -800,7 +800,7 @@
       <div>
         <header class="gtms-letterhead">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -908,7 +908,7 @@
                   </ul>
                 @endif
               </td>
-              <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
+              <td class="pi-col-amount">{{ inr($item['amount']) }}</td>
             </tr>
             @endforeach
           </tbody>
@@ -925,7 +925,7 @@
       <div>
         <header class="gtms-letterhead">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -975,22 +975,22 @@
                   </ul>
                 @endif
               </td>
-              <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
+              <td class="pi-col-amount">{{ inr($item['amount']) }}</td>
             </tr>
             @endforeach
             <tr class="pi-total-row">
               <td colspan="2" class="lbl">Total</td>
-              <td class="val">{{ number_format($subtotal, 2) }}</td>
+              <td class="val">{{ inr($subtotal) }}</td>
             </tr>
             <tr class="pi-total-row">
               <td colspan="2" class="lbl" style="font-style: italic;">S G S T &amp; C G S T @ 18%</td>
-              <td class="val">{{ number_format($sgst + $cgst, 2) }}</td>
+              <td class="val">{{ inr($sgst + $cgst) }}</td>
             </tr>
             <tr class="pi-total-row">
               <td colspan="2" class="lbl" style="text-align: left; padding-left: 8px;">
                 Total ( {{ $amountInWords }} )
               </td>
-              <td class="val">{{ number_format($grandTotal, 2) }}</td>
+              <td class="val">{{ inr($grandTotal) }}</td>
             </tr>
           </tbody>
         </table>
@@ -1091,7 +1091,7 @@
                 @if(!empty($app['is_free']))
                   <span style="color:#6D28D9;font-weight:700;">Free</span>
                 @else
-                ₹ {{ number_format($app['amount'], 2) }}
+                ₹ {{ inr($app['amount']) }}
                 @endif
               </div>
             </label>
@@ -1105,7 +1105,7 @@
         <div class="app-modal-footer">
           <div class="app-summary-pills">
             <span id="modalSelectedCount">{{ count($selectedAppKeys) }}</span> selected &bull;
-            Estimated Subtotal: <strong id="modalSubtotal" style="color:#059669;">₹{{ number_format($subtotal, 2) }}</strong>
+            Estimated Subtotal: <strong id="modalSubtotal" style="color:#059669;">₹{{ inr($subtotal) }}</strong>
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="button" class="action-btn secondary" onclick="closeAppsModal()">Cancel</button>

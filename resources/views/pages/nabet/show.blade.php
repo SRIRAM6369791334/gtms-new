@@ -745,13 +745,13 @@
               <div class="col-6">
                 <div class="p-2 border rounded" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
                   <span class="text-muted d-block small">Applicable</span>
-                  <b class="d-block mt-1" style="color:var(--dossier-navy);">{{ $application->applicable_amount ? '₹ ' . number_format((float)$application->applicable_amount, 2) : '— (TBD)' }}</b>
+                  <b class="d-block mt-1" style="color:var(--dossier-navy);">{{ $application->applicable_amount ? '₹ ' . inr((float)$application->applicable_amount) : '— (TBD)' }}</b>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-2 border rounded" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
                   <span class="text-success d-block small">Paid Amount</span>
-                  <b class="text-success d-block mt-1">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }}</b>
+                  <b class="text-success d-block mt-1">₹ {{ inr((float)($application->paid_amount ?? 0)) }}</b>
                 </div>
               </div>
             </div>
@@ -765,7 +765,7 @@
                   @foreach($invoices->take(3) as $inv)
                     <div class="d-flex justify-content-between align-items-center py-1">
                       <a href="{{ route('nabet.invoices.show', $inv->id) }}" class="font-monospace fw-bold text-decoration-none">{{ $inv->invoice_no }}</a>
-                      <span>₹ {{ number_format((float)$inv->grand_total, 2) }} <span class="badge bg-light text-dark border">{{ strtoupper($inv->status) }}</span></span>
+                      <span>₹ {{ inr((float)$inv->grand_total) }} <span class="badge bg-light text-dark border">{{ strtoupper($inv->status) }}</span></span>
                     </div>
                   @endforeach
                 </div>
@@ -1161,7 +1161,7 @@
             'App Documents: {{ $appDocCatsPopulated }} / 7 Categories',
             'Repository Vault: {{ $repoFoldersPopulated }} / 50 Folders',
             'NC Summary: {{ $ncOpen }} Open / {{ $ncReplied }} Replied / {{ $ncVerified }} Verified',
-            'Payment: Paid ₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }} ({{ ucfirst($pStatus) }})',
+            'Payment: Paid ₹ {{ inr((float)($application->paid_amount ?? 0)) }} ({{ ucfirst($pStatus) }})',
             '===================================================='
         ].join('\n');
         copyTextWithToast(summary, 'Complete Dossier Summary', null);

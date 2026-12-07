@@ -368,7 +368,7 @@
   <div class="page">
     <header class="gtms-letterhead">
       <div class="gtms-letterhead-logo">
-        <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+        <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
       </div>
       <div class="gtms-letterhead-content">
         <h1 class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</h1>
@@ -464,10 +464,10 @@
                 <div class="service-desc">{{ $item->description }}</div>
               @endif
             </td>
-            <td class="cell-qty">{{ number_format($item->quantity, 2) }}</td>
+            <td class="cell-qty">{{ inr($item->quantity) }}</td>
             <td class="cell-unit">{{ $item->unit ?: 'Job' }}</td>
-            <td class="cell-rate">{{ number_format($item->unit_rate, 2) }}</td>
-            <td class="cell-total">{{ number_format($item->subtotal, 2) }}</td>
+            <td class="cell-rate">{{ inr($item->unit_rate) }}</td>
+            <td class="cell-total">{{ inr($item->subtotal) }}</td>
           </tr>
         @empty
           <tr>
@@ -477,24 +477,24 @@
             </td>
             <td class="cell-qty">1.00</td>
             <td class="cell-unit">Job</td>
-            <td class="cell-rate">{{ number_format($quotation->subtotal, 2) }}</td>
-            <td class="cell-total">{{ number_format($quotation->subtotal, 2) }}</td>
+            <td class="cell-rate">{{ inr($quotation->subtotal) }}</td>
+            <td class="cell-total">{{ inr($quotation->subtotal) }}</td>
           </tr>
         @endforelse
 
         <tr class="row-total">
           <td colspan="5" class="label">TOTAL</td>
-          <td class="val">{{ number_format($quotation->subtotal, 2) }}</td>
+          <td class="val">{{ inr($quotation->subtotal) }}</td>
         </tr>
         <tr class="row-total">
           <td colspan="5" class="label">SGST &amp; CGST @ {{ number_format($quotation->tax_rate, 0) }}%</td>
-          <td class="val">{{ number_format($quotation->tax_amount, 2) }}</td>
+          <td class="val">{{ inr($quotation->tax_amount) }}</td>
         </tr>
         <tr class="row-total">
           <td colspan="5" class="label" style="font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic; text-align: right; padding-right: 10px;">
             TOTAL ({{ $quotation->amount_in_words_rupees_only }})
           </td>
-          <td class="val">{{ number_format($quotation->total_amount, 2) }}</td>
+          <td class="val">{{ inr($quotation->total_amount) }}</td>
         </tr>
       </tbody>
     </table>
@@ -506,7 +506,7 @@
   <div class="page">
     <header class="gtms-letterhead">
       <div class="gtms-letterhead-logo">
-        <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+        <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
       </div>
       <div class="gtms-letterhead-content">
         <h1 class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</h1>

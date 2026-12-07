@@ -1670,7 +1670,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                                                 <td style="color: var(--dos-text-primary);">{{ $dispatch->driver_name ?? '-' }}</td>
                                                 <td style="color: var(--dos-text-primary);">{{ $dispatch->destination ?? '-' }}</td>
                                                 <td class="fw-bold text-primary font-monospace">{{ is_numeric($dispatch->quantity) ? number_format((float)$dispatch->quantity, 2) : ($dispatch->quantity ?? '-') }}</td>
-                                                <td class="fw-bold text-success font-monospace">₹ {{ is_numeric($dispatch->seigniorage_fee_inr) ? number_format((float)$dispatch->seigniorage_fee_inr, 2) : ($dispatch->seigniorage_fee_inr ?? '0.00') }}</td>
+                                                <td class="fw-bold text-success font-monospace">₹ {{ is_numeric($dispatch->seigniorage_fee_inr) ? inr((float)$dispatch->seigniorage_fee_inr) : ($dispatch->seigniorage_fee_inr ?? '0.00') }}</td>
                                                 <td><span class="status-blip-badge active"><span class="status-blip-dot dot-active"></span>{{ ucfirst($dispatch->status) }}</span></td>
                                             </tr>
                                             @empty

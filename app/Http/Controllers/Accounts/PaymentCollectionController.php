@@ -603,7 +603,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                 if ($productValue > 0 && $newPaid > $productValue) {
                     $pending = max(0.00, round($productValue - $previousPaid, 2));
                     throw ValidationException::withMessages([
-                        'amount_paid' => 'Amount exceeds the pending balance of ₹' . number_format($pending, 2) . '.',
+                        'amount_paid' => 'Amount exceeds the pending balance of ₹' . inr($pending) . '.',
                     ]);
                 }
 
@@ -640,7 +640,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                         'pending_amount' => $newPending,
                         'payment_status' => $newStatus,
                         'notes'          => trim(($appModel->payment_notes ? $appModel->payment_notes . "\n" : '') .
-                            "Payment of ₹" . number_format($amountPaid, 2) . " via {$request->payment_mode}" .
+                            "Payment of ₹" . inr($amountPaid) . " via {$request->payment_mode}" .
                             ($request->reference_number ? " [Ref: {$request->reference_number}]" : '') .
                             " on {$request->transaction_date}"),
                     ]
@@ -708,8 +708,8 @@ class PaymentCollectionController extends Controller implements HasMiddleware
         }
 
         $successMessage = $generateInvoiceOnly
-            ? "Official Receipt & Invoice #{$receipt->receipt_number} successfully generated for already-paid amount of ₹" . number_format($receipt->amount_paid, 2) . "."
-            : "Payment of ₹" . number_format($receipt->amount_paid, 2) . " successfully collected under Official Receipt Voucher #{$receipt->receipt_number}.";
+            ? "Official Receipt & Invoice #{$receipt->receipt_number} successfully generated for already-paid amount of ₹" . inr($receipt->amount_paid) . "."
+            : "Payment of ₹" . inr($receipt->amount_paid) . " successfully collected under Official Receipt Voucher #{$receipt->receipt_number}.";
 
         return redirect()->route('accounts.receipts.show', $receipt->id)
             ->with('success', $successMessage);

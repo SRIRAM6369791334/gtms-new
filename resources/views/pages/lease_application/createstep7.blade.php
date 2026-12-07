@@ -79,7 +79,7 @@
                   <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
                   <span class="s7-kpi-label" id="kpi_contract_label">Contract Value</span>
                 </div>
-                <div class="s7-kpi-value" id="card_disp_product_value">₹ {{ number_format($pv, 2) }}</div>
+                <div class="s7-kpi-value" id="card_disp_product_value">₹ {{ inr($pv) }}</div>
                 <div class="s7-kpi-sub">Total quoted service value</div>
               </div>
             </div>
@@ -89,7 +89,7 @@
                   <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
                   <span class="s7-kpi-label">Paid / Advance</span>
                 </div>
-                <div class="s7-kpi-value" id="card_disp_paid_amount">₹ {{ number_format($pa, 2) }}</div>
+                <div class="s7-kpi-value" id="card_disp_paid_amount">₹ {{ inr($pa) }}</div>
                 <div class="s7-kpi-sub">Received via Cash / Bank / NEFT</div>
               </div>
             </div>
@@ -99,7 +99,7 @@
                   <span class="s7-kpi-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
                   <span class="s7-kpi-label">Balance Due</span>
                 </div>
-                <div class="s7-kpi-value" id="card_disp_pending_amount">₹ {{ number_format($pe, 2) }}</div>
+                <div class="s7-kpi-value" id="card_disp_pending_amount">₹ {{ inr($pe) }}</div>
                 <div class="s7-kpi-sub">Remaining balance to collect</div>
               </div>
             </div>

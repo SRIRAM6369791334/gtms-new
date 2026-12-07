@@ -214,6 +214,7 @@ class TempBillController extends Controller implements HasMiddleware
             'bank_name_branch'           => 'nullable|string|min:2|max:255',
             'bank_ifsc_code'             => ['nullable', 'regex:/^[A-Z]{4}0[A-Z0-9]{6}$/'],
             'notes'                      => 'nullable|string|max:2000',
+            'gst_applied'                => 'nullable|boolean',
             'items'                      => 'required|array|min:1',
             'items.*.description_bullets'=> [
                 'required', 'string', 'min:3', 'max:5000',
@@ -272,6 +273,9 @@ class TempBillController extends Controller implements HasMiddleware
             'bank_name_branch'           => $validated['bank_name_branch'] ?? null,
             'bank_ifsc_code'             => $validated['bank_ifsc_code'] ?? null,
             'notes'                      => $validated['notes'] ?? null,
+            // Optional GST tick box (SGST 9% + CGST 9%)
+            'gst_applied'                => (bool) ($validated['gst_applied'] ?? false),
+            'gst_rate'                   => 18,
         ];
     }
 }

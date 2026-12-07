@@ -328,9 +328,9 @@
                     <dt class="col-5 text-muted fw-normal">Payment</dt>
                     <dd class="col-7">
                       @if($survey->isFree())
-                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ number_format((float) $survey->waived_amount, 2) }}. {{ $survey->waiver_reason }}</span>
+                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ inr((float) $survey->waived_amount) }}. {{ $survey->waiver_reason }}</span>
                       @else
-                        ₹ {{ number_format((float) $survey->product_value, 2) }} · paid ₹ {{ number_format((float) $survey->paid_amount, 2) }} · {{ ucfirst($survey->payment_status) }}
+                        ₹ {{ inr((float) $survey->product_value) }} · paid ₹ {{ inr((float) $survey->paid_amount) }} · {{ ucfirst($survey->payment_status) }}
                       @endif
                     </dd>
                   </dl>

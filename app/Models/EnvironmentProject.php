@@ -17,6 +17,8 @@ class EnvironmentProject extends Model
     protected $table = 'environment_projects';
 
     protected $fillable = [
+        'report_approved_at',
+        'report_approved_by',
         'project_code',
         'customer_id',
         'mining_application_id',
@@ -125,15 +127,31 @@ class EnvironmentProject extends Model
      */
     public const EXCLUDED_FIELDS = [
         'B1' => [
-            'Signed Reports' => self::B2_SIGNED_REPORT_FIELDS,
+            'Report'         => ['Checklist for Category B2 Appraisal'],
+            'Signed Reports' => [...self::B2_SIGNED_REPORT_FIELDS, 'Checklist for Category B2 Appraisal'],
         ],
         'B2' => [
             'Report' => [
                 'Request for Terms of Reference (ToR)',
-                'Executive Summary',
+                'Checklist for Category B1 Appraisal',
+            ],
+            'Signed Reports' => [
+                'Request for Terms of Reference (ToR)',
+                'Checklist for Category B1 Appraisal',
             ],
         ],
     ];
+
+    /** Folders of the Report approval: once the Report is approved its files are copied to Signed Reports. */
+    public const REPORT_FOLDER = 'Report';
+    public const SIGNED_FOLDER = 'Signed Reports';
+
+    /** Does this project's checklist have both a Report and a Signed Reports folder (B1 ToR / B2)? */
+    public function hasReportApproval(): bool
+    {
+        $names = $this->folder_names;
+        return in_array(self::REPORT_FOLDER, $names, true) && in_array(self::SIGNED_FOLDER, $names, true);
+    }
 
     /**
      * Excluded field names per folder name for a category (B2 when none yet).
@@ -207,6 +225,7 @@ class EnvironmentProject extends Model
     }
 
     protected $casts = [
+        'report_approved_at' => 'datetime',
         'parivesh_password' => \App\Casts\EncryptedOrPlain::class,
         'email_password' => \App\Casts\EncryptedOrPlain::class,
         'public_hearing_date' => 'date',

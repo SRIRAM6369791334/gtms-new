@@ -322,9 +322,9 @@
                     <dt class="col-5 text-muted fw-normal">Payment</dt>
                     <dd class="col-7">
                       @if($cert->isFree())
-                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ number_format((float) $cert->waived_amount, 2) }}. {{ $cert->waiver_reason }}</span>
+                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ inr((float) $cert->waived_amount) }}. {{ $cert->waiver_reason }}</span>
                       @else
-                        ₹ {{ number_format((float) $cert->product_value, 2) }} · paid ₹ {{ number_format((float) $cert->paid_amount, 2) }} · {{ ucfirst($cert->payment_status) }}
+                        ₹ {{ inr((float) $cert->product_value) }} · paid ₹ {{ inr((float) $cert->paid_amount) }} · {{ ucfirst($cert->payment_status) }}
                       @endif
                     </dd>
                   </dl>

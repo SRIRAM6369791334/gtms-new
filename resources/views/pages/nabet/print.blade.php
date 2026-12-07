@@ -557,7 +557,7 @@
 
       <div class="kpi-box">
         <div class="kpi-label"><i class="bi bi-exclamation-diamond text-warning"></i> NC &amp; Settlement</div>
-        <div class="kpi-value">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }} Paid</div>
+        <div class="kpi-value">₹ {{ inr((float)($application->paid_amount ?? 0)) }} Paid</div>
         <div class="kpi-sub">{{ $ncOpen }} Open NC &middot; {{ $ncVerified }} Verified &middot; {{ ucfirst($application->payment_status ?: 'pending') }}</div>
       </div>
     </div>
@@ -814,13 +814,13 @@
       <div class="grid-4" style="margin-bottom: 12px;">
         <div class="grid-item">
           <div class="label">Applicable Fee</div>
-          <div class="value font-mono">{{ $application->applicable_amount ? '₹ ' . number_format((float)$application->applicable_amount, 2) : '— (TBD)' }}</div>
+          <div class="value font-mono">{{ $application->applicable_amount ? '₹ ' . inr((float)$application->applicable_amount) : '— (TBD)' }}</div>
           <div class="value-sub">NABET Scheme Schedule</div>
         </div>
 
         <div class="grid-item">
           <div class="label">Amount Paid</div>
-          <div class="value font-mono" style="color:var(--color-success);">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }}</div>
+          <div class="value font-mono" style="color:var(--color-success);">₹ {{ inr((float)($application->paid_amount ?? 0)) }}</div>
           <div class="value-sub">{{ $application->payment_mode ?: 'Online / NEFT / RTGS' }}</div>
         </div>
 
@@ -897,9 +897,9 @@
                 <tr>
                   <td><strong class="font-mono">{{ $inv->invoice_no }}</strong></td>
                   <td>{{ $inv->invoice_type === 'proforma_invoice' ? 'Proforma' : 'Tax Invoice' }} &middot; {{ $inv->invoice_date?->format('d M Y') }}</td>
-                  <td style="text-align:right; font-weight:700;">₹ {{ number_format((float)$inv->grand_total, 2) }}</td>
-                  <td style="text-align:right; color:var(--color-success); font-weight:600;">₹ {{ number_format((float)$inv->paid_amount, 2) }}</td>
-                  <td style="text-align:right; color:var(--color-danger); font-weight:600;">₹ {{ number_format((float)$inv->balance_due, 2) }}</td>
+                  <td style="text-align:right; font-weight:700;">₹ {{ inr((float)$inv->grand_total) }}</td>
+                  <td style="text-align:right; color:var(--color-success); font-weight:600;">₹ {{ inr((float)$inv->paid_amount) }}</td>
+                  <td style="text-align:right; color:var(--color-danger); font-weight:600;">₹ {{ inr((float)$inv->balance_due) }}</td>
                   <td style="text-align:center;"><span class="badge {{ $inv->status === 'paid' ? 'badge-approved' : ($inv->status === 'partial' ? 'badge-scrutiny' : 'badge-revision') }}">{{ strtoupper($inv->status) }}</span></td>
                 </tr>
               @endforeach
@@ -999,7 +999,7 @@
         "App Docs: {{ $appCatsPopulated }} / {{ count($step4Categories) }} Categories ({{ $appDocFilesCount }} Files)\n" +
         "Repository: {{ $repoPopulated }} / 50 Folders ({{ $repoFilesCount }} Files)\n" +
         "NC Summary: {{ $ncOpen }} Open / {{ $ncReplied }} Replied / {{ $ncVerified }} Verified\n" +
-        "Payment: Paid ₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }} (" + @json(ucfirst($application->payment_status ?: 'pending')) + ")\n" +
+        "Payment: Paid ₹ {{ inr((float)($application->paid_amount ?? 0)) }} (" + @json(ucfirst($application->payment_status ?: 'pending')) + ")\n" +
         "Timestamp: " + new Date().toLocaleString();
 
       if (navigator.clipboard && navigator.clipboard.writeText) {

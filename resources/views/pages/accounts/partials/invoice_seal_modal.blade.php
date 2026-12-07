@@ -213,8 +213,8 @@
 
   /* Invoice Seal Slot inside Document */
   .invoice-seal-slot {
-    min-height: 80px;
-    height: 80px;
+    min-height: 110px;
+    height: 110px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -223,8 +223,8 @@
     width: 100%;
   }
   .seal-empty-space {
-    height: 80px;
-    min-height: 80px;
+    height: 110px;
+    min-height: 110px;
     width: 100%;
     display: block;
     background: transparent;
@@ -248,14 +248,14 @@
      footprint and no invoice grows onto an extra page. */
   .invoice-seal-slot.has-caption,
   .invoice-seal-slot.has-caption .seal-empty-space {
-    height: 62px !important;
-    min-height: 62px !important;
+    height: 92px !important;
+    min-height: 92px !important;
   }
   .invoice-seal-slot.has-caption {
     margin-bottom: 0 !important;
   }
   .invoice-seal-slot.has-caption .invoice-seal-img {
-    max-height: 60px !important;
+    max-height: 90px !important;
   }
   .invoice-seal-caption:empty {
     display: none;
@@ -290,8 +290,8 @@
     display: none;
   }
   .invoice-seal-img {
-    max-width: 140px;
-    max-height: 78px;
+    max-width: 190px;
+    max-height: 108px;
     width: auto;
     height: auto;
     display: block;
@@ -304,39 +304,39 @@
       display: none !important;
     }
     .invoice-seal-slot {
-      height: 80px !important;
-      min-height: 80px !important;
+      height: 110px !important;
+      min-height: 110px !important;
     }
     /* no display:!important here: the seal script shows / hides this with an
        inline style, and forcing it visible pushed the seal outside its slot */
     .seal-empty-space {
-      height: 80px !important;
-      min-height: 80px !important;
+      height: 110px !important;
+      min-height: 110px !important;
       width: 100% !important;
     }
     .invoice-seal-img {
-      max-height: 78px !important;
+      max-height: 108px !important;
     }
   }
 
   /* Proforma invoices: larger seal (beats the shared 80px slot and `.pi-sign-box img { width:140px }`) */
   .pi-sign-box .invoice-seal-slot,
   .pi-sign-box .invoice-seal-slot .seal-empty-space {
-    height: 120px !important;
-    min-height: 120px !important;
+    height: 160px !important;
+    min-height: 160px !important;
   }
   .pi-sign-box .invoice-seal-slot.has-caption,
   .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space {
-    height: 102px !important;
-    min-height: 102px !important;
+    height: 140px !important;
+    min-height: 140px !important;
   }
   .pi-sign-box img.invoice-seal-img {
     width: auto !important;
-    max-width: 210px !important;
-    max-height: 118px !important;
+    max-width: 280px !important;
+    max-height: 158px !important;
   }
   .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img {
-    max-height: 100px !important;
+    max-height: 138px !important;
   }
 </style>
 

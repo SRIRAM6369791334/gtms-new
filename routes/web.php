@@ -421,6 +421,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/eviron/{id}/documents/{document}/remove', [EnverionsoneController::class, 'removeDocument'])->name('eviron.documents.remove');
         Route::post('/eviron/{id}/documents/{document}/requirement', [EnverionsoneController::class, 'setDocumentRequirement'])->whereNumber(['id', 'document'])->name('eviron.documents.requirement');
         Route::post('/eviron/{id}/documents/custom', [EnverionsoneController::class, 'addDraftDocument'])->whereNumber('id')->name('eviron.documents.custom');
+        // Report approval tick (B1 ToR / B2): approved Report files are copied to Signed Reports
+        Route::post('/eviron/{id}/report-approval', [EnverionsoneController::class, 'approveReport'])->whereNumber('id')->name('eviron.report-approval');
         Route::post('/eviron/documents/remove', [EnverionsoneController::class, 'removeDocument'])->name('eviron.documents.remove_direct');
         Route::post('/enviro_b1/upload-document', [EnverionsoneController::class, 'uploadDocument'])->name('enviro_b1.upload_document');
         Route::post('/enviro-b1/upload', [EnverionsoneController::class, 'uploadDocument'])->name('enviro-b1.upload');
@@ -737,6 +739,14 @@ Route::middleware('auth')->group(function () {
         Route::patch('/receipts/{receipt}/taxbill-lines', [PaymentReceiptController::class, 'updateTaxbillLines'])
             ->middleware(['permission:receipt.view', 'permission:receipt.edit'])
             ->name('receipts.update-taxbill-lines');
+
+        Route::get('/receipts/{receipt}/edit-invoice', [PaymentReceiptController::class, 'editInvoice'])
+            ->middleware(['permission:receipt.view', 'permission:receipt.edit'])
+            ->name('receipts.edit-invoice');
+
+        Route::patch('/receipts/{receipt}/invoice-content', [PaymentReceiptController::class, 'updateInvoiceContent'])
+            ->middleware(['permission:receipt.view', 'permission:receipt.edit'])
+            ->name('receipts.update-invoice-content');
 
         // Customer Financial Ledger & Statement of Account
         Route::get('/ledger', [CustomerLedgerController::class, 'index'])

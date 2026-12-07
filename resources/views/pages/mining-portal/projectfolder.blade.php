@@ -2142,19 +2142,19 @@ table.pf-table thead th,
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light">
                                         <span class="text-dark d-block" style="font-size:0.7rem;">Product Value</span>
-                                        <b class="text-navy" style="font-size:0.85rem;">₹ {{ number_format((float)($application->product_value ?? 0), 2) }}</b>
+                                        <b class="text-navy" style="font-size:0.85rem;">₹ {{ inr((float)($application->product_value ?? 0)) }}</b>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light">
                                         <span class="text-dark d-block" style="font-size:0.7rem;">Paid Amount</span>
-                                        <b class="text-success" style="font-size:0.85rem;">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }}</b>
+                                        <b class="text-success" style="font-size:0.85rem;">₹ {{ inr((float)($application->paid_amount ?? 0)) }}</b>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light">
                                         <span class="text-dark d-block" style="font-size:0.7rem;">Pending Balance</span>
-                                        <b class="text-danger" style="font-size:0.85rem;">₹ {{ number_format((float)($application->pending_amount ?? 0), 2) }}</b>
+                                        <b class="text-danger" style="font-size:0.85rem;">₹ {{ inr((float)($application->pending_amount ?? 0)) }}</b>
                                     </div>
                                 </div>
                             </div>

@@ -302,15 +302,15 @@
       <div class="data-grid">
         <div>
           <div class="cell-label">Quoted Service Fee</div>
-          <div class="cell-val">₹{{ number_format($ppt->product_value, 2) }}</div>
+          <div class="cell-val">₹{{ inr($ppt->product_value) }}</div>
         </div>
         <div>
           <div class="cell-label">Amount Paid</div>
-          <div class="cell-val">₹{{ number_format($ppt->paid_amount, 2) }}</div>
+          <div class="cell-val">₹{{ inr($ppt->paid_amount) }}</div>
         </div>
         <div>
           <div class="cell-label">Pending Due</div>
-          <div class="cell-val">₹{{ number_format($ppt->pending_amount, 2) }}</div>
+          <div class="cell-val">₹{{ inr($ppt->pending_amount) }}</div>
         </div>
         <div>
           <div class="cell-label">Payment Status</div>

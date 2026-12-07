@@ -378,9 +378,9 @@
                     <dt class="col-5 text-muted fw-normal">Payment</dt>
                     <dd class="col-7">
                       @if($comp->isFree())
-                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ number_format((float) $comp->waived_amount, 2) }}. {{ $comp->waiver_reason }}</span>
+                        <span style="color:#5b21b6;"><strong>Free</strong> — quoted ₹ {{ inr((float) $comp->waived_amount) }}. {{ $comp->waiver_reason }}</span>
                       @else
-                        ₹ {{ number_format((float) $comp->product_value, 2) }} · paid ₹ {{ number_format((float) $comp->paid_amount, 2) }} · {{ ucfirst($comp->payment_status) }}
+                        ₹ {{ inr((float) $comp->product_value) }} · paid ₹ {{ inr((float) $comp->paid_amount) }} · {{ ucfirst($comp->payment_status) }}
                       @endif
                     </dd>
                   </dl>

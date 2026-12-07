@@ -594,16 +594,16 @@
                                     @endif
                                 </td>
                                 <td class="text-center fw-bold text-dark financial-number">
-                                    {{ number_format($item->quantity, 2) }}
+                                    {{ inr($item->quantity) }}
                                 </td>
                                 <td class="text-center text-muted fw-semibold" style="color: #475569 !important;">
                                     {{ $item->unit ?: 'Job' }}
                                 </td>
                                 <td style="text-align: right;" class="text-dark fw-semibold financial-number">
-                                    ₹ {{ number_format($item->unit_rate, 2) }}
+                                    ₹ {{ inr($item->unit_rate) }}
                                 </td>
                                 <td style="text-align: right;" class="fw-bold text-dark financial-number fs-6">
-                                    ₹ {{ number_format($item->subtotal, 2) }}
+                                    ₹ {{ inr($item->subtotal) }}
                                 </td>
                             </tr>
                             @empty
@@ -643,15 +643,15 @@
                             <div class="totals-summary-box">
                                 <div class="totals-row">
                                     <span><i class="fas fa-calculator me-1 text-primary"></i> Services Net Subtotal:</span>
-                                    <span class="totals-row-value financial-number">₹ {{ number_format($quotation->subtotal, 2) }}</span>
+                                    <span class="totals-row-value financial-number">₹ {{ inr($quotation->subtotal) }}</span>
                                 </div>
                                 <div class="totals-row">
                                     <span><i class="fas fa-percent me-1 text-info"></i> Central Tax (CGST @ 9.00%):</span>
-                                    <span class="totals-row-value financial-number">₹ {{ number_format($quotation->tax_amount / 2, 2) }}</span>
+                                    <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
                                 </div>
                                 <div class="totals-row">
                                     <span><i class="fas fa-percent me-1 text-info"></i> State Tax (SGST @ 9.00%):</span>
-                                    <span class="totals-row-value financial-number">₹ {{ number_format($quotation->tax_amount / 2, 2) }}</span>
+                                    <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
                                 </div>
                                 <div class="totals-divider"></div>
                                 <div class="d-flex justify-content-between align-items-center pt-1">
@@ -659,7 +659,7 @@
                                         <i class="fas fa-receipt me-1 text-primary"></i> Grand Total:
                                     </span>
                                     <span class="totals-grand-value financial-number">
-                                        ₹ {{ number_format($quotation->total_amount, 2) }}
+                                        ₹ {{ inr($quotation->total_amount) }}
                                     </span>
                                 </div>
                             </div>
@@ -850,7 +850,7 @@
                                     {{ $receipt->reference_number ?: 'N/A' }}
                                 </td>
                                 <td style="text-align: right;" class="fw-bold text-success financial-number">
-                                    ₹ {{ number_format($receipt->amount, 2) }}
+                                    ₹ {{ inr($receipt->amount) }}
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-success-subtle text-success border border-success-subtle">

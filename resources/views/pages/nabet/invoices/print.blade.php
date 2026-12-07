@@ -135,8 +135,8 @@
     .sign-grid { display: flex; justify-content: space-between; margin-top: auto; padding-top: 22px; font-size: 13px; }
     .sign-box { width: 46%; }
     .sign-box.right { text-align: right; }
-    .sign-space { height: 64px; display: flex; align-items: center; justify-content: flex-end; }
-    .sign-space img { max-height: 60px; max-width: 190px; object-fit: contain; }
+    .sign-space { height: 100px; display: flex; align-items: center; justify-content: flex-end; }
+    .sign-space img { max-height: 96px; max-width: 260px; object-fit: contain; }
     .seal-caption-line { font-weight: bold; font-size: 12.5px; margin-bottom: 2px; word-break: break-word; }
 
     /* Vanilla Seal Modal on Print Sheet (Accounts Parity) */
@@ -198,7 +198,7 @@
   <div class="page">
     <header class="gtms-letterhead">
       <div class="gtms-letterhead-logo">
-        <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+        <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
       </div>
       <div class="gtms-letterhead-content">
         <h1 class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</h1>
@@ -255,16 +255,16 @@
             <td>{{ $item->description }}</td>
             <td class="text-center">{{ $item->sac_code ?: '998349' }}</td>
             <td class="text-right">{{ number_format((float)$item->quantity, 2) }}</td>
-            <td class="text-right">{{ number_format((float)$item->unit_price, 2) }}</td>
-            <td class="text-right fw-bold">{{ number_format((float)$item->line_total, 2) }}</td>
+            <td class="text-right">{{ inr((float)$item->unit_price) }}</td>
+            <td class="text-right fw-bold">{{ inr((float)$item->line_total) }}</td>
           </tr>
         @endforeach
-        <tr><td colspan="5" class="text-right fw-bold">Taxable Subtotal</td><td class="text-right fw-bold">{{ number_format((float)$invoice->subtotal, 2) }}</td></tr>
+        <tr><td colspan="5" class="text-right fw-bold">Taxable Subtotal</td><td class="text-right fw-bold">{{ inr((float)$invoice->subtotal) }}</td></tr>
         @if($invoice->is_interstate)
-          <tr><td colspan="5" class="text-right">IGST @ {{ $invoice->gst_rate }}%</td><td class="text-right">{{ number_format((float)$invoice->igst_amount, 2) }}</td></tr>
+          <tr><td colspan="5" class="text-right">IGST @ {{ $invoice->gst_rate }}%</td><td class="text-right">{{ inr((float)$invoice->igst_amount) }}</td></tr>
         @else
-          <tr><td colspan="5" class="text-right">CGST @ {{ $invoice->gst_rate / 2 }}%</td><td class="text-right">{{ number_format((float)$invoice->cgst_amount, 2) }}</td></tr>
-          <tr><td colspan="5" class="text-right">SGST @ {{ $invoice->gst_rate / 2 }}%</td><td class="text-right">{{ number_format((float)$invoice->sgst_amount, 2) }}</td></tr>
+          <tr><td colspan="5" class="text-right">CGST @ {{ $invoice->gst_rate / 2 }}%</td><td class="text-right">{{ inr((float)$invoice->cgst_amount) }}</td></tr>
+          <tr><td colspan="5" class="text-right">SGST @ {{ $invoice->gst_rate / 2 }}%</td><td class="text-right">{{ inr((float)$invoice->sgst_amount) }}</td></tr>
         @endif
         <tr style="background:#f8fafc;">
           <td colspan="5" style="vertical-align: middle;">
@@ -273,10 +273,10 @@
               <span class="fw-bold" style="font-size:13.5px; white-space:nowrap; flex-shrink:0; margin-left:auto; text-align:right;">GRAND TOTAL (₹)</span>
             </div>
           </td>
-          <td class="text-right fw-bold" style="font-size:14px; vertical-align: middle;">₹ {{ number_format((float)$invoice->grand_total, 2) }}</td>
+          <td class="text-right fw-bold" style="font-size:14px; vertical-align: middle;">₹ {{ inr((float)$invoice->grand_total) }}</td>
         </tr>
-        <tr><td colspan="5" class="text-right">Amount Paid (₹)</td><td class="text-right">{{ number_format((float)$invoice->paid_amount, 2) }}</td></tr>
-        <tr><td colspan="5" class="text-right fw-bold">Balance Due (₹)</td><td class="text-right fw-bold">₹ {{ number_format((float)$invoice->balance_due, 2) }}</td></tr>
+        <tr><td colspan="5" class="text-right">Amount Paid (₹)</td><td class="text-right">{{ inr((float)$invoice->paid_amount) }}</td></tr>
+        <tr><td colspan="5" class="text-right fw-bold">Balance Due (₹)</td><td class="text-right fw-bold">₹ {{ inr((float)$invoice->balance_due) }}</td></tr>
       </tbody>
     </table>
 

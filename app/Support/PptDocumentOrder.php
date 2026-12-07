@@ -9,12 +9,12 @@ use Illuminate\Support\Collection;
  *
  * The statutory documents follow the master order. A document added with "Add Document"
  * is filed right under the statutory document its name starts with ("SEAC Agenda 1" goes under
- * "SEAC Agenda"); one that matches none goes to the end, but always above Environmental Clearance,
+ * "SEAC Agenda"); one that matches none goes to the end, but always above Terms of Reference,
  * which stays the last row.
  */
 class PptDocumentOrder
 {
-    private const LAST = 'environmental clearance';
+    private const LAST = 'terms of reference';
 
     /** @param Collection $docs PptDocument models (folder relation loaded)  @param Collection $folders master folders */
     public static function sort(Collection $docs, Collection $folders): Collection
@@ -34,7 +34,7 @@ class PptDocumentOrder
             $name = mb_strtolower(trim((string) $d->document_name));
             foreach ($names as $master => $slot) {
                 if ($master !== '' && str_starts_with($name, $master)) {
-                    // never below Environmental Clearance itself
+                    // never below Terms of Reference itself
                     $pos = $master === self::LAST ? $beforeLast : (float) $slot;
                     return [$pos, 1, $d->id];
                 }

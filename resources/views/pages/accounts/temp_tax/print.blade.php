@@ -233,7 +233,7 @@
   @php
     $items = $tempTax->items;
     $gstRate = (float) ($tempTax->gst_rate ?? 0);
-    $halfRateLabel = rtrim(rtrim(number_format($gstRate / 2, 2), '0'), '.');
+    $halfRateLabel = rtrim(rtrim(inr($gstRate / 2), '0'), '.');
     $gstAmount = round((float) $tempTax->gst_amount, 2);
     $sgst = round($gstAmount / 2, 2);
     $cgst = round($gstAmount - $sgst, 2);
@@ -294,28 +294,28 @@
               @endforeach
             </ul>
           </td>
-          <td class="ti-amount-cell">{{ number_format((float) $item->amount, 2) }}</td>
+          <td class="ti-amount-cell">{{ inr((float) $item->amount) }}</td>
         </tr>
         @endforeach
 
         @if($items->count() > 1)
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">Sub Total (Taxable Value)</td>
-          <td class="subtotal-val">{{ number_format((float) $tempTax->subtotal, 2) }}</td>
+          <td class="subtotal-val">{{ inr((float) $tempTax->subtotal) }}</td>
         </tr>
         @endif
 
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">SGST @ {{ $halfRateLabel }} %</td>
-          <td class="subtotal-val">{{ number_format($sgst, 2) }}</td>
+          <td class="subtotal-val">{{ inr($sgst) }}</td>
         </tr>
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">CGST @ {{ $halfRateLabel }}%</td>
-          <td class="subtotal-val">{{ number_format($cgst, 2) }}</td>
+          <td class="subtotal-val">{{ inr($cgst) }}</td>
         </tr>
         <tr class="ti-total-row">
           <td class="total-label" style="font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic;"><em>TOTAL ( {{ $wordsFormatted }} )</em></td>
-          <td class="total-val">{{ number_format((float) $tempTax->grand_total, 2) }}</td>
+          <td class="total-val">{{ inr((float) $tempTax->grand_total) }}</td>
         </tr>
       </tbody>
     </table>

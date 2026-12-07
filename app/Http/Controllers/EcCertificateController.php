@@ -298,7 +298,7 @@ class EcCertificateController extends Controller
                     ]
                 );
                 if ($status === 'free' && !$wasFree) {
-                    $this->logCert($cert, 'fee_waived', 'Fee waived (Free). Quoted value ₹' . number_format((float) $waiverCols['waived_amount'], 2) . '. Reason: ' . $waiverCols['waiver_reason']);
+                    $this->logCert($cert, 'fee_waived', 'Fee waived (Free). Quoted value ₹' . inr((float) $waiverCols['waived_amount']) . '. Reason: ' . $waiverCols['waiver_reason']);
                 } elseif ($wasFree && $status !== 'free') {
                     $this->logCert($cert, 'fee_waiver_removed', "Fee waiver removed; payment status is now {$status}.");
                 }

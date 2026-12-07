@@ -281,7 +281,7 @@
                     @endforeach
                 </div>
 
-                {{-- Total (no GST on a bill) --}}
+                {{-- Totals (GST optional, per bill) --}}
                 <div class="row g-3 mt-2 align-items-stretch">
                     <div class="col-lg-7">
                         <div class="tpi-summary-box h-100 d-flex flex-column justify-content-between">
@@ -298,9 +298,31 @@
                         </div>
                     </div>
                     <div class="col-lg-5">
+                        @php $gstOn = (string) $v('gst_applied', '0') === '1' || $v('gst_applied') === true; @endphp
                         <div class="tpi-summary-box h-100 d-flex flex-column justify-content-center">
+                            <div class="form-check form-switch mb-2 pb-2 border-bottom">
+                                <input type="hidden" name="gst_applied" value="0">
+                                <input class="form-check-input" type="checkbox" role="switch" name="gst_applied" value="1" id="tbGstApplied" @checked($gstOn)>
+                                <label class="form-check-label fw-semibold" for="tbGstApplied">
+                                    Add GST to this bill <span class="text-muted fw-normal small">(SGST 9% + CGST 9%)</span>
+                                </label>
+                            </div>
+                            <div id="tbGstRows" class="{{ $gstOn ? '' : 'd-none' }}">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted">Subtotal (Taxable Value):</span>
+                                    <span class="fw-semibold financial-number" id="tbSubtotalDisplay">₹ 0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted">SGST @ 9%:</span>
+                                    <span class="fw-semibold financial-number" id="tbSgstDisplay">₹ 0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between small mb-2">
+                                    <span class="text-muted">CGST @ 9%:</span>
+                                    <span class="fw-semibold financial-number" id="tbCgstDisplay">₹ 0.00</span>
+                                </div>
+                            </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-bold text-dark">Total (No GST):</span>
+                                <span class="fw-bold text-dark" id="tbTotalLabel">{{ $gstOn ? 'Total (Incl. GST):' : 'Total (No GST):' }}</span>
                                 <span class="fw-bold fs-5 text-primary financial-number" id="tpiGrandTotalDisplay">₹ 0.00</span>
                             </div>
                         </div>
@@ -425,14 +447,31 @@ document.addEventListener('DOMContentLoaded', function () {
         return str + ' Rupees' + paiseStr + ' Only';
     }
 
+    const gstBox = document.getElementById('tbGstApplied');
+    const inr = (n) => '₹ ' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Same maths as TempBill::recalculateTotals(): SGST and CGST are 9% each, rounded separately
     function recalcTotals() {
-        let total = 0;
+        let subtotal = 0;
         container.querySelectorAll('.tpi-amount-input').forEach(inp => {
-            total += parseFloat(inp.value) || 0;
+            subtotal += parseFloat(inp.value) || 0;
         });
-        total = Math.round(total * 100) / 100;
-        document.getElementById('tpiGrandTotalDisplay').textContent = '₹ ' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        subtotal = Math.round(subtotal * 100) / 100;
+        const gstOn = gstBox && gstBox.checked;
+        const half = gstOn ? Math.round(subtotal * 9) / 100 : 0;
+        const total = Math.round((subtotal + 2 * half) * 100) / 100;
+
+        document.getElementById('tbGstRows').classList.toggle('d-none', !gstOn);
+        document.getElementById('tbTotalLabel').textContent = gstOn ? 'Total (Incl. GST):' : 'Total (No GST):';
+        document.getElementById('tbSubtotalDisplay').textContent = inr(subtotal);
+        document.getElementById('tbSgstDisplay').textContent = inr(half);
+        document.getElementById('tbCgstDisplay').textContent = inr(half);
+        document.getElementById('tpiGrandTotalDisplay').textContent = inr(total);
         document.getElementById('tpiWordsPreview').textContent = '"' + numberToIndianWords(total) + '"';
+    }
+
+    if (gstBox) {
+        gstBox.addEventListener('change', recalcTotals);
     }
 
     container.addEventListener('input', function (e) {

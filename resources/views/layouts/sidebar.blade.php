@@ -548,7 +548,7 @@
                     {{-- Receipts page also hosts the Temp PI / TI / Bill tabs --}}
                     @canany(['receipt.view', 'temp_bill.view'])
                     <li class="{{ request()->routeIs('accounts.receipts.proforma') ? 'mm-active' : '' }}">
-                        <a href="{{ route('accounts.receipts.proforma') }}" class="{{ request()->routeIs('accounts.receipts.proforma') ? 'mm-active' : '' }}">Receipts</a>
+                        <a href="{{ route('accounts.receipts.proforma') }}" class="{{ request()->routeIs('accounts.receipts.proforma') ? 'mm-active' : '' }}">Invoice Receipts</a>
                     </li>
                     @endcanany
 

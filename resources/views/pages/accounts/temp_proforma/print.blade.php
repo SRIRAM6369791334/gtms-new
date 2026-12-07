@@ -225,7 +225,7 @@
     $items = $tempProforma->items;
     $chunks = $items->count() <= 4 ? collect([$items]) : $items->chunk(4);
     $gstRate = (float) ($tempProforma->gst_rate ?? 0);
-    $halfRateLabel = rtrim(rtrim(number_format($gstRate / 2, 2), '0'), '.');
+    $halfRateLabel = rtrim(rtrim(inr($gstRate / 2), '0'), '.');
     $gstAmount = round((float) $tempProforma->gst_amount, 2);
     $sgst = round($gstAmount / 2, 2);
     $cgst = round($gstAmount - $sgst, 2);
@@ -241,7 +241,7 @@
           <div class="pi-print-top-space"></div>
         <header class="gtms-letterhead">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -391,30 +391,30 @@
                   @endforeach
                 </ul>
               </td>
-              <td class="pi-col-amount">{{ number_format((float) $item->amount, 2) }}</td>
+              <td class="pi-col-amount">{{ inr((float) $item->amount) }}</td>
             </tr>
             @endforeach
 
             @if($isLast)
               <tr class="pi-total-row">
                 <td colspan="2" class="lbl">Total</td>
-                <td class="val">{{ number_format((float) $tempProforma->subtotal, 2) }}</td>
+                <td class="val">{{ inr((float) $tempProforma->subtotal) }}</td>
               </tr>
               @if($gstRate > 0)
               <tr class="pi-total-row">
                 <td colspan="2" class="lbl" style="font-style: italic;">SGST @ {{ $halfRateLabel }}%</td>
-                <td class="val">{{ number_format($sgst, 2) }}</td>
+                <td class="val">{{ inr($sgst) }}</td>
               </tr>
               <tr class="pi-total-row">
                 <td colspan="2" class="lbl" style="font-style: italic;">CGST @ {{ $halfRateLabel }}%</td>
-                <td class="val">{{ number_format($cgst, 2) }}</td>
+                <td class="val">{{ inr($cgst) }}</td>
               </tr>
               @endif
               <tr class="pi-total-row">
                 <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
                   <strong style="font-style: normal;">Total</strong> <span class="pi-total-words">( {{ $wordsFormatted }} )</span>
                 </td>
-                <td class="val">{{ number_format((float) $tempProforma->grand_total, 2) }}</td>
+                <td class="val">{{ inr((float) $tempProforma->grand_total) }}</td>
               </tr>
             @endif
           </tbody>

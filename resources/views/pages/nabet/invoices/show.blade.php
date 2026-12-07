@@ -188,21 +188,21 @@
         <div class="col-sm-6 col-lg-3">
           <div class="ninv-bento ninv-accent-navy p-3 h-100">
             <div class="ninv-meta-label"><i class="bi bi-receipt text-primary"></i> Grand Total</div>
-            <div class="fs-4 fw-bold text-dark mt-1">₹ {{ number_format((float)$invoice->grand_total, 2) }}</div>
-            <div class="small text-muted mt-1">Subtotal ₹ {{ number_format((float)$invoice->subtotal, 2) }} + {{ $invoice->gst_rate }}% GST</div>
+            <div class="fs-4 fw-bold text-dark mt-1">₹ {{ inr((float)$invoice->grand_total) }}</div>
+            <div class="small text-muted mt-1">Subtotal ₹ {{ inr((float)$invoice->subtotal) }} + {{ $invoice->gst_rate }}% GST</div>
           </div>
         </div>
         <div class="col-sm-6 col-lg-3">
           <div class="ninv-bento ninv-accent-emerald p-3 h-100">
             <div class="ninv-meta-label"><i class="bi bi-check-circle-fill text-success"></i> Amount Collected</div>
-            <div class="fs-4 fw-bold text-success mt-1">₹ {{ number_format((float)$invoice->paid_amount, 2) }}</div>
+            <div class="fs-4 fw-bold text-success mt-1">₹ {{ inr((float)$invoice->paid_amount) }}</div>
             <div class="small text-muted mt-1">{{ $invoice->payment_mode ?: 'Awaiting settlement' }}</div>
           </div>
         </div>
         <div class="col-sm-6 col-lg-3">
           <div class="ninv-bento ninv-accent-amber p-3 h-100">
             <div class="ninv-meta-label"><i class="bi bi-hourglass-split text-warning"></i> Balance Due</div>
-            <div class="fs-4 fw-bold {{ $invoice->balance_due > 0 ? 'text-danger' : 'text-success' }} mt-1">₹ {{ number_format((float)$invoice->balance_due, 2) }}</div>
+            <div class="fs-4 fw-bold {{ $invoice->balance_due > 0 ? 'text-danger' : 'text-success' }} mt-1">₹ {{ inr((float)$invoice->balance_due) }}</div>
             <div class="small text-muted mt-1">{{ $invoice->due_date ? 'Due ' . $invoice->due_date->format('d M Y') : 'Immediate settlement' }}</div>
           </div>
         </div>
@@ -297,8 +297,8 @@
                   <td class="fw-semibold text-dark">{{ $item->description }}</td>
                   <td><span class="ninv-sac-pill">{{ $item->sac_code ?: '998349' }}</span></td>
                   <td class="text-end">{{ number_format((float)$item->quantity, 2) }}</td>
-                  <td class="text-end">{{ number_format((float)$item->unit_price, 2) }}</td>
-                  <td class="text-end fw-bold text-dark">₹ {{ number_format((float)$item->line_total, 2) }}</td>
+                  <td class="text-end">{{ inr((float)$item->unit_price) }}</td>
+                  <td class="text-end fw-bold text-dark">₹ {{ inr((float)$item->line_total) }}</td>
                 </tr>
               @endforeach
             </tbody>
@@ -365,34 +365,34 @@
             <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom"><i class="bi bi-calculator text-primary me-2"></i>Tax &amp; Settlement Breakdown</h6>
             <div class="ninv-summary-row">
               <span class="text-muted">Taxable Subtotal</span>
-              <strong class="text-dark">₹ {{ number_format((float)$invoice->subtotal, 2) }}</strong>
+              <strong class="text-dark">₹ {{ inr((float)$invoice->subtotal) }}</strong>
             </div>
             @if($invoice->is_interstate)
               <div class="ninv-summary-row">
                 <span class="text-muted">IGST ({{ $invoice->gst_rate }}%)</span>
-                <strong class="text-dark">₹ {{ number_format((float)$invoice->igst_amount, 2) }}</strong>
+                <strong class="text-dark">₹ {{ inr((float)$invoice->igst_amount) }}</strong>
               </div>
             @else
               <div class="ninv-summary-row">
                 <span class="text-muted">CGST ({{ $invoice->gst_rate / 2 }}%)</span>
-                <strong class="text-dark">₹ {{ number_format((float)$invoice->cgst_amount, 2) }}</strong>
+                <strong class="text-dark">₹ {{ inr((float)$invoice->cgst_amount) }}</strong>
               </div>
               <div class="ninv-summary-row">
                 <span class="text-muted">SGST ({{ $invoice->gst_rate / 2 }}%)</span>
-                <strong class="text-dark">₹ {{ number_format((float)$invoice->sgst_amount, 2) }}</strong>
+                <strong class="text-dark">₹ {{ inr((float)$invoice->sgst_amount) }}</strong>
               </div>
             @endif
             <div class="ninv-summary-row pt-3">
               <span class="fw-bold text-dark fs-6">Grand Total</span>
-              <strong class="text-primary fs-5">₹ {{ number_format((float)$invoice->grand_total, 2) }}</strong>
+              <strong class="text-primary fs-5">₹ {{ inr((float)$invoice->grand_total) }}</strong>
             </div>
             <div class="ninv-summary-row text-success">
               <span>Amount Paid</span>
-              <strong>₹ {{ number_format((float)$invoice->paid_amount, 2) }}</strong>
+              <strong>₹ {{ inr((float)$invoice->paid_amount) }}</strong>
             </div>
             <div class="ninv-summary-row {{ $invoice->balance_due > 0 ? 'text-danger' : 'text-success' }} fw-bold">
               <span>Balance Due</span>
-              <span>₹ {{ number_format((float)$invoice->balance_due, 2) }}</span>
+              <span>₹ {{ inr((float)$invoice->balance_due) }}</span>
             </div>
           </div>
         </div>
@@ -416,7 +416,7 @@
           <div class="mb-3">
             <label class="lz-label">Payment Amount (₹) <span class="text-danger">*</span></label>
             <input type="number" step="0.01" min="0.01" max="{{ $invoice->balance_due }}" id="rec_pay_amt" class="form-control lz-input" value="{{ $invoice->balance_due }}" required>
-            <div class="small text-muted mt-1">Maximum collectible balance: <strong>₹ {{ number_format((float)$invoice->balance_due, 2) }}</strong></div>
+            <div class="small text-muted mt-1">Maximum collectible balance: <strong>₹ {{ inr((float)$invoice->balance_due) }}</strong></div>
           </div>
           <div class="mb-3">
             <label class="lz-label">Payment Mode <span class="text-danger">*</span></label>

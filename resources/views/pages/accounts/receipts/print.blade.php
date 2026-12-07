@@ -756,7 +756,7 @@
         box-shadow: none !important;
         margin: 0 !important;
         width: 100% !important;
-        padding: 16mm 20mm !important;
+        padding: 10mm 20mm !important; /* top/bottom 16 -> 10mm: room for the larger seal, still one page */
       }
       /* Proforma prints like the Temp Proforma: letterhead repeats (thead), footer pinned to the sheet bottom, page numbers */
       :is(#doc-proforma, #doc-bill) { page: proforma; }
@@ -808,6 +808,10 @@
           <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
         </button>
         @can('receipt.edit')
+          <a href="{{ route('accounts.receipts.edit-invoice', array_filter(['receipt' => $receipt->id, 'type' => $activeType, 'scope' => $activeScope === 'auto' ? null : $activeScope, 'bank_account_id' => request()->integer('bank_account_id') ?: null])) }}"
+             class="action-btn secondary" id="invoiceContentBtn" title="Edit items, amounts, particulars and location of this PI / TI / Invoice">
+            <i class="fas fa-file-pen" aria-hidden="true"></i> Edit Invoice
+          </a>
           <button type="button" class="action-btn secondary" id="taxbillLinesBtn" aria-haspopup="dialog" @if($activeType !== 'taxbill') hidden @endif>
             <i class="fas fa-pen" aria-hidden="true"></i> Edit HSN
           </button>
@@ -892,6 +896,7 @@
   <!-- =================================================================== -->
   <!-- 2. PROFORMA INVOICE CONTAINER (reference PI.html EXACT TEMPLATE)     -->
   <!-- =================================================================== -->
+  @php $invoiceData = $docData['proforma']; /* each document prints its own saved content */ @endphp
   <div id="doc-proforma" class="doc-format-container {{ $activeType === 'proforma' ? 'active-doc' : '' }}">
     @php
       $piItems = collect($invoiceData['items']);
@@ -905,7 +910,7 @@
             <div class="pi-print-top-space"></div>
         <header class="gtms-letterhead">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -1007,28 +1012,28 @@
                     @endforeach
                   </ul>
                 </td>
-                <td class="pi-col-amount">{{ number_format($item['amount'], 2) }}</td>
+                <td class="pi-col-amount">{{ inr($item['amount']) }}</td>
               </tr>
               @endforeach
 
               @if($isLast)
                 <tr class="pi-total-row">
                   <td colspan="2" class="lbl">Total</td>
-                  <td class="val">{{ number_format($invoiceData['subtotal'], 2) }}</td>
+                  <td class="val">{{ inr($invoiceData['subtotal']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
                   <td colspan="2" class="lbl" style="font-style: italic;">SGST @ 9%</td>
-                  <td class="val">{{ number_format($invoiceData['sgst'], 2) }}</td>
+                  <td class="val">{{ inr($invoiceData['sgst']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
                   <td colspan="2" class="lbl" style="font-style: italic;">CGST @ 9%</td>
-                  <td class="val">{{ number_format($invoiceData['cgst'], 2) }}</td>
+                  <td class="val">{{ inr($invoiceData['cgst']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
                   <td colspan="2" class="lbl" style="font-style: italic; font-weight: normal; padding-left: 8px;">
                     <strong style="font-style: normal;">Total</strong> <span class="pi-total-words">( {{ \App\Models\Quotation::formatRupeesOnly($invoiceData['amountInWords']) }} )</span>
                   </td>
-                  <td class="val">{{ number_format($invoiceData['grandTotal'], 2) }}</td>
+                  <td class="val">{{ inr($invoiceData['grandTotal']) }}</td>
                 </tr>
               @endif
             </tbody>
@@ -1090,13 +1095,19 @@
 
 
   <!-- =================================================================== -->
-  <!-- 2b. BILL CONTAINER (no GST, Proforma layout: partials/bill_document) -->
+  <!-- 2b. BILL CONTAINER (GST optional per bill, own design: partials/bill_document) -->
   <!-- =================================================================== -->
+  @php $invoiceData = $docData['bill']; @endphp
   <div id="doc-bill" class="doc-format-container {{ $activeType === 'bill' ? 'active-doc' : '' }}">
     @php
       $billCustomer = $receipt->customer;
       $billSubtotal = (float) $invoiceData['subtotal'];
+      // GST only when the Bill's own GST box was ticked on its edit page
+      $billGstOn = !empty($invoiceData['billGst']);
+      $billHalfGst = $billGstOn ? (float) $invoiceData['cgst'] : 0.0;
+      $billTotal = $billGstOn ? (float) $invoiceData['grandTotal'] : $billSubtotal;
       $receiptBill = [
+        'bill_no'         => $receipt->receipt_number,
         'date'            => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
         'gstin'           => '33AAQFG5164R1ZN',
         'pan'             => 'AAQFG5164R',
@@ -1114,8 +1125,14 @@
         'ref_mineral'     => $invoiceData['mineralName'],
         'ref_lines'       => ['quarry lease ' . $invoiceData['locationDetails']],
         'items'           => collect($invoiceData['items'])->map(fn ($it) => ['sl' => $it['sl'], 'bullets' => $it['bullets'], 'amount' => (float) $it['amount']])->all(),
-        'total'           => $billSubtotal,
-        'words'           => \App\Models\Quotation::formatRupeesOnly(\App\Models\Quotation::convertToIndianCurrencyWords($billSubtotal)),
+        'subtotal'        => $billSubtotal,
+        'gst'             => $billGstOn ? [
+            'half_rate' => $billSubtotal > 0 ? round($billHalfGst / $billSubtotal * 100, 2) : 9,
+            'sgst'      => (float) $invoiceData['sgst'],
+            'cgst'      => $billHalfGst,
+        ] : null,
+        'total'           => $billTotal,
+        'words'           => \App\Models\Quotation::formatRupeesOnly(\App\Models\Quotation::convertToIndianCurrencyWords($billTotal)),
         'reference_staff' => '',
         'signatory_label' => 'Authorized Signatory',
         'seal_url'        => $invoiceData['sealImageUrl'] ?? null,
@@ -1134,6 +1151,7 @@
   <!-- =================================================================== -->
   <!-- 3. TAX INVOICE CONTAINER (Reference TI.html EXACT TEMPLATE)         -->
   <!-- =================================================================== -->
+  @php $invoiceData = $docData['tax']; @endphp
   <div id="doc-tax" class="doc-format-container {{ $activeType === 'tax' ? 'active-doc' : '' }}">
     <div class="ti-page">
       @php
@@ -1148,7 +1166,7 @@
           'clientName'     => $tiCust->company_name ?: $tiCust->customer_name,
           'addressLines'   => array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $tiAddress) ?: []))),
           'clientGstin'    => $tiGstin,
-          'authLines'      => ['Dr.S. Karuppannan,', 'Managing Partner,', 'Geo Technical Mining Solutions.'],
+          'authLines'      => $invoiceData['authLines'] ?? ['Dr.S. Karuppannan,', 'Managing Partner,', 'Geo Technical Mining Solutions.'],
           'particulars'    => $invoiceData['particulars'],
           'referenceLines' => [trim($invoiceData['mineralName'] . ' quarry lease ' . $invoiceData['locationDetails'])],
         ];
@@ -1194,29 +1212,29 @@
                 @endforeach
               </ul>
             </td>
-            <td class="ti-amount-cell">{{ number_format($item['amount'], 2) }}</td>
+            <td class="ti-amount-cell">{{ inr($item['amount']) }}</td>
           </tr>
           @endforeach
 
           @if(count($invoiceData['items']) > 1)
           <tr class="ti-subtotal-row">
             <td class="subtotal-label">Sub Total (Taxable Value)</td>
-            <td class="subtotal-val">{{ number_format($invoiceData['subtotal'], 2) }}</td>
+            <td class="subtotal-val">{{ inr($invoiceData['subtotal']) }}</td>
           </tr>
           @endif
 
           <!-- Tax & Total Rows -->
           <tr class="ti-subtotal-row">
             <td class="subtotal-label">SGST @ 9 %</td>
-            <td class="subtotal-val">{{ number_format($invoiceData['sgst'], 2) }}</td>
+            <td class="subtotal-val">{{ inr($invoiceData['sgst']) }}</td>
           </tr>
           <tr class="ti-subtotal-row">
             <td class="subtotal-label">CGST @ 9%</td>
-            <td class="subtotal-val">{{ number_format($invoiceData['cgst'], 2) }}</td>
+            <td class="subtotal-val">{{ inr($invoiceData['cgst']) }}</td>
           </tr>
           <tr class="ti-total-row">
             <td class="total-label" style="font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic;"><em>TOTAL ( {{ \App\Models\Quotation::formatRupeesOnly($invoiceData['amountInWords']) }} )</em></td>
-            <td class="total-val">{{ number_format($invoiceData['grandTotal'], 2) }}</td>
+            <td class="total-val">{{ inr($invoiceData['grandTotal']) }}</td>
           </tr>
         </tbody>
       </table>
@@ -1283,12 +1301,13 @@
   <!-- 4. TAX BILL (simple GST tax invoice: header pad, party, item grid)  -->
   <!-- =================================================================== -->
   @php
+    $invoiceData = $docData['taxbill'];
     $tbCust = $receipt->customer;
     $tbItems = $invoiceData['items'];
     $tbLineDetails = $receipt->taxbill_line_details[$activeScope] ?? [];
     $tbSub = (float) $invoiceData['subtotal'];
     $tbRate = $tbSub > 0 ? round(((float) $invoiceData['cgst']) / $tbSub * 100, 2) : 9;
-    $tbRateLbl = rtrim(rtrim(number_format($tbRate, 2), '0'), '.');
+    $tbRateLbl = rtrim(rtrim(inr($tbRate), '0'), '.');
     $tbFillerRows = max(0, 4 - count($tbItems));
   @endphp
   <div id="doc-taxbill" class="doc-format-container {{ $activeType === 'taxbill' ? 'active-doc' : '' }}">
@@ -1307,7 +1326,7 @@
         {{-- Header pad --}}
         <header class="gtms-letterhead tb-pad">
           <div class="gtms-letterhead-logo">
-            <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+            <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
           </div>
           <div class="gtms-letterhead-content">
             <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -1394,8 +1413,8 @@
                 </td>
                 <td class="tb-c-hsn">{{ $line['hsn'] ?? '-' }}</td>
                 <td class="tb-c-qty">{{ $qty }}</td>
-                <td class="tb-c-rate">{{ number_format((float) $item['amount'] / (float) $qty, 2) }}</td>
-                <td class="tb-c-amt">{{ number_format((float) $item['amount'], 2) }}</td>
+                <td class="tb-c-rate">{{ inr((float) $item['amount'] / (float) $qty) }}</td>
+                <td class="tb-c-amt">{{ inr((float) $item['amount']) }}</td>
               </tr>
             @endforeach
             @for($i = 0; $i < $tbFillerRows; $i++)
@@ -1426,10 +1445,10 @@
             @endif
           </div>
           <table class="tb-totals">
-            <tr><td>Total (Taxable Value)</td><td id="tbTotSub">{{ number_format($tbSub, 2) }}</td></tr>
-            <tr><td>Add : CGST @ {{ $tbRateLbl }}%</td><td id="tbTotCgst">{{ number_format((float) $invoiceData['cgst'], 2) }}</td></tr>
-            <tr><td>Add : SGST @ {{ $tbRateLbl }}%</td><td id="tbTotSgst">{{ number_format((float) $invoiceData['sgst'], 2) }}</td></tr>
-            <tr class="tb-grand"><td>Grand Total</td><td id="tbTotGrand">₹ {{ number_format((float) $invoiceData['grandTotal'], 2) }}</td></tr>
+            <tr><td>Total (Taxable Value)</td><td id="tbTotSub">{{ inr($tbSub) }}</td></tr>
+            <tr><td>Add : CGST @ {{ $tbRateLbl }}%</td><td id="tbTotCgst">{{ inr((float) $invoiceData['cgst']) }}</td></tr>
+            <tr><td>Add : SGST @ {{ $tbRateLbl }}%</td><td id="tbTotSgst">{{ inr((float) $invoiceData['sgst']) }}</td></tr>
+            <tr class="tb-grand"><td>Grand Total</td><td id="tbTotGrand">₹ {{ inr((float) $invoiceData['grandTotal']) }}</td></tr>
           </table>
         </div>
 
@@ -1461,205 +1480,13 @@
 
   @can('receipt.edit')
     @include('pages.accounts.partials.taxbill_lines_modal')
+    @include('pages.accounts.partials.invoice_legacy_lines')
   @endcan
+  @php $invoiceData = $docData['proforma']; @endphp
 
-  <!-- Additional lines are kept in this browser per receipt. -->
-  <style>
-    .tb-add-line-bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-top: 1px dashed #93c5fd; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11px; color: #64748b; }
-    .tb-add-line-btn { background: #2563eb; color: #fff; border: 0; border-radius: 4px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .tb-add-line-btn:hover { background: #1d4ed8; }
-    #doc-taxbill .tb-extra-row td.tb-c-desc { position: relative; }
-    #doc-taxbill .tb-row-del { position: absolute; top: 4px; right: 4px; border: 0; background: #fee2e2; color: #b91c1c; border-radius: 3px; font-size: 11px; line-height: 1; padding: 3px 6px; cursor: pointer; }
-    #doc-taxbill .tb-extra-row ul.tb-item-bullets { min-height: 18px; padding-right: 26px; }
-    @media screen {
-      #doc-taxbill .tb-edit { outline: 1px dashed #93c5fd; outline-offset: -3px; cursor: text; }
-      #doc-taxbill .tb-edit:hover { background: #f0f7ff; }
-      #doc-taxbill .tb-edit:focus { background: #eff6ff; outline: 2px solid #2563eb; }
-      #doc-taxbill .tb-edit.tb-edit-bad { outline: 2px solid #dc2626; background: #fef2f2; }
-    }
-    @media print {
-      .tb-add-line-bar, #doc-taxbill .tb-row-del { display: none !important; }
-    }
-  </style>
-  <script>
-    (function () {
-      var table = document.getElementById('tbItemsTable');
-      if (!table) { return; }
-      var tbody = table.tBodies[0];
-      var key = 'gtmsTaxbillCells:{{ $receipt->id }}';
-      var MIN_ROWS = 4;
-      var base = {
-        sub: parseFloat(table.getAttribute('data-sub')) || 0,
-        cgst: parseFloat(table.getAttribute('data-cgst')) || 0,
-        sgst: parseFloat(table.getAttribute('data-sgst')) || 0,
-        grand: parseFloat(table.getAttribute('data-grand')) || 0,
-        rate: parseFloat(table.getAttribute('data-rate')) || 0
-      };
-      var origWords = (document.getElementById('tbTotWords') || {}).textContent || '';
-      var round2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
-      var fmt = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-      var parseNum = function (txt) {
-        var t = String(txt || '').replace(/[,\s₹]/g, '').trim();
-        return /^\d+(\.\d+)?$/.test(t) && parseFloat(t) > 0 ? parseFloat(t) : null;
-      };
-
-      // Same wording as App\Models\Quotation::formatRupeesOnly(convertToIndianCurrencyWords())
-      function words(num) {
-        var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-        var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-        var two = function (n) { return n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : ''); };
-        var three = function (n) { return (n >= 100 ? ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? two(n % 100) : ''); };
-        num = round2(num);
-        var whole = Math.floor(num), paise = Math.round((num - whole) * 100), parts = [];
-        var crore = Math.floor(whole / 10000000); whole %= 10000000;
-        var lakh = Math.floor(whole / 100000); whole %= 100000;
-        var thousand = Math.floor(whole / 1000); whole %= 1000;
-        if (crore) { parts.push(three(crore) + ' Crore'); }
-        if (lakh) { parts.push(two(lakh) + ' Lakh'); }
-        if (thousand) { parts.push(two(thousand) + ' Thousand'); }
-        if (whole) { parts.push(three(whole)); }
-        return (parts.join(' ') || 'Zero') + ' Rupees' + (paise ? ' and ' + two(paise) + ' Paise' : '') + ' Only';
-      }
-
-      function itemRows() { return Array.prototype.slice.call(tbody.querySelectorAll('tr.tb-item-row')); }
-      function extraRows() { return Array.prototype.slice.call(tbody.querySelectorAll('tr.tb-extra-row')); }
-
-      function syncFillers() {
-        tbody.querySelectorAll('tr.tb-filler').forEach(function (f) { f.remove(); });
-        for (var i = itemRows().length; i < MIN_ROWS; i++) {
-          var f = document.createElement('tr');
-          f.className = 'tb-filler';
-          f.innerHTML = '<td></td><td></td><td></td><td></td><td></td>';
-          tbody.appendChild(f);
-        }
-      }
-
-      function applyRate(row) {
-        var qtyCell = row.querySelector('[data-field="qty"]');
-        var qty = parseNum(qtyCell.textContent);
-        qtyCell.classList.toggle('tb-edit-bad', qty === null);
-        var amount = parseFloat(row.getAttribute('data-amount')) || 0;
-        row.querySelector('.tb-c-rate').textContent = amount > 0 ? fmt(amount / (qty || 1)) : '';
-      }
-
-      function applyTotals() {
-        var extra = 0;
-        extraRows().forEach(function (r) { extra += parseFloat(r.getAttribute('data-amount')) || 0; });
-        extra = round2(extra);
-        // No added amount: keep the receipt's own figures exactly
-        var tax = round2(extra * base.rate / 100);
-        var sub = round2(base.sub + extra), cgst = round2(base.cgst + tax), sgst = round2(base.sgst + tax);
-        var grand = extra > 0 ? round2(sub + cgst + sgst) : base.grand;
-        document.getElementById('tbTotSub').textContent = fmt(sub);
-        document.getElementById('tbTotCgst').textContent = fmt(cgst);
-        document.getElementById('tbTotSgst').textContent = fmt(sgst);
-        document.getElementById('tbTotGrand').textContent = '₹ ' + fmt(grand);
-        document.getElementById('tbTotWords').textContent = extra > 0 ? words(grand) : origWords;
-      }
-
-      function rowData(row) {
-        return {
-          hsn: row.querySelector('[data-field="hsn"]').textContent.trim(),
-          qty: row.querySelector('[data-field="qty"]').textContent.trim()
-        };
-      }
-
-      var legacyCells = [];
-
-      function save() {
-        var data = {
-          cells: legacyCells,
-          extra: extraRows().map(function (r) {
-            var d = rowData(r);
-            d.desc = Array.prototype.map.call(r.querySelectorAll('ul.tb-item-bullets li'), function (li) { return li.textContent.trim(); })
-              .filter(function (t) { return t !== ''; });
-            d.amt = r.getAttribute('data-amount') || '';
-            return d;
-          })
-        };
-        try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-      }
-
-      function wireCell(row, cell) {
-        cell.addEventListener('keydown', function (e) {
-          // Enter makes a new bullet in Particulars; elsewhere it ends editing
-          if (e.key === 'Enter' && cell.getAttribute('data-field') !== 'desc') { e.preventDefault(); cell.blur(); }
-        });
-        cell.addEventListener('paste', function (e) {
-          e.preventDefault();
-          var text = (e.clipboardData || window.clipboardData).getData('text');
-          if (cell.getAttribute('data-field') !== 'desc') { text = text.replace(/\s+/g, ' ').trim(); }
-          document.execCommand('insertText', false, text);
-        });
-        cell.addEventListener('input', function () {
-          if (cell.getAttribute('data-field') === 'amt') {
-            var a = parseNum(cell.textContent);
-            cell.classList.toggle('tb-edit-bad', a === null);
-            row.setAttribute('data-amount', a || 0);
-          }
-          applyRate(row); applyTotals(); save();
-        });
-        cell.addEventListener('blur', function () {
-          var field = cell.getAttribute('data-field');
-          if (field === 'desc') {
-            if (!cell.querySelector('li')) { cell.innerHTML = '<li></li>'; }
-          } else if (field === 'amt') {
-            var a = parseNum(cell.textContent);
-            cell.textContent = a ? fmt(a) : '';
-          } else {
-            if (cell.textContent.trim() === '' || (field === 'qty' && parseNum(cell.textContent) === null)) {
-              cell.textContent = cell.getAttribute('data-default');
-            }
-          }
-          applyRate(row); applyTotals(); save();
-        });
-      }
-
-      function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-
-      function addRow(d) {
-        d = d || {};
-        var desc = (d.desc && d.desc.length) ? d.desc : [''];
-        var amt = parseNum(d.amt);
-        var tr = document.createElement('tr');
-        tr.className = 'tb-item-row tb-extra-row';
-        tr.setAttribute('data-amount', amt || 0);
-        tr.innerHTML =
-          '<td class="tb-c-desc"><ul class="tb-item-bullets tb-edit" contenteditable="true" spellcheck="false" data-field="desc" title="Type the particulars (Enter = new bullet)">' +
-            desc.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-            '<button type="button" class="tb-row-del" title="Remove this line">&times;</button></td>' +
-          '<td class="tb-c-hsn tb-edit" contenteditable="true" spellcheck="false" data-field="hsn" data-default="-" title="Click to edit HSN / SAC">' + esc(d.hsn || '-') + '</td>' +
-          '<td class="tb-c-qty tb-edit" contenteditable="true" spellcheck="false" data-field="qty" data-default="1" title="Click to edit Qty (Rate = Amount / Qty)">' + esc(d.qty || '1') + '</td>' +
-          '<td class="tb-c-rate"></td>' +
-          '<td class="tb-c-amt tb-edit" contenteditable="true" spellcheck="false" data-field="amt" title="Type the Amount (Rs.)">' + (amt ? fmt(amt) : '') + '</td>';
-        var firstFiller = tbody.querySelector('tr.tb-filler');
-        tbody.insertBefore(tr, firstFiller);
-        tr.querySelectorAll('.tb-edit').forEach(function (c) { wireCell(tr, c); });
-        tr.querySelector('.tb-row-del').addEventListener('click', function () {
-          tr.remove(); syncFillers(); applyTotals(); save();
-        });
-        applyRate(tr);
-        syncFillers();
-        return tr;
-      }
-
-      // Older versions stored the receipt line edits alongside the added lines.
-      try {
-        var saved = JSON.parse(localStorage.getItem(key) || 'null');
-        legacyCells = Array.isArray(saved) ? saved : (saved && saved.cells) || [];
-        if (saved && Array.isArray(saved.extra)) { saved.extra.forEach(function (d) { addRow(d); }); }
-      } catch (e) {}
-      syncFillers();
-      applyTotals();
-
-      document.getElementById('tbAddLineBtn').addEventListener('click', function () {
-        var tr = addRow();
-        save();
-        var li = tr.querySelector('ul.tb-item-bullets');
-        li.focus();
-      });
-    })();
-  </script>
+  {{-- Extra invoice lines used to live only in the browser (old "Add Line"). They are now
+       added as items on the Edit Invoice page; old browser lines are offered for moving there
+       by pages.accounts.partials.invoice_legacy_lines. --}}
 
   <!-- Interactive Client-side Document Switching Script -->
   <script>
@@ -1707,7 +1534,7 @@
       }
 
       // 6. Update scope switch links to preserve format type
-      document.querySelectorAll('.scope-link').forEach(function(link) {
+      document.querySelectorAll('.scope-link, #invoiceContentBtn').forEach(function(link) {
         try {
           var u = new URL(link.href, window.location.origin);
           u.searchParams.set('type', type);

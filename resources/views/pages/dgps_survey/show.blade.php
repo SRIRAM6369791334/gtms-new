@@ -448,14 +448,14 @@
               <i class="bi bi-cash-stack"></i>
             </div>
           </div>
-          <div class="kpi-val">@if($survey->isFree())<span style="color:#7c3aed;"><i class="fa fa-gift me-1"></i>Free</span>@else₹ {{ number_format($val, 2) }}@endif</div>
+          <div class="kpi-val">@if($survey->isFree())<span style="color:#7c3aed;"><i class="fa fa-gift me-1"></i>Free</span>@else₹ {{ inr($val) }}@endif</div>
           <div class="kpi-sub d-flex align-items-center gap-1">
             @if($survey->isFree())
-              <span class="text-muted" title="{{ $survey->waiver_reason }}">Fee waived (quoted ₹ {{ number_format((float) $survey->waived_amount, 2) }})</span>
+              <span class="text-muted" title="{{ $survey->waiver_reason }}">Fee waived (quoted ₹ {{ inr((float) $survey->waived_amount) }})</span>
             @elseif($pending <= 0)
               <span class="text-success fw-bold"><i class="bi bi-shield-check me-1"></i>Fully Settled (₹0 Due)</span>
             @else
-              <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle me-1"></i>₹ {{ number_format($pending, 2) }} Balance Due</span>
+              <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle me-1"></i>₹ {{ inr($pending) }} Balance Due</span>
             @endif
           </div>
         </div>
@@ -713,22 +713,22 @@
           <div class="p-3">
             @if($survey->isFree())
               <div class="p-2 mb-2 rounded small" style="background:#f5f3ff; border:1px dashed #a78bfa; color:#5b21b6;">
-                <i class="fa fa-gift me-1"></i><strong>Fee waived (Free)</strong> — quoted ₹ {{ number_format((float) $survey->waived_amount, 2) }}{{ $survey->waivedByUser ? ', by ' . $survey->waivedByUser->name : '' }}{{ $survey->waived_at ? ' on ' . $survey->waived_at->format('d M Y') : '' }}.
+                <i class="fa fa-gift me-1"></i><strong>Fee waived (Free)</strong> — quoted ₹ {{ inr((float) $survey->waived_amount) }}{{ $survey->waivedByUser ? ', by ' . $survey->waivedByUser->name : '' }}{{ $survey->waived_at ? ' on ' . $survey->waived_at->format('d M Y') : '' }}.
                 <div class="mt-1">{{ $survey->waiver_reason }}</div>
               </div>
             @endif
             <div class="mini-ledger-card">
               <span class="text-muted" style="font-size:0.8rem;">Agreed Survey Fee:</span>
-              <strong style="color:var(--dossier-text-title); font-size:0.95rem;">₹ {{ number_format($val, 2) }}</strong>
+              <strong style="color:var(--dossier-text-title); font-size:0.95rem;">₹ {{ inr($val) }}</strong>
             </div>
             <div class="mini-ledger-card">
               <span class="text-muted" style="font-size:0.8rem;">Collected Advance / Paid:</span>
-              <strong class="text-success" style="font-size:0.95rem;">₹ {{ number_format($paid, 2) }}</strong>
+              <strong class="text-success" style="font-size:0.95rem;">₹ {{ inr($paid) }}</strong>
             </div>
             <div class="mini-ledger-card">
               <span class="text-muted" style="font-size:0.8rem;">Outstanding Balance:</span>
               <strong class="{{ $pending > 0 ? 'text-danger' : 'text-success' }}" style="font-size:0.95rem;">
-                ₹ {{ number_format($pending, 2) }}
+                ₹ {{ inr($pending) }}
               </strong>
             </div>
 

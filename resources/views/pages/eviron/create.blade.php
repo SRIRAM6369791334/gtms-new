@@ -885,6 +885,16 @@ body[data-theme-version="dark"] #gtms-eviron-create-page .checklist-row {
 }
 #gtms-eviron-create-page .env-doc-row:hover { border-color: #cbd5e1; }
 #gtms-eviron-create-page .env-doc-row.is-uploaded { background: #f0fdf4; border-color: #86efac; }
+/* Drag & drop a file onto a row to upload it there */
+#gtms-eviron-create-page .env-doc-row.row-dragover { background: #eff6ff; border: 2px dashed #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+#gtms-eviron-create-page .env-doc-row.row-dragover * { pointer-events: none; }
+#gtms-eviron-create-page .env-drop-hint { color: #64748b; font-size: 10.5px; }
+/* Report approval tick */
+#gtms-eviron-create-page .env-approval { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; }
+#gtms-eviron-create-page .env-approval.is-approved { border-color: #86efac; background: #f0fdf4; }
+#gtms-eviron-create-page .env-approval .form-check-input { width: 2.4em; height: 1.25em; margin-top: .15em; cursor: pointer; }
+#gtms-eviron-create-page .env-approval-title { font-weight: 700; font-size: .85rem; color: #0F1E4D; }
+#gtms-eviron-create-page .env-approval-note { font-size: 11.5px; color: #475569; }
 #gtms-eviron-create-page .env-doc-main { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
 #gtms-eviron-create-page .env-doc-icon {
   width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
@@ -1742,7 +1752,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '<div class="env-doc-icon"><i class="fa ' + (has ? 'fa-check' : 'fa-file') + '"></i></div>' +
         '<div class="env-doc-text">' +
           '<div class="fw-semibold text-dark small env-doc-name">' + esc(d.name) + '</div>' +
-          '<div class="small env-doc-meta" style="font-size:11px;">' + (has ? '<span class="text-success fw-semibold">' + esc(d.file_name) + '</span>' + (d.file_size ? ' &middot; ' + esc(d.file_size) : '') : '<span class="text-muted">Not uploaded</span>') + '</div>' +
+          '<div class="small env-doc-meta" style="font-size:11px;">' + (has ? '<span class="text-success fw-semibold">' + esc(d.file_name) + '</span>' + (d.file_size ? ' &middot; ' + esc(d.file_size) : '') : '<span class="text-muted">Not uploaded</span> <span class="env-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>') + '</div>' +
           '<div class="env-doc-progress d-none mt-1"><div class="progress" style="height:6px;"><div class="progress-bar bg-primary" style="width:0%"></div></div><div class="text-muted env-doc-progress-text" style="font-size:10.5px;"></div></div>' +
           '<div class="text-danger small env-doc-error d-none" style="font-size:11px;"></div>' +
         '</div>' +
@@ -1758,6 +1768,21 @@ document.addEventListener('DOMContentLoaded', function() {
         '<input type="file" class="d-none env-doc-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.zip,.rar,.7z,.kml,.kmz,.t02,.dwg,.dxf,.tif,.tiff,.mp4,.txt,.csv">' +
       '</div>' +
     '</div>';
+  }
+
+  // Report folder: "Report Approved" tick. Ticking copies every uploaded Report file to Signed Reports.
+  function approvalHtml(f) {
+    const a = f.approval;
+    if (!a) return '';
+    return '<div class="env-approval ' + (a.approved ? 'is-approved' : '') + '">' +
+      '<div class="form-check form-switch mb-0"><input class="form-check-input env-approval-check" type="checkbox" role="switch" id="envApprove' + f.id + '" data-url="' + esc(a.url) + '"' + (a.approved ? ' checked' : '') + '></div>' +
+      '<label class="mb-0" for="envApprove' + f.id + '" style="cursor:pointer;">' +
+        '<div class="env-approval-title">' + (a.approved ? '<i class="fa fa-check-circle text-success me-1"></i>Report Approved' : 'Report Approved?') + '</div>' +
+        '<div class="env-approval-note">' + (a.approved
+          ? 'Approved on ' + esc(a.approved_at || '') + '. The Report files were copied to <strong>Signed Reports</strong>. Tick again after re-uploading to copy new files (Signed Reports files are never overwritten).'
+          : 'Tick once the Report is approved: every uploaded Report file is copied to the same document in <strong>Signed Reports</strong>, so you need not upload them again. Signed Reports documents that already have a file are kept.') +
+        '</div>' +
+      '</label></div>';
   }
 
   function renderChecklist() {
@@ -1780,6 +1805,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ' <span class="badge bg-light text-dark ms-1">' + up + '/' + f.docs.length + '</span></button></li>';
       panes += '<div class="tab-pane fade ' + (isActive ? 'show active' : '') + '" id="env-f-' + f.id + '" role="tabpanel">' +
         '<div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom"><strong class="text-navy" style="color:#0F1E4D;">' + esc(f.name) + '</strong><span class="badge bg-light text-dark border">' + f.docs.length + ' Items</span></div>' +
+        approvalHtml(f) +
         (f.docs.length ? f.docs.map(rowHtml).join('') : '<div class="text-muted small">No checklist items in this folder.</div>') +
         (f.accepts_new === false ? '' : '<div class="env-add-doc" data-folder-id="' + f.id + '">' +
           '<div class="env-add-doc-title"><i class="fa fa-plus-circle me-1"></i> Add another document to ' + esc(f.name) + '</div>' +
@@ -2030,6 +2056,59 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
         addCustomDocument(e.target.closest('.env-add-doc'));
       }
+    });
+
+    // Report approval tick
+    root.addEventListener('change', async (e) => {
+      const box = e.target.closest('.env-approval-check');
+      if (!box) return;
+      const approved = box.checked;
+      box.disabled = true;
+      try {
+        const res = await fetch(box.dataset.url, {
+          method: 'POST',
+          headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify({ approved }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.status) throw new Error((data.errors && Object.values(data.errors)[0]?.[0]) || data.message || 'Could not save the approval.');
+        draftDocs = data.documents || draftDocs;
+        renderChecklist();
+        toast('success', data.message || 'Saved.');
+      } catch (err) {
+        box.checked = !approved;
+        box.disabled = false;
+        toast('error', err.message);
+      }
+    });
+
+    // Drag & drop: drop a file on any document row to upload it into that document
+    const dropRow = (e) => {
+      const row = e.target.closest('.env-doc-row');
+      if (!row || !e.dataTransfer || ![...(e.dataTransfer.types || [])].includes('Files')) return null;
+      return row;
+    };
+    ['dragenter', 'dragover'].forEach((type) => root.addEventListener(type, (e) => {
+      if (!e.dataTransfer || ![...(e.dataTransfer.types || [])].includes('Files')) return;
+      e.preventDefault(); // never let the browser open the file instead
+      const row = dropRow(e);
+      root.querySelectorAll('.env-doc-row.row-dragover').forEach((r) => { if (r !== row) r.classList.remove('row-dragover'); });
+      if (row) { row.classList.add('row-dragover'); e.dataTransfer.dropEffect = 'copy'; } else { e.dataTransfer.dropEffect = 'none'; }
+    }));
+    root.addEventListener('dragleave', (e) => {
+      const row = e.target.closest('.env-doc-row');
+      if (row && !row.contains(e.relatedTarget)) row.classList.remove('row-dragover');
+    });
+    root.addEventListener('drop', (e) => {
+      if (!e.dataTransfer || !e.dataTransfer.files?.length) return;
+      e.preventDefault();
+      root.querySelectorAll('.env-doc-row.row-dragover').forEach((r) => r.classList.remove('row-dragover'));
+      const row = dropRow(e);
+      if (!row) return;
+      if (row.querySelector('.env-doc-pick')?.disabled) { rowError(row, 'Wait for the current upload to finish.'); return; }
+      if (e.dataTransfer.files.length > 1) { rowError(row, 'Drop one file at a time on a document.'); return; }
+      try { localStorage.removeItem(lsKey(row.dataset.docId)); } catch (er) {}
+      uploadFile(row, e.dataTransfer.files[0], null);
     });
 
     root.addEventListener('change', async (e) => {

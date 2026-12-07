@@ -35,6 +35,10 @@ class TempBill extends Model
         'bank_account_number',
         'bank_name_branch',
         'bank_ifsc_code',
+        'gst_applied',
+        'gst_rate',
+        'subtotal',
+        'gst_amount',
         'total_amount',
         'amount_in_words',
         'notes',
@@ -45,7 +49,17 @@ class TempBill extends Model
     protected $casts = [
         'bill_date'    => 'date',
         'total_amount' => 'decimal:2',
+        'gst_applied'  => 'boolean',
+        'gst_rate'     => 'decimal:2',
+        'subtotal'     => 'decimal:2',
+        'gst_amount'   => 'decimal:2',
     ];
+
+    /** Half of the GST rate, i.e. the SGST (= CGST) percentage. */
+    public function halfGstRate(): float
+    {
+        return round(((float) ($this->gst_rate ?: 18)) / 2, 2);
+    }
 
     public function items(): HasMany
     {
@@ -59,8 +73,13 @@ class TempBill extends Model
      */
     public function recalculateTotals(): self
     {
-        $total = round((float) $this->items()->sum('amount'), 2);
+        $subtotal = round((float) $this->items()->sum('amount'), 2);
+        // SGST and CGST are rounded separately, the same way the Invoice prints them
+        $half = $this->gst_applied ? round($subtotal * $this->halfGstRate() / 100, 2) : 0.0;
+        $total = round($subtotal + 2 * $half, 2);
 
+        $this->subtotal = $subtotal;
+        $this->gst_amount = round(2 * $half, 2);
         $this->total_amount = $total;
         $this->amount_in_words = Quotation::formatRupeesOnly(
             Quotation::convertToIndianCurrencyWords($total)

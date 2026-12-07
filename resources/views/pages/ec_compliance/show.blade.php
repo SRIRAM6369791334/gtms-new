@@ -95,11 +95,11 @@
           <small class="text-muted text-uppercase fw-semibold">Compliance Service Ledger</small>
           @if($comp->isFree())
             <h5 class="fw-bold mt-1 mb-1" style="color:#5b21b6;"><i class="fa fa-gift me-1"></i>Free</h5>
-            <small class="text-muted" title="{{ $comp->waiver_reason }}">Fee waived (quoted ₹{{ number_format((float) $comp->waived_amount, 2) }}){{ $comp->waivedByUser ? ' by ' . $comp->waivedByUser->name : '' }} — {{ \Illuminate\Support\Str::limit($comp->waiver_reason, 60) }}</small>
+            <small class="text-muted" title="{{ $comp->waiver_reason }}">Fee waived (quoted ₹{{ inr((float) $comp->waived_amount) }}){{ $comp->waivedByUser ? ' by ' . $comp->waivedByUser->name : '' }} — {{ \Illuminate\Support\Str::limit($comp->waiver_reason, 60) }}</small>
           @else
-          <h5 class="fw-bold text-dark mt-1 mb-1">₹{{ number_format($comp->product_value, 2) }}</h5>
+          <h5 class="fw-bold text-dark mt-1 mb-1">₹{{ inr($comp->product_value) }}</h5>
           <small class="{{ $comp->pending_amount > 0 ? 'text-danger fw-semibold' : 'text-success fw-semibold' }}">
-            {{ $comp->pending_amount > 0 ? '₹' . number_format($comp->pending_amount, 2) . ' Pending' : 'Fully Settled' }}
+            {{ $comp->pending_amount > 0 ? '₹' . inr($comp->pending_amount) . ' Pending' : 'Fully Settled' }}
           </small>
           @endif
         </div>
@@ -233,15 +233,15 @@
           <div class="card-body p-3">
             <div class="d-flex justify-content-between py-2 border-bottom">
               <span class="text-muted">Quoted Service Fee:</span>
-              <strong class="text-navy">₹{{ number_format($comp->product_value, 2) }}</strong>
+              <strong class="text-navy">₹{{ inr($comp->product_value) }}</strong>
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom">
               <span class="text-muted">Paid Amount:</span>
-              <strong class="text-success">₹{{ number_format($comp->paid_amount, 2) }}</strong>
+              <strong class="text-success">₹{{ inr($comp->paid_amount) }}</strong>
             </div>
             <div class="d-flex justify-content-between py-2 border-bottom">
               <span class="text-muted">Pending Balance:</span>
-              <strong class="text-danger">₹{{ number_format($comp->pending_amount, 2) }}</strong>
+              <strong class="text-danger">₹{{ inr($comp->pending_amount) }}</strong>
             </div>
             @if($comp->payments->isNotEmpty() && $comp->payments->first()->notes)
               <div class="mt-3 p-2 bg-light rounded small">

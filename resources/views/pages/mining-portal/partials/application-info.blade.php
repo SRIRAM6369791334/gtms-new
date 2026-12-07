@@ -170,9 +170,9 @@
                         <span class="mai-pill {{ $miPayClass }} ms-auto">{{ $miPayLabel }}</span>
                     </div>
                     <div class="row g-2">
-                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">{{ $miPay === 'free' ? 'Quoted (Waived)' : 'Quoted Value' }}</div><div class="mai-value">₹ {{ number_format((float) ($miPay === 'free' ? ($mi->waived_amount ?? $mi->product_value) : $mi->product_value), 2) }}</div></div></div>
-                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">Paid Amount</div><div class="mai-value text-success">₹ {{ number_format((float) $mi->paid_amount, 2) }}</div></div></div>
-                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">Pending Balance</div><div class="mai-value {{ (float) $mi->pending_amount > 0 ? 'text-danger' : '' }}">₹ {{ number_format((float) $mi->pending_amount, 2) }}</div></div></div>
+                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">{{ $miPay === 'free' ? 'Quoted (Waived)' : 'Quoted Value' }}</div><div class="mai-value">₹ {{ inr((float) ($miPay === 'free' ? ($mi->waived_amount ?? $mi->product_value) : $mi->product_value)) }}</div></div></div>
+                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">Paid Amount</div><div class="mai-value text-success">₹ {{ inr((float) $mi->paid_amount) }}</div></div></div>
+                        <div class="col-sm-4"><div class="mai-cell"><div class="mai-label">Pending Balance</div><div class="mai-value {{ (float) $mi->pending_amount > 0 ? 'text-danger' : '' }}">₹ {{ inr((float) $mi->pending_amount) }}</div></div></div>
                     </div>
                     @if($miPay === 'free')
                         <div class="mai-note mt-2">

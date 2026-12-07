@@ -146,7 +146,7 @@ class NabetInvoiceController extends Controller
                 $invoice->application->activityLogs()->create([
                     'action'       => 'invoice_updated',
                     'title'        => "Invoice {$invoice->invoice_no} Updated",
-                    'details'      => 'Total: ₹' . number_format((float) $invoice->grand_total, 2) . ' (' . ucfirst($invoice->status) . ')',
+                    'details'      => 'Total: ₹' . inr((float) $invoice->grand_total) . ' (' . ucfirst($invoice->status) . ')',
                     'performed_by' => Auth::id(),
                 ]);
             }
@@ -208,7 +208,7 @@ class NabetInvoiceController extends Controller
             $inv->application->activityLogs()->create([
                 'action'       => 'invoice_created',
                 'title'        => "Invoice {$inv->invoice_no} Generated",
-                'details'      => 'Total: ₹' . number_format((float) $inv->grand_total, 2) . ' (' . ucfirst($inv->status) . ')',
+                'details'      => 'Total: ₹' . inr((float) $inv->grand_total) . ' (' . ucfirst($inv->status) . ')',
                 'performed_by' => Auth::id(),
             ]);
 
@@ -450,7 +450,7 @@ class NabetInvoiceController extends Controller
         if (round((float) $validated['amount'], 2) > round((float) $invoice->balance_due, 2)) {
             return response()->json([
                 'status'  => 0,
-                'message' => 'Payment amount cannot exceed current balance due (₹' . number_format((float) $invoice->balance_due, 2) . ').',
+                'message' => 'Payment amount cannot exceed current balance due (₹' . inr((float) $invoice->balance_due) . ').',
                 'errors'  => ['amount' => ['Payment amount exceeds balance due.']],
             ], 422);
         }
@@ -472,7 +472,7 @@ class NabetInvoiceController extends Controller
         $invoice->application->activityLogs()->create([
             'action'       => 'invoice_payment',
             'title'        => "Payment Recorded on {$invoice->invoice_no}",
-            'details'      => 'Received ₹' . number_format((float) $validated['amount'], 2) . " via {$validated['payment_mode']}",
+            'details'      => 'Received ₹' . inr((float) $validated['amount']) . " via {$validated['payment_mode']}",
             'performed_by' => Auth::id(),
         ]);
 
@@ -552,7 +552,7 @@ class NabetInvoiceController extends Controller
         $paidInput = round((float) ($validated['paid_amount'] ?? 0), 2);
         if ($paidInput > $grandTotal + 0.01) {
             throw ValidationException::withMessages([
-                'paid_amount' => ['Paid amount cannot exceed Grand Total (₹' . number_format($grandTotal, 2) . ').'],
+                'paid_amount' => ['Paid amount cannot exceed Grand Total (₹' . inr($grandTotal) . ').'],
             ]);
         }
 

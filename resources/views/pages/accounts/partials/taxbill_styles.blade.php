@@ -7,17 +7,18 @@
     /* 4. TAX BILL (simple GST layout)                           */
     /* ======================================================== */
     .tb-page { background:#fff; width:210mm; min-height:297mm; padding:8mm 10mm; box-sizing:border-box; box-shadow:0 4px 15px rgba(0,0,0,0.2); font-family:Arial, Helvetica, sans-serif; color:#111; font-size:12px; }
-    .tb-frame { border:1.5px solid #222; display:flex; flex-direction:column; min-height:280mm; box-sizing:border-box; }
-    .tb-title-row { position:relative; display:flex; align-items:center; justify-content:center; background:#f3d5e0; border-bottom:1.5px solid #222; min-height:36px; padding: 4px 12px; }
+    /* Same border as the Proforma Invoice: 1px black lines, rounded outer corners (partials/invoice_round_corners) */
+    .tb-frame { border:1px solid var(--inv-line, #000); border-radius:var(--inv-radius, 10px); overflow:hidden; display:flex; flex-direction:column; min-height:280mm; box-sizing:border-box; }
+    .tb-title-row { position:relative; display:flex; align-items:center; justify-content:center; background:#f3d5e0; border-bottom:1px solid var(--inv-line, #000); min-height:36px; padding: 4px 12px; }
     .tb-title { font-weight:800; font-size:16px; letter-spacing:.08em; text-transform:uppercase; color:#1e293b; }
     .tb-title-meta { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; line-height:1.4; text-align:right; }
     .tb-title-meta span { color:#475569; font-weight:600; }
-    .tb-pad { margin:0 !important; padding:10px 14px !important; border-bottom:1.5px solid #222; }
+    .tb-pad { margin:0 !important; padding:10px 14px !important; border-bottom:1px solid var(--inv-line, #000); }
 
     /* 2-Column Party & Order Reference Grid */
     .tb-party-grid {
       display: flex;
-      border-bottom: 1.5px solid #222;
+      border-bottom: 1px solid var(--inv-line, #000);
       font-size: 11.5px;
       line-height: 1.45;
       background: #ffffff;
@@ -25,7 +26,7 @@
     .tb-party-col-left {
       width: 55%;
       padding: 10px 14px;
-      border-right: 1.5px solid #222;
+      border-right: 1px solid var(--inv-line, #000);
       box-sizing: border-box;
     }
     .tb-party-col-right {
@@ -57,8 +58,8 @@
 
     /* Items Table */
     .tb-items { width:100%; border-collapse:collapse; flex:1 1 auto; }
-    .tb-items th { font-size:11.5px; font-weight:700; text-align:left; padding:7px 8px; border-bottom:1.5px solid #222; border-right:1px solid #222; background:#f8fafc; color:#0f172a; }
-    .tb-items td { padding:7px 8px; border-right:1px solid #222; vertical-align:top; font-size:11.5px; }
+    .tb-items th { font-size:11.5px; font-weight:700; text-align:left; padding:7px 8px; border-bottom:1px solid var(--inv-line, #000); border-right:1px solid var(--inv-line, #000); background:#f8fafc; color:#0f172a; }
+    .tb-items td { padding:7px 8px; border-right:1px solid var(--inv-line, #000); vertical-align:top; font-size:11.5px; }
     .tb-items th:last-child, .tb-items td:last-child { border-right:0; }
     .tb-c-desc { width: 50%; }
     .tb-c-hsn { width: 12%; text-align: center !important; }
@@ -72,8 +73,8 @@
     .tb-filler td { height: 22px; }
 
     /* Bottom: Remittance & Totals */
-    .tb-bottom { display:flex; border-top:1.5px solid #222; }
-    .tb-terms { width: 58%; padding:8px 12px; border-right:1.5px solid #222; font-size:11.5px; box-sizing: border-box; }
+    .tb-bottom { display:flex; border-top:1px solid var(--inv-line, #000); }
+    .tb-terms { width: 58%; padding:8px 12px; border-right:1px solid var(--inv-line, #000); font-size:11.5px; box-sizing: border-box; }
     .tb-terms-title { font-weight:800; font-size:11px; color:#1e3a8a; text-transform:uppercase; margin-bottom:5px; border-bottom:1px dashed #cbd5e1; padding-bottom:3px; }
     .tb-bank { border-collapse:collapse; width: 100%; }
     .tb-bank td { padding:2px 8px 2px 0; vertical-align:top; font-size:11.5px; }
@@ -81,19 +82,19 @@
     .tb-mono { font-family:'Courier New', monospace; font-weight:700; }
     .tb-terms-note { margin-top:6px; color:#1f2937; font-size: 11px; }
     .tb-totals { width: 42%; border-collapse:collapse; font-size:11.5px; box-sizing: border-box; }
-    .tb-totals td { padding:5px 10px; border-bottom:1px solid #222; }
-    .tb-totals td:last-child { text-align:right; border-left:1px solid #222; width:45%; font-weight:700; }
+    .tb-totals td { padding:5px 10px; border-bottom:1px solid var(--inv-line, #000); }
+    .tb-totals td:last-child { text-align:right; border-left:1px solid var(--inv-line, #000); width:45%; font-weight:700; }
     .tb-totals tr:last-child td { border-bottom:0; }
     .tb-grand td { background:#f3d5e0; font-weight:800 !important; font-size:12.5px; color:#0f172a; }
 
     /* Total in Words */
-    .tb-words { border-top:1.5px solid #222; padding:7px 12px; font-size:11.5px; background: #fff; }
+    .tb-words { border-top:1px solid var(--inv-line, #000); padding:7px 12px; font-size:11.5px; background: #fff; }
     .tb-words span { font-style:italic; text-decoration:underline; font-weight:700; color:#334155; }
     .tb-words strong, .tb-words em { font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic; }
 
     /* Signatures Row */
     .tb-sign-row {
-      border-top: 1.5px solid #222;
+      border-top: 1px solid var(--inv-line, #000);
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
@@ -135,14 +136,14 @@
       width: 100%;
     }
     #doc-taxbill .tb-seal .invoice-seal-img {
-      max-width: 130px;
-      max-height: 85px;
+      max-width: 190px;
+      max-height: 120px;
       margin: 0 auto;
       display: block;
     }
     #doc-taxbill .tb-seal .seal-empty-space {
-      height: 55px;
-      width: 130px;
+      height: 90px;
+      width: 190px;
     }
     .tb-sign-label {
       font-weight: 700;

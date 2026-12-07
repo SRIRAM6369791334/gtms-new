@@ -8,7 +8,7 @@
   $tbItems = $tempTax->items;
   $tbSub = (float) $tempTax->subtotal;
   $tbGstRate = (float) ($tempTax->gst_rate ?? 0);
-  $tbRateLbl = rtrim(rtrim(number_format($tbGstRate / 2, 2), '0'), '.');
+  $tbRateLbl = rtrim(rtrim(inr($tbGstRate / 2), '0'), '.');
   $tbGst = round((float) $tempTax->gst_amount, 2);
   $tbSgst = round($tbGst / 2, 2);
   $tbCgst = round($tbGst - $tbSgst, 2);
@@ -54,7 +54,7 @@
       {{-- Header pad --}}
       <header class="gtms-letterhead tb-pad">
         <div class="gtms-letterhead-logo">
-          <img src="{{ asset('assets/images/gtms_logo.png') }}" alt="GTMS Logo">
+          <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
         </div>
         <div class="gtms-letterhead-content">
           <div class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</div>
@@ -137,8 +137,8 @@
               @php $tbQty = (float) ($item->qty ?? 1) > 0 ? (float) $item->qty : 1.0; @endphp
               <td class="tb-c-hsn">{{ $item->sac_code ?: '998349' }}</td>
               <td class="tb-c-qty">{{ rtrim(rtrim(number_format($tbQty, 2, '.', ''), '0'), '.') }}</td>
-              <td class="tb-c-rate">{{ number_format((float) $item->amount / $tbQty, 2) }}</td>
-              <td class="tb-c-amt">{{ number_format((float) $item->amount, 2) }}</td>
+              <td class="tb-c-rate">{{ inr((float) $item->amount / $tbQty) }}</td>
+              <td class="tb-c-amt">{{ inr((float) $item->amount) }}</td>
             </tr>
           @endforeach
           @for($i = 0; $i < $tbFillerRows; $i++)
@@ -166,10 +166,10 @@
           @endif
         </div>
         <table class="tb-totals">
-          <tr><td>Total (Taxable Value)</td><td>{{ number_format($tbSub, 2) }}</td></tr>
-          <tr><td>Add : CGST @ {{ $tbRateLbl }}%</td><td>{{ number_format($tbCgst, 2) }}</td></tr>
-          <tr><td>Add : SGST @ {{ $tbRateLbl }}%</td><td>{{ number_format($tbSgst, 2) }}</td></tr>
-          <tr class="tb-grand"><td>Grand Total</td><td>₹ {{ number_format((float) $tempTax->grand_total, 2) }}</td></tr>
+          <tr><td>Total (Taxable Value)</td><td>{{ inr($tbSub) }}</td></tr>
+          <tr><td>Add : CGST @ {{ $tbRateLbl }}%</td><td>{{ inr($tbCgst) }}</td></tr>
+          <tr><td>Add : SGST @ {{ $tbRateLbl }}%</td><td>{{ inr($tbSgst) }}</td></tr>
+          <tr class="tb-grand"><td>Grand Total</td><td>₹ {{ inr((float) $tempTax->grand_total) }}</td></tr>
         </table>
       </div>
 

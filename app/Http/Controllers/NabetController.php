@@ -379,7 +379,7 @@ class NabetController extends Controller
                 $application,
                 'invoice_auto_generated',
                 "Invoice {$invoice->invoice_no} Auto-Generated",
-                'Total: ₹' . number_format($grandTotal, 2) . ' (' . ucfirst($status) . ')'
+                'Total: ₹' . inr($grandTotal) . ' (' . ucfirst($status) . ')'
             );
 
             return $invoice;

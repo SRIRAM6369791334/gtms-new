@@ -4331,7 +4331,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                                                     </div>
                                                 </div>
                                                 <div class="text-end">
-                                                    <span class="fs-14 fw-bold text-success">₹{{ number_format($app['amount'], 2) }}</span>
+                                                    <span class="fs-14 fw-bold text-success">₹{{ inr($app['amount']) }}</span>
                                                     <div class="fs-11 text-muted">SAC: {{ $app['sac'] }}</div>
                                                 </div>
                                             </label>

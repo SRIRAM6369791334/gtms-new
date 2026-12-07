@@ -71,7 +71,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-white-50 text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Collected (All-Time)</div>
-                                <div class="fs-4 fw-bold mt-1 text-white financial-number">&#8377; {{ number_format($kpis['total_collected'], 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-white financial-number">&#8377; {{ inr($kpis['total_collected']) }}</div>
                                 <div class="small text-white-50 mt-1">Total verified revenue</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.12); width: 50px; height: 50px;">
@@ -88,7 +88,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Month-to-Date (MTD)</div>
-                                <div class="fs-4 fw-bold mt-1 text-success financial-number">&#8377; {{ number_format($kpis['mtd_collected'], 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-success financial-number">&#8377; {{ inr($kpis['mtd_collected']) }}</div>
                                 <div class="small text-muted mt-1">Collections for {{ date('F Y') }}</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #ecfdf5; width: 50px; height: 50px;">
@@ -105,7 +105,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Outstanding Receivables</div>
-                                <div class="fs-4 fw-bold mt-1 text-danger financial-number">&#8377; {{ number_format($kpis['total_outstanding'], 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-danger financial-number">&#8377; {{ inr($kpis['total_outstanding']) }}</div>
                                 <div class="small text-muted mt-1">Pending statutory dues</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #fef2f2; width: 50px; height: 50px;">
@@ -122,7 +122,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Quotations Pipeline</div>
-                                <div class="fs-4 fw-bold mt-1 text-primary financial-number">&#8377; {{ number_format($kpis['quotations_value'], 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-primary financial-number">&#8377; {{ inr($kpis['quotations_value']) }}</div>
                                 <div class="small text-muted mt-1">{{ $kpis['quotations_count'] }} {{ \Illuminate\Support\Str::plural('quotation', $kpis['quotations_count']) }}@if(!empty($kpis['quotations_by_status'])) · {{ collect($kpis['quotations_by_status'])->map(fn ($c, $s) => $c . ' ' . str_replace('_', ' ', $s))->implode(', ') }}@endif</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #eff6ff; width: 50px; height: 50px;">
@@ -149,8 +149,8 @@
                         <span class="badge bg-success-subtle text-success ms-2">{{ $realizationPct }}% Realized</span>
                     </div>
                     <div class="small fw-semibold">
-                        <span class="text-success me-3"><i class="fas fa-circle fa-xs me-1"></i> Collected: ₹ {{ number_format($kpis['total_collected'], 2) }}</span>
-                        <span class="text-danger"><i class="fas fa-circle fa-xs me-1"></i> Outstanding: ₹ {{ number_format($kpis['total_outstanding'], 2) }}</span>
+                        <span class="text-success me-3"><i class="fas fa-circle fa-xs me-1"></i> Collected: ₹ {{ inr($kpis['total_collected']) }}</span>
+                        <span class="text-danger"><i class="fas fa-circle fa-xs me-1"></i> Outstanding: ₹ {{ inr($kpis['total_outstanding']) }}</span>
                     </div>
                 </div>
                 <div class="progress" style="height: 10px; border-radius: 6px; background-color: #FEE2E2;">
@@ -216,12 +216,12 @@
                 <div class="gviz-tiles">
                     <div class="gviz-tile">
                         <div class="gviz-tile-k">Collected</div>
-                        <div class="gviz-tile-v">₹ {{ number_format($sc['total'], 2) }}</div>
+                        <div class="gviz-tile-v">₹ {{ inr($sc['total']) }}</div>
                         <div class="gviz-tile-s">{{ $sc['count'] }} {{ \Illuminate\Support\Str::plural('payment', $sc['count']) }}</div>
                     </div>
                     <div class="gviz-tile">
                         <div class="gviz-tile-k">Average payment</div>
-                        <div class="gviz-tile-v">₹ {{ number_format($avgTicket, 2) }}</div>
+                        <div class="gviz-tile-v">₹ {{ inr($avgTicket) }}</div>
                         <div class="gviz-tile-s">Best week: {{ $bestWeek && $bestWeek['amount'] > 0 ? $bestWeek['label'] : '—' }}</div>
                     </div>
                     <div class="gviz-tile">
@@ -263,10 +263,10 @@
                             </div>
                             @php $max = max(array_column($rows, 'amount')) ?: 1; @endphp
                             @foreach($rows as $r)
-                                <div class="gviz-rank-row" title="{{ $r[$nameKey] }}: ₹ {{ number_format($r['amount'], 2) }} from {{ $r['count'] }} {{ \Illuminate\Support\Str::plural('payment', $r['count']) }}, average ₹ {{ number_format($r['avg_ticket'], 2) }}">
+                                <div class="gviz-rank-row" title="{{ $r[$nameKey] }}: ₹ {{ inr($r['amount']) }} from {{ $r['count'] }} {{ \Illuminate\Support\Str::plural('payment', $r['count']) }}, average ₹ {{ inr($r['avg_ticket']) }}">
                                     <span class="gviz-rank-name">{{ $r[$nameKey] }}</span>
                                     <span class="gviz-rank-track"><span class="gviz-rank-bar" style="width: {{ max(2, round($r['amount'] / $max * 100, 1)) }}%"></span></span>
-                                    <span class="gviz-num text-end fw-semibold">₹ {{ number_format($r['amount'], 2) }}</span>
+                                    <span class="gviz-num text-end fw-semibold">₹ {{ inr($r['amount']) }}</span>
                                     <span class="gviz-num text-end">{{ $r['count'] }}</span>
                                     <span class="gviz-num text-end">{{ $r['share_pct'] }}%</span>
                                 </div>
@@ -458,10 +458,10 @@
                                         @endif
                                     </td>
                                     <td class="text-end fw-bold text-success fs-6 financial-number">
-                                        &#8377; {{ number_format((float) $receipt->amount_paid, 2) }}
+                                        &#8377; {{ inr((float) $receipt->amount_paid) }}
                                     </td>
                                     <td class="text-end fw-semibold financial-number {{ $receipt->balance_due > 0 ? 'text-danger' : 'text-muted' }}">
-                                        {{ $receipt->balance_due > 0 ? '₹ ' . number_format((float) $receipt->balance_due, 2) : 'Settled' }}
+                                        {{ $receipt->balance_due > 0 ? '₹ ' . inr((float) $receipt->balance_due) : 'Settled' }}
                                     </td>
                                     <td>
                                         <div class="small fw-semibold text-dark">{{ $receipt->creator?->name ?? 'System' }}</div>
@@ -523,12 +523,12 @@
                             @endif
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label">Amount Paid:</span>
-                                <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ number_format((float) $receipt->amount_paid, 2) }}</span>
+                                <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ inr((float) $receipt->amount_paid) }}</span>
                             </div>
                             @if($receipt->balance_due > 0)
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label">Balance Due:</span>
-                                <span class="account-mobile-card-value text-danger financial-number small">₹ {{ number_format((float) $receipt->balance_due, 2) }}</span>
+                                <span class="account-mobile-card-value text-danger financial-number small">₹ {{ inr((float) $receipt->balance_due) }}</span>
                             </div>
                             @endif
                             <div class="account-mobile-card-actions">

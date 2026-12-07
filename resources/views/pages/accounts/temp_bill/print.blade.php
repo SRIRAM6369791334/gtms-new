@@ -224,6 +224,7 @@
   @php
     $splitLines = fn ($text) => array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $text) ?: []), fn ($l) => $l !== ''));
     $bill = [
+      'bill_no'         => $tempBill->bill_no,
       'date'            => $tempBill->bill_date?->format('d.m.Y'),
       'gstin'           => $tempBill->gstin,
       'pan'             => $tempBill->pan,
@@ -240,8 +241,14 @@
       'ref_mineral'     => $tempBill->reference_mineral,
       'ref_lines'       => $splitLines($tempBill->reference_details),
       'items'           => $tempBill->items->map(fn ($it) => ['sl' => $it->sort_order, 'bullets' => $it->bullets, 'amount' => (float) $it->amount])->all(),
+      'subtotal'        => (float) ($tempBill->subtotal ?: $tempBill->items->sum('amount')),
+      'gst'             => $tempBill->gst_applied ? [
+          'half_rate' => $tempBill->halfGstRate(),
+          'sgst'      => round((float) $tempBill->gst_amount / 2, 2),
+          'cgst'      => round((float) $tempBill->gst_amount / 2, 2),
+      ] : null,
       'total'           => (float) $tempBill->total_amount,
-      'words'           => $tempBill->amount_in_words ?: \App\Models\Quotation::formatRupeesOnly(\App\Models\Quotation::convertToIndianCurrencyWords((float) $tempBill->total_amount)),
+      'words'         => $tempBill->amount_in_words ?: \App\Models\Quotation::formatRupeesOnly(\App\Models\Quotation::convertToIndianCurrencyWords((float) $tempBill->total_amount)),
       'reference_staff' => $tempBill->reference_staff,
       'signatory_label' => $tempBill->authorized_signatory_label,
       'seal_url'        => $sealImageUrl ?? null,

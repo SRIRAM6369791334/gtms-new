@@ -95,7 +95,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Billed (Application Fees)</div>
-                                <div class="fs-3 fw-bold mt-1 text-dark financial-number">&#8377; {{ number_format($overallTotalBilled, 2) }}</div>
+                                <div class="fs-3 fw-bold mt-1 text-dark financial-number">&#8377; {{ inr($overallTotalBilled) }}</div>
                                 <div class="small text-muted mt-1">Fees of all submitted applications</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #eff6ff; width: 54px; height: 54px;">
@@ -112,7 +112,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Received</div>
-                                <div class="fs-3 fw-bold mt-1 text-success financial-number">&#8377; {{ number_format($overallTotalReceived, 2) }}</div>
+                                <div class="fs-3 fw-bold mt-1 text-success financial-number">&#8377; {{ inr($overallTotalReceived) }}</div>
                                 <div class="small text-muted mt-1">Receipts + amounts paid in applications</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #ecfdf5; width: 54px; height: 54px;">
@@ -129,7 +129,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Net Outstanding Receivables</div>
-                                <div class="fs-3 fw-bold mt-1 text-danger financial-number">&#8377; {{ number_format($overallTotalOutstanding, 2) }}</div>
+                                <div class="fs-3 fw-bold mt-1 text-danger financial-number">&#8377; {{ inr($overallTotalOutstanding) }}</div>
                                 <div class="small text-muted mt-1">Statewide pending balance</div>
                             </div>
                             <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: #fef2f2; width: 54px; height: 54px;">
@@ -223,10 +223,10 @@
                                         @endif
                                     </td>
                                     <td class="text-end fw-semibold text-dark financial-number">
-                                        &#8377; {{ number_format($billed, 2) }}
+                                        &#8377; {{ inr($billed) }}
                                     </td>
                                     <td class="text-end fw-semibold text-success financial-number">
-                                        &#8377; {{ number_format($received, 2) }}
+                                        &#8377; {{ inr($received) }}
                                     </td>
                                     <td class="text-end financial-number">
                                         @if($balance <= 0)
@@ -235,7 +235,7 @@
                                             </span>
                                         @else
                                             <span class="badge-balance-due">
-                                                <i class="fas fa-exclamation-triangle me-1"></i> &#8377; {{ number_format($balance, 2) }}
+                                                <i class="fas fa-exclamation-triangle me-1"></i> &#8377; {{ inr($balance) }}
                                             </span>
                                         @endif
                                     </td>
@@ -302,15 +302,15 @@
                             </div>
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label">Total Billed:</span>
-                                <span class="account-mobile-card-value financial-number">&#8377; {{ number_format($billed, 2) }}</span>
+                                <span class="account-mobile-card-value financial-number">&#8377; {{ inr($billed) }}</span>
                             </div>
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label">Total Received:</span>
-                                <span class="account-mobile-card-value text-success financial-number">&#8377; {{ number_format($received, 2) }}</span>
+                                <span class="account-mobile-card-value text-success financial-number">&#8377; {{ inr($received) }}</span>
                             </div>
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label">Outstanding Balance:</span>
-                                <span class="account-mobile-card-value text-danger financial-number fs-6">&#8377; {{ number_format(max(0, $balance), 2) }}</span>
+                                <span class="account-mobile-card-value text-danger financial-number fs-6">&#8377; {{ inr(max(0, $balance)) }}</span>
                             </div>
                             <div class="account-mobile-card-actions">
                                 <a href="{{ route('accounts.ledger.show', $customer->slug ?: $customer->id) }}" class="btn btn-sm btn-navy">

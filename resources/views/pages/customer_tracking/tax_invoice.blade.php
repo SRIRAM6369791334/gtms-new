@@ -518,9 +518,9 @@
       </div>
       <div>
         <span>Mode: <strong>{{ $isConsolidated ? 'Consolidated (' . count($items) . ' Applications)' : 'Single Application' }}</strong></span>
-        &bull; <span>Subtotal: <strong>₹{{ number_format($subtotal, 2) }}</strong></span>
-        &bull; <span>GST: <strong>₹{{ number_format($cgst + $sgst, 2) }}</strong></span>
-        &bull; <span>Grand Total: <strong style="color:#34d399;">₹{{ number_format($grandTotal, 2) }}</strong></span>
+        &bull; <span>Subtotal: <strong>₹{{ inr($subtotal) }}</strong></span>
+        &bull; <span>GST: <strong>₹{{ inr($cgst + $sgst) }}</strong></span>
+        &bull; <span>Grand Total: <strong style="color:#34d399;">₹{{ inr($grandTotal) }}</strong></span>
       </div>
     </div>
   </div>
@@ -656,7 +656,7 @@
             @endif
           </td>
           <td class="ti-amount-cell">
-            Rs. {{ number_format($item['amount'], 2) }}
+            Rs. {{ inr($item['amount']) }}
           </td>
         </tr>
         @endforeach
@@ -664,25 +664,25 @@
         <!-- Subtotal Row -->
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">TOTAL</td>
-          <td class="subtotal-val">Rs. {{ number_format($subtotal, 2) }}</td>
+          <td class="subtotal-val">Rs. {{ inr($subtotal) }}</td>
         </tr>
 
         <!-- CGST Row -->
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">ADD: CGST @ 9%</td>
-          <td class="subtotal-val">Rs. {{ number_format($cgst, 2) }}</td>
+          <td class="subtotal-val">Rs. {{ inr($cgst) }}</td>
         </tr>
 
         <!-- SGST Row -->
         <tr class="ti-subtotal-row">
           <td class="subtotal-label">ADD: SGST @ 9%</td>
-          <td class="subtotal-val">Rs. {{ number_format($sgst, 2) }}</td>
+          <td class="subtotal-val">Rs. {{ inr($sgst) }}</td>
         </tr>
 
         <!-- Grand Total Row -->
         <tr class="ti-total-row">
           <td class="total-label">GRAND TOTAL</td>
-          <td class="total-val">Rs. {{ number_format($grandTotal, 2) }}</td>
+          <td class="total-val">Rs. {{ inr($grandTotal) }}</td>
         </tr>
 
         <!-- Amount In Words Row -->
@@ -787,7 +787,7 @@
                 @if(!empty($app['is_free']))
                   <span style="color:#6D28D9;font-weight:700;">Free</span>
                 @else
-                ₹ {{ number_format($app['amount'], 2) }}
+                ₹ {{ inr($app['amount']) }}
                 @endif
               </div>
             </label>
@@ -801,7 +801,7 @@
         <div class="app-modal-footer">
           <div class="app-summary-pills">
             <span id="modalSelectedCount">{{ count($selectedAppKeys) }}</span> selected &bull;
-            Estimated Subtotal: <strong id="modalSubtotal" style="color:#059669;">₹{{ number_format($subtotal, 2) }}</strong>
+            Estimated Subtotal: <strong id="modalSubtotal" style="color:#059669;">₹{{ inr($subtotal) }}</strong>
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="button" class="action-btn secondary" onclick="closeAppsModal()">Cancel</button>

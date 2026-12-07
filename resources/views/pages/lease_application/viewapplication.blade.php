@@ -1820,19 +1820,19 @@
               <div class="col-4">
                 <div class="p-2 border rounded" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
                   <span class="text-dark d-block small">{{ $pStatus === 'free' ? 'Quoted (Waived)' : 'Product Value' }}</span>
-                  <b class="d-block mt-1" style="color:var(--dossier-navy); font-size:0.92rem;{{ $pStatus === 'free' ? 'text-decoration:line-through;opacity:.7;' : '' }}">₹ {{ number_format((float)($pStatus === 'free' ? ($application->waived_amount ?? 0) : ($application->product_value ?? 50000)), 2) }}</b>
+                  <b class="d-block mt-1" style="color:var(--dossier-navy); font-size:0.92rem;{{ $pStatus === 'free' ? 'text-decoration:line-through;opacity:.7;' : '' }}">₹ {{ inr((float)($pStatus === 'free' ? ($application->waived_amount ?? 0) : ($application->product_value ?? 50000))) }}</b>
                 </div>
               </div>
               <div class="col-4">
                 <div class="p-2 border rounded" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
                   <span class="text-success d-block small">Paid Amount</span>
-                  <b class="text-success d-block mt-1" style="font-size:0.92rem;">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }}</b>
+                  <b class="text-success d-block mt-1" style="font-size:0.92rem;">₹ {{ inr((float)($application->paid_amount ?? 0)) }}</b>
                 </div>
               </div>
               <div class="col-4">
                 <div class="p-2 border rounded" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
                   <span class="text-danger d-block small">Pending Balance</span>
-                  <b class="text-danger d-block mt-1" style="font-size:0.92rem;">₹ {{ number_format((float)($application->pending_amount ?? 50000), 2) }}</b>
+                  <b class="text-danger d-block mt-1" style="font-size:0.92rem;">₹ {{ inr((float)($application->pending_amount ?? 50000)) }}</b>
                 </div>
               </div>
             </div>

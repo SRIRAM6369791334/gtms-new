@@ -127,7 +127,7 @@
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-dark small fw-semibold text-uppercase">Total Collections (All-Time)</div>
-                        <h4 class="mb-0 fw-bold text-dark mt-1 financial-number">₹ {{ number_format($totalAmountCollected, 2) }}</h4>
+                        <h4 class="mb-0 fw-bold text-dark mt-1 financial-number">₹ {{ inr($totalAmountCollected) }}</h4>
                     </div>
                     <div class="rounded-circle bg-light text-primary p-3">
                         <i class="fas fa-wallet fa-2x"></i>
@@ -140,7 +140,7 @@
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-dark small fw-semibold text-uppercase">Collections This Month (MTD)</div>
-                        <h4 class="mb-0 fw-bold text-success mt-1 financial-number">₹ {{ number_format($monthToDateCollected, 2) }}</h4>
+                        <h4 class="mb-0 fw-bold text-success mt-1 financial-number">₹ {{ inr($monthToDateCollected) }}</h4>
                     </div>
                     <div class="rounded-circle bg-light text-success p-3">
                         <i class="fas fa-calendar-check fa-2x"></i>
@@ -378,11 +378,11 @@
                                 </td>
                                 <td class="text-end financial-number">
                                     <div class="fw-bold text-success fs-6">
-                                        ₹ {{ number_format($receipt->amount_paid, 2) }}
+                                        ₹ {{ inr($receipt->amount_paid) }}
                                     </div>
                                     @if($receipt->balance_due > 0)
                                         <span class="badge bg-danger-subtle text-danger financial-number" style="font-size: 0.7rem;">
-                                            Due: ₹ {{ number_format($receipt->balance_due, 2) }}
+                                            Due: ₹ {{ inr($receipt->balance_due) }}
                                         </span>
                                     @else
                                         <span class="badge bg-success-subtle text-success" style="font-size: 0.7rem;">
@@ -405,6 +405,11 @@
                                         <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-outline-secondary" title="View Voucher Overview">
                                             <i class="fas fa-eye"></i>
                                         </a>
+                                        @can('receipt.edit')
+                                            <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-outline-warning" title="Edit Invoice (items, amounts, particulars)">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        @endcan
                                         <div class="btn-group">
                                             <a href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => $printType]) }}" target="_blank" class="btn btn-outline-primary" title="{{ $printTitle }}">
                                                 <i class="fas fa-print"></i>
@@ -495,12 +500,12 @@
                         @endif
                         <div class="account-mobile-card-row">
                             <span class="account-mobile-card-label">Amount Paid:</span>
-                            <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ number_format($receipt->amount_paid, 2) }}</span>
+                            <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ inr($receipt->amount_paid) }}</span>
                         </div>
                         @if($receipt->balance_due > 0)
                         <div class="account-mobile-card-row">
                             <span class="account-mobile-card-label">Balance Due:</span>
-                            <span class="account-mobile-card-value text-danger financial-number small">₹ {{ number_format($receipt->balance_due, 2) }}</span>
+                            <span class="account-mobile-card-value text-danger financial-number small">₹ {{ inr($receipt->balance_due) }}</span>
                         </div>
                         @endif
                         <div class="account-mobile-card-actions">
@@ -516,6 +521,11 @@
                             <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-sm btn-outline-secondary">
                                 <i class="fas fa-eye me-1"></i> View
                             </a>
+                            @can('receipt.edit')
+                                <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-sm btn-outline-warning">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </a>
+                            @endcan
                             <div class="btn-group">
                                 <a href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => $printType]) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-print me-1"></i> Print

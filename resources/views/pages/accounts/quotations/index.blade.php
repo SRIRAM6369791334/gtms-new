@@ -547,7 +547,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
                             <div class="kpi-eyebrow">Total Pipeline Value</div>
-                            <h3 class="kpi-value mb-0 financial-number" style="color: #4C1D95;">₹ {{ number_format($stats['total_amount'], 2) }}</h3>
+                            <h3 class="kpi-value mb-0 financial-number" style="color: #4C1D95;">₹ {{ inr($stats['total_amount']) }}</h3>
                             <div class="kpi-subtext">
                                 <i class="fas fa-coins me-1 text-purple"></i>Gross quoted with tax
                             </div>
@@ -567,7 +567,7 @@
                             <div class="kpi-eyebrow">Accepted / Converted</div>
                             <h3 class="kpi-value text-emerald mb-0 financial-number">{{ number_format($stats['accepted_count']) }}</h3>
                             <div class="kpi-subtext text-emerald">
-                                <i class="fas fa-check-circle me-1"></i>₹ {{ number_format($stats['accepted_amount'], 2) }}
+                                <i class="fas fa-check-circle me-1"></i>₹ {{ inr($stats['accepted_amount']) }}
                             </div>
                         </div>
                         <div class="kpi-icon-box bg-emerald-subtle text-emerald">
@@ -585,7 +585,7 @@
                             <div class="kpi-eyebrow">Draft / In Scrutiny</div>
                             <h3 class="kpi-value text-amber mb-0 financial-number">{{ number_format($stats['pending_count']) }}</h3>
                             <div class="kpi-subtext text-amber">
-                                <i class="fas fa-hourglass-half me-1"></i>₹ {{ number_format($stats['pending_amount'], 2) }}
+                                <i class="fas fa-hourglass-half me-1"></i>₹ {{ inr($stats['pending_amount']) }}
                             </div>
                         </div>
                         <div class="kpi-icon-box bg-amber-subtle text-amber">
@@ -800,10 +800,10 @@
                                 </td>
                                 <td style="text-align: right;" class="financial-number">
                                     <div class="fw-bolder financial-number" style="font-size: 1.02rem; color: #0F1E4D; line-height: 1.2;">
-                                        ₹ {{ number_format($quotation->total_amount, 2) }}
+                                        ₹ {{ inr($quotation->total_amount) }}
                                     </div>
                                     <div class="financial-number" style="color: #334155; font-size: 0.8rem; font-weight: 700; margin-top: 2px;">
-                                        Sub: ₹ {{ number_format($quotation->subtotal, 2) }}
+                                        Sub: ₹ {{ inr($quotation->subtotal) }}
                                         @if($quotation->tax_amount > 0)
                                             <span style="color: #1E40AF; font-weight: 800;">(+18% GST)</span>
                                         @endif
@@ -931,7 +931,7 @@
                             @endif
                             <div class="account-mobile-card-row">
                                 <span class="account-mobile-card-label" style="color: #334155; font-weight: 700;">Total Value:</span>
-                                <span class="account-mobile-card-value financial-number fs-6 fw-bolder" style="color: #0F1E4D;">₹ {{ number_format($quotation->total_amount, 2) }}</span>
+                                <span class="account-mobile-card-value financial-number fs-6 fw-bolder" style="color: #0F1E4D;">₹ {{ inr($quotation->total_amount) }}</span>
                             </div>
                             <div class="account-mobile-card-actions">
                                 <a href="{{ route('accounts.quotations.show', $quotation->id) }}" class="btn-action btn-action-view" title="View Details">

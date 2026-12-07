@@ -1388,23 +1388,23 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                 <div class="p-2 rounded bg-light border text-center">
                   @if($pStatus === 'free')
                     <div class="text-dark small" style="font-size:11px;">Quoted (Waived)</div>
-                    <div class="fw-bold text-muted"><s>₹ {{ number_format((float)$project->waived_amount, 2) }}</s></div>
+                    <div class="fw-bold text-muted"><s>₹ {{ inr((float)$project->waived_amount) }}</s></div>
                   @else
                     <div class="text-dark small" style="font-size:11px;">Quotation</div>
-                    <div class="fw-bold text-navy">₹ {{ number_format((float)$project->product_value, 2) }}</div>
+                    <div class="fw-bold text-navy">₹ {{ inr((float)$project->product_value) }}</div>
                   @endif
                 </div>
               </div>
               <div class="col-4">
                 <div class="p-2 rounded border text-center" style="background:#f0fdf4;">
                   <div class="text-success small" style="font-size:11px;">Paid</div>
-                  <div class="fw-bold text-success">₹ {{ number_format((float)$project->paid_amount, 2) }}</div>
+                  <div class="fw-bold text-success">₹ {{ inr((float)$project->paid_amount) }}</div>
                 </div>
               </div>
               <div class="col-4">
                 <div class="p-2 rounded border text-center" style="background:#fff7ed;">
                   <div class="text-danger small" style="font-size:11px;">Pending</div>
-                  <div class="fw-bold text-danger">₹ {{ number_format((float)$project->pending_amount, 2) }}</div>
+                  <div class="fw-bold text-danger">₹ {{ inr((float)$project->pending_amount) }}</div>
                 </div>
               </div>
             </div>
@@ -1423,7 +1423,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                 @foreach($project->payments as $pmt)
                   <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
                     <span>{{ $pmt->created_at->format('d M Y') }} &bull; {{ $pmt->notes ?: 'Payment recorded' }}</span>
-                    <span class="fw-bold text-success">₹ {{ number_format((float)$pmt->paid_amount, 2) }}</span>
+                    <span class="fw-bold text-success">₹ {{ inr((float)$pmt->paid_amount) }}</span>
                   </li>
                 @endforeach
               </ul>
@@ -1503,6 +1503,32 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           </div>
           @if($hiddenEmpty > 0)
             <div class="small text-muted px-3 pt-2"><i class="bi bi-eye-slash me-1"></i>Approved: only uploaded documents are shown ({{ $hiddenEmpty }} not uploaded hidden).</div>
+          @endif
+          @if($folder->name === \App\Models\EnvironmentProject::REPORT_FOLDER && $project->hasReportApproval())
+            @php $reportApproved = (bool) $project->report_approved_at; @endphp
+            {{-- Report approval tick: copies every uploaded Report file to Signed Reports --}}
+            <div class="mx-3 mt-3 p-2 px-3 rounded-3 d-flex align-items-start gap-2 env-report-approval"
+                 style="border:1px solid {{ $reportApproved ? '#86efac' : '#fde68a' }}; background:{{ $reportApproved ? '#f0fdf4' : '#fffbeb' }};">
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="envReportApproval" style="width:2.4em;height:1.25em;cursor:pointer;"
+                       data-url="{{ route('eviron.report-approval', $project->id) }}" @checked($reportApproved)
+                       data-report-tab="folder-tab-{{ $folder->id }}"
+                       data-signed-tab="folder-tab-{{ optional($folders->firstWhere('name', \App\Models\EnvironmentProject::SIGNED_FOLDER))->id }}"
+                       @cannot('environment.edit') @cannot('environment.create') @cannot('environment.b2.upload') disabled @endcannot @endcannot @endcannot>
+              </div>
+              <label for="envReportApproval" class="mb-0" style="cursor:pointer;">
+                <div class="fw-bold" style="font-size:.85rem;color:#0F1E4D;">
+                  @if($reportApproved)<i class="fa fa-check-circle text-success me-1"></i>Report Approved @else Report Approved? @endif
+                </div>
+                <div class="small text-muted" style="font-size:11.5px;">
+                  @if($reportApproved)
+                    Approved on {{ $project->report_approved_at->format('d M Y, h:i A') }}. The Report files were copied to <strong>Signed Reports</strong>. Tick again after re-uploading to copy new files (Signed Reports files are never overwritten).
+                  @else
+                    Tick once the Report is approved: every uploaded Report file is copied to the same document in <strong>Signed Reports</strong>, so you need not upload them again. Signed Reports documents that already have a file are kept.
+                  @endif
+                </div>
+              </label>
+            </div>
           @endif
 
           <div class="table-responsive">
@@ -3109,5 +3135,49 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 });
+</script>
+<script>
+// Report approval tick (B1 ToR / B2): copies the Report files to Signed Reports, then reloads
+document.addEventListener('change', async function (e) {
+  const box = e.target.closest('#envReportApproval');
+  if (!box) return;
+  const approved = box.checked;
+  box.disabled = true;
+  try {
+    const res = await fetch(box.dataset.url, {
+      method: 'POST',
+      headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ approved: approved }),
+    });
+    const data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.status) throw new Error((data.errors && Object.values(data.errors)[0] && Object.values(data.errors)[0][0]) || data.message || 'Could not save the approval.');
+    try {
+      sessionStorage.setItem('gtmsEnvReportApproval', data.message || 'Saved.');
+      // after the reload, open Signed Reports (approved) or Report (approval removed)
+      sessionStorage.setItem('gtmsEnvReportTab', approved ? box.dataset.signedTab : box.dataset.reportTab);
+    } catch (er) {}
+    const u = new URL(window.location.href);
+    window.location.href = u.toString();
+  } catch (err) {
+    box.checked = !approved;
+    box.disabled = false;
+    if (window.GTMS && GTMS.toast) GTMS.toast('error', err.message); else alert(err.message);
+  }
+});
+(function () {
+  let msg = null, tab = null;
+  try {
+    msg = sessionStorage.getItem('gtmsEnvReportApproval'); sessionStorage.removeItem('gtmsEnvReportApproval');
+    tab = sessionStorage.getItem('gtmsEnvReportTab'); sessionStorage.removeItem('gtmsEnvReportTab');
+  } catch (e) {}
+  if (!msg) return;
+  const show = function () {
+    const t = tab && document.querySelector('.admin-tab[data-target="' + tab + '"]');
+    if (t) { t.click(); t.scrollIntoView({ block: 'nearest' }); }
+    if (window.GTMS && GTMS.toast) GTMS.toast('success', msg); else if (window.toastr) toastr.success(msg);
+  };
+  // after every other script has bound the tab clicks
+  if (document.readyState === 'complete') setTimeout(show, 0); else window.addEventListener('load', function () { setTimeout(show, 0); });
+})();
 </script>
 @endsection

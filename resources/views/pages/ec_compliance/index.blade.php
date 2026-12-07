@@ -1474,7 +1474,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               <td>
                 <span class="comp-pay-badge {{ $payBadgeClass }}">{{ ucfirst($pStatus) }}</span>
                 @if($comp->pending_amount > 0)
-                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ number_format($comp->pending_amount, 2) }} due</div>
+                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ inr($comp->pending_amount) }} due</div>
                 @endif
               </td>
               <td class="text-end" style="min-width: 135px; white-space: nowrap;">

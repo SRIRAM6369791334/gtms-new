@@ -1401,7 +1401,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               <td>
                 <span class="dgps-pay-badge {{ $payBadgeClass }}">{{ ucfirst($pStatus) }}</span>
                 @if((float)($survey->pending_amount ?? 0) > 0)
-                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ number_format((float)$survey->pending_amount, 2) }} due</div>
+                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ inr((float)$survey->pending_amount) }} due</div>
                 @endif
               </td>
               <td class="text-end" style="min-width: 115px; white-space: nowrap;">

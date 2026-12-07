@@ -619,10 +619,10 @@
         <div class="kpi-label"><i class="bi bi-cash-stack text-info"></i> Financial Settlement</div>
         @if(($application->payment_status ?? '') === 'free')
           <div class="kpi-value" style="color:#6D28D9;">Free &middot; ₹ 0.00 Due</div>
-          <div class="kpi-sub">₹ {{ number_format((float)($application->waived_amount ?? 0), 2) }} waived &middot; Status: Free (fee waived)</div>
+          <div class="kpi-sub">₹ {{ inr((float)($application->waived_amount ?? 0)) }} waived &middot; Status: Free (fee waived)</div>
         @else
-        <div class="kpi-value">₹ {{ number_format((float)($application->pending_amount ?? 50000), 2) }} Due</div>
-        <div class="kpi-sub">Total ₹ {{ number_format((float)($application->product_value ?? 50000), 2) }} &middot; Status: {{ ucfirst($application->payment_status ?? 'Pending') }}</div>
+        <div class="kpi-value">₹ {{ inr((float)($application->pending_amount ?? 50000)) }} Due</div>
+        <div class="kpi-sub">Total ₹ {{ inr((float)($application->product_value ?? 50000)) }} &middot; Status: {{ ucfirst($application->payment_status ?? 'Pending') }}</div>
         @endif
       </div>
     </div>
@@ -1032,23 +1032,23 @@
         <div class="grid-item">
           <div class="label">Quoted Concession Value</div>
           @if(($application->payment_status ?? '') === 'free')
-            <div class="value font-mono" style="text-decoration:line-through;opacity:.7;">₹ {{ number_format((float)($application->waived_amount ?? 0), 2) }}</div>
+            <div class="value font-mono" style="text-decoration:line-through;opacity:.7;">₹ {{ inr((float)($application->waived_amount ?? 0)) }}</div>
             <div class="value-sub" style="color:#6D28D9;font-weight:600;">Waived &mdash; no charge</div>
           @else
-          <div class="value font-mono">₹ {{ number_format((float)($application->product_value ?? 50000), 2) }}</div>
+          <div class="value font-mono">₹ {{ inr((float)($application->product_value ?? 50000)) }}</div>
           <div class="value-sub">Statutory Application Commercial Fee</div>
           @endif
         </div>
 
         <div class="grid-item">
           <div class="label">Total Paid / Received</div>
-          <div class="value font-mono" style="color: var(--color-success);">₹ {{ number_format((float)($application->paid_amount ?? 0), 2) }}</div>
+          <div class="value font-mono" style="color: var(--color-success);">₹ {{ inr((float)($application->paid_amount ?? 0)) }}</div>
           <div class="value-sub">Verified Credit Receipts</div>
         </div>
 
         <div class="grid-item">
           <div class="label">Outstanding Balance Due</div>
-          <div class="value font-mono" style="color: var(--color-danger);">₹ {{ number_format((float)($application->pending_amount ?? 50000), 2) }}</div>
+          <div class="value font-mono" style="color: var(--color-danger);">₹ {{ inr((float)($application->pending_amount ?? 50000)) }}</div>
           <div class="value-sub">Pending Ledger Recovery</div>
         </div>
 
@@ -1193,7 +1193,7 @@
         "Area Extent: {{ $application->area_extent_ha ?? '14.20' }} Ha\n" +
         "Mineral: {{ !empty($mineralNames) ? implode(', ', $mineralNames) : 'Gravel' }}\n" +
         "MIMAS Ack: {{ $mimas->mimas_ack_no ?? 'ACK-MMS-2026-1379' }}\n" +
-        "Settlement: ₹ {{ number_format((float)($application->pending_amount ?? 50000), 2) }} Due\n" +
+        "Settlement: ₹ {{ inr((float)($application->pending_amount ?? 50000)) }} Due\n" +
         "Timestamp: " + new Date().toLocaleString();
 
       if (navigator.clipboard && navigator.clipboard.writeText) {

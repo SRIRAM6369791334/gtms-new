@@ -415,21 +415,21 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
         <div class="col-md-4">
           <div class="p-3 rounded-3 border" style="background:#f8fafc; border-left: 4px solid #0F1E4D !important;">
             <div class="text-dark small fw-semibold text-uppercase">Service / Product Value</div>
-            <div class="h4 fw-bold mb-0 text-navy mt-1">₹ {{ number_format($latestPv, 2) }}</div>
+            <div class="h4 fw-bold mb-0 text-navy mt-1">₹ {{ inr($latestPv) }}</div>
             <small class="text-muted" style="font-size:11px;">Agreed B2 fee quotation</small>
           </div>
         </div>
         <div class="col-md-4">
           <div class="p-3 rounded-3 border" style="background:#f0fdf4; border-left: 4px solid #10b981 !important;">
             <div class="text-success small fw-semibold text-uppercase">Paid Amount</div>
-            <div class="h4 fw-bold mb-0 text-success mt-1">₹ {{ number_format($latestPa, 2) }}</div>
+            <div class="h4 fw-bold mb-0 text-success mt-1">₹ {{ inr($latestPa) }}</div>
             <small class="text-muted" style="font-size:11px;">Advance received</small>
           </div>
         </div>
         <div class="col-md-4">
           <div class="p-3 rounded-3 border" style="background:#fff7ed; border-left: 4px solid #f97316 !important;">
             <div class="text-warning-emphasis small fw-semibold text-uppercase">Pending Balance Due</div>
-            <div class="h4 fw-bold mb-0 text-danger mt-1">₹ {{ number_format($latestPe, 2) }}</div>
+            <div class="h4 fw-bold mb-0 text-danger mt-1">₹ {{ inr($latestPe) }}</div>
             <small class="text-muted" style="font-size:11px;">Auto-calculated outstanding</small>
           </div>
         </div>
@@ -455,9 +455,9 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
             <div class="col-md-4 mt-2"><span class="text-muted">Category:</span> <br><span class="badge badge-info">B2 Category</span></div>
             <div class="col-md-4 mt-2"><span class="text-muted">Checklist Items:</span> <br><b>{{ $latestProject->documents->count() }} Documents</b></div>
             <div class="col-md-4 mt-2"><span class="text-muted">Status:</span> <br><span class="badge badge-success">{{ ucfirst($latestProject->status) }}</span></div>
-            <div class="col-md-4 mt-2"><span class="text-muted">Quoted Value:</span> <br><b>₹ {{ number_format((float)$latestProject->product_value, 2) }}</b></div>
-            <div class="col-md-4 mt-2"><span class="text-muted">Paid Amount:</span> <br><b class="text-success">₹ {{ number_format((float)$latestProject->paid_amount, 2) }}</b></div>
-            <div class="col-md-4 mt-2"><span class="text-muted">Pending Balance:</span> <br><b class="text-danger">₹ {{ number_format((float)$latestProject->pending_amount, 2) }}</b></div>
+            <div class="col-md-4 mt-2"><span class="text-muted">Quoted Value:</span> <br><b>₹ {{ inr((float)$latestProject->product_value) }}</b></div>
+            <div class="col-md-4 mt-2"><span class="text-muted">Paid Amount:</span> <br><b class="text-success">₹ {{ inr((float)$latestProject->paid_amount) }}</b></div>
+            <div class="col-md-4 mt-2"><span class="text-muted">Pending Balance:</span> <br><b class="text-danger">₹ {{ inr((float)$latestProject->pending_amount) }}</b></div>
           </div>
         </div>
       @endif

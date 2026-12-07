@@ -55,7 +55,7 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-1 text-dark small">
                         <li class="breadcrumb-item"><a href="{{ url('/dashboard') }}" class="text-decoration-none text-muted">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('accounts.receipts.index') }}" class="text-decoration-none text-muted">Receipts</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('accounts.receipts.index') }}" class="text-decoration-none text-muted">Invoice Receipts</a></li>
                         <li class="breadcrumb-item active text-primary" aria-current="page">{{ $receipt->receipt_number }}</li>
                     </ol>
                 </nav>
@@ -206,7 +206,7 @@
                         <div class="col-sm-6">
                             <div class="text-success fw-bold text-uppercase small">Amount Received in Cash / Bank</div>
                             <h2 class="mb-0 fw-bold text-success financial-number">
-                                ₹ {{ number_format($receipt->amount_paid, 2) }}
+                                ₹ {{ inr($receipt->amount_paid) }}
                             </h2>
                         </div>
                         <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
@@ -276,17 +276,17 @@
                             @endif
                             <tr>
                                 <td class="fw-semibold text-muted">Previously Paid on Application</td>
-                                <td class="financial-number">₹ {{ number_format($receipt->previous_paid, 2) }}</td>
+                                <td class="financial-number">₹ {{ inr($receipt->previous_paid) }}</td>
                             </tr>
                             <tr>
                                 <td class="fw-semibold text-muted">Current Amount Collected</td>
-                                <td class="fw-bold text-success financial-number">₹ {{ number_format($receipt->amount_paid, 2) }}</td>
+                                <td class="fw-bold text-success financial-number">₹ {{ inr($receipt->amount_paid) }}</td>
                             </tr>
                             <tr>
                                 <td class="fw-semibold text-muted">Remaining Balance Due</td>
                                 <td class="financial-number">
                                     @if($receipt->balance_due > 0)
-                                        <span class="fw-bold text-danger financial-number">₹ {{ number_format($receipt->balance_due, 2) }}</span>
+                                        <span class="fw-bold text-danger financial-number">₹ {{ inr($receipt->balance_due) }}</span>
                                     @else
                                         <span class="badge bg-success-subtle text-success">Fully Settled (₹ 0.00)</span>
                                     @endif
@@ -345,9 +345,9 @@
                                                 </a>
                                             </td>
                                             <td><span class="badge bg-light text-primary border">{{ $sRec->payment_mode }}</span></td>
-                                            <td class="text-end text-success fw-bold">₹ {{ number_format($sRec->amount_paid, 2) }}</td>
+                                            <td class="text-end text-success fw-bold">₹ {{ inr($sRec->amount_paid) }}</td>
                                             <td class="text-end {{ $sRec->balance_due > 0 ? 'text-danger' : 'text-success' }}">
-                                                {{ $sRec->balance_due > 0 ? '₹ ' . number_format($sRec->balance_due, 2) : 'Settled' }}
+                                                {{ $sRec->balance_due > 0 ? '₹ ' . inr($sRec->balance_due) : 'Settled' }}
                                             </td>
                                             <td class="text-center pe-3">
                                                 <div class="btn-group btn-group-sm">

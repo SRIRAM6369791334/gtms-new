@@ -1127,7 +1127,7 @@
               <div class="dossier-kpi-icon icon-orange"><i class="fa fa-receipt"></i></div>
             </div>
             <div class="dossier-kpi-value">
-              ₹{{ number_format($ppt->product_value, 2) }}
+              ₹{{ inr($ppt->product_value) }}
             </div>
             <div class="dossier-kpi-foot">
               @if($isFree)
@@ -1140,7 +1140,7 @@
                 </span>
               @else
                 <span class="dossier-kpi-pill {{ $ppt->pending_amount > 0 ? 'pill-warning' : 'pill-neutral' }}">
-                  <i class="bi bi-clock-fill"></i> ₹{{ number_format($ppt->pending_amount, 2) }} Pending
+                  <i class="bi bi-clock-fill"></i> ₹{{ inr($ppt->pending_amount) }} Pending
                 </span>
               @endif
             </div>
@@ -1616,7 +1616,7 @@
             <div class="data-cell">
               <div class="data-cell-label">Quoted Service Value</div>
               <div class="data-cell-value">
-                <span>₹{{ number_format($ppt->product_value, 2) }}</span>
+                <span>₹{{ inr($ppt->product_value) }}</span>
               </div>
               <div class="data-cell-sub">Agreed PPT Consultancy Fee</div>
             </div>
@@ -1626,7 +1626,7 @@
             <div class="data-cell">
               <div class="data-cell-label">Amount Paid</div>
               <div class="data-cell-value text-success">
-                <span>₹{{ number_format($ppt->paid_amount, 2) }}</span>
+                <span>₹{{ inr($ppt->paid_amount) }}</span>
               </div>
               <div class="data-cell-sub">Accounts Realized</div>
             </div>
@@ -1636,7 +1636,7 @@
             <div class="data-cell">
               <div class="data-cell-label">Pending Balance</div>
               <div class="data-cell-value {{ $ppt->pending_amount > 0 ? 'text-danger' : 'text-success' }}">
-                <span>₹{{ number_format($ppt->pending_amount, 2) }}</span>
+                <span>₹{{ inr($ppt->pending_amount) }}</span>
               </div>
               <div class="data-cell-sub">Due Balance</div>
             </div>
@@ -2383,7 +2383,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "Mineral           : {{ $mineralDisplay }}",
         "Stage             : {{ $stageTitle }}",
         "Documents Uploaded: {{ $uploadedCount }} / {{ $totalFolders }}",
-        "Billing / Fee     : {{ $isFree ? 'Free / Waived (' . ($ppt->waiver_reason ?: 'Complimentary') . ')' : '₹' . number_format($ppt->product_value, 2) . ' (Paid: ₹' . number_format($ppt->paid_amount, 2) . ', Due: ₹' . number_format($ppt->pending_amount, 2) . ')' }}",
+        "Billing / Fee     : {{ $isFree ? 'Free / Waived (' . ($ppt->waiver_reason ?: 'Complimentary') . ')' : '₹' . inr($ppt->product_value) . ' (Paid: ₹' . inr($ppt->paid_amount) . ', Due: ₹' . inr($ppt->pending_amount) . ')' }}",
         "Team Lead / Handler: {{ $ppt->handlers->first()?->name ?? 'None' }}",
         "=================================================="
       ].join("\n");

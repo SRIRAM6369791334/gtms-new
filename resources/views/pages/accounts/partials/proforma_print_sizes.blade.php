@@ -35,11 +35,18 @@
 
   /* Seal: larger */
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot,
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 132px !important; min-height: 132px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 172px !important; min-height: 172px !important; }
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption,
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space { height: 100px !important; min-height: 100px !important; }
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box img.invoice-seal-img { width: auto !important; max-width: 260px !important; max-height: 130px !important; }
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 98px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space { height: 140px !important; min-height: 140px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box img.invoice-seal-img { width: auto !important; max-width: 260px !important; max-height: 170px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 138px !important; }
+  /* Bill / Temp Bill: a little smaller than the Proforma seal so the bill stays on one page */
+  :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot,
+  :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 142px !important; min-height: 142px !important; }
+  :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption,
+  :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space { height: 110px !important; min-height: 110px !important; }
+  :is(#doc-bill, #pi-temp) .pi-sign-box img.invoice-seal-img { max-height: 140px !important; }
+  :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 108px !important; }
 
   /* Single 1px grid lines: the Receipt page's "#doc-proforma table.pi-data-table td { border: 1px solid }"
      (id selector) beat invoice_round_corners, so with separate borders every cell drew its own box

@@ -22,7 +22,7 @@
     <div style="font-weight:700;color:#5B21B6;font-size:14px;">
       Free of charge — application fee waived
       @if($wAmt > 0)
-        <span style="font-weight:600;color:#6D28D9;"> · ₹ {{ number_format($wAmt, 2) }} waived</span>
+        <span style="font-weight:600;color:#6D28D9;"> · ₹ {{ inr($wAmt) }} waived</span>
       @endif
     </div>
     <div style="margin-top:4px;color:#312E81;overflow-wrap:anywhere;">

@@ -917,7 +917,7 @@
                                            data-desc="{{ $s['description'] }}">
                                             <div class="fw-bold text-dark small">{{ $s['service_name'] }}</div>
                                             <div class="text-muted" style="font-size: 0.74rem;">
-                                                ₹ {{ number_format($s['unit_rate'], 2) }} / {{ $s['unit'] }} &bull; SAC: {{ $s['sac_code'] }}
+                                                ₹ {{ inr($s['unit_rate']) }} / {{ $s['unit'] }} &bull; SAC: {{ $s['sac_code'] }}
                                             </div>
                                         </a>
                                     </li>
@@ -1030,7 +1030,7 @@
                                                            data-rate="{{ $s['unit_rate'] }}"
                                                            data-desc="{{ $s['description'] }}">
                                                             <strong class="text-dark">{{ $s['service_name'] }}</strong>
-                                                            <div class="text-muted" style="font-size:0.74rem;">₹ {{ number_format($s['unit_rate'], 2) }} / {{ $s['unit'] }} &bull; SAC: {{ $s['sac_code'] }}</div>
+                                                            <div class="text-muted" style="font-size:0.74rem;">₹ {{ inr($s['unit_rate']) }} / {{ $s['unit'] }} &bull; SAC: {{ $s['sac_code'] }}</div>
                                                         </a>
                                                     </li>
                                                 @endforeach
@@ -1052,7 +1052,7 @@
                                     <td>
                                         <input type="hidden" class="item-subtotal-input" value="{{ number_format($item['subtotal'] ?? 0, 2, '.', '') }}">
                                         <div class="item-subtotal-box">
-                                            ₹ <span class="item-subtotal-text ms-1">{{ number_format($item['subtotal'] ?? 0, 2) }}</span>
+                                            ₹ <span class="item-subtotal-text ms-1">{{ inr($item['subtotal'] ?? 0) }}</span>
                                         </div>
                                     </td>
                                     <td class="text-center" rowspan="2" style="vertical-align: middle;">

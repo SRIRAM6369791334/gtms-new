@@ -1552,7 +1552,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               <td>
                 <span class="ppt-pay-badge {{ $payBadgeClass }}">{{ ucfirst($pStatus) }}</span>
                 @if($app->pending_amount > 0)
-                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ number_format($app->pending_amount, 2) }} due</div>
+                  <div class="small text-danger fw-semibold mt-1" style="font-size:0.72rem;">₹{{ inr($app->pending_amount) }} due</div>
                 @endif
               </td>
               <td class="text-end" style="min-width: 135px; white-space: nowrap;">

@@ -61,8 +61,8 @@
                             @endif
                         </td>
                         <td class="text-end financial-number">
-                            <div class="fw-bold text-primary fs-6">₹ {{ number_format((float) $tb->total_amount, 2) }}</div>
-                            <div class="small text-muted" style="font-size: 0.7rem;">No GST</div>
+                            <div class="fw-bold text-primary fs-6">₹ {{ inr((float) $tb->total_amount) }}</div>
+                            <div class="small {{ $tb->gst_applied ? 'text-success fw-semibold' : 'text-muted' }}" style="font-size: 0.7rem;">{{ $tb->gst_applied ? 'Incl. GST 18%' : 'No GST' }}</div>
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group">

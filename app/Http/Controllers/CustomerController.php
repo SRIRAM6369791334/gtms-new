@@ -1467,7 +1467,7 @@ class CustomerController extends Controller
                 $this->logActivity(
                     (int)$draft['application_id'],
                     $wasFree ? 'fee_waiver_updated' : 'fee_waived',
-                    'Application fee waived (Free). Quoted value ₹' . number_format($waivedAmount, 2) . '. Reason: ' . $waiverReason
+                    'Application fee waived (Free). Quoted value ₹' . inr($waivedAmount) . '. Reason: ' . $waiverReason
                 );
             } elseif (!$isFree && $wasFree) {
                 $this->logActivity(

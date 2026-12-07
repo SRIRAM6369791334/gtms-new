@@ -135,10 +135,10 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Billed (Debits)</div>
-                                <div class="fs-4 fw-bold mt-1 text-dark financial-number">&#8377; {{ number_format($allTimeBilled, 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-dark financial-number">&#8377; {{ inr($allTimeBilled) }}</div>
                                 <div class="small text-muted mt-1">
                                     @if($fromDate || $toDate)
-                                        Period: &#8377; {{ number_format($periodBilled, 2) }}
+                                        Period: &#8377; {{ inr($periodBilled) }}
                                     @else
                                         Fees of submitted applications
                                     @endif
@@ -158,10 +158,10 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Received (Credits)</div>
-                                <div class="fs-4 fw-bold mt-1 text-success financial-number">&#8377; {{ number_format($allTimeReceived, 2) }}</div>
+                                <div class="fs-4 fw-bold mt-1 text-success financial-number">&#8377; {{ inr($allTimeReceived) }}</div>
                                 <div class="small text-muted mt-1">
                                     @if($fromDate || $toDate)
-                                        Period: &#8377; {{ number_format($periodReceived, 2) }}
+                                        Period: &#8377; {{ inr($periodReceived) }}
                                     @else
                                         Receipts + amounts paid in applications
                                     @endif
@@ -182,7 +182,7 @@
                             <div>
                                 <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">{{ $netBalance < 0 ? 'Advance / Credit Balance' : 'Net Balance Due' }}</div>
                                 <div class="fs-4 fw-bold mt-1 {{ $netBalance > 0 ? 'text-danger' : 'text-success' }} financial-number">
-                                    &#8377; {{ number_format(abs($netBalance), 2) }}{{ $netBalance < 0 ? ' Cr' : '' }}
+                                    &#8377; {{ inr(abs($netBalance)) }}{{ $netBalance < 0 ? ' Cr' : '' }}
                                 </div>
                                 <div class="small text-muted mt-1">
                                     {{ $netBalance > 0 ? 'Outstanding payable' : ($netBalance < 0 ? 'Received before any billed quotation' : 'Fully settled account') }}
@@ -278,7 +278,7 @@
                                      <td class="fw-semibold text-dark">Opening Balance (Brought Forward)</td>
                                      <td class="text-end text-muted">—</td>
                                      <td class="text-end text-muted">—</td>
-                                     <td class="text-end fw-bold text-dark financial-number">&#8377; {{ number_format($openingBalance, 2) }}</td>
+                                     <td class="text-end fw-bold text-dark financial-number">&#8377; {{ inr($openingBalance) }}</td>
                                      <td class="text-center text-muted">—</td>
                                  </tr>
                             @endif
@@ -312,13 +312,13 @@
                                          <div class="small text-muted">{{ $tx->module }}</div>
                                      </td>
                                      <td class="text-end fw-semibold financial-number {{ $tx->debit > 0 ? 'text-primary' : 'text-muted' }}">
-                                         {{ $tx->debit > 0 ? '₹ ' . number_format($tx->debit, 2) : '—' }}
+                                         {{ $tx->debit > 0 ? '₹ ' . inr($tx->debit) : '—' }}
                                      </td>
                                      <td class="text-end fw-semibold financial-number {{ $tx->credit > 0 ? 'text-success' : 'text-muted' }}">
-                                         {{ $tx->credit > 0 ? '₹ ' . number_format($tx->credit, 2) : '—' }}
+                                         {{ $tx->credit > 0 ? '₹ ' . inr($tx->credit) : '—' }}
                                      </td>
                                      <td class="text-end fw-bold financial-number {{ $tx->running_balance > 0 ? 'text-danger' : 'text-success' }}">
-                                         &#8377; {{ number_format($tx->running_balance, 2) }}
+                                         &#8377; {{ inr($tx->running_balance) }}
                                      </td>
                                      <td class="text-center">
                                          <div class="d-inline-flex align-items-center gap-1">
@@ -331,6 +331,13 @@
                                              <a href="{{ $tx->view_url }}" class="btn btn-xs btn-outline-primary" title="{{ $tx->type === 'payment' ? 'View receipt' : 'Open application' }}">
                                                  <i class="fas fa-eye"></i>
                                              </a>
+                                             @endif
+                                             @if($tx->type === 'payment')
+                                                 @can('receipt.edit')
+                                                 <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $tx->id, 'type' => 'tax', 'from' => 'ledger']) }}" class="btn btn-xs btn-outline-warning" title="Edit Invoice (items, amounts, particulars)">
+                                                     <i class="fas fa-edit"></i>
+                                                 </a>
+                                                 @endcan
                                              @endif
                                              @if($tx->type === 'payment' && !empty($tx->application_type) && !empty($tx->application_id))
                                                  <button type="button" 
@@ -361,10 +368,10 @@
                         <tfoot class="table-light border-top">
                             <tr class="fw-bold">
                                 <td colspan="4" class="text-end text-dark">Period Totals:</td>
-                                <td class="text-end text-primary financial-number">&#8377; {{ number_format($periodBilled, 2) }}</td>
-                                <td class="text-end text-success financial-number">&#8377; {{ number_format($periodReceived, 2) }}</td>
+                                <td class="text-end text-primary financial-number">&#8377; {{ inr($periodBilled) }}</td>
+                                <td class="text-end text-success financial-number">&#8377; {{ inr($periodReceived) }}</td>
                                 <td class="text-end financial-number {{ $netBalance > 0 ? 'text-danger' : 'text-success' }} fs-6">
-                                    &#8377; {{ number_format(abs($netBalance), 2) }}{{ $netBalance < 0 ? ' Cr' : '' }}
+                                    &#8377; {{ inr(abs($netBalance)) }}{{ $netBalance < 0 ? ' Cr' : '' }}
                                 </td>
                                 <td></td>
                             </tr>
@@ -411,15 +418,15 @@
                                             <span class="font-monospace text-secondary fw-semibold">{{ $due->ref }}</span>
                                         @endif
                                     </td>
-                                    <td class="text-end fw-semibold text-dark financial-number">&#8377; {{ number_format($due->total, 2) }}</td>
+                                    <td class="text-end fw-semibold text-dark financial-number">&#8377; {{ inr($due->total) }}</td>
                                     <td class="text-end fw-semibold text-success financial-number">
-                                        &#8377; {{ number_format($due->paid, 2) }}
+                                        &#8377; {{ inr($due->paid) }}
                                         @if($due->direct_paid > 0)
-                                            <div class="small text-muted fw-normal" title="Paid amount entered in the application (no receipt)">₹ {{ number_format($due->direct_paid, 2) }} paid in app</div>
+                                            <div class="small text-muted fw-normal" title="Paid amount entered in the application (no receipt)">₹ {{ inr($due->direct_paid) }} paid in app</div>
                                         @endif
                                     </td>
                                     <td class="text-end fw-bold financial-number {{ $due->pending > 0 ? 'text-danger' : 'text-success' }}">
-                                        &#8377; {{ number_format($due->pending, 2) }}
+                                        &#8377; {{ inr($due->pending) }}
                                     </td>
                                     <td class="text-center">
                                         @if($due->is_free)
