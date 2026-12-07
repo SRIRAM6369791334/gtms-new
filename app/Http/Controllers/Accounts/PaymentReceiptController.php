@@ -26,7 +26,10 @@ class PaymentReceiptController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:account.view', only: ['index', 'proformaInvoices', 'taxInvoices', 'invoices', 'show', 'print', 'getApplicationReceipts', 'updateBankAccount']),
+            new Middleware('permission:receipt.view', only: ['index', 'taxInvoices', 'invoices', 'show', 'print', 'getApplicationReceipts', 'updateBankAccount', 'updateTaxbillLines']),
+            new Middleware('permission:receipt.edit', only: ['updateBankAccount', 'updateTaxbillLines']),
+            // The PI page also hosts the Temp PI / TI / Bill tabs
+            new Middleware('permission:receipt.view|temp_bill.view', only: ['proformaInvoices']),
         ];
     }
 
@@ -116,12 +119,19 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             });
         }
 
+        // The PI page is shared: receipts need receipt.view, temp documents temp_bill.view
+        $canReceipts = (bool) $request->user()?->can('receipt.view');
+        $canTemp     = (bool) $request->user()?->can('temp_bill.view');
+        if (!$canReceipts) {
+            $query->whereRaw('1 = 0');
+        }
+
         // Summary KPI Metrics
-        $totalAmountCollected = (float) PaymentReceipt::sum('amount_paid');
-        $monthToDateCollected = (float) PaymentReceipt::whereMonth('transaction_date', date('m'))
+        $totalAmountCollected = $canReceipts ? (float) PaymentReceipt::sum('amount_paid') : 0.0;
+        $monthToDateCollected = $canReceipts ? (float) PaymentReceipt::whereMonth('transaction_date', date('m'))
             ->whereYear('transaction_date', date('Y'))
-            ->sum('amount_paid');
-        $totalReceiptsCount   = PaymentReceipt::count();
+            ->sum('amount_paid') : 0.0;
+        $totalReceiptsCount   = $canReceipts ? PaymentReceipt::count() : 0;
 
         $customers = Customer::orderBy('customer_name')->get(['id', 'customer_name', 'company_name']);
         $receipts  = $query->paginate(15)->withQueryString();
@@ -209,7 +219,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $viewName = $invoicePage['view'] ?? 'pages.accounts.receipts.index';
 
         $tempProformaInvoices = collect();
-        if ($invoiceType === 'proforma') {
+        if ($invoiceType === 'proforma' && $canTemp) {
             $tempQuery = TempProformaInvoice::with('items')->latest('id');
             if ($request->filled('q') || $request->filled('search')) {
                 $tq = trim($request->get('q', $request->get('search')));
@@ -226,7 +236,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         }
 
         $tempTaxInvoices = collect();
-        if ($invoiceType === 'proforma') {
+        if ($invoiceType === 'proforma' && $canTemp) {
             $ttQuery = TempTaxInvoice::with('items')->latest('id');
             if ($request->filled('q') || $request->filled('search')) {
                 $tq = trim($request->get('q', $request->get('search')));
@@ -243,7 +253,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         }
 
         $tempBills = collect();
-        if ($invoiceType === 'proforma') {
+        if ($invoiceType === 'proforma' && $canTemp) {
             $tbQuery = TempBill::with('items')->latest('id');
             if ($request->filled('q') || $request->filled('search')) {
                 $tq = trim($request->get('q', $request->get('search')));
@@ -269,7 +279,9 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'invoicePage',
             'tempProformaInvoices',
             'tempTaxInvoices',
-            'tempBills'
+            'tempBills',
+            'canReceipts',
+            'canTemp'
         ));
     }
 

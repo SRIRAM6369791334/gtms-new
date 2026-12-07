@@ -10,7 +10,7 @@
         </div>
         <div class="d-flex align-items-center gap-2">
             <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ $tempBills->count() }} Standalone Records</span>
-            @can('account.create')
+            @can('temp_bill.create')
                 <a href="{{ route('accounts.temp-bill.create') }}" class="btn btn-sm btn-navy">
                     <i class="fas fa-plus me-1"></i> Generate Temp Bill
                 </a>
@@ -69,12 +69,12 @@
                                 <a href="{{ route('accounts.temp-bill.print', $tb->id) }}" target="_blank" class="btn btn-outline-primary" title="Print Temp Bill">
                                     <i class="fas fa-print"></i>
                                 </a>
-                                @can('account.edit')
+                                @can('temp_bill.edit')
                                     <a href="{{ route('accounts.temp-bill.edit', $tb->id) }}" class="btn btn-outline-warning" title="Edit Temp Bill">
                                         <i class="fas fa-edit"></i>
                                     </a>
                                 @endcan
-                                @can('account.delete')
+                                @can('temp_bill.delete')
                                     <form method="POST" action="{{ route('accounts.temp-bill.destroy', $tb->id) }}" class="d-inline" onsubmit="return confirm('Remove Temp Bill {{ $tb->bill_no }}? This only removes this temporary record.');">
                                         @csrf
                                         @method('DELETE')
@@ -92,7 +92,7 @@
                             <div class="text-muted mb-2"><i class="fas fa-file-invoice fa-2x opacity-50"></i></div>
                             <div class="fw-bold text-dark">No Temp Bills Created Yet</div>
                             <div class="small text-muted mb-3">Create a standalone Bill (no GST) for any client without affecting payments or ledgers.</div>
-                            @can('account.create')
+                            @can('temp_bill.create')
                                 <a href="{{ route('accounts.temp-bill.create') }}" class="btn btn-sm btn-navy">
                                     <i class="fas fa-plus me-1"></i> Generate First Temp Bill
                                 </a>

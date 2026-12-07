@@ -115,6 +115,16 @@ class RolePermissionSeeder extends Seeder
             'account.edit',
             'account.delete',
 
+            // Temp Bills (Temp PI / Temp TI / Temp Bill)
+            'temp_bill.view',
+            'temp_bill.create',
+            'temp_bill.edit',
+            'temp_bill.delete',
+
+            // Receipts (PI / TI / Invoice registers, receipt view & print)
+            'receipt.view',
+            'receipt.edit',
+
             // Notifications
             'notification.view',
             'notification.manage',
@@ -186,6 +196,8 @@ class RolePermissionSeeder extends Seeder
             'dgps.view',
             'drone.view',
             'account.view',
+            'temp_bill.view',
+            'receipt.view',
             'notification.view',
             'category.view',
             'product.view',
@@ -243,6 +255,12 @@ class RolePermissionSeeder extends Seeder
             'account.create',
             'account.edit',
             'account.delete',
+            'temp_bill.view',
+            'temp_bill.create',
+            'temp_bill.edit',
+            'temp_bill.delete',
+            'receipt.view',
+            'receipt.edit',
             'notification.view',
             'notification.manage',
             'category.view',

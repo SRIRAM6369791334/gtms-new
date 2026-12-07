@@ -253,9 +253,11 @@
                                                 <span class="text-muted small">({{ $selectedBankAccount->branch_name }})</span>
                                             @endif
                                         </div>
+                                        @can('receipt.edit')
                                         <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.72rem; height: 22px;" data-bs-toggle="modal" data-bs-target="#changeReceiptBankModal">
                                             <i class="fas fa-pen me-1"></i> Change
                                         </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

@@ -82,14 +82,14 @@
         </div>
         <div class="mt-2 mt-sm-0 d-flex flex-wrap gap-2">
             @if($pageType === 'proforma')
-                @can('account.create')
+                @can('temp_bill.create')
                 <a href="{{ route('accounts.temp-proforma.create') }}" class="btn btn-primary shadow-sm">
                     <i class="fas fa-plus-circle me-1"></i> Generate Temp Proforma Invoice
                 </a>
                 @endcan
             @endif
             @if($pageType === 'proforma')
-                @can('account.create')
+                @can('temp_bill.create')
                 <a href="{{ route('accounts.temp-tax.create') }}" class="btn btn-primary shadow-sm">
                     <i class="fas fa-plus-circle me-1"></i> Generate Temp Tax Invoice
                 </a>
@@ -103,9 +103,11 @@
             <a href="{{ route('accounts.quotations.index') }}" class="btn btn-outline-primary shadow-sm">
                 <i class="fas fa-file-invoice me-1"></i> Quotations
             </a>
+            @if($canReceipts ?? true)
             <button type="button" class="btn btn-outline-success shadow-sm" data-bs-toggle="modal" data-bs-target="#receiptsExportModal">
                 <i class="fas fa-file-export me-1"></i> Export
             </button>
+            @endif
         </div>
     </div>
 
@@ -117,7 +119,8 @@
         </div>
     @endif
 
-    <!-- KPI Summary Cards Row -->
+    <!-- KPI Summary Cards Row (receipt totals: receipt.view only) -->
+    @if($canReceipts ?? true)
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-4">
             <div class="card kpi-card border-0 shadow-sm">
@@ -159,6 +162,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- Filters Card -->
     <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
@@ -229,7 +233,10 @@
 
     @if($pageType === 'proforma')
         @php
-            $activePiTab = in_array(request('tab'), ['tax', 'temp', 'temp-tax', 'temp-bill'], true) ? request('tab') : 'receipts';
+            $canReceipts = $canReceipts ?? true;
+            $canTemp     = $canTemp ?? true;
+            $allowedPiTabs = array_merge($canReceipts ? ['receipts', 'tax'] : [], $canTemp ? ['temp', 'temp-tax', 'temp-bill'] : []);
+            $activePiTab = in_array(request('tab'), $allowedPiTabs, true) ? request('tab') : ($allowedPiTabs[0] ?? 'receipts');
             if ($activePiTab === 'tax') {
                 $printType  = 'tax';
                 $printTitle = 'Print Tax Invoice (TI)';
@@ -238,6 +245,7 @@
             $piTabUrl = fn ($tab) => request()->fullUrlWithQuery(['tab' => $tab, 'page' => null]);
         @endphp
         <ul class="nav nav-pills gap-2 mb-3" id="proformaModeTabs" role="tablist">
+            @if($canReceipts)
             <li class="nav-item" role="presentation">
                 <a href="{{ $piTabUrl('receipts') }}" class="nav-link fw-semibold {{ $activePiTab === 'receipts' ? 'active' : '' }}" id="tab-receipt-pi-btn">
                     <i class="fas fa-receipt me-1"></i> Receipt Proforma Invoices
@@ -250,6 +258,8 @@
                     <span class="badge bg-white text-dark ms-1">{{ $receipts->total() }}</span>
                 </a>
             </li>
+            @endif
+            @if($canTemp)
             <li class="nav-item" role="presentation">
                 <a href="{{ $piTabUrl('temp') }}" class="nav-link fw-semibold {{ $activePiTab === 'temp' ? 'active' : '' }}" id="tab-temp-pi-btn">
                     <i class="fas fa-file-signature me-1"></i> Temp Proforma Invoices (Standalone)
@@ -268,6 +278,7 @@
                     <span class="badge bg-white text-dark ms-1">{{ isset($tempBills) ? $tempBills->count() : 0 }}</span>
                 </a>
             </li>
+            @endif
         </ul>
 
         <div class="tab-content" id="proformaModeTabsContent">

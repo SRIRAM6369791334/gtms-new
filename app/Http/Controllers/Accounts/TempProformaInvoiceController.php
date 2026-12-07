@@ -22,10 +22,10 @@ class TempProformaInvoiceController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:account.view', only: ['print']),
-            new Middleware('permission:account.create', only: ['create', 'store']),
-            new Middleware('permission:account.edit', only: ['edit', 'update']),
-            new Middleware('permission:account.delete', only: ['destroy']),
+            new Middleware('permission:temp_bill.view', only: ['print']),
+            new Middleware('permission:temp_bill.create', only: ['create', 'store']),
+            new Middleware('permission:temp_bill.edit', only: ['edit', 'update']),
+            new Middleware('permission:temp_bill.delete', only: ['destroy']),
         ];
     }
 

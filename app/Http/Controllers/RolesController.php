@@ -49,7 +49,10 @@ class RolesController extends Controller
             'product' => 'Products',
             'unit' => 'Units',
             'account' => 'Accounts & Financials',
+            'temp_bill' => 'Temp Bills (Temp PI / TI / Bill)',
+            'receipt' => 'Receipts & Invoices',
             'notification' => 'Notifications',
+            'nabet' => 'NABET Accreditation & Invoices',
         ];
 
         $groupedPermissions = [];

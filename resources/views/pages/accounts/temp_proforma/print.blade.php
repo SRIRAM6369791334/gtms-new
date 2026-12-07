@@ -204,7 +204,7 @@
       <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
         <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
       </button>
-      @can('account.edit')
+      @can('temp_bill.edit')
       <a href="{{ route('accounts.temp-proforma.edit', $tempProforma->id) }}" class="action-btn secondary">
         <i class="fas fa-edit"></i> Edit
       </a>

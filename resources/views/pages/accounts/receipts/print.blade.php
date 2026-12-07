@@ -799,7 +799,7 @@
 
       <!-- ACTIONS -->
       <div class="action-links">
-        @if(!$isCashPayment)
+        @if(!$isCashPayment && auth()->user()?->can('receipt.edit'))
         <button type="button" class="action-btn" onclick="openBankPickerModal()" id="bankActionBtn" title="Select Remittance Bank Account" style="background: rgba(30, 58, 138, 0.4); border: 1px solid #3b82f6; color: #93c5fd;">
           <i class="fas fa-university" style="color: #60a5fa;"></i> <span id="topBarBankNameDisplay">{{ $selectedBankAccount->bank_name ?? 'Indian Overseas Bank' }}</span>
         </button>
@@ -807,7 +807,7 @@
         <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
           <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
         </button>
-        @can('account.edit')
+        @can('receipt.edit')
           <button type="button" class="action-btn secondary" id="taxbillLinesBtn" aria-haspopup="dialog" @if($activeType !== 'taxbill') hidden @endif>
             <i class="fas fa-pen" aria-hidden="true"></i> Edit HSN
           </button>
@@ -864,7 +864,8 @@
         </div>
       </div> -->
 
-      <!-- REMITTANCE BANK SWITCHER -->
+      <!-- REMITTANCE BANK SWITCHER (changing the bank needs receipt.edit) -->
+      @can('receipt.edit')
       <div class="bar-group">
         <span class="bar-section-label"><i class="fas fa-university text-warning"></i> Bank:</span>
         <div class="format-switcher-group" style="padding: 3px; align-items: center;">
@@ -880,6 +881,7 @@
           </button>
         </div>
       </div>
+      @endcan
     </div>
   </div>
 
@@ -1457,7 +1459,7 @@
     </div>
   </div>
 
-  @can('account.edit')
+  @can('receipt.edit')
     @include('pages.accounts.partials.taxbill_lines_modal')
   @endcan
 
@@ -1716,7 +1718,7 @@
   </script>
 
   @include('pages.accounts.partials.invoice_seal_modal')
-  @if(!$isCashPayment)
+  @if(!$isCashPayment && auth()->user()?->can('receipt.edit'))
     @include('pages.accounts.partials.receipt_bank_modal')
   @endif
 @include('pages.accounts.partials.print_pdf_download')

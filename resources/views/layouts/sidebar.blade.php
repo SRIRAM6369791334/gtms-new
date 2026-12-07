@@ -526,7 +526,7 @@
             @endcan
 
             {{-- Accounts & Financial Management Module --}}
-            @canany(['account.view', 'account.create'])
+            @canany(['account.view', 'account.create', 'receipt.view', 'temp_bill.view'])
             <li class="{{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}">
                 <a class="has-arrow {{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('accounts.*') ? 'true' : 'false' }}">
                     <i class="fas fa-file-invoice-dollar"></i>
@@ -545,16 +545,23 @@
                     </li>
                     @endcan
 
-                    @can('account.view')
+                    {{-- Receipts page also hosts the Temp PI / TI / Bill tabs --}}
+                    @canany(['receipt.view', 'temp_bill.view'])
                     <li class="{{ request()->routeIs('accounts.receipts.proforma') ? 'mm-active' : '' }}">
                         <a href="{{ route('accounts.receipts.proforma') }}" class="{{ request()->routeIs('accounts.receipts.proforma') ? 'mm-active' : '' }}">Receipts</a>
                     </li>
+                    @endcanany
+
+                    @can('receipt.view')
                     <li class="{{ request()->routeIs('accounts.receipts.tax') ? 'mm-active' : '' }}" style="display: none;">
                         <a href="{{ route('accounts.receipts.tax') }}" class="{{ request()->routeIs('accounts.receipts.tax') ? 'mm-active' : '' }}">Tax Invoice (TI)</a>
                     </li>
                     <li class="{{ request()->routeIs('accounts.receipts.invoice') ? 'mm-active' : '' }}">
                         <a href="{{ route('accounts.receipts.invoice') }}" class="{{ request()->routeIs('accounts.receipts.invoice') ? 'mm-active' : '' }}">Invoice</a>
                     </li>
+                    @endcan
+
+                    @can('account.view')
                     <li class="{{ request()->routeIs('accounts.ledger.*') ? 'mm-active' : '' }}">
                         <a href="{{ route('accounts.ledger.index') }}" class="{{ request()->routeIs('accounts.ledger.*') ? 'mm-active' : '' }}">Customer Ledger</a>
                     </li>

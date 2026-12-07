@@ -379,8 +379,8 @@ Route::middleware('auth')->group(function () {
 
         // Unified Project Show (dynamic folder tabs — SC1 / SC2 / B2)
         Route::get('/eviron/{id}', [EnverionsoneController::class, 'show'])->whereNumber('id')->name('eviron.show');
-        Route::get('/eviron/{id}/edit', [EnverionsoneController::class, 'edit'])->whereNumber('id')->name('eviron.edit');
-        Route::post('/eviron/{id}/edit-step', [EnverionsoneController::class, 'updateStep'])->whereNumber('id')->name('eviron.update-step');
+        Route::get('/eviron/{id}/edit', [EnverionsoneController::class, 'edit'])->whereNumber('id')->middleware('permission:environment.edit')->name('eviron.edit');
+        Route::post('/eviron/{id}/edit-step', [EnverionsoneController::class, 'updateStep'])->whereNumber('id')->middleware('permission:environment.edit')->name('eviron.update-step');
         Route::get('/eviron/{id}/draft-documents', [EnverionsoneController::class, 'draftDocuments'])->whereNumber('id')->name('eviron.draft-documents');
 
         // Create Wizard — Step 1: Category Selection, Step 2: Project Details
@@ -637,105 +637,105 @@ Route::middleware('auth')->group(function () {
 
         // Official Money Receipt Vouchers & Dedicated Invoice Directories
         Route::get('/proforma-invoices', [PaymentReceiptController::class, 'proformaInvoices'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view|temp_bill.view')
             ->name('receipts.proforma');
 
         // Standalone Temp Proforma Invoices (zero coupling with receipts, ledger, reports)
         Route::prefix('temp-proforma')->name('temp-proforma.')->group(function () {
             Route::get('/create', [TempProformaInvoiceController::class, 'create'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('create');
             Route::post('/', [TempProformaInvoiceController::class, 'store'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('store');
             Route::get('/{tempProforma}/edit', [TempProformaInvoiceController::class, 'edit'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('edit');
             Route::put('/{tempProforma}', [TempProformaInvoiceController::class, 'update'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('update');
             Route::get('/{tempProforma}/print', [TempProformaInvoiceController::class, 'print'])
-                ->middleware('permission:account.view')
+                ->middleware('permission:temp_bill.view')
                 ->name('print');
             Route::delete('/{tempProforma}', [TempProformaInvoiceController::class, 'destroy'])
-                ->middleware('permission:account.delete')
+                ->middleware('permission:temp_bill.delete')
                 ->name('destroy');
         });
 
         // Standalone Temp Tax Invoices (zero coupling with receipts, ledger, reports)
         Route::prefix('temp-tax')->name('temp-tax.')->group(function () {
             Route::get('/create', [TempTaxInvoiceController::class, 'create'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('create');
             Route::post('/', [TempTaxInvoiceController::class, 'store'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('store');
             Route::get('/{tempTax}/edit', [TempTaxInvoiceController::class, 'edit'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('edit');
             Route::put('/{tempTax}', [TempTaxInvoiceController::class, 'update'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('update');
             Route::get('/{tempTax}/print', [TempTaxInvoiceController::class, 'print'])
-                ->middleware('permission:account.view')
+                ->middleware('permission:temp_bill.view')
                 ->name('print');
             Route::delete('/{tempTax}', [TempTaxInvoiceController::class, 'destroy'])
-                ->middleware('permission:account.delete')
+                ->middleware('permission:temp_bill.delete')
                 ->name('destroy');
         });
 
         // Standalone Temp Bills, no GST (zero coupling with receipts, ledger, reports)
         Route::prefix('temp-bill')->name('temp-bill.')->group(function () {
             Route::get('/create', [TempBillController::class, 'create'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('create');
             Route::post('/', [TempBillController::class, 'store'])
-                ->middleware('permission:account.create')
+                ->middleware('permission:temp_bill.create')
                 ->name('store');
             Route::get('/{tempBill}/edit', [TempBillController::class, 'edit'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('edit');
             Route::put('/{tempBill}', [TempBillController::class, 'update'])
-                ->middleware('permission:account.edit')
+                ->middleware('permission:temp_bill.edit')
                 ->name('update');
             Route::get('/{tempBill}/print', [TempBillController::class, 'print'])
-                ->middleware('permission:account.view')
+                ->middleware('permission:temp_bill.view')
                 ->name('print');
             Route::delete('/{tempBill}', [TempBillController::class, 'destroy'])
-                ->middleware('permission:account.delete')
+                ->middleware('permission:temp_bill.delete')
                 ->name('destroy');
         });
 
         Route::get('/tax-invoices', [PaymentReceiptController::class, 'taxInvoices'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.tax');
 
         Route::get('/invoices', [PaymentReceiptController::class, 'invoices'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.invoice');
 
         Route::get('/receipts', [PaymentReceiptController::class, 'index'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.index');
 
         Route::get('/receipts/application-history/{type}/{id}', [PaymentReceiptController::class, 'getApplicationReceipts'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.application-history');
 
         Route::get('/receipts/{receipt}', [PaymentReceiptController::class, 'show'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.show');
 
         Route::get('/receipts/{receipt}/print', [PaymentReceiptController::class, 'print'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.view')
             ->name('receipts.print');
 
         Route::post('/receipts/{receipt}/bank-account', [PaymentReceiptController::class, 'updateBankAccount'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:receipt.edit')
             ->name('receipts.update-bank-account');
 
         Route::patch('/receipts/{receipt}/taxbill-lines', [PaymentReceiptController::class, 'updateTaxbillLines'])
-            ->middleware(['permission:account.view', 'permission:account.edit'])
+            ->middleware(['permission:receipt.view', 'permission:receipt.edit'])
             ->name('receipts.update-taxbill-lines');
 
         // Customer Financial Ledger & Statement of Account
@@ -762,16 +762,16 @@ Route::middleware('auth')->group(function () {
 
         // Invoice Seal & Signature Management (Manual Upload & Blank Space Mode)
         Route::post('/invoices/seal-upload', [\App\Http\Controllers\Accounts\InvoiceSealController::class, 'upload'])
-            ->middleware('permission:account.edit')
+            ->middleware('permission:account.edit|receipt.edit|temp_bill.edit')
             ->name('invoices.seal.upload');
         Route::post('/invoices/seal-remove', [\App\Http\Controllers\Accounts\InvoiceSealController::class, 'remove'])
-            ->middleware('permission:account.edit')
+            ->middleware('permission:account.edit|receipt.edit|temp_bill.edit')
             ->name('invoices.seal.remove');
         Route::post('/invoices/seal-caption', [\App\Http\Controllers\Accounts\InvoiceSealController::class, 'saveCaption'])
-            ->middleware('permission:account.edit')
+            ->middleware('permission:account.edit|receipt.edit|temp_bill.edit')
             ->name('invoices.seal.caption');
         Route::get('/invoices/seal-status', [\App\Http\Controllers\Accounts\InvoiceSealController::class, 'status'])
-            ->middleware('permission:account.view')
+            ->middleware('permission:account.view|receipt.view|temp_bill.view')
             ->name('invoices.seal.status');
     });
 
