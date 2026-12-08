@@ -677,6 +677,11 @@
     'filename' => $exportFilename
 ])
 </div>
+@include('pages.accounts.partials.live_search_highlight', [
+    'input' => '#receiptsFilterCollapse input[name=q]',
+    'rows'  => 'table.receipts-table > tbody > tr, .account-mobile-card',
+])
+@include('pages.accounts.partials.date_picker')
 @endsection
 
 @push('scripts')

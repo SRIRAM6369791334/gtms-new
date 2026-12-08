@@ -639,6 +639,11 @@
     'filename' => 'GTMS_Financial_Report_' . date('Ymd'),
     'serverCsvUrl' => route('accounts.reports.export-csv', request()->all())
 ])
+@include('pages.accounts.partials.live_search_highlight', [
+    'input' => 'input[name=search]',
+    'rows'  => 'table.report-table > tbody > tr, .account-mobile-card',
+])
+@include('pages.accounts.partials.date_picker')
 @endsection
 
 @push('styles')

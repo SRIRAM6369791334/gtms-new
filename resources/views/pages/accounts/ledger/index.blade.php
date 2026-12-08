@@ -148,7 +148,7 @@
                     <div class="col-md-9 col-sm-8">
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
-                            <input type="text" name="search" class="form-control border-start-0" placeholder="Search by customer name, company name, mobile, email, or MIMAS ID..." value="{{ request('search') }}">
+                            <input type="text" name="search" id="ledgerSearchInput" autocomplete="off" class="form-control border-start-0" placeholder="Search by customer name, company name, mobile, email, or MIMAS ID..." value="{{ request('search') }}">
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-4 d-flex gap-2">
@@ -351,4 +351,9 @@
     'tableSelector' => 'table.ledger-table',
     'filename' => 'GTMS_Customer_Ledger_' . date('Ymd')
 ])
+@include('pages.accounts.partials.live_search_highlight', [
+    'input' => '#ledgerSearchInput',
+    'rows'  => 'table.ledger-table tbody tr, .account-mobile-card',
+])
+@include('pages.accounts.partials.date_picker')
 @endsection

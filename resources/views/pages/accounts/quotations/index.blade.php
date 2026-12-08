@@ -1064,4 +1064,9 @@
     'tableSelector' => 'table.table-quotations',
     'filename' => 'GTMS_Quotations_' . date('Ymd')
 ])
+@include('pages.accounts.partials.live_search_highlight', [
+    'input' => '#quotationFilterCollapse input[name=search]',
+    'rows'  => 'table.table-quotations > tbody > tr, .account-mobile-card',
+])
+@include('pages.accounts.partials.date_picker')
 @endsection
