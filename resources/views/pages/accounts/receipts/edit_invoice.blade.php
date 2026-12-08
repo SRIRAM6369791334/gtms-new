@@ -705,7 +705,10 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (it.amount > 9999999999) problems.push({ el: el('amount'), msg: 'This amount is too large.' });
             if (it.sac && !/^[0-9]{1,8}$/.test(it.sac)) problems.push({ el: el('sac'), msg: 'Digits only, up to 8.' });
             if (doc === 'taxbill' && it.hsn && !/^[0-9]{1,8}$/.test(it.hsn)) problems.push({ el: el('hsn'), msg: 'Digits only, up to 8.' });
-            if (doc === 'taxbill' && !/^[0-9]{1,12}(\.[0-9]{1,12})?$/.test(it.qty) || !(Number(it.qty) > 0)) problems.push({ el: el('qty'), msg: 'Enter a number more than 0.' });
+            // Qty box shows only on the Invoice; on the other documents it is hidden and counts as 1.
+            // (Not sent for them: it would overwrite the Invoice's own Qty when "also" includes the Invoice.)
+            const qty = it.qty ?? '1';
+            if (doc === 'taxbill' && (!/^[0-9]{1,12}(\.[0-9]{1,12})?$/.test(qty) || !(Number(qty) > 0))) problems.push({ el: el('qty'), msg: 'Enter a number more than 0.' });
             if (it.bullets.length > 20) problems.push({ el: el('bullets'), msg: 'Up to 20 points; this has ' + it.bullets.length + '.' });
             else if (it.bullets.some(b => b.length > 500)) problems.push({ el: el('bullets'), msg: 'Each point can be up to 500 characters.' });
         });
