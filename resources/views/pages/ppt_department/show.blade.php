@@ -1838,7 +1838,8 @@
                         <span class="small text-muted">{{ $formattedSize }}</span>
                       </div>
                     @else
-                      <span class="small text-muted">—</span>
+                      <span class="small text-muted">— Not uploaded</span>
+                      @if($canManagePptDocs) <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endif
                     @endif
                   </td>
 

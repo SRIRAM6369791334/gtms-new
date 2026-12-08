@@ -85,5 +85,5 @@
 
 @push('scripts')
 <script>window.NABET_BOOTSTRAP = @json($bootstrap ?? null);</script>
-<script src="/js/nabet-ui.js?v=8"></script>
+<script src="/js/nabet-ui.js?v=10"></script>
 @endpush

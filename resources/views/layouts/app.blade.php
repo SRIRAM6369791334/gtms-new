@@ -37,6 +37,10 @@
     <link href="/vendor/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>/* "drag & drop a file here" hint next to "Not uploaded" (see /js/gtms-file-drop.js) */
+        .gtms-drop-hint { color: #64748b; font-size: 10.5px; font-weight: 400; font-style: normal; white-space: nowrap; }
+    </style>
+    <script>window.GTMS_DROP_HINT = '<span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>';</script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lykmapipo/themify-icons@0.1.2/css/themify-icons.css">
@@ -579,6 +583,8 @@
 
       <script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
     <script src="/js/plugins-init/sweetalert.init.js"></script>
+    <!-- Drag & drop for every file upload (one shared rule set) -->
+    <script src="/js/gtms-file-drop.js?v=4"></script>
     <script src="/vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
 
 

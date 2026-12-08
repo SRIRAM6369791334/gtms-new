@@ -640,7 +640,7 @@
             <div class="d-flex align-items-center gap-1 flex-shrink-0">
               <a href="${esc(file.view_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info py-0 px-2" title="View Document"><i class="bi bi-eye"></i></a>
               <a href="${esc(file.download_url)}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Download Document"><i class="bi bi-download"></i></a>
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-nabet-replace-file"
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-nabet-replace-file" data-file-drop-trigger
                       data-ctx="${ctx}" data-key="${esc(key)}" data-file-id="${esc(file.id)}" title="Replace / Re-upload"><i class="bi bi-arrow-repeat"></i></button>
               <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-nabet-rm-file"
                       data-ctx="${ctx}" data-key="${esc(key)}" data-file-id="${esc(file.id)}" title="Remove Document"><i class="bi bi-trash3"></i></button>
@@ -691,7 +691,7 @@
             const filesHTML = cat.files.length
                 ? cat.files.map(f => renderFileRowHTML(f, 'step4', cat.key)).join('')
                 : `<div class="nabet-empty-state">
-                     <span><i class="bi bi-cloud-upload me-2"></i>No documents uploaded yet for <strong>${esc(cat.title)}</strong>.</span>
+                     <span><i class="bi bi-cloud-upload me-2"></i>No documents uploaded yet for <strong>${esc(cat.title)}</strong>. ${window.GTMS_DROP_HINT || ''}</span>
                      <button type="button" class="btn btn-sm btn-outline-primary btn-step4-quick-upload" data-key="${cat.key}">Upload First File</button>
                    </div>`;
 

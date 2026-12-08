@@ -1622,6 +1622,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                         </div>
                       @else
                         <span class="text-dark small file-empty-placeholder">— Not uploaded —</span>
+                        <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                       @endif
                     </div>
                   </td>
@@ -2788,9 +2789,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     row.addEventListener('drop', function(e) {
       const dt = e.dataTransfer;
-      if (dt && dt.files && dt.files.length > 0) {
-        uploadEnviroRowFile(row, dt.files[0]);
+      if (!dt || !dt.files || dt.files.length === 0) return;
+      if (dt.files.length > 1) {
+        const title = 'Only one file allowed';
+        const text = 'You dropped ' + dt.files.length + ' files. Each document takes one file, so nothing was uploaded. Drop one file at a time.';
+        if (window.Swal) Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonText: 'OK', confirmButtonColor: '#0F1E4D' });
+        else alert(title + ': ' + text);
+        return;
       }
+      uploadEnviroRowFile(row, dt.files[0]);
     });
 
     if (removeBtn) {
@@ -2955,7 +2962,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const fileCell = row.querySelector('.col-file-cell .file-cell-wrapper');
         if (fileCell) {
-          fileCell.innerHTML = '<span class="text-dark small file-empty-placeholder">— Not uploaded —</span>';
+          fileCell.innerHTML = '<span class="text-dark small file-empty-placeholder">— Not uploaded —</span> ' + (window.GTMS_DROP_HINT || '');
         }
 
         const statusBadge = row.querySelector('.col-status-cell .status-badge');

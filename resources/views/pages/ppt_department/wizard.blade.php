@@ -1296,7 +1296,7 @@ body[data-theme-version="dark"] #gtms-ppt-wizard-page .ppt-review .badge.bg-ligh
     return '<div class="env-doc-row ' + (has ? 'is-uploaded' : '') + '" data-doc-id="' + d.id + '">' +
       '<div class="env-doc-main"><div class="env-doc-icon"><i class="fa ' + (has ? 'fa-check' : 'fa-file') + '"></i></div>' +
         '<div class="env-doc-text"><div class="env-doc-name">' + esc(d.name) + '</div>' +
-        '<div class="env-doc-meta">' + (has ? '<span class="text-success fw-semibold">' + esc(d.file_name) + '</span>' + (d.file_size ? ' &middot; ' + esc(d.file_size) : '') : '<span class="text-muted">Not uploaded</span>') + '</div>' +
+        '<div class="env-doc-meta">' + (has ? '<span class="text-success fw-semibold">' + esc(d.file_name) + '</span>' + (d.file_size ? ' &middot; ' + esc(d.file_size) : '') : '<span class="text-muted">Not uploaded</span> ' + (window.GTMS_DROP_HINT || '')) + '</div>' +
         '<div class="env-doc-progress d-none mt-1"><div class="progress" style="height:6px;"><div class="progress-bar bg-primary" style="width:0%"></div></div><div class="text-muted env-doc-progress-text" style="font-size:10.5px;"></div></div>' +
         '<div class="text-danger env-doc-error d-none" style="font-size:11px;"></div></div></div>' +
       '<div class="env-doc-actions">' +

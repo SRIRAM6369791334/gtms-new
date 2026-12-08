@@ -915,6 +915,7 @@ body[data-theme-version="dark"] .doc-btn-view:hover {
                                                         <span>Uploaded {{ $doc->uploaded_at ? $doc->uploaded_at->format('d M Y, h:i A') : '' }}</span>
                                                     @else
                                                         <span class="text-muted"><i class="bi bi-clock me-1"></i>File upload pending</span>
+                                                        @if(!$application->isChecklistLocked()) <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endif
                                                     @endif
                                                 </div>
                                                 @if($doc->review_note)

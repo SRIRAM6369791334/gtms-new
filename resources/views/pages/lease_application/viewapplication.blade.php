@@ -2046,6 +2046,7 @@
                         @else
                           <div class="text-muted ps-4 small doc-file-subtitle" style="font-size:.72rem; color:#b45309 !important;">
                             <i class="bi bi-dash-circle me-1"></i> Not uploaded by applicant
+                            @can('application.edit') <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endcan
                           </div>
                         @endif
                         @if($doc->review_note)

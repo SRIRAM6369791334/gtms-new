@@ -86,7 +86,8 @@ body[data-theme-version="dark"] .ecc-add { background:#0f172a; border-color:#334
     const req = editable
       ? `<select class="form-select form-select-sm ecc-req" aria-label="Requirement for ${esc(d.name)}"><option value="1" ${d.mandatory ? 'selected' : ''}>Mandatory</option><option value="0" ${d.mandatory ? '' : 'selected'}>Optional</option></select>`
       : `<span class="badge ${d.mandatory ? 'bg-danger-subtle text-danger-emphasis' : 'bg-light text-muted border'}">${d.mandatory ? 'Mandatory' : 'Optional'}</span>`;
-    const meta = d.uploaded ? `${esc(d.file_name)} · ${esc(d.file_size || '')}` : (d.mandatory ? '<span class="text-danger">Not uploaded — required</span>' : 'Not uploaded');
+    const meta = d.uploaded ? `${esc(d.file_name)} · ${esc(d.file_size || '')}` : (d.mandatory ? '<span class="text-danger">Not uploaded — required</span>' : 'Not uploaded')
+      + (!d.uploaded && editable ? ' ' + (window.GTMS_DROP_HINT || '') : '');
     return `<div class="ecc-row ${d.uploaded ? 'is-done' : ''}" data-id="${d.id}">
       <div class="ecc-ic"><i class="bi ${icon(d)}"></i></div>
       <div class="ecc-main">

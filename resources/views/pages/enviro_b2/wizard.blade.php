@@ -247,7 +247,7 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
                   @if($isUp)
                     <span class="text-success fw-semibold"><i class="bi bi-paperclip"></i> {{ $fileName }}</span> &middot; {{ $fileSize }}
                   @else
-                    Not uploaded &middot; Max 500 MB
+                    Not uploaded &middot; Max 500 MB <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                   @endif
                 </div>
               </div>
@@ -727,7 +727,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const metaDiv = row.querySelector('.ci-meta');
     if (metaDiv) {
-      metaDiv.innerHTML = 'Not uploaded &middot; Max 500 MB';
+      metaDiv.innerHTML = 'Not uploaded &middot; Max 500 MB ' + (window.GTMS_DROP_HINT || '');
     }
 
     const slot = row.querySelector('.action-slot');

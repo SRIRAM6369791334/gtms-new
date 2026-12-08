@@ -150,6 +150,7 @@
                 <div class="ec-file-icon"><i class="fa fa-file-pdf"></i></div>
                 <div class="flex-grow-1 min-w-0">
                   <div class="fw-bold small" id="ec_file_name">{{ $hasFile ? basename($cert->certificate_file) : 'No certificate uploaded yet' }}</div>
+                  <div class="gtms-drop-hint {{ $hasFile ? 'd-none' : '' }}" id="ec_file_hint"><i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</div>
                   <div class="progress mt-1 d-none" id="ec_file_prog" style="height:6px;"><div class="progress-bar bg-primary" style="width:0%"></div></div>
                   <div class="text-danger small d-none" id="ec_file_err"></div>
                 </div>
@@ -414,6 +415,7 @@ body[data-theme-version="dark"] #gtms-ec-wizard-page .ec-file-box { background:#
     const prog = document.getElementById('ec_file_prog'), bar = prog.querySelector('.progress-bar'), errEl = document.getElementById('ec_file_err');
     const setFile = (name, url) => {
       document.getElementById('ec_file_name').textContent = name || 'No certificate uploaded yet';
+      document.getElementById('ec_file_hint')?.classList.toggle('d-none', !!url);
       const v = document.getElementById('ec_file_view'), rm = document.getElementById('ec_file_remove');
       v.classList.toggle('d-none', !url); rm.classList.toggle('d-none', !url); if (url) v.href = url;
       pick.querySelector('span').textContent = url ? 'Replace' : 'Upload';

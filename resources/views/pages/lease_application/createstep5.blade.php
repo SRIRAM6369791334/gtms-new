@@ -165,7 +165,7 @@
                   @if($isUp)
                     {{ $doc['file_name'] }} &middot; {{ $dispSize }}
                   @else
-                    Not uploaded
+                    Not uploaded <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                   @endif
                 </div>
               </div>
@@ -300,7 +300,7 @@
                   @if($isUp)
                     {{ $doc['file_name'] }} &middot; {{ $dispSize }}
                   @else
-                    Not uploaded
+                    Not uploaded <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                   @endif
                 </div>
               </div>
@@ -430,7 +430,7 @@
                   @if($isUp)
                     {{ $doc['file_name'] }} &middot; {{ $dispSize }}
                   @else
-                    Not uploaded
+                    Not uploaded <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                   @endif
                 </div>
               </div>
@@ -1865,7 +1865,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const metaDiv = row.querySelector('.ci-meta');
     if (metaDiv) {
-      metaDiv.innerHTML = 'Not uploaded';
+      metaDiv.innerHTML = 'Not uploaded ' + (window.GTMS_DROP_HINT || '');
     }
 
     const badge = row.querySelector('.badge-status');

@@ -2083,6 +2083,10 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Drag & drop: drop a file on any document row to upload it into that document
+    const dropAlert = (title, text) => {
+      if (window.Swal) Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonText: 'OK', confirmButtonColor: '#0F1E4D' });
+      else alert(title + ': ' + text);
+    };
     const dropRow = (e) => {
       const row = e.target.closest('.env-doc-row');
       if (!row || !e.dataTransfer || ![...(e.dataTransfer.types || [])].includes('Files')) return null;
@@ -2090,10 +2094,12 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     ['dragenter', 'dragover'].forEach((type) => root.addEventListener(type, (e) => {
       if (!e.dataTransfer || ![...(e.dataTransfer.types || [])].includes('Files')) return;
-      e.preventDefault(); // never let the browser open the file instead
       const row = dropRow(e);
       root.querySelectorAll('.env-doc-row.row-dragover').forEach((r) => { if (r !== row) r.classList.remove('row-dragover'); });
-      if (row) { row.classList.add('row-dragover'); e.dataTransfer.dropEffect = 'copy'; } else { e.dataTransfer.dropEffect = 'none'; }
+      if (!row) return; // outside a document row: the shared drop script (gtms-file-drop.js) decides
+      e.preventDefault(); // never let the browser open the file instead
+      row.classList.add('row-dragover');
+      e.dataTransfer.dropEffect = 'copy';
     }));
     root.addEventListener('dragleave', (e) => {
       const row = e.target.closest('.env-doc-row');
@@ -2101,12 +2107,12 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     root.addEventListener('drop', (e) => {
       if (!e.dataTransfer || !e.dataTransfer.files?.length) return;
-      e.preventDefault();
       root.querySelectorAll('.env-doc-row.row-dragover').forEach((r) => r.classList.remove('row-dragover'));
       const row = dropRow(e);
-      if (!row) return;
-      if (row.querySelector('.env-doc-pick')?.disabled) { rowError(row, 'Wait for the current upload to finish.'); return; }
-      if (e.dataTransfer.files.length > 1) { rowError(row, 'Drop one file at a time on a document.'); return; }
+      if (!row) return; // e.g. the "Add Document" box: the shared drop script fills its file picker
+      e.preventDefault();
+      if (row.querySelector('.env-doc-pick')?.disabled) { dropAlert('Upload in progress', 'Wait for the current upload to finish, then drop the next file.'); return; }
+      if (e.dataTransfer.files.length > 1) { dropAlert('Only one file allowed', 'You dropped ' + e.dataTransfer.files.length + ' files. Each document takes one file, so nothing was uploaded. Drop one file at a time.'); return; }
       try { localStorage.removeItem(lsKey(row.dataset.docId)); } catch (er) {}
       uploadFile(row, e.dataTransfer.files[0], null);
     });

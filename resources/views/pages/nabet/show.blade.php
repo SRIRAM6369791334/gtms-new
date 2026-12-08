@@ -1293,7 +1293,7 @@
                     </a>
                     <a href="${esc(f.download_url)}" class="btn-action-icon" data-bs-toggle="tooltip" title="Download"><i class="bi bi-download"></i></a>
                     ${canEdit ? `
-                      <button type="button" class="btn-action-icon btn-dossier-replace" data-fid="${f.id}" data-bs-toggle="tooltip" title="Replace / Re-upload"><i class="bi bi-arrow-repeat"></i></button>
+                      <button type="button" class="btn-action-icon btn-dossier-replace" data-file-drop-trigger data-fid="${f.id}" data-bs-toggle="tooltip" title="Replace / Re-upload"><i class="bi bi-arrow-repeat"></i></button>
                       ${f.scrutiny_status !== 'verified'
                         ? `<button type="button" class="btn-action-icon btn-valid btn-dossier-scrutiny" data-fid="${f.id}" data-st="verified" data-bs-toggle="tooltip" title="Mark Verified"><i class="bi bi-check2"></i></button>
                            <button type="button" class="btn-action-icon btn-flag btn-dossier-flag-modal" data-fid="${f.id}" data-doc-name="${esc(f.title)}" data-bs-toggle="tooltip" title="Flag for Revision"><i class="bi bi-flag"></i></button>`
@@ -1317,11 +1317,11 @@
                       ${actionHtml}
                     </div>
                   </div>`;
-            }).join('') : `<div class="small text-warning-emphasis fst-italic"><i class="bi bi-dash-circle me-1"></i>Not uploaded yet</div>`;
+            }).join('') : `<div class="small text-warning-emphasis fst-italic"><i class="bi bi-dash-circle me-1"></i>Not uploaded yet ${canEdit ? (window.GTMS_DROP_HINT || '') : ''}</div>`;
 
             const allVerified = hasFiles && c.files.every(f => f.scrutiny_status === 'verified');
             const catUploadBtn = (!hasFiles && canEdit)
-                ? `<button type="button" class="btn-action-icon btn-upload btn-dossier-quick-upload" data-section="application_doc" data-cat-key="${c.key}" data-bs-toggle="tooltip" title="Upload File to ${esc(c.title)}"><i class="bi bi-cloud-arrow-up"></i></button>`
+                ? `<button type="button" class="btn-action-icon btn-upload btn-dossier-quick-upload" data-file-drop-trigger data-section="application_doc" data-cat-key="${c.key}" data-bs-toggle="tooltip" title="Upload File to ${esc(c.title)}"><i class="bi bi-cloud-arrow-up"></i></button>`
                 : (hasFiles
                     ? (allVerified
                         ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>`
@@ -1624,7 +1624,7 @@
         document.getElementById('folder_modal_dropzone')?.classList.add('d-none');
 
         const uploadBtnHtml = canEdit
-            ? `<button type="button" class="btn btn-sm btn-outline-primary btn-dossier-quick-upload" data-section="repository" data-repo-folder-id="${foundFolder.id}"><i class="bi bi-cloud-arrow-up me-1"></i>Upload File</button>`
+            ? `<button type="button" class="btn btn-sm btn-outline-primary btn-dossier-quick-upload" data-file-drop-trigger data-section="repository" data-repo-folder-id="${foundFolder.id}"><i class="bi bi-cloud-arrow-up me-1"></i>Upload File</button>`
             : '';
 
         document.getElementById('folder_modal_attachments_list').innerHTML = (foundFolder.files.length

@@ -1221,7 +1221,7 @@
                                                                             @elseif($hasDoc)
                                                                                 {{ $mName }}@if($mSize) &middot; {{ $mSize }}@endif
                                                                             @else
-                                                                                Not uploaded
+                                                                                Not uploaded <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                                                                             @endif
                                                                         </div>
                                                                     </div>
@@ -7497,7 +7497,7 @@ function initMiningWizard() {
         var iconBox = row.querySelector('.ci-icon');
         if (iconBox) { iconBox.removeAttribute('style'); iconBox.classList.remove('ci-icon-zip'); iconBox.innerHTML = '<i class="bi bi-file-earmark"></i>'; }
         var meta = row.querySelector('.ci-meta');
-        if (meta) meta.textContent = 'Not uploaded';
+        if (meta) meta.innerHTML = 'Not uploaded ' + (window.GTMS_DROP_HINT || '');
         row.querySelectorAll('.badge-status, .btn-view-doc').forEach(function (el) { el.remove(); });
         var btn = row.querySelector('.btn-trigger-upload');
         if (btn) { btn.disabled = false; btn.className = 'btn btn-sm btn-outline-navy btn-upload-item btn-trigger-upload'; btn.title = 'Upload file'; btn.innerHTML = '<i class="bi bi-upload me-1"></i> Upload'; }

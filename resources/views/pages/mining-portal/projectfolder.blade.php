@@ -2022,6 +2022,7 @@ table.pf-table thead th,
                                                             </div>
                                                         @else
                                                             <span class="text-muted fst-italic small"><i class="fa fa-info-circle me-1"></i>No file uploaded yet</span>
+                                                            @if(!$isDossierLocked) <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endif
                                                         @endif
                                                     </td>
                                                     <td class="text-end pe-3">
