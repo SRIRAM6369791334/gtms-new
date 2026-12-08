@@ -167,7 +167,7 @@
           font-family: Arial, Helvetica, sans-serif;
           font-size: 9.5px;
           color: #334155;
-          padding-right: 15mm;
+          padding-right: 12mm;
           vertical-align: top;
         }
       }
@@ -188,6 +188,21 @@
     }
     @include('pages.accounts.partials.taxbill_styles')
     @include('pages.accounts.partials.tax_invoice_header_styles')
+    @include('pages.accounts.partials.tax_invoice_print_sizes')
+    /* Same gap on all four sides (12mm). On a one-page invoice the Work Description row
+       stretches to fill the sheet, so there is no empty band at the bottom. A longer invoice
+       runs past the minimum height and flows onto more pages as before. */
+    #doc-tax .ti-page { box-sizing: border-box; padding: 12mm; }
+    #doc-tax table.ti-print-flow { height: 273mm; }
+    #doc-tax table.ti-print-flow > thead > tr { height: 1px; }
+    #doc-tax table.ti-print-flow > tbody > tr > td { height: 100%; }
+    #doc-tax .ti-flow-body { height: 100%; display: flex; flex-direction: column; }
+    #doc-tax .ti-flow-body > table.ti-items-table { flex: 1 1 auto; }
+    @media print {
+      @page { margin: 0 0 12mm 0; }
+      #doc-tax .ti-page { padding: 0 12mm !important; }
+      #doc-tax table.ti-print-flow { height: 284mm; }
+    }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
 </head>
@@ -266,7 +281,7 @@
     <!-- 1. Logo + TAX INVOICE row (repeats on every printed page) -->
     @include('pages.accounts.partials.tax_invoice_header', ['part' => 'logo'])
     </td></tr></thead>
-    <tbody><tr><td>
+    <tbody><tr><td><div class="ti-flow-body">
 
     <!-- Company & invoice meta + client rows (first page only) -->
     @include('pages.accounts.partials.tax_invoice_header', ['part' => 'details'])
@@ -372,7 +387,7 @@
         </tr>
       </tbody>
     </table>
-    </td></tr></tbody>
+    </div></td></tr></tbody>
     </table>
   </div>
   </div>

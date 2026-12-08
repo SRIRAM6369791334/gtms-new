@@ -33,13 +33,13 @@
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .sign-title { font-size: 15.5px; }
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-caption { font-size: 15.5px; line-height: 1.2; }
 
-  /* Seal: larger */
+  /* Seal: larger (146px; was 172px, trimmed so the 8mm top gap below still fits one A4 page) */
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot,
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 172px !important; min-height: 172px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 146px !important; min-height: 146px !important; }
   :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption,
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space { height: 140px !important; min-height: 140px !important; }
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box img.invoice-seal-img { width: auto !important; max-width: 260px !important; max-height: 170px !important; }
-  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 138px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption .seal-empty-space { height: 116px !important; min-height: 116px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box img.invoice-seal-img { width: auto !important; max-width: 260px !important; max-height: 144px !important; }
+  :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot.has-caption img.invoice-seal-img { max-height: 114px !important; }
   /* Bill / Temp Bill: a little smaller than the Proforma seal so the bill stays on one page */
   :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot,
   :is(#doc-bill, #pi-temp) .pi-sign-box .invoice-seal-slot .seal-empty-space { height: 142px !important; min-height: 142px !important; }
@@ -65,7 +65,9 @@
     :is(#doc-proforma, #doc-bill, #pi-temp) .pi-doc-title { margin-bottom: 6px; }
     :is(#doc-proforma, #doc-bill, #pi-temp) .pi-footer-banner { margin-top: 6px; }
     :is(#doc-proforma, #doc-bill, #pi-temp) .gtms-letterhead { margin-bottom: 4px; }
-    :is(#doc-proforma, #doc-bill, #pi-temp) .pi-print-top-space { height: 2mm; }
+    /* Top gap 8mm on every printed page: at 2mm office printers cut off the top of the letterhead
+       (they cannot print within ~5mm of the paper edge) */
+    :is(#doc-proforma, #doc-bill, #pi-temp) .pi-print-top-space { height: 8mm; }
     :is(#doc-proforma, #doc-bill, #pi-temp) .pi-sign-box .sign-title { margin-bottom: 2px; }
     :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-data-table:not(.pi-contact-table) th { padding: 3px 5px; }
     :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-data-table:not(.pi-contact-table) td { padding: 3px 6px; }
@@ -80,7 +82,7 @@
        signature row (Reference Staff / Account Details / seal), which sits at the bottom, just above
        the footer. So the free space shows above "Reference Staff" instead of under Account Details.
        A longer invoice is taller than the sheet, gets no extra height and flows as before. */
-    :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-print-flow { height: 289mm; }
+    :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-print-flow { height: 287mm; }
     :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-print-flow > tbody > tr:not(.pi-sig-row) { height: 1px; }
     :is(#doc-proforma, #doc-bill, #pi-temp) table.pi-print-flow > tbody > tr.pi-sig-row > td { vertical-align: bottom !important; }
 

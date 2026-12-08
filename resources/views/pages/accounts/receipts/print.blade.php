@@ -781,6 +781,15 @@
 
     @include('pages.accounts.partials.taxbill_styles')
     @include('pages.accounts.partials.tax_invoice_header_styles')
+
+    @include('pages.accounts.partials.tax_invoice_print_sizes')
+    /* Same gap on all four sides; the Work Description row stretches to fill the A4 sheet,
+       so there is no empty band at the bottom */
+    #doc-tax .ti-page { box-sizing: border-box; padding: 12mm; min-height: 297mm; }
+    #doc-tax .ti-page > table.ti-items-table { flex: 1 1 auto; }
+    @media print {
+      #doc-tax .ti-page { padding: 12mm !important; min-height: 296mm !important; }
+    }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
   @include('pages.accounts.partials.proforma_print_sizes')
