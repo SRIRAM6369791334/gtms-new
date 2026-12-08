@@ -135,12 +135,110 @@ class EnvironmentProject extends Model
                 'Request for Terms of Reference (ToR)',
                 'Checklist for Category B1 Appraisal',
             ],
+            // B2 Signed Reports shows only the signed-reports checklist (FIELD_ORDER below)
             'Signed Reports' => [
                 'Request for Terms of Reference (ToR)',
                 'Checklist for Category B1 Appraisal',
+                'Upload Signed Reports & Certifications',
+                'Location Details & Site Description',
+                'Executive Summary',
+                'Baseline Environmental Study Report',
+                'Hydrogeological Report & Water Balance',
+                'Draft Checklist',
+                'Approval Letter',
+                'Observation & Preparation Sheet',
+                'Preparation Sheet',
             ],
         ],
     ];
+
+    /**
+     * Display order of a folder's checklist for a category, where it differs from the shared
+     * sort_order: category => folder => field names. Names not listed follow, in their own order.
+     */
+    public const FIELD_ORDER = [
+        'B2' => [
+            // B2 Signed Reports checklist
+            'Signed Reports' => [
+                'Work Order',
+                'Front Page & Title Sheet',
+                'Covering Letter',
+                'NABET Certificate',
+                'Form-1 Application',
+                'Pre-Feasibility Report (PFR)',
+                'Baseline Studies Report',
+                'Mining Plan Approved Letter',
+                'Approved Mining Plan',
+                '500m Radius Letter',
+                'Hydrogeological Report',
+                'VAO Letter',
+                'Statutory Undertaking Affidavit',
+                'Checklist',
+                'Checklist for Category B2 Appraisal',
+                'SEAC Defense PPT Presentation',
+                'KML',
+            ],
+        ],
+    ];
+
+    /**
+     * Document names a category shows in a folder instead of the shared field name
+     * (the fields are shared with B1, so the fields themselves keep their names):
+     * category => folder => field name => shown name.
+     */
+    public const FIELD_LABELS = [
+        'B2' => [
+            // as written on the B2 Signed Reports checklist
+            'Signed Reports' => [
+                'Work Order'                          => 'Work order',
+                'Front Page & Title Sheet'            => 'Front Page',
+                'Covering Letter'                     => 'Covering Letter',
+                'NABET Certificate'                   => 'NABET Certificate',
+                'Form-1 Application'                  => 'Form -1',
+                'Pre-Feasibility Report (PFR)'        => 'Pre-feasibility report',
+                'Baseline Studies Report'             => 'Baseline studies report',
+                'Mining Plan Approved Letter'         => 'Mining Plan Approved Letter',
+                'Approved Mining Plan'                => 'Approved Mining Plan',
+                '500m Radius Letter'                  => '500m radius letter',
+                'Hydrogeological Report'              => 'Hydrogeological report',
+                'VAO Letter'                          => 'VAO Letter',
+                'Statutory Undertaking Affidavit'     => 'Affidavit',
+                'Checklist'                           => 'Checklist',
+                'Checklist for Category B2 Appraisal' => 'Checklist B2 Category',
+                'SEAC Defense PPT Presentation'       => 'PPT',
+                'KML'                                 => 'KML',
+            ],
+        ],
+    ];
+
+    /** The name a checklist field shows under for a category in a folder (its own name when none is set). */
+    public static function fieldLabelFor(?string $category, ?string $folderName, string $fieldName): string
+    {
+        return self::FIELD_LABELS[$category ?: 'B2'][$folderName][$fieldName] ?? $fieldName;
+    }
+
+    /**
+     * Put a folder's documents (anything with a document_name) in the category's display order.
+     * Documents not in the order list keep their own order, after the listed ones.
+     * A document matches by its field name or its shown name (FIELD_LABELS).
+     */
+    public static function sortFolderDocuments(?string $category, ?string $folderName, \Illuminate\Support\Collection $docs): \Illuminate\Support\Collection
+    {
+        $order = self::FIELD_ORDER[$category ?: 'B2'][$folderName] ?? null;
+        if (!$order) {
+            return $docs->values();
+        }
+        $rank = [];
+        foreach ($order as $i => $fieldName) {
+            $rank[mb_strtolower($fieldName)] = $i;
+            $rank[mb_strtolower(self::fieldLabelFor($category, $folderName, $fieldName))] = $i;
+        }
+        return $docs->values()
+            ->map(fn ($doc, $i) => [$rank[mb_strtolower(trim((string) $doc->document_name))] ?? count($rank) + $i, $doc])
+            ->sortBy(fn ($pair) => $pair[0])
+            ->map(fn ($pair) => $pair[1])
+            ->values();
+    }
 
     /** Folders of the Report approval: once the Report is approved its files are copied to Signed Reports. */
     public const REPORT_FOLDER = 'Report';

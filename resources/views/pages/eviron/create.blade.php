@@ -895,6 +895,8 @@ body[data-theme-version="dark"] #gtms-eviron-create-page .checklist-row {
 #gtms-eviron-create-page .env-approval .form-check-input { width: 2.4em; height: 1.25em; margin-top: .15em; cursor: pointer; }
 #gtms-eviron-create-page .env-approval-title { font-weight: 700; font-size: .85rem; color: #0F1E4D; }
 #gtms-eviron-create-page .env-approval-note { font-size: 11.5px; color: #475569; }
+/* Report approval tick is switched off for now (hidden; its code stays). Remove this line to show it again. */
+#gtms-eviron-create-page .env-approval { display: none !important; }
 #gtms-eviron-create-page .env-doc-main { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
 #gtms-eviron-create-page .env-doc-icon {
   width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;

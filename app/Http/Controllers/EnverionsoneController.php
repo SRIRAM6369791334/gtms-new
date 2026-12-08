@@ -562,10 +562,14 @@ class EnverionsoneController extends Controller
         // Load documents grouped by folder
         $documentsByFolder = [];
         foreach ($folders as $folder) {
-            $documentsByFolder[$folder->id] = EnvironmentDocument::where('environment_project_id', $project->id)
-                ->where('folder_id', $folder->id)
-                ->orderBy('id')
-                ->get();
+            $documentsByFolder[$folder->id] = EnvironmentProject::sortFolderDocuments(
+                $project->category,
+                $folder->name,
+                EnvironmentDocument::where('environment_project_id', $project->id)
+                    ->where('folder_id', $folder->id)
+                    ->orderBy('id')
+                    ->get()
+            );
         }
 
         // Process flow stage (6.1 – 6.4) — based on project status.
@@ -2051,9 +2055,10 @@ class EnverionsoneController extends Controller
                     'approved_at' => $project->report_approved_at?->format('d M Y, h:i A'),
                     'url'         => route('eviron.report-approval', $project->id),
                 ] : null,
-                'docs' => ($docs->get($f->id) ?? collect())
+                // then the category's own order where it has one (B2 Signed Reports: the checklist's order)
+                'docs' => EnvironmentProject::sortFolderDocuments($project->category, $f->name, ($docs->get($f->id) ?? collect())
                     ->filter(fn ($d) => $activeFolder || !empty($d->file_path))
-                    ->sortBy(fn ($d) => [$d->document_field_id ? 0 : 1, $d->documentField?->sort_order ?? 9999, $d->id])
+                    ->sortBy(fn ($d) => [$d->document_field_id ? 0 : 1, $d->documentField?->sort_order ?? 9999, $d->id]))
                     ->values()
                     ->map(function ($d) use ($project) {
                         $size = (int) $d->file_size;
@@ -2119,7 +2124,11 @@ class EnverionsoneController extends Controller
         $signedId = $folders[EnvironmentProject::SIGNED_FOLDER] ?? null;
         abort_if(!$reportId || !$signedId, 422, 'Report / Signed Reports folders are missing.');
 
-        $result = DB::transaction(function () use ($project, $reportId, $signedId) {
+        // Report documents this category leaves out of Signed Reports are not copied there
+        // (B2 Signed Reports keeps only its own checklist)
+        $notSigned = array_map('mb_strtolower', EnvironmentProject::excludedFieldNamesFor($project->category, EnvironmentProject::SIGNED_FOLDER));
+
+        $result = DB::transaction(function () use ($project, $reportId, $signedId, $notSigned) {
             $copied = []; $skipped = []; $missing = [];
             $reportDocs = EnvironmentDocument::where('environment_project_id', $project->id)
                 ->where('folder_id', $reportId)->whereNotNull('file_path')->orderBy('id')->get();
@@ -2129,9 +2138,16 @@ class EnverionsoneController extends Controller
             }
 
             foreach ($reportDocs as $src) {
+                if (in_array(mb_strtolower(trim((string) $src->document_name)), $notSigned, true)) {
+                    continue;
+                }
+                // The Signed Reports slot may show a shorter name (B2: "Front Page" for "Front Page & Title Sheet")
+                $signedName = EnvironmentProject::fieldLabelFor($project->category, EnvironmentProject::SIGNED_FOLDER, trim((string) $src->document_name));
+                $names = array_values(array_unique([mb_strtolower(trim((string) $src->document_name)), mb_strtolower($signedName)]));
                 $target = EnvironmentDocument::where('environment_project_id', $project->id)
                     ->where('folder_id', $signedId)
-                    ->whereRaw('LOWER(document_name) = ?', [mb_strtolower(trim($src->document_name))])
+                    ->where(fn ($q) => collect($names)->each(fn ($n) => $q->orWhereRaw('LOWER(document_name) = ?', [$n])))
+                    ->orderByRaw('document_field_id IS NULL')->orderBy('id')
                     ->lockForUpdate()->first();
                 if ($target && $target->file_path) {
                     $skipped[] = $src->document_name;
@@ -2153,7 +2169,7 @@ class EnverionsoneController extends Controller
                     'environment_project_id' => $project->id,
                     'folder_id'              => $signedId,
                     'document_field_id'      => null,
-                    'document_name'          => $src->document_name,
+                    'document_name'          => $signedName,
                     'is_mandatory'           => false,
                     'status'                 => 'pending',
                 ]);
@@ -2319,6 +2335,9 @@ class EnverionsoneController extends Controller
                 ->get();
 
             foreach ($fields as $field) {
+                // The name this category shows for the field here (B2 Signed Reports: the checklist's short names)
+                $label = EnvironmentProject::fieldLabelFor($project->category, $folder->name, $field->name);
+
                 // Avoid duplicates
                 $exists = EnvironmentDocument::where('environment_project_id', $project->id)
                     ->where('folder_id', $folder->id)
@@ -2330,9 +2349,16 @@ class EnverionsoneController extends Controller
                         'environment_project_id' => $project->id,
                         'folder_id'              => $folder->id,
                         'document_field_id'      => $field->id,
-                        'document_name'          => $field->name,
+                        'document_name'          => $label,
                         'status'                 => 'pending',
                     ]);
+                } elseif ($label !== $field->name) {
+                    // Slots made before the short names still carry the field name: rename them
+                    EnvironmentDocument::where('environment_project_id', $project->id)
+                        ->where('folder_id', $folder->id)
+                        ->where('document_field_id', $field->id)
+                        ->where('document_name', $field->name)
+                        ->update(['document_name' => $label]);
                 }
             }
         }

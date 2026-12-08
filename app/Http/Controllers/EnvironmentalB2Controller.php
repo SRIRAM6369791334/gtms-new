@@ -200,7 +200,7 @@ class EnvironmentalB2Controller extends Controller
         // Group documents by folder name
         $folders = $project->documents->groupBy(function ($doc) {
             return $doc->folder?->name ?? 'General Documents';
-        });
+        })->map(fn ($docs, $folderName) => EnvironmentProject::sortFolderDocuments($project->category, $folderName, $docs));
 
         $summary = [
             'total'    => $project->documents->count(),
