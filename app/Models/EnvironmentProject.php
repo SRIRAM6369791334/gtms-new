@@ -108,16 +108,13 @@ class EnvironmentProject extends Model
 
     /**
      * B2-only signed copies in the Signed Reports folder (hidden from B1).
+     * B1 also uses Mining Plan Approved Letter, Approved Mining Plan, 500m Radius Letter and KML.
      */
     public const B2_SIGNED_REPORT_FIELDS = [
         'NABET Certificate',
         'Baseline Studies Report',
-        'Mining Plan Approved Letter',
-        'Approved Mining Plan',
-        '500m Radius Letter',
         'Hydrogeological Report',
         'VAO Letter',
-        'KML',
     ];
 
     /**
@@ -249,6 +246,15 @@ class EnvironmentProject extends Model
     {
         $names = $this->folder_names;
         return in_array(self::REPORT_FOLDER, $names, true) && in_array(self::SIGNED_FOLDER, $names, true);
+    }
+
+    /**
+     * Is the "Report Approved?" switch shown (copies the Report files to Signed Reports)?
+     * B1 ToR only: B2 uploads its own signed copies.
+     */
+    public function showsReportApproval(): bool
+    {
+        return $this->category === 'B1' && $this->hasReportApproval();
     }
 
     /**

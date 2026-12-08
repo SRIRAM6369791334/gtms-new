@@ -1504,12 +1504,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           @if($hiddenEmpty > 0)
             <div class="small text-muted px-3 pt-2"><i class="bi bi-eye-slash me-1"></i>Approved: only uploaded documents are shown ({{ $hiddenEmpty }} not uploaded hidden).</div>
           @endif
-          @if($folder->name === \App\Models\EnvironmentProject::REPORT_FOLDER && $project->hasReportApproval())
+          @if($folder->name === \App\Models\EnvironmentProject::REPORT_FOLDER && $project->showsReportApproval())
             @php $reportApproved = (bool) $project->report_approved_at; @endphp
-            {{-- Report approval tick: copies every uploaded Report file to Signed Reports.
-                 Switched off for now (hidden with display:none; the code stays). Remove "display:none !important;" to show it again. --}}
+            {{-- Report approval tick (B1 ToR only): copies every uploaded Report file to Signed Reports --}}
             <div class="mx-3 mt-3 p-2 px-3 rounded-3 d-flex align-items-start gap-2 env-report-approval"
-                 style="display:none !important; border:1px solid {{ $reportApproved ? '#86efac' : '#fde68a' }}; background:{{ $reportApproved ? '#f0fdf4' : '#fffbeb' }};">
+                 style="border:1px solid {{ $reportApproved ? '#86efac' : '#fde68a' }}; background:{{ $reportApproved ? '#f0fdf4' : '#fffbeb' }};">
               <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" role="switch" id="envReportApproval" style="width:2.4em;height:1.25em;cursor:pointer;"
                        data-url="{{ route('eviron.report-approval', $project->id) }}" @checked($reportApproved)

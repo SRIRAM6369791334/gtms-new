@@ -264,12 +264,39 @@
       vertical-align: bottom;
       padding: 0 10px;
     }
-    .signatory-zone .invoice-seal-img {
-      margin-right: 0;
+    /* Seal and the text under it form one block on the right; the text is centered under the seal */
+    .signatory-zone .ledger-seal-block {
+      display: inline-block;
+      text-align: center;
+      vertical-align: bottom;
+    }
+    .signatory-zone .ledger-seal-block .invoice-seal-img {
+      margin: 0 auto;
     }
     .signatory-zone .invoice-seal-caption {
-      text-align: right;
+      text-align: center;
     }
+    /* Rounded corners, same as the invoices (partials/invoice_round_corners): a rounded
+       border needs separate borders, so each cell draws only its right and bottom line
+       and the table draws the outer box. Lines stay 1px. */
+    table:is(.info-grid, .ledger-table, .summary-box) {
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table:is(.info-grid, .ledger-table, .summary-box) :is(th, td) {
+      border: 0;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+    }
+    table:is(.info-grid, .ledger-table, .summary-box) tr > :is(th, td):last-child { border-right: 0; }
+    table:is(.info-grid, .summary-box) tr:last-child > td,
+    table.ledger-table > :is(thead, tbody, tfoot):last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
+    .words-box,
+    .bank-box { border-radius: 10px; }
+
     .statement-actions {
       display: flex;
       flex-wrap: wrap;
@@ -481,10 +508,12 @@
           </div>
         </td>
         <td style="width: 50%; text-align: right;">
-          <div class="invoice-seal-slot">
-            <img @if($sealImageUrl) src="{{ $sealImageUrl }}" @else style="display: none;" @endif
-              class="invoice-seal-img" alt="Authorized Signatory Seal">
-            <div class="seal-empty-space" @if($sealImageUrl) style="display: none;" @endif></div>
+          <div class="ledger-seal-block">
+            <div class="invoice-seal-slot">
+              <img @if($sealImageUrl) src="{{ $sealImageUrl }}" @else style="display: none;" @endif
+                class="invoice-seal-img" alt="Authorized Signatory Seal">
+              <div class="seal-empty-space" @if($sealImageUrl) style="display: none;" @endif></div>
+            </div>
           </div>
         </td>
       </tr>
