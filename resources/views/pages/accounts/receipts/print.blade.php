@@ -482,7 +482,7 @@
     :is(#doc-proforma, #doc-bill) .pi-col-sl { text-align: center; width: 45px; font-weight: bold; }
     :is(#doc-proforma, #doc-bill) .pi-col-desc { width: 75%; }
     :is(#doc-proforma, #doc-bill) .pi-col-amount { text-align: center; width: 20%; vertical-align: middle; font-weight: bold; }
-    :is(#doc-proforma, #doc-bill) table.pi-data-table td.pi-col-amount { vertical-align: middle; }
+    :is(#doc-proforma, #doc-bill) table.pi-data-table td:is(.pi-col-amount, .pi-col-sl) { vertical-align: middle; text-align: center; }
     :is(#doc-proforma, #doc-bill) .pi-total-row td.lbl { text-align: right; font-weight: bold; padding-right: 12px; }
     :is(#doc-proforma, #doc-bill) .pi-total-row td.val { text-align: center; font-weight: bold; }
     :is(#doc-proforma, #doc-bill) .pi-signature-area { display: flex; justify-content: space-between; align-items: flex-start; margin: 12px 0; font-size: 15px; }

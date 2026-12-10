@@ -124,6 +124,8 @@
   :is(#doc-bill, #pi-temp) table.gb-sum td:last-child { text-align: right; font-weight: bold; white-space: nowrap; border-left: var(--gb-bw, 1px) solid var(--gb-line); width: 150px; }
   :is(#doc-bill, #pi-temp) table.gb-sum td:first-child { color: var(--gb-text); }
   :is(#doc-bill, #pi-temp) table.gb-sum tr:last-child td { border-bottom: 0; background: var(--gb-tint); font-size: 14.5px; font-weight: 800; color: var(--gb-ink); }
+  /* totals centred, in line with the centred Sl. No. / Amount columns above */
+  :is(#doc-bill, #pi-temp) table.gb-sum td, :is(#doc-bill, #pi-temp) table.gb-sum td:last-child { text-align: center; vertical-align: middle; }
   :is(#doc-bill, #pi-temp) table.gb-sum .gb-nogst td { font-size: 12px; color: var(--gb-muted); font-weight: normal; }
 
   /* Bank / payment and signature */

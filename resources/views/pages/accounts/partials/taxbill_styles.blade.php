@@ -62,11 +62,17 @@
     .tb-items th { font-size:11.5px; font-weight:700; text-align:left; padding:7px 8px; border-bottom:1px solid var(--inv-line, #000); border-right:1px solid var(--inv-line, #000); background:#f8fafc; color:#0f172a; }
     .tb-items td { padding:7px 8px; border-right:1px solid var(--inv-line, #000); vertical-align:top; font-size:11.5px; }
     .tb-items th:last-child, .tb-items td:last-child { border-right:0; }
+    /* a line between two items (not above the empty filler row) */
+    .tb-items > tbody > tr:not(.tb-filler) + tr:not(.tb-filler) > td { border-top:1px solid var(--inv-line, #000); }
     .tb-c-desc { width: 50%; }
     .tb-c-hsn { width: 12%; text-align: center !important; }
     .tb-c-qty { width: 8%; text-align: center !important; }
     .tb-c-rate { width: 15%; text-align: right !important; }
     .tb-c-amt { width: 15%; text-align: right !important; }
+    /* item rows: HSN, Qty, Rate and Amount sit in the middle of the row, beside the description */
+    .tb-items > tbody > tr:not(.tb-filler) > td { vertical-align: middle; }
+    .tb-items > tbody > tr:not(.tb-filler) > td:is(.tb-c-rate, .tb-c-amt) { text-align: center !important; }
+    .tb-items > thead th:is(.tb-c-hsn, .tb-c-qty, .tb-c-rate, .tb-c-amt) { text-align: center !important; }
     .tb-item-name { font-weight: 700; color: #0f172a; font-size: 12px; }
     .tb-item-ref { font-size: 11px; color: #b91c1c; margin-top: 2px; font-weight: 600; font-style: italic; }
     .tb-item-bullets { margin: 4px 0 2px 18px; padding: 0; font-size: 10.5px; color: #334155; list-style-type: disc; }

@@ -879,7 +879,9 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         foreach (self::DOC_TYPES as $doc) {
             [$row, $key] = self::snapshotSlot($doc, $scope);
             $own = self::forPayment($receipt, $set[$row]->snapshot[$key] ?? $shared, $scope);
-            $docs[$doc] = array_merge($data, $own, $fixed);
+            // the rate printed follows the frozen amounts: an invoice frozen before rates were
+            // saved must not take today's application rate (e.g. 0% after its GST was switched off)
+            $docs[$doc] = array_merge($data, ['sgstRate' => null, 'cgstRate' => null], $own, $fixed);
         }
         return $docs;
     }

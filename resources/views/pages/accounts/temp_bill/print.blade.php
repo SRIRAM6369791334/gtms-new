@@ -126,7 +126,7 @@
     .pi-col-desc { width: 75%; }
     .pi-col-amount { text-align: center; width: 20%; vertical-align: middle; font-weight: bold; }
     /* beat `table.pi-data-table td { vertical-align: top }` so the amount sits in the middle of its row */
-    table.pi-data-table td.pi-col-amount { vertical-align: middle; }
+    table.pi-data-table td:is(.pi-col-amount, .pi-col-sl) { vertical-align: middle; text-align: center; }
     .pi-total-row td.lbl { text-align: right; font-weight: bold; padding-right: 12px; }
     .pi-total-row td.val { text-align: center; font-weight: bold; }
 
