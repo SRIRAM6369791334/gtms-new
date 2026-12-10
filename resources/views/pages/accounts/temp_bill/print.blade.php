@@ -226,8 +226,9 @@
     $bill = [
       'bill_no'         => $tempBill->bill_no,
       'date'            => $tempBill->bill_date?->format('d.m.Y'),
-      'gstin'           => $tempBill->gstin,
-      'pan'             => $tempBill->pan,
+      // no GSTIN / PAN line in the Bill's letterhead (as the receipt Bill)
+      'gstin'           => null,
+      'pan'             => null,
       'consignee_lines' => array_merge(
           [$tempBill->consignee_name],
           $splitLines($tempBill->consignee_address),

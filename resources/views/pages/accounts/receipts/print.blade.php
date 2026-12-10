@@ -1167,8 +1167,9 @@
       $receiptBill = [
         'bill_no'         => isset($combined) ? $invoiceData['piInvoiceNo'] : $receipt->receipt_number,
         'date'            => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
-        'gstin'           => '33AAQFG5164R1ZN',
-        'pan'             => 'AAQFG5164R',
+        // the receipt Bill shows no GSTIN / PAN line in its letterhead (the Temp Bill likewise)
+        'gstin'           => null,
+        'pan'             => null,
         'consignee_lines' => [
             $billCustomer->company_name ?: $billCustomer->customer_name,
             $billCustomer->address ?: $billCustomer->area,

@@ -54,7 +54,7 @@
 
   /* Letterhead: the same company block as the other GTMS documents */
   :is(#doc-bill, #pi-temp) .gb-letterhead { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--gb-red); margin-bottom: 10px; }
-  :is(#doc-bill, #pi-temp) .gb-logo { width: 86px; height: 86px; object-fit: contain; flex: 0 0 auto; }
+  :is(#doc-bill, #pi-temp) .gb-logo { width: 110px; height: 110px; object-fit: contain; flex: 0 0 auto; }
   :is(#doc-bill, #pi-temp) .gb-lh-text { flex: 1; text-align: center; font-family: "Times New Roman", Times, serif; }
   :is(#doc-bill, #pi-temp) .gb-company { font-size: 26px; font-weight: bold; color: var(--gb-red); letter-spacing: .5px; line-height: 1.2; }
   :is(#doc-bill, #pi-temp) .gb-accr { font-size: 15px; font-weight: bold; margin: 2px 0 3px; }
@@ -107,7 +107,9 @@
   /* a line under every item, across all three columns */
   :is(#doc-bill, #pi-temp) table.gb-items tbody tr.gb-item + tr.gb-item td { border-top: var(--gb-bw, 1px) solid var(--gb-line); }
   :is(#doc-bill, #pi-temp) table.gb-items .gb-c-sl { width: 62px; text-align: center; white-space: nowrap; }
-  :is(#doc-bill, #pi-temp) table.gb-items .gb-c-amt { width: 150px; text-align: right; white-space: nowrap; }
+  :is(#doc-bill, #pi-temp) table.gb-items .gb-c-amt { width: 150px; text-align: center; white-space: nowrap; }
+  /* Sl. No. and Amount sit in the middle of their cell, both ways */
+  :is(#doc-bill, #pi-temp) table.gb-items :is(th, td):is(.gb-c-sl, .gb-c-amt) { text-align: center; vertical-align: middle; }
   :is(#doc-bill, #pi-temp) table.gb-items td.gb-c-amt { font-weight: bold; color: var(--gb-ink); }
   :is(#doc-bill, #pi-temp) table.gb-items ul { margin: 0; padding-left: 16px; list-style: disc; color: #334155; }
   :is(#doc-bill, #pi-temp) table.gb-items li + li { margin-top: 2px; }
@@ -142,7 +144,7 @@
   :is(#doc-bill, #pi-temp) .gb-frame { margin-bottom: 8px; }
 
   /* Services line, as on the other documents' footer */
-  :is(#doc-bill, #pi-temp) .gb-footer { margin-top: auto; padding-top: 5px; border-top: var(--gb-bw, 1px) solid var(--gb-red); text-align: center; font-size: 10px; font-weight: bold; color: #334155; line-height: 1.6; white-space: nowrap; }
+  :is(#doc-bill, #pi-temp) .gb-footer { margin-top: auto; padding-top: 5px; border-top: var(--gb-bw, 1px) solid var(--gb-red); text-align: center; font-size: 10px; letter-spacing: -0.15px; margin-left: -8px; margin-right: -8px; font-weight: bold; color: #334155; line-height: 1.6; white-space: nowrap; }
 
   @media print {
     :is(#doc-bill, #pi-temp) .gb-page { width: 100% !important; min-height: 288mm; padding: 8mm 12mm 2mm !important; margin: 0 !important; box-shadow: none !important; }
@@ -294,8 +296,8 @@
     </div>
 
     <footer class="gb-footer">
-      Exploration &amp; Geological Investigation &nbsp;•&nbsp; Ground Water Investigation &nbsp;•&nbsp; E.I.A, E.M.P &amp; E.C &nbsp;•&nbsp; Water &amp; Soil Analysis &nbsp;•&nbsp; Mining Plan, SOM, PMCP, FMCP<br>
-      D.G.P.S, G.P.S &amp; Total Station Survey &nbsp;•&nbsp; Boundary Fixing &amp; Property Survey &nbsp;•&nbsp; Contour &amp; Topography Survey &nbsp;•&nbsp; Soil Stability Investigation
+      Exploration &amp; Geological Investigation&nbsp;•&nbsp;Ground Water Investigation&nbsp;•&nbsp;E.I.A, E.M.P &amp; E.C&nbsp;•&nbsp;Water &amp; Soil Analysis&nbsp;•&nbsp;Mining Plan, SOM, PMCP, FMCP, Drone<br>
+      D.G.P.S, G.P.S &amp; Total Station Survey&nbsp;•&nbsp;Boundary Fixing &amp; Property Survey&nbsp;•&nbsp;Contour &amp; Topography Survey&nbsp;•&nbsp;Soil Stability Investigation
     </footer>
   </div>
 </div>
