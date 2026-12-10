@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{{ $activeType === 'bill' ? 'Bill' : ($activeType === 'proforma' ? 'Proforma Invoice' : ($activeType === 'taxbill' ? 'Invoice' : 'Tax Invoice')) }} &bull; {{ $activeType === 'bill' ? $receipt->receipt_number : ($activeType === 'proforma' ? $invoiceData['piInvoiceNo'] : ($activeType === 'taxbill' ? $invoiceData['invInvoiceNo'] : $invoiceData['tiInvoiceNo'])) }} &bull; {{ $receipt->customer->company_name ?: $receipt->customer->customer_name }} &bull; GTMS</title>
+  <title>{{ $activeType === 'bill' ? 'Bill' : ($activeType === 'proforma' ? 'Proforma Invoice' : ($activeType === 'taxbill' ? 'Invoice' : 'Tax Invoice')) }} &bull; {{ $activeType === 'bill' ? (isset($combined) ? $invoiceData['piInvoiceNo'] : $receipt->receipt_number) : ($activeType === 'proforma' ? $invoiceData['piInvoiceNo'] : ($activeType === 'taxbill' ? $invoiceData['invInvoiceNo'] : $invoiceData['tiInvoiceNo'])) }} &bull; {{ $receipt->customer->company_name ?: $receipt->customer->customer_name }} &bull; GTMS</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     /* Global Reset & Base Setup */
@@ -474,6 +474,7 @@
     :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td { border: none !important; padding: 0; }
     :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td.lbl { width: 1%; font-weight: bold; vertical-align: top; white-space: nowrap; padding-right: 6px; }
     :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table td.val { vertical-align: top; }
+    :is(#doc-proforma, #doc-bill) table.pi-sub-ref-table tr.pi-ref-line td.val { text-align: justify; }
     :is(#doc-proforma, #doc-bill) .pi-sub-ref-box { font-size: 15px; margin-bottom: 8px; line-height: 1.35; }
     :is(#doc-proforma, #doc-bill) .pi-sub-ref-box .line { margin-bottom: 4px; }
     :is(#doc-proforma, #doc-bill) ul.pi-item-list { margin-left: 18px; list-style-type: disc; }
@@ -492,6 +493,10 @@
     :is(#doc-proforma, #doc-bill) .pi-accounts-section { font-size: 15px; margin-bottom: 12px; }
     :is(#doc-proforma, #doc-bill) .pi-accounts-title { font-weight: bold; margin-bottom: 4px; }
     :is(#doc-proforma, #doc-bill) table.pi-bank-table { width: auto; border-collapse: collapse; font-size: 14.5px; }
+    /* bank boxes stacked (combined invoice): one column as wide as the widest box */
+    .bank-stack { display: inline-grid; grid-template-columns: max-content; row-gap: 4px; max-width: 100%; }
+    .bank-stack > table { width: 100% !important; }
+    :is(#doc-proforma, #doc-bill) .bank-stack > table.pi-bank-table td.b-lbl, .bank-stack > table td:first-child { width: 1%; white-space: nowrap; } /* label column the same in every box */
     :is(#doc-proforma, #doc-bill) table.pi-bank-table, :is(#doc-proforma, #doc-bill) table.pi-bank-table td { border: 1px solid #000000; padding: 2px 5px; white-space: nowrap; }
     :is(#doc-proforma, #doc-bill) table.pi-bank-table td.b-lbl { width: auto; font-weight: bold; padding-right: 12px; }
     :is(#doc-proforma, #doc-bill) table.pi-print-flow { width: 100%; height: 100%; flex: 1 1 auto; border-collapse: collapse; border: none; }
@@ -785,30 +790,65 @@
     @include('pages.accounts.partials.tax_invoice_print_sizes')
     /* Same gap on all four sides; the Work Description row stretches to fill the A4 sheet,
        so there is no empty band at the bottom */
+    /* Same flow as the Temp Tax Invoice: logo repeats on each sheet (thead), 12mm gap at the top
+       and bottom of every sheet, "Page X of Y" at the bottom; a one-page invoice still fills the sheet */
+    table.ti-print-flow { width: 100%; border-collapse: collapse; border: none; }
+    table.ti-print-flow > thead > tr > td,
+    table.ti-print-flow > tbody > tr > td { padding: 0; border: none; vertical-align: top; }
+    table.ti-print-flow > thead { display: table-header-group; }
+    .ti-print-top-space { display: none; }
     #doc-tax .ti-page { box-sizing: border-box; padding: 12mm; min-height: 297mm; }
-    #doc-tax .ti-page > table.ti-items-table { flex: 1 1 auto; }
+    #doc-tax table.ti-print-flow { height: 273mm; }
+    #doc-tax table.ti-print-flow > thead > tr { height: 1px; }
+    #doc-tax table.ti-print-flow > tbody > tr > td { height: 100%; }
+    #doc-tax .ti-flow-body { height: 100%; display: flex; flex-direction: column; }
+    #doc-tax .ti-flow-body > table.ti-items-table { flex: 1 1 auto; }
     @media print {
-      #doc-tax .ti-page { padding: 12mm !important; min-height: 296mm !important; }
+      #doc-tax { page: taxinvoice; }
+      @page taxinvoice {
+        size: A4 portrait;
+        margin: 0 0 12mm 0;
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 9.5px;
+          color: #334155;
+          padding-right: 12mm;
+          vertical-align: top;
+        }
+      }
+      #doc-tax .ti-page { padding: 0 12mm !important; min-height: 0 !important; display: block !important; }
+      #doc-tax .ti-print-top-space { display: block; height: 12mm; }
+      #doc-tax table.ti-print-flow { height: 284mm; }
+      #doc-tax .ti-footer-table { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
   @include('pages.accounts.partials.proforma_print_sizes')
 </head>
 <body>
-  @php $isCashPayment = strtolower(trim((string) $receipt->payment_mode)) === 'cash'; @endphp
+  @php
+    $isCashPayment = strtolower(trim((string) $receipt->payment_mode)) === 'cash';
+    // a combined invoice (several receipts) shows every bank its receipts were paid to
+    $printBanks = isset($combined) ? $combined['banks'] : collect([$selectedBankAccount]);
+  @endphp
 
   <!-- Floating Screen Action Bar with Document Switcher & Scope Controls -->
   <div class="no-print-bar">
     <div class="bar-row-top">
       <div class="brand-info">
         <strong style="color: #60a5fa;"><i class="fas fa-file-invoice"></i> GTMS Document Portal</strong> &bull;
+        @isset($combined)
+          <strong>Combined invoice</strong> of {{ $combined['receipts']->count() }} receipts &bull;
+        @else
         Ref: <strong>{{ $receipt->receipt_number }}</strong> &bull;
+        @endisset
         <span>{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }}</span>
       </div>
 
       <!-- ACTIONS -->
       <div class="action-links">
-        @if(!$isCashPayment && auth()->user()?->can('receipt.edit'))
+        @if(!$isCashPayment && !isset($combined) && auth()->user()?->can('receipt.edit'))
         <button type="button" class="action-btn" onclick="openBankPickerModal()" id="bankActionBtn" title="Select Remittance Bank Account" style="background: rgba(30, 58, 138, 0.4); border: 1px solid #3b82f6; color: #93c5fd;">
           <i class="fas fa-university" style="color: #60a5fa;"></i> <span id="topBarBankNameDisplay">{{ $selectedBankAccount->bank_name ?? 'Indian Overseas Bank' }}</span>
         </button>
@@ -816,7 +856,7 @@
         <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
           <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
         </button>
-        @can('receipt.edit')
+        @if(!isset($combined) && auth()->user()?->can('receipt.edit'))
           <a href="{{ route('accounts.receipts.edit-invoice', array_filter(['receipt' => $receipt->id, 'type' => $activeType, 'scope' => $activeScope === 'auto' ? null : $activeScope, 'bank_account_id' => request()->integer('bank_account_id') ?: null])) }}"
              class="action-btn secondary" id="invoiceContentBtn" title="Edit items, amounts, particulars and location of this PI / TI / Invoice">
             <i class="fas fa-file-pen" aria-hidden="true"></i> Edit Invoice
@@ -824,10 +864,12 @@
           <button type="button" class="action-btn secondary" id="taxbillLinesBtn" aria-haspopup="dialog" @if($activeType !== 'taxbill') hidden @endif>
             <i class="fas fa-pen" aria-hidden="true"></i> Edit HSN
           </button>
-        @endcan
+        @endif
+        @unless(isset($combined))
         <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="action-btn secondary">
           <i class="fas fa-arrow-left"></i> Details
         </a>
+        @endunless
         <a href="{{ route('accounts.receipts.index') }}" class="action-btn secondary">
           <i class="fas fa-list"></i> Receipts
         </a>
@@ -878,7 +920,7 @@
       </div> -->
 
       <!-- REMITTANCE BANK SWITCHER (changing the bank needs receipt.edit) -->
-      @can('receipt.edit')
+      @if(!isset($combined) && auth()->user()?->can('receipt.edit'))
       <div class="bar-group">
         <span class="bar-section-label"><i class="fas fa-university text-warning"></i> Bank:</span>
         <div class="format-switcher-group" style="padding: 3px; align-items: center;">
@@ -894,7 +936,7 @@
           </button>
         </div>
       </div>
-      @endcan
+      @endif
     </div>
   </div>
 
@@ -909,7 +951,9 @@
   <div id="doc-proforma" class="doc-format-container {{ $activeType === 'proforma' ? 'active-doc' : '' }}">
     @php
       $piItems = collect($invoiceData['items']);
-      $piChunks = $piItems->count() <= 4 ? collect([$piItems]) : $piItems->chunk(4);
+      // one flow: the sheet fills with as many items as fit, the rest runs on (letterhead and
+      // footer repeat on every sheet); a fixed 4-per-page split left half-empty sheets
+      $piChunks = collect([$piItems]);
     @endphp
     @foreach($piChunks as $pageIndex => $chunkItems)
       @php $isFirst = ($pageIndex === 0); $isLast = ($pageIndex === $piChunks->count() - 1); @endphp
@@ -1031,11 +1075,11 @@
                   <td class="val">{{ inr($invoiceData['subtotal']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
-                  <td colspan="2" class="lbl" style="font-style: italic;">SGST @ 9%</td>
+                  <td colspan="2" class="lbl" style="font-style: italic;">SGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['sgst'], (float) $invoiceData['subtotal'], isset($invoiceData['sgstRate']) ? (float) $invoiceData['sgstRate'] : null) }}%</td>
                   <td class="val">{{ inr($invoiceData['sgst']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
-                  <td colspan="2" class="lbl" style="font-style: italic;">CGST @ 9%</td>
+                  <td colspan="2" class="lbl" style="font-style: italic;">CGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['cgst'], (float) $invoiceData['subtotal'], isset($invoiceData['cgstRate']) ? (float) $invoiceData['cgstRate'] : null) }}%</td>
                   <td class="val">{{ inr($invoiceData['cgst']) }}</td>
                 </tr>
                 <tr class="pi-total-row">
@@ -1066,6 +1110,9 @@
                 @else
                   <div class="pi-accounts-section">
                     <div class="pi-accounts-title">Account Details:</div>
+                    {{-- several banks (combined invoice): every box as wide as the widest --}}
+                    <div class="bank-stack">
+                    @foreach($printBanks as $selectedBankAccount)
                     <table class="pi-bank-table">
                       <tbody>
                         <tr><td class="b-lbl">Name</td><td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td></tr>
@@ -1074,6 +1121,8 @@
                         <tr><td class="b-lbl">IFSC Code</td><td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td></tr>
                       </tbody>
                     </table>
+                    @endforeach
+                    </div>
                   </div>
                 @endif
               </div>
@@ -1116,7 +1165,7 @@
       $billHalfGst = $billGstOn ? (float) $invoiceData['cgst'] : 0.0;
       $billTotal = $billGstOn ? (float) $invoiceData['grandTotal'] : $billSubtotal;
       $receiptBill = [
-        'bill_no'         => $receipt->receipt_number,
+        'bill_no'         => isset($combined) ? $invoiceData['piInvoiceNo'] : $receipt->receipt_number,
         'date'            => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
         'gstin'           => '33AAQFG5164R1ZN',
         'pan'             => 'AAQFG5164R',
@@ -1151,6 +1200,12 @@
             'branch' => ($selectedBankAccount->bank_name ?? '') . (!empty($selectedBankAccount->branch_name) ? '/ ' . $selectedBankAccount->branch_name : ''),
             'ifsc'   => $selectedBankAccount->ifsc_code ?? '',
         ],
+        'banks'           => $isCashPayment ? null : $printBanks->map(fn ($bk) => [
+            'name'   => $bk->account_name ?? '',
+            'number' => $bk->account_number ?? '',
+            'branch' => ($bk->bank_name ?? '') . (!empty($bk->branch_name) ? '/ ' . $bk->branch_name : ''),
+            'ifsc'   => $bk->ifsc_code ?? '',
+        ])->all(),
       ];
     @endphp
     @include('pages.accounts.partials.bill_document', ['bill' => $receiptBill])
@@ -1180,8 +1235,15 @@
           'referenceLines' => [trim($invoiceData['mineralName'] . ' quarry lease ' . $invoiceData['locationDetails'])],
         ];
       @endphp
-      <!-- 1. Logo + TAX INVOICE, company & invoice meta, client rows (shared with Temp Tax Invoice) -->
+      <!-- Page flow like the Temp Tax Invoice: the logo row (thead) repeats on every printed sheet -->
+      <table class="ti-print-flow">
+      <thead><tr><td>
+      <div class="ti-print-top-space"></div>
+      <!-- 1. Logo + TAX INVOICE (shared with Temp Tax Invoice) -->
       @include('pages.accounts.partials.tax_invoice_header', ['part' => 'logo'])
+      </td></tr></thead>
+      <tbody><tr><td><div class="ti-flow-body">
+      <!-- Company & invoice meta + client rows (first page only) -->
       @include('pages.accounts.partials.tax_invoice_header', ['part' => 'details'])
 
       <!-- 3. Work Description, Items & Totals Table -->
@@ -1234,11 +1296,11 @@
 
           <!-- Tax & Total Rows -->
           <tr class="ti-subtotal-row">
-            <td class="subtotal-label">SGST @ 9 %</td>
+            <td class="subtotal-label">SGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['sgst'], (float) $invoiceData['subtotal'], isset($invoiceData['sgstRate']) ? (float) $invoiceData['sgstRate'] : null) }} %</td>
             <td class="subtotal-val">{{ inr($invoiceData['sgst']) }}</td>
           </tr>
           <tr class="ti-subtotal-row">
-            <td class="subtotal-label">CGST @ 9%</td>
+            <td class="subtotal-label">CGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['cgst'], (float) $invoiceData['subtotal'], isset($invoiceData['cgstRate']) ? (float) $invoiceData['cgstRate'] : null) }}%</td>
             <td class="subtotal-val">{{ inr($invoiceData['cgst']) }}</td>
           </tr>
           <tr class="ti-total-row">
@@ -1265,7 +1327,10 @@
                   </tr>
                 </table>
               @else
-                <table class="ti-bank-inner-table">
+                @foreach($printBanks as $selectedBankAccount)
+                {{-- one bank fills the box (height 100%); several banks (combined invoice) each take
+                     their own height, else the second overflows the box and is cut off in print --}}
+                <table class="ti-bank-inner-table"{!! $loop->count > 1 ? ' style="height: auto;' . ($loop->first ? '' : ' border-top: 1px solid #000;') . '"' : '' !!}>
                   <tr>
                     <td class="b-lbl">Name</td>
                     <td class="dyn-bank-acc-name">{{ $selectedBankAccount->account_name }}</td>
@@ -1283,6 +1348,7 @@
                     <td class="dyn-bank-ifsc-code" style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $selectedBankAccount->ifsc_code }}</td>
                   </tr>
                 </table>
+                @endforeach
               @endif
             </td>
             <td class="ti-sign-box-cell">
@@ -1303,8 +1369,12 @@
           </tr>
         </tbody>
       </table>
+      </div></td></tr></tbody>
+      </table>
     </div>
   </div>
+
+  @include('pages.accounts.partials.tax_invoice_footer_row')
 
   <!-- =================================================================== -->
   <!-- 4. TAX BILL (simple GST tax invoice: header pad, party, item grid)  -->
@@ -1313,7 +1383,8 @@
     $invoiceData = $docData['taxbill'];
     $tbCust = $receipt->customer;
     $tbItems = $invoiceData['items'];
-    $tbLineDetails = $receipt->taxbill_line_details[$activeScope] ?? [];
+    $tbLineDetails = isset($combined) ? [] : ($receipt->taxbill_line_details[$activeScope] ?? []);
+    $tbPayRef = isset($combined) ? $combined['refs'] : $receipt->receipt_number;
     $tbSub = (float) $invoiceData['subtotal'];
     $tbRate = $tbSub > 0 ? round(((float) $invoiceData['cgst']) / $tbSub * 100, 2) : 9;
     $tbRateLbl = rtrim(rtrim(inr($tbRate), '0'), '.');
@@ -1441,22 +1512,24 @@
               <table class="tb-bank">
                 <tr><td>Payment Mode</td><td><strong>Cash</strong></td></tr>
               </table>
-              <div class="tb-terms-note"><strong>Payment Reference:</strong> {{ $receipt->receipt_number }}</div>
+              <div class="tb-terms-note"><strong>Payment Reference:</strong> {{ $tbPayRef }}</div>
             @else
               <div class="tb-terms-title">Official Remittance Bank Details</div>
-              <table class="tb-bank">
+              @foreach($printBanks as $selectedBankAccount)
+              <table class="tb-bank"{!! $loop->first ? '' : ' style="margin-top: 4px;"' !!}>
                 <tr><td>A/c Name</td><td class="dyn-bank-acc-name"><strong>{{ $selectedBankAccount->account_name }}</strong></td></tr>
                 <tr><td>A/c No.</td><td class="dyn-bank-acc-num tb-mono"><strong>{{ $selectedBankAccount->account_number }}</strong></td></tr>
                 <tr><td>Bank / Branch</td><td class="dyn-bank-branch-name">{{ $selectedBankAccount->bank_name }}{{ !empty($selectedBankAccount->branch_name) ? ' / ' . $selectedBankAccount->branch_name : '' }}</td></tr>
                 <tr><td>IFSC</td><td class="dyn-bank-ifsc-code tb-mono" style="color: #1e3a8a;"><strong>{{ $selectedBankAccount->ifsc_code }}</strong></td></tr>
               </table>
-              <div class="tb-terms-note"><strong>Payment Reference:</strong> {{ $receipt->receipt_number }}</div>
+              @endforeach
+              <div class="tb-terms-note"><strong>Payment Reference:</strong> {{ $tbPayRef }}</div>
             @endif
           </div>
           <table class="tb-totals">
             <tr><td>Total (Taxable Value)</td><td id="tbTotSub">{{ inr($tbSub) }}</td></tr>
-            <tr><td>Add : CGST @ {{ $tbRateLbl }}%</td><td id="tbTotCgst">{{ inr((float) $invoiceData['cgst']) }}</td></tr>
-            <tr><td>Add : SGST @ {{ $tbRateLbl }}%</td><td id="tbTotSgst">{{ inr((float) $invoiceData['sgst']) }}</td></tr>
+            <tr><td>Add : CGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['cgst'], (float) $invoiceData['subtotal'], isset($invoiceData['cgstRate']) ? (float) $invoiceData['cgstRate'] : null) }}%</td><td id="tbTotCgst">{{ inr((float) $invoiceData['cgst']) }}</td></tr>
+            <tr><td>Add : SGST @ {{ \App\Support\ApplicationGst::pctOf((float) $invoiceData['sgst'], (float) $invoiceData['subtotal'], isset($invoiceData['sgstRate']) ? (float) $invoiceData['sgstRate'] : null) }}%</td><td id="tbTotSgst">{{ inr((float) $invoiceData['sgst']) }}</td></tr>
             <tr class="tb-grand"><td>Grand Total</td><td id="tbTotGrand">₹ {{ inr((float) $invoiceData['grandTotal']) }}</td></tr>
           </table>
         </div>
@@ -1487,10 +1560,12 @@
     </div>
   </div>
 
-  @can('receipt.edit')
+  @include('pages.accounts.partials.taxbill_paginate')
+
+  @if(!isset($combined) && auth()->user()?->can('receipt.edit'))
     @include('pages.accounts.partials.taxbill_lines_modal')
     @include('pages.accounts.partials.invoice_legacy_lines')
-  @endcan
+  @endif
   @php $invoiceData = $docData['proforma']; @endphp
 
   {{-- Extra invoice lines used to live only in the browser (old "Add Line"). They are now
@@ -1526,7 +1601,7 @@
 
       // 4. Update Document Title
       if (type === 'bill') {
-        document.title = "Bill • " + "{{ $receipt->receipt_number }}" + " • GTMS";
+        document.title = "Bill • " + "{{ isset($combined) ? $invoiceData['piInvoiceNo'] : $receipt->receipt_number }}" + " • GTMS";
       } else if (type === 'proforma') {
         document.title = "Proforma Invoice • " + "{{ $invoiceData['piInvoiceNo'] }}" + " • GTMS";
       } else if (type === 'taxbill') {
@@ -1554,7 +1629,7 @@
   </script>
 
   @include('pages.accounts.partials.invoice_seal_modal')
-  @if(!$isCashPayment && auth()->user()?->can('receipt.edit'))
+  @if(!$isCashPayment && !isset($combined) && auth()->user()?->can('receipt.edit'))
     @include('pages.accounts.partials.receipt_bank_modal')
   @endif
 @include('pages.accounts.partials.print_pdf_download')

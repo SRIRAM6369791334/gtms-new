@@ -328,7 +328,7 @@
                             @endphp
                             <tr>
                                 <td>
-                                    <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="fw-bold text-primary text-decoration-none">
+                                    <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="fw-bold text-primary text-decoration-none" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                         {{ $receipt->receipt_number }}
                                     </a>
                                     <div class="small text-muted" style="font-size: 0.725rem;">
@@ -339,6 +339,9 @@
                                     <span class="text-dark fw-semibold">
                                         {{ $receipt->transaction_date ? $receipt->transaction_date->format('d M Y') : '-' }}
                                     </span>
+                                    @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1)
+                                        <div class="small text-muted" style="font-size: 0.7rem;">Latest of {{ $groupInfo[$receipt->id]['count'] }}</div>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="fw-bold text-dark">
@@ -354,9 +357,9 @@
                                 <td>
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
                                         <span class="badge bg-light text-dark border small fw-normal">
-                                            {{ ucfirst(str_replace('_', ' ', $receipt->application_type ?: 'General')) }}
+                                            {{ ucfirst(str_replace('_', ' ', $receipt->application_type ?: 'General')) }}@if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) <span class="text-muted">(latest)</span>@endif
                                         </span>
-                                        @if(isset($installmentMap[$receipt->id]))
+                                        @if(isset($installmentMap[$receipt->id]) && !(($groupInfo[$receipt->id]['count'] ?? 1) > 1))
                                             <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.68rem;" title="{{ $installmentMap[$receipt->id]['label'] }}">
                                                 <i class="fas fa-layer-group me-1"></i>Inst. {{ $installmentMap[$receipt->id]['installment'] }} of {{ $installmentMap[$receipt->id]['total'] }}
                                             </span>
@@ -365,6 +368,11 @@
                                     <div class="fw-semibold text-secondary small mt-1 text-truncate" style="max-width: 180px;" title="{{ $receipt->application_reference }}">
                                         {{ $receipt->application_reference }}
                                     </div>
+                                    @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1)
+                                        <span class="badge bg-info-subtle text-info-emphasis border mt-1" style="font-size: 0.68rem;" title="Every invoice of this project group; View or Print to pick">
+                                            <i class="fas fa-object-group me-1"></i>{{ $groupInfo[$receipt->id]['count'] }} invoices{{ $groupInfo[$receipt->id]['common_id'] ? ' · ' . $groupInfo[$receipt->id]['common_id'] : '' }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="mode-badge {{ $modeClass }}">
@@ -378,8 +386,11 @@
                                 </td>
                                 <td class="text-end financial-number">
                                     <div class="fw-bold text-success fs-6">
-                                        ₹ {{ inr($receipt->amount_paid) }}
+                                        ₹ {{ inr(($groupInfo[$receipt->id]['count'] ?? 1) > 1 ? $groupInfo[$receipt->id]['total'] : $receipt->amount_paid) }}
                                     </div>
+                                    @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1)
+                                        <div class="small text-muted" style="font-size: 0.7rem;">Group total &bull; latest ₹ {{ inr($receipt->amount_paid) }}</div>
+                                    @endif
                                     @if($receipt->balance_due > 0)
                                         <span class="badge bg-danger-subtle text-danger financial-number" style="font-size: 0.7rem;">
                                             Due: ₹ {{ inr($receipt->balance_due) }}
@@ -392,7 +403,7 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm" role="group">
-                                        @if($receipt->application_type && $receipt->application_id)
+                                        @if($receipt->application_type && $receipt->application_id && !(($groupInfo[$receipt->id]['count'] ?? 1) > 1))
                                             <button type="button" class="btn btn-outline-info btn-view-app-history"
                                                     data-type="{{ $receipt->application_type }}"
                                                     data-id="{{ $receipt->application_id }}"
@@ -402,11 +413,11 @@
                                                 <i class="fas fa-history"></i>
                                             </button>
                                         @endif
-                                        <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-outline-secondary" title="View Voucher Overview">
+                                        <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-outline-secondary" title="View Voucher Overview" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                             <i class="fas fa-eye"></i>
                                         </a>
                                         @can('receipt.edit')
-                                            <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-outline-warning" title="Edit Invoice (items, amounts, particulars)">
+                                            <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-outline-warning" title="Edit Invoice (items, amounts, particulars)" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                                 <i class="fas fa-edit"></i>
                                             </a>
                                         @endcan
@@ -468,7 +479,7 @@
                     <div class="account-mobile-card">
                         <div class="account-mobile-card-header">
                             <div>
-                                <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="fw-bold text-primary text-decoration-none">
+                                <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="fw-bold text-primary text-decoration-none" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                     {{ $receipt->receipt_number }}
                                 </a>
                                 <div class="text-muted" style="font-size:0.75rem;">
@@ -495,7 +506,7 @@
                             <span class="account-mobile-card-label">Statutory Service:</span>
                             <span class="account-mobile-card-value text-truncate" style="max-width:210px;">
                                 {{ ucfirst(str_replace('_', ' ', $receipt->application_type)) }}
-                                @if(isset($installmentMap[$receipt->id]))
+                                @if(isset($installmentMap[$receipt->id]) && !(($groupInfo[$receipt->id]['count'] ?? 1) > 1))
                                     <span class="badge bg-primary-subtle text-primary border ms-1" style="font-size:0.68rem;">
                                         Inst. {{ $installmentMap[$receipt->id]['installment'] }}/{{ $installmentMap[$receipt->id]['total'] }}
                                     </span>
@@ -505,8 +516,14 @@
                         @endif
                         <div class="account-mobile-card-row">
                             <span class="account-mobile-card-label">Amount Paid:</span>
-                            <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ inr($receipt->amount_paid) }}</span>
+                            <span class="account-mobile-card-value text-success financial-number fs-6">₹ {{ inr(($groupInfo[$receipt->id]['count'] ?? 1) > 1 ? $groupInfo[$receipt->id]['total'] : $receipt->amount_paid) }}</span>
                         </div>
+                        @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1)
+                        <div class="account-mobile-card-row">
+                            <span class="account-mobile-card-label">Invoice Group:</span>
+                            <span class="account-mobile-card-value small">{{ $groupInfo[$receipt->id]['count'] }} invoices{{ $groupInfo[$receipt->id]['common_id'] ? ' · ' . $groupInfo[$receipt->id]['common_id'] : '' }}</span>
+                        </div>
+                        @endif
                         @if($receipt->balance_due > 0)
                         <div class="account-mobile-card-row">
                             <span class="account-mobile-card-label">Balance Due:</span>
@@ -514,7 +531,7 @@
                         </div>
                         @endif
                         <div class="account-mobile-card-actions">
-                            @if($receipt->application_type && $receipt->application_id)
+                            @if($receipt->application_type && $receipt->application_id && !(($groupInfo[$receipt->id]['count'] ?? 1) > 1))
                                 <button type="button" class="btn btn-sm btn-outline-info btn-view-app-history"
                                         data-type="{{ $receipt->application_type }}"
                                         data-id="{{ $receipt->application_id }}"
@@ -523,11 +540,11 @@
                                     <i class="fas fa-history me-1"></i> History
                                 </button>
                             @endif
-                            <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-sm btn-outline-secondary">
+                            <a href="{{ route('accounts.receipts.show', $receipt->id) }}" class="btn btn-sm btn-outline-secondary" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                 <i class="fas fa-eye me-1"></i> View
                             </a>
                             @can('receipt.edit')
-                                <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-sm btn-outline-warning">
+                                <a href="{{ route('accounts.receipts.edit-invoice', ['receipt' => $receipt->id, 'type' => $printType, 'from' => ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list']) }}" class="btn btn-sm btn-outline-warning" @if(($groupInfo[$receipt->id]['count'] ?? 1) > 1) data-rgp-receipt="{{ $receipt->id }}" data-rgp-type="{{ $printType }}" data-rgp-from="{{ ['proforma' => 'pi-list', 'tax' => 'ti-list', 'taxbill' => 'inv-list'][$pageType] ?? 'receipt-list' }}" @endif>
                                     <i class="fas fa-edit me-1"></i> Edit
                                 </a>
                             @endcan
@@ -804,4 +821,8 @@
         });
     });
 </script>
+@endpush
+
+@push('scripts')
+@include('pages.accounts.partials.receipt_group_print_modal')
 @endpush

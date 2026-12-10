@@ -132,8 +132,11 @@
                   <div class="input-group lz-group">
                     <span class="input-group-text lz-addon s7-addon-green" aria-hidden="true"><i class="bi bi-currency-rupee"></i></span>
                     <input type="number" step="0.01" min="0" name="paid_amount" id="field_paid_amount"
-                           class="form-control lz-input s7-amount s7-amount-green" placeholder="0.00" value="{{ $pa > 0 ? $pa : '' }}" required inputmode="decimal">
+                           class="form-control lz-input s7-amount s7-amount-green" placeholder="0.00" value="{{ $pa > 0 ? $pa : '' }}" required inputmode="decimal" @readonly($paidAmountLocked ?? false)>
                   </div>
+                  @if($paidAmountLocked ?? false)
+                    <div class="lz-hint text-danger"><i class="bi bi-lock-fill"></i> Locked: receipts are issued for this application. Use Accounts for payment corrections.</div>
+                  @endif
                   <div class="s7-presets" role="group" aria-label="Quick fill paid amount">
                     <button type="button" class="s7-preset" id="btn_quick_full" title="Set paid equal to contract value">100%</button>
                     <button type="button" class="s7-preset" id="btn_quick_half" title="Set paid to 50% advance">50%</button>
@@ -162,7 +165,7 @@
                     <option value="pending" {{ $st === 'pending' ? 'selected' : '' }}>Pending — full balance due</option>
                     <option value="partial" {{ $st === 'partial' ? 'selected' : '' }}>Partial — part payment received</option>
                     <option value="paid" {{ $st === 'paid' ? 'selected' : '' }}>Paid — fully cleared</option>
-                    <option value="free" {{ $st === 'free' ? 'selected' : '' }}>Free — fee waived (no charge)</option>
+                    <option value="free" {{ $st === 'free' ? 'selected' : '' }} @disabled($paidAmountLocked ?? false)>Free — fee waived (no charge)</option>
                   </select>
                   <div class="lz-hint">Set automatically from the amounts; you can override it.</div>
                 </div>
@@ -629,16 +632,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const waiverCount = document.getElementById('waiver_count');
   const contractLabel = document.getElementById('kpi_contract_label');
   const presetBtns = [btnQuickFull, btnQuickHalf, btnQuickZero].filter(Boolean);
+  // Receipts issued in Accounts: the paid amount stays as recorded
+  const PAID_LOCKED = @json($paidAmountLocked ?? false);
 
   // Free (fee waived): paid locked at 0, nothing pending, reason required
   function applyFreeMode() {
     const isFree = selectStatus.value === 'free';
     if (waiverBox) waiverBox.hidden = !isFree;
     if (waiverReason) waiverReason.required = isFree;
-    inputPaid.readOnly = isFree;            // readonly (not disabled) so it is still submitted
-    inputPaid.closest('.lz-group').classList.toggle('s7-readonly', isFree);
+    inputPaid.readOnly = isFree || PAID_LOCKED; // readonly (not disabled) so it is still submitted
+    inputPaid.closest('.lz-group').classList.toggle('s7-readonly', isFree || PAID_LOCKED);
     if (isFree) inputPaid.value = '0.00';
-    presetBtns.forEach(b => { b.disabled = isFree; });
+    presetBtns.forEach(b => { b.disabled = isFree || PAID_LOCKED; });
     if (contractLabel) contractLabel.textContent = isFree ? 'Quoted · Waived' : 'Contract Value';
     if (isFree && waiverReason && !waiverReason.value.trim()) {
       setTimeout(() => waiverReason.focus(), 50);

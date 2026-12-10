@@ -399,7 +399,7 @@
                             <tr>
                                 <th>Statutory Module</th>
                                 <th>Application Reference</th>
-                                <th class="text-end">Quoted Value</th>
+                                <th class="text-end">Value (incl. GST)</th>
                                 <th class="text-end">Paid Amount</th>
                                 <th class="text-end">Pending Amount</th>
                                 <th class="text-center">Installments</th>
@@ -418,7 +418,12 @@
                                             <span class="font-monospace text-secondary fw-semibold">{{ $due->ref }}</span>
                                         @endif
                                     </td>
-                                    <td class="text-end fw-semibold text-dark financial-number">&#8377; {{ inr($due->total) }}</td>
+                                    <td class="text-end fw-semibold text-dark financial-number">
+                                        &#8377; {{ inr($due->total) }}
+                                        @if($due->gst > 0)
+                                            <div class="small text-muted fw-normal">Fee ₹ {{ inr($due->fee) }} + GST ₹ {{ inr($due->gst) }}</div>
+                                        @endif
+                                    </td>
                                     <td class="text-end fw-semibold text-success financial-number">
                                         &#8377; {{ inr($due->paid) }}
                                         @if($due->direct_paid > 0)

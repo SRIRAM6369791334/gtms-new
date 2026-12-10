@@ -1743,6 +1743,10 @@ class MiningController extends Controller
     private function miningPaymentFields(Request $request, ?MiningApplication $existing = null): array
     {
         $status = $request->input('payment_status') ?: null;
+        // Receipts issued in Accounts: the paid amount is fixed and the fee cannot be made Free
+        if ($existing && ($request->has('paid_amount') || $status === 'free')) {
+            \App\Support\ReceiptLock::assert('mining', $existing->id, $status, (float) $request->input('paid_amount', 0), (float) ($existing->paid_amount ?? 0));
+        }
         static $hasWaiverCols = null;
         $hasWaiverCols ??= \Illuminate\Support\Facades\Schema::hasColumn('mining_applications', 'waived_amount');
         if (!$hasWaiverCols) {

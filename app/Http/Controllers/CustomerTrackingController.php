@@ -2137,8 +2137,22 @@ class CustomerTrackingController extends Controller
         }
 
         $subtotal = collect($items)->sum('amount');
-        $cgst = round($subtotal * 0.09, 2);
-        $sgst = round($subtotal * 0.09, 2);
+        // SGST + CGST at each application's own rates (default 9% + 9%, changed on Record Payment)
+        $keyTypes = ['mining' => 'mining', 'lease' => 'lease', 'env' => 'environment', 'cert' => 'ec', 'ppt' => 'ppt', 'dgps' => 'dgps', 'drone' => 'drone', 'comp' => 'ec_compliance'];
+        $sgst = 0.0; $cgst = 0.0; $usedRates = [];
+        foreach ($items as $it) {
+            $rates = \App\Support\ApplicationGst::defaults();
+            if (preg_match('/^([a-z]+)_(\d+)$/', (string) ($it['key'] ?? ''), $km) && isset($keyTypes[$km[1]])) {
+                $rates = \App\Support\ApplicationGst::rates($keyTypes[$km[1]], (int) $km[2]);
+            }
+            $usedRates[$rates['sgst'] . '/' . $rates['cgst']] = $rates;
+            $part = \App\Support\ApplicationGst::split((float) $it['amount'], $rates);
+            $sgst += $part['sgst'];
+            $cgst += $part['cgst'];
+        }
+        $sgst = round($sgst, 2);
+        $cgst = round($cgst, 2);
+        $oneRate = count($usedRates) === 1 ? reset($usedRates) : null;
         $grandTotal = $subtotal + $cgst + $sgst;
 
         // Saved invoice number: same customer + same applications + same amounts = the same invoice
@@ -2196,6 +2210,8 @@ class CustomerTrackingController extends Controller
             'subtotal'         => $subtotal,
             'cgst'             => $cgst,
             'sgst'             => $sgst,
+            'sgstRate'         => $oneRate['sgst'] ?? null,
+            'cgstRate'         => $oneRate['cgst'] ?? null,
             'grandTotal'       => $grandTotal,
             'amountInWords'    => $amountInWords,
             'invoiceType'      => $type,

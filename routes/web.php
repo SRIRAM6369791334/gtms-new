@@ -724,6 +724,26 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:receipt.view')
             ->name('receipts.application-history');
 
+        // Print several invoices of one project group (Common ID) together
+        Route::get('/receipts/combined-print', [PaymentReceiptController::class, 'combinedPrint'])
+            ->middleware('permission:receipt.view')
+            ->name('receipts.combined-print');
+        // One invoice made from several receipts (new PI / TI / Invoice number)
+        Route::get('/receipts/combined-invoice/prefill', [PaymentReceiptController::class, 'combinedPrefill'])
+            ->middleware('permission:receipt.view')
+            ->name('receipts.combined-invoice.prefill');
+        Route::post('/receipts/combined-invoice', [PaymentReceiptController::class, 'combinedStore'])
+            ->middleware('permission:receipt.view')
+            ->name('receipts.combined-invoice.store');
+        Route::get('/receipts/combined-invoice/{invoice}', [PaymentReceiptController::class, 'combinedInvoice'])
+            ->middleware('permission:receipt.view')
+            ->whereNumber('invoice')
+            ->name('receipts.combined-invoice');
+
+        Route::get('/receipts/{receipt}/group', [PaymentReceiptController::class, 'group'])
+            ->middleware('permission:receipt.view')
+            ->name('receipts.group');
+
         Route::get('/receipts/{receipt}', [PaymentReceiptController::class, 'show'])
             ->middleware('permission:receipt.view')
             ->name('receipts.show');

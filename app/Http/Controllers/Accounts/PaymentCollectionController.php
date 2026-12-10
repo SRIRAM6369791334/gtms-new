@@ -107,6 +107,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                     'installment_label'=> 'Installment #' . ($index + 1) . ($total > 0 ? ' of ' . $total : ''),
                     'receipt_number'   => $r->receipt_number,
                     'amount_paid'      => (float) $r->amount_paid,
+                    'gst_amount'       => (float) ($r->gst_amount ?? 0),
                     'previous_paid'    => (float) ($r->previous_paid ?? 0),
                     'balance_due'      => (float) ($r->balance_due ?? 0),
                     'payment_mode'     => $r->payment_mode,
@@ -123,7 +124,8 @@ class PaymentCollectionController extends Controller implements HasMiddleware
         };
 
         $buildReceiptMetrics = function (array $history, float $paid, float $pending, string $status): array {
-            $receiptsSum = round((float) collect($history)->sum('amount_paid'), 2);
+            // the fee part of the receipts (GST collected on Record Payment is not part of the fee)
+            $receiptsSum = round((float) collect($history)->sum(fn ($h) => $h['amount_paid'] - ($h['gst_amount'] ?? 0)), 2);
             $isFree = ($status === 'free');
             $unreceiptedPaid = $isFree ? 0.0 : round(max(0.0, $paid - $receiptsSum), 2);
             $isFullyPaid = (!$isFree && $pending <= 0.004 && $paid > 0.004);
@@ -140,10 +142,17 @@ class PaymentCollectionController extends Controller implements HasMiddleware
             ];
         };
 
+        // An application still in draft (not submitted) has nothing to collect yet: it is left off the
+        // list, unless a fee or a payment is already on it (then it stays, so no money is hidden)
+        $isUnbilledDraft = fn ($a) => (float) ($a->product_value ?? 0) <= 0
+            && (float) ($a->paid_amount ?? 0) <= 0
+            && (float) ($a->pending_amount ?? 0) <= 0;
+
         // 1. Lease Applications
         $leases = LeaseApplication::where('customer_id', $customer->id)
             ->with(['district', 'surveyNumbers'])
-            ->get();
+            ->get()
+            ->reject(fn ($a) => str_starts_with((string) $a->application_no, 'LA-DRAFT-') && $isUnbilledDraft($a));
 
         foreach ($leases as $lease) {
             $val     = (float) ($lease->product_value ?? 0);
@@ -183,7 +192,8 @@ class PaymentCollectionController extends Controller implements HasMiddleware
         // 2. Mining Applications
         $minings = MiningApplication::where('customer_id', $customer->id)
             ->with(['district'])
-            ->get();
+            ->get()
+            ->reject(fn ($a) => $a->status === 'draft' && $isUnbilledDraft($a));
 
         foreach ($minings as $mining) {
             $val     = (float) ($mining->product_value ?? 0);
@@ -222,7 +232,8 @@ class PaymentCollectionController extends Controller implements HasMiddleware
         // 3. Environment Projects
         $envs = EnvironmentProject::where('customer_id', $customer->id)
             ->with(['district'])
-            ->get();
+            ->get()
+            ->reject(fn ($a) => str_starts_with((string) $a->project_code, 'ENV-DRAFT-') && $isUnbilledDraft($a));
 
         foreach ($envs as $env) {
             $val     = (float) ($env->product_value ?? 0);
@@ -441,6 +452,30 @@ class PaymentCollectionController extends Controller implements HasMiddleware
             }
         }
 
+        // GST on top of the fee: SGST + CGST at the application's own rates (default 9% + 9%)
+        $gstStored = \App\Support\ApplicationGst::storedRates();
+        foreach ($dues as &$due) {
+            $key = \App\Services\ApplicationCollections::normalizeType($due['application_type']) . '_' . $due['application_id'];
+            $isFreeDue = ($due['payment_status'] ?? null) === 'free';
+            $rates = $gstStored[$key] ?? \App\Support\ApplicationGst::defaults();
+            $gst = $isFreeDue ? ['sgst' => 0.0, 'cgst' => 0.0, 'gst' => 0.0]
+                : \App\Support\ApplicationGst::split((float) $due['product_value'], $rates);
+            $gstPaid = round((float) collect($due['receipts_history'] ?? [])->sum('gst_amount'), 2);
+            $due['sgst_rate']    = $rates['sgst'];
+            $due['cgst_rate']    = $rates['cgst'];
+            $due['sgst_amount']  = $gst['sgst'];
+            $due['cgst_amount']  = $gst['cgst'];
+            $due['gst_total']    = $gst['gst'];
+            $due['gst_paid']     = $gstPaid;
+            $due['gst_pending']  = round(max(0.0, $gst['gst'] - $gstPaid), 2);
+            $due['total_value']  = round((float) $due['product_value'] + $gst['gst'], 2); // fee + GST
+            $due['fee_pending']  = (float) $due['pending_amount'];
+            if ($due['gst_pending'] > 0.004) {
+                $totalPending += $due['gst_pending'];
+            }
+        }
+        unset($due);
+
         return response()->json([
             'success'  => true,
             'customer' => [
@@ -482,6 +517,8 @@ class PaymentCollectionController extends Controller implements HasMiddleware
             'transaction_date'      => 'required|date',
             'notes'                 => 'nullable|string|max:1000',
             'quotation_id'          => 'nullable|exists:quotations,id',
+            'sgst_rate'             => 'nullable|numeric|min:0|max:' . \App\Support\ApplicationGst::MAX_RATE,
+            'cgst_rate'             => 'nullable|numeric|min:0|max:' . \App\Support\ApplicationGst::MAX_RATE,
         ]);
 
         $generateInvoiceOnly = $request->boolean('generate_invoice_only');
@@ -492,6 +529,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
         $receipt = DB::transaction(function () use ($request, $generateInvoiceOnly) {
             $type = strtolower(trim($request->application_type));
             $amountPaid = round((float) ($request->amount_paid ?? 0), 2);
+            $receiptGst = 0.00;
             $previousPaid = 0.00;
             $balanceDue = 0.00;
 
@@ -551,7 +589,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                         }
                     })
                     ->where('application_id', $appModel->id)
-                    ->sum('amount_paid'), 2);
+                    ->sum(DB::raw('amount_paid - gst_amount')), 2);
 
                 $unreceiptedPaid = round(max(0.0, $paidVal - $existingReceiptsSum), 2);
 
@@ -597,15 +635,45 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                 $previousPaid = (float) ($appModel->paid_amount ?? 0);
                 $productValue = (float) ($appModel->product_value ?? 0);
 
-                $newPaid = round($previousPaid + $amountPaid, 2);
+                // GST on top of the fee: SGST + CGST at this application's rates (default 9% + 9%), which
+                // this page may change; they may not fall below the GST already received
+                $gstPaid = \App\Support\ApplicationGst::paid($type, (int) $appModel->id, true);
+                $isFreeApp = ($appModel->payment_status ?? null) === 'free';
+                $gstRates = \App\Support\ApplicationGst::rates($type, (int) $appModel->id);
+                if (!$isFreeApp && $productValue > 0) {
+                    if ($request->filled('sgst_rate') || $request->filled('cgst_rate')) {
+                        $gstRates = [
+                            'sgst' => round((float) $request->input('sgst_rate', $gstRates['sgst']), 2),
+                            'cgst' => round((float) $request->input('cgst_rate', $gstRates['cgst']), 2),
+                        ];
+                    }
+                    $gstTotal = \App\Support\ApplicationGst::split($productValue, $gstRates)['gst'];
+                    if ($gstTotal + 0.004 < $gstPaid) {
+                        throw ValidationException::withMessages([
+                            'amount_paid' => 'GST of ₹' . inr($gstPaid) . ' is already received on this application; SGST + CGST of ₹'
+                                . inr($gstTotal) . ' would be less than that.',
+                        ]);
+                    }
+                    \App\Support\ApplicationGst::set($type, (int) $appModel->id, $gstRates['sgst'], $gstRates['cgst']);
+                } else {
+                    $gstTotal = 0.0;
+                }
+                $gstPending = round(max(0.0, $gstTotal - $gstPaid), 2);
 
-                // No overpayment: amount may not exceed the pending balance.
-                if ($productValue > 0 && $newPaid > $productValue) {
-                    $pending = max(0.00, round($productValue - $previousPaid, 2));
+                // The payment goes to the fee first, the rest to GST
+                $feePending = $productValue > 0 ? max(0.00, round($productValue - $previousPaid, 2)) : null;
+                $feePart = $feePending === null ? $amountPaid : min($amountPaid, $feePending);
+                $gstPart = round($amountPaid - $feePart, 2);
+
+                // No overpayment: amount may not exceed the pending balance (fee + GST).
+                if ($feePending !== null && $gstPart > $gstPending + 0.004) {
                     throw ValidationException::withMessages([
-                        'amount_paid' => 'Amount exceeds the pending balance of ₹' . inr($pending) . '.',
+                        'amount_paid' => 'Amount exceeds the pending balance of ₹' . inr($feePending + $gstPending)
+                            . ($gstPending > 0 ? ' (fee ₹' . inr($feePending) . ' + GST ₹' . inr($gstPending) . ')' : '') . '.',
                     ]);
                 }
+
+                $newPaid = round($previousPaid + $feePart, 2);
 
                 if ($productValue > 0) {
                     $newPending = max(0.00, round($productValue - $newPaid, 2));
@@ -623,7 +691,10 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                 $appModel->product_value  = $productValue;
                 $appModel->save();
 
-                $balanceDue = $newPending;
+                // what is still due after this receipt: the fee and the GST not yet received
+                $balanceDue = round($newPending + max(0.0, $gstPending - $gstPart), 2);
+                $receiptGst = $gstPart;
+                $previousPaid = round($previousPaid + $gstPaid, 2); // everything received before (fee + GST)
 
                 // Synchronize polymorphic application_payments table
                 $appPaymentType = ($type === 'ec_certificate') ? 'ec' : $type;
@@ -676,6 +747,7 @@ class PaymentCollectionController extends Controller implements HasMiddleware
                 'application_type' => $type,
                 'application_id'   => ($type !== 'general') ? $request->application_id : null,
                 'amount_paid'      => $amountPaid,
+                'gst_amount'       => $receiptGst,
                 'balance_due'      => $balanceDue,
                 'previous_paid'    => $previousPaid,
                 'payment_mode'     => $request->payment_mode,

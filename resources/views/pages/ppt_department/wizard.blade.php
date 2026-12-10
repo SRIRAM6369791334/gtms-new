@@ -363,8 +363,10 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label fw-bold text-navy small" for="field_ppt_paid">Paid Amount (₹) - Advance Paid Amount</label>
-                <input type="number" step="0.01" min="0" name="paid_amount" id="field_ppt_paid" class="form-control fw-bold {{ $err('paid_amount') ? 'is-invalid' : '' }}" value="{{ number_format((float) $payPaid, 2, '.', '') }}">
+                @php $paidLocked = \App\Support\ReceiptLock::has('ppt', $app?->id); @endphp
+                <input type="number" step="0.01" min="0" name="paid_amount" id="field_ppt_paid" class="form-control fw-bold {{ $err('paid_amount') ? 'is-invalid' : '' }}" value="{{ number_format((float) ($paidLocked ? $app->paid_amount : $payPaid), 2, '.', '') }}" @readonly($paidLocked) data-receipt-locked="{{ $paidLocked ? 1 : 0 }}">
                 @if($err('paid_amount'))<div class="invalid-feedback d-block">{{ $err('paid_amount') }}</div>@endif
+                @if($paidLocked)<div class="small text-danger mt-1"><i class="bi bi-lock-fill"></i> Locked: receipts are issued for this application. Use Accounts for payment corrections.</div>@endif
               </div>
               <div class="col-md-4">
                 <label class="form-label fw-bold text-navy small" for="field_ppt_pending">Pending Balance (₹)</label>
@@ -382,7 +384,7 @@
                   <option value="pending" {{ $payStatus === 'pending' ? 'selected' : '' }}>Pending (Full Balance Due)</option>
                   <option value="partial" {{ $payStatus === 'partial' ? 'selected' : '' }}>Partial Payment Received</option>
                   <option value="paid" {{ $payStatus === 'paid' ? 'selected' : '' }}>Paid (Fully Settled)</option>
-                  <option value="free" {{ $payStatus === 'free' ? 'selected' : '' }}>Free — fee waived (no charge)</option>
+                  <option value="free" {{ $payStatus === 'free' ? 'selected' : '' }} @disabled($paidLocked ?? false)>Free — fee waived (no charge)</option>
                 </select>
                 @if($err('payment_status'))<div class="invalid-feedback d-block">{{ $err('payment_status') }}</div>@endif
               </div>
@@ -1264,8 +1266,9 @@ body[data-theme-version="dark"] #gtms-ppt-wizard-page .ppt-review .badge.bg-ligh
     function mode() {
       const f = free();
       box.classList.toggle('d-none', !f);
-      fPaid.readOnly = f;
-      document.querySelectorAll('.ppt-preset').forEach((b) => (b.disabled = f));
+      const locked = fPaid.dataset.receiptLocked === '1'; // receipts issued: paid stays as recorded
+      fPaid.readOnly = f || locked;
+      document.querySelectorAll('.ppt-preset').forEach((b) => (b.disabled = f || locked));
       calc(false);
     }
     fVal.addEventListener('input', () => calc(true));

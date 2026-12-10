@@ -1373,7 +1373,16 @@ class CustomerController extends Controller
             }
         }
 
-        return view('pages.lease_application.createstep7', compact('draft', 'payment'));
+        // Receipts issued in Accounts: the paid amount is fixed, show the recorded one
+        $paidAmountLocked = \App\Support\ReceiptLock::has('lease', $draft['application_id'] ?? null);
+        if ($paidAmountLocked && ($leaseApp ??= LeaseApplication::find($draft['application_id']))) {
+            $payment['paid_amount'] = (float) ($leaseApp->paid_amount ?? 0);
+            if (($payment['payment_status'] ?? null) === 'free') {
+                $payment['payment_status'] = $leaseApp->payment_status ?? 'pending';
+            }
+        }
+
+        return view('pages.lease_application.createstep7', compact('draft', 'payment', 'paidAmountLocked'));
     }
 
     public function saveStep7(Request $request)
@@ -1396,6 +1405,9 @@ class CustomerController extends Controller
         ]);
 
         $status = $validated['payment_status'] ?? null;
+        $lockAppId = session('lease_draft.application_id');
+        \App\Support\ReceiptLock::assert('lease', $lockAppId, $status, (float)$validated['paid_amount'],
+            (float) ($lockAppId ? LeaseApplication::whereKey($lockAppId)->value('paid_amount') : 0));
         \App\Support\PaymentConsistency::assert($status, (float)$validated['product_value'], (float)$validated['paid_amount']);
         $isFree = $status === 'free';
         $waivedAmount = null;
@@ -2067,6 +2079,14 @@ class CustomerController extends Controller
             $paidVal = (float)($payment['paid_amount'] ?? 0);
             $pendingVal = max(0, $productVal - $paidVal);
             $payStatus = $payment['payment_status'] ?? ($paidVal <= 0 ? 'pending' : ($pendingVal <= 0 ? 'paid' : 'partial'));
+
+            // Receipts issued in Accounts: keep the recorded paid amount, never Free
+            if (\App\Support\ReceiptLock::has('lease', $leaseApp->id)) {
+                $paidVal = (float) ($leaseApp->paid_amount ?? 0);
+                $productVal = max($productVal, $paidVal);
+                $pendingVal = max(0, $productVal - $paidVal);
+                $payStatus = $paidVal <= 0 ? 'pending' : ($pendingVal <= 0 ? 'paid' : 'partial');
+            }
 
             $leaseApp->update([
                 'product_value'  => $productVal,

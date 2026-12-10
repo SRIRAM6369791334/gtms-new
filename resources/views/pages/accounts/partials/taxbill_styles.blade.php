@@ -8,6 +8,7 @@
     /* ======================================================== */
     .tb-page { background:#fff; width:210mm; min-height:297mm; padding:8mm 10mm; box-sizing:border-box; box-shadow:0 4px 15px rgba(0,0,0,0.2); font-family:Arial, Helvetica, sans-serif; color:#111; font-size:12px; }
     /* Same border as the Proforma Invoice: 1px black lines, rounded outer corners (partials/invoice_round_corners) */
+    .tb-page + .tb-page { margin-top:20px; }
     .tb-frame { border:1px solid var(--inv-line, #000); border-radius:var(--inv-radius, 10px); overflow:hidden; display:flex; flex-direction:column; min-height:280mm; box-sizing:border-box; }
     .tb-title-row { position:relative; display:flex; align-items:center; justify-content:center; background:#f3d5e0; border-bottom:1px solid var(--inv-line, #000); min-height:36px; padding: 4px 12px; }
     .tb-title { font-weight:800; font-size:16px; letter-spacing:.08em; text-transform:uppercase; color:#1e293b; }
@@ -157,4 +158,22 @@
       .tb-frame { min-height:276mm !important; }
       .tb-sign, .tb-bottom, .tb-words { break-inside:avoid; page-break-inside:avoid; }
       .tb-title-row, .tb-grand td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+      /* Long invoices are split into sheets by partials/taxbill_paginate: every sheet keeps its
+         top / bottom margin and is numbered */
+      .tb-page { page:taxbill; padding:0 10mm !important; margin:0 !important; break-inside:avoid; page-break-inside:avoid; }
+      .tb-page + .tb-page { break-before:page; page-break-before:always; }
+      @page taxbill {
+        size:A4 portrait;
+        margin:8mm 0 12mm 0;
+        @bottom-right {
+          content:"Page " counter(page) " of " counter(pages);
+          font-family:Arial, Helvetica, sans-serif;
+          font-size:9.5px;
+          color:#334155;
+          padding-right:10mm;
+          vertical-align:top;
+        }
+      }
+      .tb-frame { min-height:276mm !important; }
     }

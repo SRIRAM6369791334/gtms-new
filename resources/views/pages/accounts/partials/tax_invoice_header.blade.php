@@ -117,11 +117,8 @@
       <tr>
         <td class="tih-lbl">REFERENCE</td>
         <td class="tih-italic tih-justify">
-          @forelse($tih['referenceLines'] as $line)
-            {{ $line }}@if(!$loop->last)<br>@endif
-          @empty
-            -
-          @endforelse
+          {{-- lines run as one justified paragraph, so the text spans the full width --}}
+          {{ implode(' ', $tih['referenceLines']) ?: '-' }}
         </td>
       </tr>
     </tbody>

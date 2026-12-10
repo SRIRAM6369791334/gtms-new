@@ -76,9 +76,9 @@ class CustomerLedgerController extends Controller implements HasMiddleware
 
         // Totals per customer from the applications (+ receipts not tied to an application)
         $apps = $this->collections->directPaymentsAll();
-        $billedBy = $apps->groupBy('customer_id')->map(fn ($g) => $g->sum('value'));
+        $billedBy = $apps->groupBy('customer_id')->map(fn ($g) => $g->sum('total')); // fee + GST
         $directBy = $apps->groupBy('customer_id')->map(fn ($g) => $g->sum('direct_paid'));
-        $pendingBy = $apps->groupBy('customer_id')->map(fn ($g) => $g->sum('pending'));
+        $pendingBy = $apps->groupBy('customer_id')->map(fn ($g) => $g->sum('total_pending')); // fee + GST still due
         $receiptsBy = PaymentReceipt::selectRaw('customer_id, SUM(amount_paid) s')->groupBy('customer_id')->pluck('s', 'customer_id');
 
         $totalCustomersCount = Customer::count();
@@ -166,6 +166,20 @@ class CustomerLedgerController extends Controller implements HasMiddleware
                 'debit' => (float) $a->value, 'credit' => 0.0,
                 'print_url' => null, 'view_url' => $this->applicationUrl($a->type, $a->id),
                 'status' => ucfirst((string) $a->payment_status),
+            ]);
+        }
+        // Debits: GST on top of each fee (SGST + CGST at the application's rates)
+        foreach ($apps->filter(fn ($a) => $a->gst > 0) as $a) {
+            $lines->push([
+                'id' => $a->id, 'date' => Carbon::parse($a->created_at), 'type' => 'charge',
+                'type_label' => 'GST', 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle',
+                'ref_no' => $a->ref,
+                'description' => 'GST on fee (SGST ' . \App\Support\ApplicationGst::pct($a->sgst_rate) . '% + CGST '
+                    . \App\Support\ApplicationGst::pct($a->cgst_rate) . '%): ' . $a->module . ' ' . $a->ref,
+                'module' => $a->module,
+                'debit' => (float) $a->gst, 'credit' => 0.0,
+                'print_url' => null, 'view_url' => $this->applicationUrl($a->type, $a->id),
+                'status' => 'GST',
             ]);
         }
         // Credits: receipts
@@ -263,7 +277,7 @@ class CustomerLedgerController extends Controller implements HasMiddleware
         $receipts = PaymentReceipt::where('customer_id', $customer->id)
             ->whereNotNull('application_type')->whereNotNull('application_id')
             ->orderBy('id')
-            ->get(['id', 'receipt_number', 'amount_paid', 'payment_mode', 'transaction_date', 'application_type', 'application_id'])
+            ->get(['id', 'receipt_number', 'amount_paid', 'gst_amount', 'payment_mode', 'transaction_date', 'application_type', 'application_id'])
             ->groupBy(fn ($r) => ApplicationCollections::normalizeType($r->application_type) . '_' . $r->application_id);
 
         $order = array_flip(array_keys(ApplicationCollections::modules()));
@@ -272,16 +286,20 @@ class CustomerLedgerController extends Controller implements HasMiddleware
             ->sortBy(fn ($a) => [$order[$a->type] ?? 99, $a->id])
             ->map(function ($a) use ($receipts) {
                 $hist = $receipts->get($a->type . '_' . $a->id, collect());
-                $receiptPaid = (float) $hist->sum('amount_paid');
+                $receiptPaid = (float) $hist->sum(fn ($r) => (float) $r->amount_paid - (float) $r->gst_amount); // fee part
                 // receipts use the module type names the payment screen expects
                 $appType = $a->type === 'ec' ? 'ec_certificate' : $a->type;
                 return (object) [
                     'module'              => $a->module,
                     'ref'                 => $a->ref,
-                    'total'               => $a->value,
-                    'paid'                => $a->paid,
-                    'pending'             => $a->pending,
-                    'status'              => $a->is_free ? 'free' : ($a->pending <= 0 ? 'paid' : ($a->paid > 0 ? 'partial' : 'pending')),
+                    'fee'                 => $a->value,
+                    'sgst_rate'           => $a->sgst_rate,
+                    'cgst_rate'           => $a->cgst_rate,
+                    'gst'                 => $a->gst,
+                    'total'               => $a->total,                      // fee + GST
+                    'paid'                => round($a->paid + $a->gst_paid, 2), // fee + GST received
+                    'pending'             => $a->total_pending,
+                    'status'              => $a->is_free ? 'free' : ($a->total_pending <= 0 ? 'paid' : (($a->paid + $a->gst_paid) > 0 ? 'partial' : 'pending')),
                     'is_free'             => $a->is_free,
                     'waived_amount'       => $a->waived_amount,
                     'waiver_reason'       => $a->waiver_reason,

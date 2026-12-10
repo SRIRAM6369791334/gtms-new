@@ -601,5 +601,62 @@
   </div>
 
 @include('pages.accounts.partials.print_pdf_download')
+<script>
+  // Split a long cost schedule over extra sheets so page 1 never runs past A4,
+  // then renumber every "Page x of y" footer.
+  (function () {
+    var MM = 96 / 25.4, LIMIT = 297 * MM - 2;
+    function natural(page) { var old = page.style.minHeight; page.style.minHeight = '0'; var h = page.scrollHeight; page.style.minHeight = old; return h; }
+    function fits(page) { return natural(page) <= LIMIT; }
+    function items(page) { return Array.prototype.filter.call(page.querySelectorAll('table.cost-table > tbody > tr'), function (r) { return !r.classList.contains('row-total'); }); }
+    // the page's own @media print rules, switched on while measuring, so sizes match the printout
+    function printRulesText() {
+      var out = [];
+      Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+        var rules; try { rules = sheet.cssRules; } catch (e) { return; }
+        Array.prototype.forEach.call(rules || [], function (r) {
+          if (r.media && r.cssRules && /print/.test(r.media.mediaText) && !/screen/.test(r.media.mediaText)) {
+            Array.prototype.forEach.call(r.cssRules, function (inner) { if (inner.selectorText) out.push(inner.cssText); });
+          }
+        });
+      });
+      return out.join(' ') + ' html, body { width: 210mm !important; min-width: 0 !important; }';
+    }
+    function blankFrom(first) {
+      var next = first.cloneNode(true);
+      Array.prototype.slice.call(next.children).forEach(function (el) {
+        if (!el.matches('header.gtms-letterhead, .meta-bar, table.cost-table, .page-footer-num')) el.remove();
+      });
+      next.querySelectorAll('table.cost-table > tbody > tr').forEach(function (r) { r.remove(); });
+      return next;
+    }
+    function paginate() {
+      var first = document.querySelector('.page');
+      if (!first || first.dataset.paged === '1') return;
+      first.dataset.paged = '1';
+      var sim = document.createElement('style');
+      sim.textContent = printRulesText();
+      document.head.appendChild(sim);
+      var cur = first, guard = 0;
+      while (!fits(cur) && guard++ < 100) {
+        var next = blankFrom(first), body = next.querySelector('table.cost-table > tbody');
+        cur.after(next);
+        cur.querySelectorAll('table.cost-table > tbody > tr.row-total').forEach(function (r) { body.appendChild(r); });
+        // at least one item goes along, so the totals never sit on a sheet by themselves
+        var moved = 0;
+        while ((!fits(cur) || moved === 0) && items(cur).length > 1) { var r = items(cur); body.insertBefore(r[r.length - 1], body.firstChild); moved++; }
+        cur = next;
+      }
+      sim.remove();
+      var pages = document.querySelectorAll('.page');
+      pages.forEach(function (p, i) { var n = p.querySelector('.page-footer-num'); if (n) n.textContent = '-- Page ' + (i + 1) + ' of ' + pages.length + ' --'; });
+    }
+    window.gtmsPaginateQuotation = paginate;
+    var run = function () { setTimeout(paginate, 0); };
+    if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    window.addEventListener('beforeprint', paginate);
+  })();
+</script>
 </body>
 </html>

@@ -184,7 +184,6 @@
       .ti-items-table tr.ti-total-row,
       .ti-footer-table,
       .ti-client-table tr { break-inside: avoid; page-break-inside: avoid; }
-      .ti-footer-table { break-before: avoid; page-break-before: avoid; }
     }
     @include('pages.accounts.partials.taxbill_styles')
     @include('pages.accounts.partials.tax_invoice_header_styles')
@@ -392,7 +391,9 @@
   </div>
   </div>
 
+  @include('pages.accounts.partials.tax_invoice_footer_row')
   @include('pages.accounts.partials.temp_tax_invoice_bill', ['tempTax' => $tempTax, 'activeType' => $activeType, 'sealImageUrl' => $sealImageUrl])
+  @include('pages.accounts.partials.taxbill_paginate')
 
   <script>
     /* Switch between Tax Invoice and Invoice without reloading (same as the Receipt print) */

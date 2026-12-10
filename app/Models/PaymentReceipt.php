@@ -21,6 +21,7 @@ class PaymentReceipt extends Model
         'application_type',
         'application_id',
         'amount_paid',
+        'gst_amount',
         'balance_due',
         'previous_paid',
         'payment_mode',
@@ -35,6 +36,7 @@ class PaymentReceipt extends Model
 
     protected $casts = [
         'amount_paid'      => 'decimal:2',
+        'gst_amount'       => 'decimal:2',
         'balance_due'      => 'decimal:2',
         'previous_paid'    => 'decimal:2',
         'transaction_date' => 'date',

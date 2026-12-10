@@ -137,9 +137,16 @@
                         <div class="fs-5 fw-bold text-white">
                             {{ $receipt->transaction_date ? $receipt->transaction_date->format('d F Y') : '-' }}
                         </div>
-                        <div class="badge bg-success-subtle text-success border border-success-subtle mt-1">
-                            <i class="fas fa-check-circle me-1"></i> TRANSACTION SETTLED
-                        </div>
+                        @if($receipt->balance_due > 0)
+                            {{-- advance / part payment: the application still has money due --}}
+                            <div class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1">
+                                <i class="fas fa-hourglass-half me-1"></i> PART PAYMENT &bull; ₹ {{ inr($receipt->balance_due) }} DUE
+                            </div>
+                        @else
+                            <div class="badge bg-success-subtle text-success border border-success-subtle mt-1">
+                                <i class="fas fa-check-circle me-1"></i> TRANSACTION SETTLED
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -208,6 +215,9 @@
                             <h2 class="mb-0 fw-bold text-success financial-number">
                                 ₹ {{ inr($receipt->amount_paid) }}
                             </h2>
+                            @if((float) ($receipt->gst_amount ?? 0) > 0)
+                                <div class="small fw-semibold text-muted mt-1">Fee ₹ {{ inr((float) $receipt->amount_paid - (float) $receipt->gst_amount) }} + GST ₹ {{ inr($receipt->gst_amount) }}</div>
+                            @endif
                         </div>
                         <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
                             <span class="badge bg-white text-dark border px-3 py-2 fs-6">
@@ -282,6 +292,12 @@
                                 <td class="fw-semibold text-muted">Current Amount Collected</td>
                                 <td class="fw-bold text-success financial-number">₹ {{ inr($receipt->amount_paid) }}</td>
                             </tr>
+                            @if((float) ($receipt->gst_amount ?? 0) > 0)
+                            <tr>
+                                <td class="fw-semibold text-muted">&nbsp;&nbsp;of which GST</td>
+                                <td class="financial-number">₹ {{ inr($receipt->gst_amount) }}</td>
+                            </tr>
+                            @endif
                             <tr>
                                 <td class="fw-semibold text-muted">Remaining Balance Due</td>
                                 <td class="financial-number">
@@ -465,3 +481,7 @@
     'filename' => 'GTMS_Receipt_' . str_replace('/', '_', $receipt->receipt_number)
 ])
 @endsection
+
+@push('scripts')
+@include('pages.accounts.partials.receipt_group_print_modal')
+@endpush

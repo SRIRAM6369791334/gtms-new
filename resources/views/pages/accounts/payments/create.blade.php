@@ -570,6 +570,34 @@
 
                         {{-- Right Column: Hero Amount Received & Words --}}
                         <div class="col-lg-6">
+                            {{-- GST on top of the fee: the fee (Payment step) is before GST; SGST + CGST rates may be changed here --}}
+                            <div id="gst_toggle_box" class="p-2 px-3 mb-2 rounded-3 border" style="display: none; background: #F8FAFC; border-color: #CBD5E1 !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="fw-bold" style="font-size: 0.78rem; color: #0F172A; letter-spacing: .02em;">FEE + GST</span>
+                                    <span class="text-muted" style="font-size: 0.68rem;">Change SGST / CGST % if needed</span>
+                                </div>
+                                <table class="w-100 tabular-nums gst-calc-table" style="font-size: 0.8rem; color: #334155;">
+                                    <tr><td>Fee (Payment step)</td><td class="text-end" id="gst_fee_amt">₹ 0.00</td></tr>
+                                    <tr>
+                                        <td>SGST @ <input type="number" name="sgst_rate" id="sgst_rate" class="gst-rate-input" step="0.01" min="0" max="50" value="9"> %</td>
+                                        <td class="text-end" id="gst_sgst_amt">₹ 0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CGST @ <input type="number" name="cgst_rate" id="cgst_rate" class="gst-rate-input" step="0.01" min="0" max="50" value="9"> %</td>
+                                        <td class="text-end" id="gst_cgst_amt">₹ 0.00</td>
+                                    </tr>
+                                    <tr class="fw-bold" style="border-top: 1px solid #CBD5E1; color: #0F172A;"><td>Total (Fee + GST)</td><td class="text-end" id="gst_total_amt">₹ 0.00</td></tr>
+                                    <tr><td class="text-muted" id="gst_received_lbl">Received</td><td class="text-end text-success" id="gst_received_amt">₹ 0.00</td></tr>
+                                    <tr class="fw-bold"><td>Balance Due</td><td class="text-end text-danger" id="gst_balance_amt">₹ 0.00</td></tr>
+                                </table>
+                                <div class="mt-1" id="gst_note" style="font-size: 0.7rem; color: #64748B;">A payment goes to the fee first, the rest to GST.</div>
+                            </div>
+                            <style>
+                                .gst-calc-table td { padding: 1px 0; }
+                                .gst-rate-input { width: 62px; padding: 1px 4px; border: 1px solid #CBD5E1; border-radius: 4px; font-size: 0.78rem; text-align: right; }
+                                .gst-rate-input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+                                .gst-rate-input.is-invalid { border-color: #DC2626; }
+                            </style>
                             <div class="hero-amount-box" id="amount_input_section">
                                 <label class="form-label-fintech" for="amount_paid">
                                     <span>Amount Received (₹) <span class="text-danger">*</span></span>
@@ -913,7 +941,9 @@
                         </tr>
                         <tr>
                             <td class="text-muted fw-bold ps-0" id="modal_conf_amount_label">Amount Received</td>
-                            <td class="fw-bold text-success fs-5 tabular-nums" id="modal_conf_amount">₹ 0.00</td>
+                            <td class="fw-bold text-success fs-5 tabular-nums" id="modal_conf_amount">₹ 0.00
+                                <div class="small fw-semibold text-muted" id="modal_conf_split" style="font-size: 0.74rem;"></div>
+                            </td>
                         </tr>
                         <tr>
                             <td class="text-muted fw-bold ps-0">In Words</td>
@@ -1110,8 +1140,8 @@ document.addEventListener('DOMContentLoaded', function () {
             duesBadgeCounter.textContent = allLoadedDues.length + ' Applications';
 
             // Counts for filter pills
-            const pendingCount = allLoadedDues.filter(d => d.pending_amount > 0).length;
-            const settledCount = allLoadedDues.filter(d => d.pending_amount <= 0).length;
+            const pendingCount = allLoadedDues.filter(d => totalDue(d) > 0 || isNoFee(d)).length;
+            const settledCount = allLoadedDues.filter(d => totalDue(d) <= 0 && !isNoFee(d)).length;
             document.getElementById('count_all').textContent     = allLoadedDues.length;
             document.getElementById('count_pending').textContent = pendingCount;
             document.getElementById('count_settled').textContent = settledCount;
@@ -1121,7 +1151,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // Auto-select initial or highest pending due
             if (initialAppType && initialAppId) {
                 const target = allLoadedDues.find(d => d.application_type === initialAppType && d.application_id == initialAppId);
-                if (target) selectApplication(target);
+                if (target) selectApplication(target, true);
             } else if (allLoadedDues.length > 0) {
                 const firstPending = allLoadedDues.find(d => d.pending_amount > 0) || allLoadedDues[0];
                 selectApplication(firstPending);
@@ -1141,8 +1171,8 @@ document.addEventListener('DOMContentLoaded', function () {
         cardsContainer.innerHTML = '';
 
         let filtered = allLoadedDues.filter(item => {
-            if (currentFilter === 'pending' && item.pending_amount <= 0) return false;
-            if (currentFilter === 'settled' && item.pending_amount > 0) return false;
+            if (currentFilter === 'pending' && totalDue(item) <= 0 && !isNoFee(item)) return false;
+            if (currentFilter === 'settled' && (totalDue(item) > 0 || isNoFee(item))) return false;
             return true;
         });
 
@@ -1162,6 +1192,10 @@ document.addEventListener('DOMContentLoaded', function () {
             let statusPillCls = 'status-pending-pill', badgeTxt = 'Pending';
             if (d.payment_status === 'free') {
                 statusPillCls = 'status-settled-pill'; badgeTxt = 'Free (Waived)';
+            } else if (isNoFee(d)) {
+                statusPillCls = 'status-pending-pill'; badgeTxt = 'Fee Not Set';
+            } else if (d.pending_amount <= 0 && gstDue(d) > 0) {
+                statusPillCls = 'status-pending-pill'; badgeTxt = 'GST Due';
             } else if (d.payment_status === 'paid' || d.pending_amount <= 0) {
                 statusPillCls = 'status-settled-pill'; badgeTxt = 'Settled';
             } else if (d.payment_status === 'partial') {
@@ -1201,10 +1235,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     </span>
                 </td>
                 <td class="text-end tabular-nums fw-semibold" style="color: #0F172A; font-size: 0.82rem;">
-                    ₹ ${formatIndianNumber(d.product_value)}
+                    ₹ ${formatIndianNumber(totalValue(d))}
+                    ${gstSplit(d).gst > 0 ? `<div class="text-muted fw-normal" style="font-size: 0.66rem;">Fee ₹ ${formatIndianNumber(d.product_value)} + GST</div>` : ''}
                 </td>
-                <td class="text-end tabular-nums fw-bold ${d.pending_amount > 0 ? 'text-danger' : 'text-success'}" style="font-size: 0.84rem;">
-                    ₹ ${formatIndianNumber(d.pending_amount)}
+                <td class="text-end tabular-nums fw-bold ${totalDue(d) > 0 ? 'text-danger' : 'text-success'}" style="font-size: 0.84rem;">
+                    ₹ ${formatIndianNumber(totalDue(d))}
+                    ${gstDue(d) > 0 ? `<div class="text-muted fw-semibold" style="font-size: 0.66rem;">incl. GST ₹ ${formatIndianNumber(gstDue(d))}</div>` : ''}
                 </td>
                 <td class="text-center">
                     <span class="status-dot-pill ${statusPillCls}">
@@ -1214,7 +1250,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Row click event
             tr.addEventListener('click', function () {
-                selectApplication(d);
+                selectApplication(d, true);
             });
 
             cardsContainer.appendChild(tr);
@@ -1408,29 +1444,130 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function selectApplication(item) {
+    // An application whose fee (contract value) was never entered: ₹0 value, nothing paid, nothing
+    // pending, and not marked Free. There is nothing to collect against until the fee is set.
+    /* GST on top of the fee: SGST + CGST at each application's rates (default 9% + 9%, from the
+       server). gstEdit keeps rates changed on this page until saved with the payment. */
+    const gstEdit = {};
+    const gstKey = d => d.application_type + '_' + d.application_id;
+    const num = v => parseFloat(v) || 0;
+    function gstRates(d) {
+        return gstEdit[gstKey(d)] || { sgst: num(d.sgst_rate), cgst: num(d.cgst_rate) };
+    }
+    function gstSplit(d) {
+        if (d.is_free || d.payment_status === 'free') return { sgst: 0, cgst: 0, gst: 0 };
+        const fee = num(d.product_value), r = gstRates(d);
+        const sgst = Math.round(fee * r.sgst) / 100, cgst = Math.round(fee * r.cgst) / 100; // as the invoices round
+        return { sgst, cgst, gst: +(sgst + cgst).toFixed(2) };
+    }
+    function gstDue(d) { return Math.max(0, +(gstSplit(d).gst - num(d.gst_paid)).toFixed(2)); }
+    function totalValue(d) { return +(num(d.product_value) + gstSplit(d).gst).toFixed(2); }
+    function totalDue(d) { return +((parseFloat(d.pending_amount) || 0) + gstDue(d)).toFixed(2); }
+
+    function isNoFee(d) {
+        return !(d.is_free || d.payment_status === 'free')
+            && (parseFloat(d.product_value) || 0) <= 0
+            && (parseFloat(d.paid_amount) || 0) <= 0
+            && (parseFloat(d.pending_amount) || 0) <= 0
+            && (parseFloat(d.receipts_sum) || 0) <= 0;
+    }
+    function notifyNoFee(item) {
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const msg = '<b>' + esc(item.service_label) + '</b> • #' + esc(item.reference_number) + '<br>'
+            + 'No fee (Contract Value) has been entered for this application yet, so there is nothing to collect against it.'
+            + '<br><br>Open the application, enter the fee in its <b>Payment</b> step (or mark it <b>Free</b> if the fee is waived), then come back here.'
+            + '<br><br>To record money without an application, use <b>General Deposit</b>.';
+        showPayAlert('warning', 'Fee Not Set', msg);
+    }
+    // SweetAlert in place of the browser's plain alert() box
+    function showPayAlert(icon, title, html) {
+        if (typeof Swal === 'undefined') { alert(title + '\n\n' + String(html).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')); return Promise.resolve(); }
+        return Swal.fire({ icon: icon, title: title, html: '<div style="text-align:left;font-size:14px;line-height:1.6">' + html + '</div>', confirmButtonText: 'OK' });
+    }
+
+    // A Free (fee waived) application takes no receipt or invoice here: say so, and point to the
+    // standalone Temp Proforma / Temp Tax invoices (they do not touch the ledger or reports)
+    function notifyFreeApplication(item) {
+        if (typeof Swal === 'undefined') return;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const canTemp = @json(auth()->user()?->can('temp_bill.create') ?? false);
+        Swal.fire({
+            icon: 'info',
+            title: 'Free Application (Fee Waived)',
+            html: '<div style="text-align:left;font-size:14px;line-height:1.6">'
+                + '<b>' + esc(item.service_label) + '</b> • #' + esc(item.reference_number) + '<br>'
+                + 'The fee for this application was waived, so no payment receipt, Proforma or Tax Invoice can be generated here.'
+                + (canTemp ? '<br><br>To give the customer a Proforma or Tax Invoice, create a <b>Temp Proforma</b> or <b>Temp Tax Invoice</b> '
+                    + '(standalone: no effect on the ledger or reports). Mention “Fee waived – Free of cost” on it.' : '')
+                + '</div>',
+            showConfirmButton: canTemp,
+            confirmButtonText: '<i class="fas fa-file-invoice me-1"></i> Temp Proforma',
+            showDenyButton: canTemp,
+            denyButtonText: '<i class="fas fa-file-invoice-dollar me-1"></i> Temp Tax Invoice',
+            denyButtonColor: '#0f766e',
+            showCancelButton: true,
+            cancelButtonText: 'Close',
+            focusCancel: true,
+        }).then(r => {
+            if (r.isConfirmed) window.open(@json(route('accounts.temp-proforma.create')), '_blank');
+            else if (r.isDenied) window.open(@json(route('accounts.temp-tax.create')), '_blank');
+        });
+    }
+
+    function renderGstBox(item, mode) {
+        const box = document.getElementById('gst_toggle_box');
+        if (!box) return;
+        const sIn = document.getElementById('sgst_rate'), cIn = document.getElementById('cgst_rate');
+        const show = item && num(item.product_value) > 0 && !['free', 'no_fee', 'generate_invoice'].includes(mode);
+        box.style.display = show ? 'block' : 'none';
+        sIn.disabled = cIn.disabled = !show; // not sent when hidden
+        if (!show) return;
+        const r = gstRates(item), g = gstSplit(item);
+        if (document.activeElement !== sIn) sIn.value = +r.sgst.toFixed(2);
+        if (document.activeElement !== cIn) cIn.value = +r.cgst.toFixed(2);
+        const feePaid = num(item.paid_amount), gstPaid = num(item.gst_paid);
+        document.getElementById('gst_fee_amt').textContent = '₹ ' + formatIndianNumber(num(item.product_value));
+        document.getElementById('gst_sgst_amt').textContent = '₹ ' + formatIndianNumber(g.sgst);
+        document.getElementById('gst_cgst_amt').textContent = '₹ ' + formatIndianNumber(g.cgst);
+        document.getElementById('gst_total_amt').textContent = '₹ ' + formatIndianNumber(totalValue(item));
+        document.getElementById('gst_received_lbl').textContent = 'Received (fee ₹ ' + formatIndianNumber(feePaid) + ' + GST ₹ ' + formatIndianNumber(gstPaid) + ')';
+        document.getElementById('gst_received_amt').textContent = '₹ ' + formatIndianNumber(feePaid + gstPaid);
+        document.getElementById('gst_balance_amt').textContent = '₹ ' + formatIndianNumber(totalDue(item));
+        const tooLow = g.gst + 0.004 < gstPaid;
+        sIn.classList.toggle('is-invalid', tooLow); cIn.classList.toggle('is-invalid', tooLow);
+        document.getElementById('gst_note').innerHTML = tooLow
+            ? `<span class="text-danger fw-semibold">GST ₹ ${formatIndianNumber(gstPaid)} is already received: SGST + CGST cannot be less than that.</span>`
+            : 'A payment goes to the fee first, the rest to GST.';
+    }
+
+    function selectApplication(item, notify) {
         formAppType.value   = item.application_type;
         formAppId.value     = item.application_id;
-        selectedItemPending = parseFloat(item.pending_amount) || 0;
+        selectedItemPending = totalDue(item);
 
         let mode = 'normal';
         if (item.is_free || item.payment_status === 'free') {
             mode = 'free';
+        } else if (isNoFee(item)) {
+            mode = 'no_fee';
         } else if (item.can_generate_paid_invoice) {
             mode = 'generate_invoice';
-        } else if (item.already_invoiced) {
-            mode = 'already_invoiced';
+        } else if (item.already_invoiced && gstDue(item) <= 0) {
+            mode = 'already_invoiced'; // fee fully receipted: GST may still be collected here
         }
+        renderGstBox(item, mode);
         selectedItem = item;
         selectedMode = mode;
+        if (mode === 'free' && notify) notifyFreeApplication(item);
+        if (mode === 'no_fee' && notify) notifyNoFee(item);
         selectedUnreceiptedPaid = parseFloat(item.unreceipted_paid) || 0;
 
         dispService.textContent    = item.service_label;
         dispRef.textContent        = item.service_label + ' • #' + item.reference_number;
         dispConcession.textContent = item.concession_info || 'Quarry Area';
-        dispValue.textContent      = '₹ ' + formatIndianNumber(item.product_value || 0);
-        dispPending.textContent    = '₹ ' + formatIndianNumber(item.pending_amount || 0);
-        dispStatus.textContent     = item.status_text || (item.pending_amount > 0 ? 'Pending' : 'Settled');
+        dispValue.textContent      = '₹ ' + formatIndianNumber(totalValue(item));
+        dispPending.textContent    = '₹ ' + formatIndianNumber(totalDue(item));
+        dispStatus.textContent     = item.status_text || (totalDue(item) > 0 ? (item.pending_amount > 0 ? 'Pending' : 'GST Due') : 'Settled');
 
         // Pre-fill amount only for normal pending/partial mode
         if (mode === 'normal' && selectedItemPending > 0) {
@@ -1455,10 +1592,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (histWrapper) {
             histWrapper.style.display = 'block';
             histTitle.textContent = (item.service_label || 'Application') + ' • #' + (item.reference_number || '');
-            histAgreed.textContent = '₹ ' + formatIndianNumber(item.product_value || 0);
-            histPaid.textContent = '₹ ' + formatIndianNumber(item.paid_amount || 0);
-            histBalance.textContent = '₹ ' + formatIndianNumber(item.pending_amount || 0);
-            if (quickBalLbl) quickBalLbl.textContent = '₹ ' + formatIndianNumber(item.pending_amount || 0);
+            histAgreed.textContent = '₹ ' + formatIndianNumber(totalValue(item)) + (gstSplit(item).gst > 0 ? ' (fee ₹ ' + formatIndianNumber(item.product_value) + ' + GST ₹ ' + formatIndianNumber(gstSplit(item).gst) + ')' : '');
+            histPaid.textContent = '₹ ' + formatIndianNumber(num(item.paid_amount) + num(item.gst_paid));
+            histBalance.textContent = '₹ ' + formatIndianNumber(totalDue(item)) + (gstDue(item) > 0 ? ' (incl. GST ₹ ' + formatIndianNumber(gstDue(item)) + ')' : '');
+            if (quickBalLbl) quickBalLbl.textContent = '₹ ' + formatIndianNumber(totalDue(item));
 
             const historyList = item.receipts_history || [];
             if (historyList.length > 0) {
@@ -1544,6 +1681,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // SGST / CGST %: the dues, amount and status follow at once (saved with the payment)
+    ['sgst_rate', 'cgst_rate'].forEach(id => document.getElementById(id)?.addEventListener('input', function () {
+        if (!selectedItem) return;
+        const clamp = v => Math.min(50, Math.max(0, num(v)));
+        gstEdit[gstKey(selectedItem)] = {
+            sgst: clamp(document.getElementById('sgst_rate').value),
+            cgst: clamp(document.getElementById('cgst_rate').value),
+        };
+        const item = selectedItem;
+        renderCards();
+        selectApplication(item, false);
+    }));
+
     /* ── 9. General Advance Mode ───────────────────────────────── */
     btnGeneralAdvance.addEventListener('click', setGeneralAdvance);
 
@@ -1553,6 +1703,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedItemPending     = 0;
         selectedItem            = null;
         selectedMode            = 'normal';
+        renderGstBox(null, 'normal');
         selectedUnreceiptedPaid = 0;
 
         dispService.textContent    = 'General Advance';
@@ -1735,11 +1886,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ── 14. Confirmation Modal & Submit ────────────────────────── */
     document.getElementById('btn_submit_payment').addEventListener('click', function () {
-        if (selectedMode === 'already_invoiced' || selectedMode === 'free') {
+        if (selectedMode === 'free') {
+            if (selectedItem) notifyFreeApplication(selectedItem);
+            return;
+        }
+        if (selectedMode === 'already_invoiced') {
+            return;
+        }
+        if (selectedMode === 'no_fee') {
+            if (selectedItem) notifyNoFee(selectedItem);
             return;
         }
         if (!formCustomerId.value) {
-            alert('Please select a quarry client first from the search box.');
+            showPayAlert('warning', 'Select a client', 'Please select a quarry client first from the search box.');
             return;
         }
 
@@ -1748,10 +1907,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (amount <= 0) {
             if (isInvoiceOnly) {
-                alert('No unreceipted paid balance is available to invoice for this application.');
+                showPayAlert('info', 'Nothing to invoice', 'No unreceipted paid balance is available to invoice for this application.');
             } else {
-                alert('Please enter a valid payment collection amount (greater than ₹ 0).');
-                amountInput.focus();
+                showPayAlert('warning', 'Enter the amount', 'Please enter a valid payment collection amount (greater than ₹ 0).')
+                    .then(() => amountInput.focus());
             }
             return;
         }
@@ -1775,7 +1934,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.getElementById('modal_conf_client').textContent = selectedCustomerName || 'Client';
         document.getElementById('modal_conf_app').textContent    = dispRef.textContent;
-        document.getElementById('modal_conf_amount').textContent = '₹ ' + formatIndianNumber(amount);
+        document.getElementById('modal_conf_amount').firstChild.textContent = '₹ ' + formatIndianNumber(amount);
+        // how this payment is split: the fee first, the rest to GST
+        const splitEl = document.getElementById('modal_conf_split');
+        if (splitEl) {
+            let splitTxt = '';
+            if (selectedItem && selectedMode === 'normal' && gstSplit(selectedItem).gst > 0) {
+                const feePart = Math.min(amount, num(selectedItem.pending_amount));
+                splitTxt = 'Fee ₹ ' + formatIndianNumber(feePart) + ' + GST ₹ ' + formatIndianNumber(+(amount - feePart).toFixed(2));
+            }
+            splitEl.textContent = splitTxt;
+        }
         document.getElementById('modal_conf_words').textContent  = convertNumberToWords(amount);
         document.getElementById('modal_conf_mode').textContent   = paymentModeSelect.value;
         document.getElementById('modal_conf_date').textContent   = document.getElementById('transaction_date').value;

@@ -669,13 +669,13 @@
 
         <!-- CGST Row -->
         <tr class="ti-subtotal-row">
-          <td class="subtotal-label">ADD: CGST @ 9%</td>
+          <td class="subtotal-label">ADD: CGST @ {{ \App\Support\ApplicationGst::pctOf((float) $cgst, (float) $subtotal, isset($cgstRate) ? (float) $cgstRate : null) }}%</td>
           <td class="subtotal-val">Rs. {{ inr($cgst) }}</td>
         </tr>
 
         <!-- SGST Row -->
         <tr class="ti-subtotal-row">
-          <td class="subtotal-label">ADD: SGST @ 9%</td>
+          <td class="subtotal-label">ADD: SGST @ {{ \App\Support\ApplicationGst::pctOf((float) $sgst, (float) $subtotal, isset($sgstRate) ? (float) $sgstRate : null) }}%</td>
           <td class="subtotal-val">Rs. {{ inr($sgst) }}</td>
         </tr>
 

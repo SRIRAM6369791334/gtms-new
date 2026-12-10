@@ -323,6 +323,10 @@ class EcCertificateController extends Controller
     private function certPaymentFields(Request $request, ?EcCertificate $existing = null): array
     {
         $status = $request->input('payment_status') ?: null;
+        // Receipts issued in Accounts: the paid amount is fixed and the fee cannot be made Free
+        if ($existing && ($request->has('paid_amount') || $status === 'free')) {
+            \App\Support\ReceiptLock::assert('ec', $existing->id, $status, (float) $request->input('paid_amount', 0), (float) ($existing->paid_amount ?? 0));
+        }
         if ($status === 'free') {
             $wasFree = $existing && $existing->isFree();
             return [0.0, 0.0, 0.0, 'free', [

@@ -296,8 +296,10 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label fw-bold text-navy small" for="f_paid">Paid Amount (₹) - Advance Paid Amount</label>
-                <input type="number" step="0.01" min="0" name="paid_amount" id="f_paid" class="form-control fw-bold {{ $err('paid_amount') ? 'is-invalid' : '' }}" value="{{ number_format((float) $payPaid, 2, '.', '') }}">
+                @php $paidLocked = \App\Support\ReceiptLock::has('ec_compliance', $comp?->id); @endphp
+                <input type="number" step="0.01" min="0" name="paid_amount" id="f_paid" class="form-control fw-bold {{ $err('paid_amount') ? 'is-invalid' : '' }}" value="{{ number_format((float) ($paidLocked ? $comp->paid_amount : $payPaid), 2, '.', '') }}" @readonly($paidLocked) data-receipt-locked="{{ $paidLocked ? 1 : 0 }}">
                 @if($err('paid_amount'))<div class="invalid-feedback d-block">{{ $err('paid_amount') }}</div>@endif
+                @if($paidLocked)<div class="small text-danger mt-1"><i class="bi bi-lock-fill"></i> Locked: receipts are issued for this application. Use Accounts for payment corrections.</div>@endif
               </div>
               <div class="col-md-4">
                 <label class="form-label fw-bold text-navy small" for="f_pend">Pending Balance (₹)</label>
@@ -315,7 +317,7 @@
                   <option value="pending" @selected($payStatus === 'pending')>Pending (Full Balance Due)</option>
                   <option value="partial" @selected($payStatus === 'partial')>Partial Payment Received</option>
                   <option value="paid" @selected($payStatus === 'paid')>Paid (Fully Settled)</option>
-                  <option value="free" @selected($payStatus === 'free')>Free — fee waived (no charge)</option>
+                  <option value="free" @selected($payStatus === 'free') @disabled($paidLocked ?? false)>Free — fee waived (no charge)</option>
                 </select>
                 @if($err('payment_status'))<div class="invalid-feedback d-block">{{ $err('payment_status') }}</div>@endif
               </div>
@@ -550,7 +552,7 @@ body[data-theme-version="dark"] #gtms-ecc-wizard-page .ecc-kpi { background:#0f1
       document.getElementById('disp_val').textContent = inr(v); document.getElementById('disp_paid').textContent = inr(p); document.getElementById('disp_pending').textContent = inr(bal);
       if (auto) fSt.value = p <= 0 ? 'pending' : (bal <= 0 && v > 0 ? 'paid' : 'partial');
     }
-    function mode() { const f = free(); box.classList.toggle('d-none', !f); fPaid.readOnly = f; document.querySelectorAll('.preset').forEach((b) => (b.disabled = f)); calc(false); }
+    function mode() { const f = free(); box.classList.toggle('d-none', !f); const locked = fPaid.dataset.receiptLocked === '1'; fPaid.readOnly = f || locked; document.querySelectorAll('.preset').forEach((b) => (b.disabled = f || locked)); calc(false); }
     fVal.addEventListener('input', () => calc(true)); fPaid.addEventListener('input', () => calc(true));
     fSt.addEventListener('change', () => { mode(); if (free()) document.getElementById('waiver_reason').focus(); });
     document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', () => {

@@ -134,7 +134,33 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $totalReceiptsCount   = $canReceipts ? PaymentReceipt::count() : 0;
 
         $customers = Customer::orderBy('customer_name')->get(['id', 'customer_name', 'company_name']);
-        $receipts  = $query->paginate(15)->withQueryString();
+        // PI / TI / Invoice pages: one row per project group (Common ID), the
+        // latest receipt standing for it; its View / Print open the group popup.
+        $groupInfo = [];
+        if ($invoiceType) {
+            $all = (clone $query)->setEagerLoads([])->get(['id', 'customer_id', 'application_type', 'application_id', 'amount_paid']);
+            $keys = \App\Support\ReceiptGroup::keys($all);
+            $reps = [];
+            foreach ($all as $r) {
+                $k = $keys[$r->id];
+                if (!isset($reps[$k])) {
+                    $reps[$k] = $r->id;
+                    $groupInfo[$r->id] = ['count' => 0, 'total' => 0.0, 'common_id' => str_starts_with($k, 'cid:') ? substr($k, strrpos($k, ':') + 1) : null];
+                }
+                $groupInfo[$reps[$k]]['count']++;
+                $groupInfo[$reps[$k]]['total'] += (float) $r->amount_paid;
+            }
+            $repIds = array_values($reps);
+            $page = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+            $pageIds = array_slice($repIds, ($page - 1) * 15, 15);
+            $rows = PaymentReceipt::with(['customer.district', 'creator', 'branch'])->whereIn('id', $pageIds ?: [0])->get()
+                ->sortBy(fn ($r) => array_search($r->id, $pageIds))->values();
+            $receipts = (new \Illuminate\Pagination\LengthAwarePaginator($rows, count($repIds), 15, $page, [
+                'path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(),
+            ]))->withQueryString();
+        } else {
+            $receipts = $query->paginate(15)->withQueryString();
+        }
 
         // Precompute installment mapping for paginated receipts to prevent N+1 queries
         $installmentMap = [];
@@ -276,6 +302,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'monthToDateCollected',
             'totalReceiptsCount',
             'installmentMap',
+            'groupInfo',
             'invoicePage',
             'tempProformaInvoices',
             'tempTaxInvoices',
@@ -318,6 +345,290 @@ class PaymentReceiptController extends Controller implements HasMiddleware
      * Render high-fidelity standalone printable receipt voucher view (A4 and A5 printable formats),
      * or Proforma Invoice (reference PI format) or Tax Invoice (Reference TI format).
      */
+    /**
+     * Invoices of the same project group (Common ID) as this receipt, for the
+     * print popup: print one, a selection, or all of them together.
+     */
+    public function group(PaymentReceipt $receipt): JsonResponse
+    {
+        return response()->json(\App\Support\ReceiptGroup::rows($receipt));
+    }
+
+    /**
+     * One print page holding several receipts' PI / TI / Invoice / Bill, each
+     * with its own number, one after another. The page loads each receipt's
+     * own print page and takes its document, so every invoice looks and
+     * paginates exactly as when printed alone.
+     */
+    public function combinedPrint(Request $request): View
+    {
+        $data = $request->validate([
+            'ids'   => 'required|array|min:1|max:100',
+            'ids.*' => 'integer|exists:payment_receipts,id',
+            'type'  => 'nullable|in:proforma,tax,taxbill,bill',
+        ]);
+        $ids = array_values(array_unique(array_map('intval', $data['ids'])));
+        abort_unless(\App\Support\ReceiptGroup::sameGroup($ids), 422, 'These invoices do not belong to the same application group.');
+
+        $receipts = \App\Support\ReceiptGroup::receipts(PaymentReceipt::findOrFail($ids[0]))
+            ->whereIn('id', $ids)->values();
+        $type = $data['type'] ?? 'taxbill';
+
+        return view('pages.accounts.receipts.combined_print', compact('receipts', 'type'));
+    }
+
+    /** Header fields of a combined invoice the user may change in the popup. */
+    protected const COMBINED_FIELDS = ['particulars', 'mineralName', 'locationDetails', 'workOrderVia', 'contactPerson', 'contactNo'];
+
+    /** The receipts picked for a combined invoice, checked to be one customer's one group, in pipeline order. */
+    protected function combinedReceipts(array $ids): \Illuminate\Support\Collection
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        abort_unless(\App\Support\ReceiptGroup::sameGroup($ids), 422, 'These invoices do not belong to the same application group.');
+
+        return \App\Support\ReceiptGroup::receipts(PaymentReceipt::findOrFail($ids[0]))
+            ->whereIn('id', $ids)->values()
+            ->each(fn ($r) => $r->load([
+                'customer.district', 'customer.mineral',
+                'customer.miningApplications.district', 'customer.miningApplications.mineral',
+                'customer.leaseApplications', 'customer.environmentProjects', 'customer.ecCertificates',
+                'customer.ecCompliances', 'customer.pptApplications', 'customer.dgpsSurveys', 'customer.droneSurveys',
+                'quotation.items', 'bankAccount', 'quotation.bankAccount',
+            ]));
+    }
+
+    /** Same selection of receipts = same signature = same combined invoice numbers. */
+    protected static function combinedSignature(\Illuminate\Support\Collection $receipts): string
+    {
+        return sha1('combined:' . $receipts->pluck('id')->sort()->implode(','));
+    }
+
+    /** The bank each receipt was paid to (as on its own print page), without repeats. */
+    protected function combinedBanks(\Illuminate\Support\Collection $receipts): \Illuminate\Support\Collection
+    {
+        $default = BankAccount::where('is_active', true)->orderByDesc('is_default')->first();
+        return $receipts
+            ->map(fn ($r) => $r->bankAccount ?? $r->quotation?->bankAccount ?? $default)
+            ->filter()->unique('id')->values();
+    }
+
+    /**
+     * One invoice made from several receipts, for each document (PI, TI, Invoice, Bill):
+     * the letterhead, consignee, bank and signature once; one Description row per
+     * application (its part payments added into one amount); one Total, GST and Grand Total.
+     * Each receipt's own saved (edited) invoice content is what gets added.
+     *
+     * @return array{docs: array<string, array>, defaults: array<string, string>, differs: array<string, bool>}
+     */
+    protected function combinedDocs(\Illuminate\Support\Collection $receipts): array
+    {
+        $per = [];
+        foreach ($receipts as $r) {
+            $per[$r->id] = $this->issuedInvoiceDocs($r, $this->buildReceiptInvoiceData($r, 'auto'), 'auto');
+        }
+        $byApp = $receipts->groupBy(fn ($r) => $r->application_type . ':' . $r->application_id);
+        $noKey = ['proforma' => 'piInvoiceNo', 'tax' => 'tiInvoiceNo', 'taxbill' => 'invInvoiceNo', 'bill' => 'piInvoiceNo'];
+        $short = fn ($no) => \Illuminate\Support\Str::afterLast((string) $no, '/');
+
+        $docs = [];
+        $defaults = [];
+        $differs = [];
+        foreach (self::DOC_TYPES as $doc) {
+            $all = $receipts->map(fn ($r) => $per[$r->id][$doc]);
+            $items = [];
+            $sl = 1;
+            $cgst = 0.0;
+            $sgst = 0.0;
+            foreach ($byApp as $group) {
+                // Part payments of one application: one row. Each part's invoice is for that
+                // payment only (see forPayment), so the parts' amounts are added.
+                $merged = [];
+                foreach ($group as $r) {
+                    foreach ($per[$r->id][$doc]['items'] ?? [] as $it) {
+                        $k = mb_strtolower(trim(($it['service_name'] ?? '') . '|' . implode('|', $it['bullets'] ?? [])));
+                        $merged[$k] ??= ['item' => $it, 'amounts' => []];
+                        $merged[$k]['amounts'][] = round((float) $it['amount'], 2);
+                    }
+                }
+                // GST rate of the application's latest invoice
+                $last = $per[$group->last()->id][$doc];
+                $lastSub = (float) ($last['subtotal'] ?? 0);
+                $cRate = $lastSub > 0 ? (float) ($last['cgst'] ?? 0) / $lastSub : 0.0;
+                $sRate = $lastSub > 0 ? (float) ($last['sgst'] ?? 0) / $lastSub : 0.0;
+
+                $nos = $group->map(fn ($r) => $short($per[$r->id][$doc][$noKey[$doc]] ?? ''))->filter()->unique()->implode(', ');
+                foreach ($merged as $m) {
+                    $it = $m['item'];
+                    $it['amount'] = round(array_sum($m['amounts']), 2);
+                    $it['sl'] = $sl++;
+                    $it['ref'] = trim(($it['ref'] ?? '') . ($nos !== '' ? ' · Inv: ' . $nos : ''), ' ·');
+                    $items[] = $it;
+                    $cgst += $it['amount'] * $cRate;
+                    $sgst += $it['amount'] * $sRate;
+                }
+            }
+
+            $subtotal = round(collect($items)->sum('amount'), 2);
+            $cgst = round($cgst, 2);
+            $sgst = round($sgst, 2);
+            $grandTotal = round($subtotal + $cgst + $sgst, 2);
+
+            $data = $all->first();
+            foreach (self::COMBINED_FIELDS as $field) {
+                $values = $all->map(fn ($d) => trim((string) ($d[$field] ?? '')))->unique()->values();
+                $differs[$field] = ($differs[$field] ?? false) || $values->count() > 1;
+                $data[$field] = $values->count() === 1 ? $values->first() : ($defaults[$field] ?? null);
+            }
+            if ($doc === 'proforma') {
+                // fields that differ between the invoices start from a general value the user can change
+                $defaults = [
+                    'particulars'     => $differs['particulars'] ? 'Statutory Mining Consultancy, Mine Planning & Environmental Clearance Services' : $data['particulars'],
+                    'mineralName'     => $differs['mineralName'] ? (string) $all->first()['mineralName'] : $data['mineralName'],
+                    'locationDetails' => $differs['locationDetails'] ? (string) $all->first()['locationDetails'] : $data['locationDetails'],
+                    'workOrderVia'    => $differs['workOrderVia'] ? '—' : $data['workOrderVia'],
+                    'contactPerson'   => $data['contactPerson'] ?? (string) $all->first()['contactPerson'],
+                    'contactNo'       => $data['contactNo'] ?? (string) $all->first()['contactNo'],
+                ];
+            }
+            $docs[$doc] = array_merge($data, [
+                'items'          => $items,
+                'piItems'        => $items,
+                'tiBullets'      => collect($items)->flatMap(fn ($i) => $i['bullets'] ?? [])->values()->all(),
+                'subtotal'       => $subtotal,
+                'cgst'           => $cgst,
+                'sgst'           => $sgst,
+                'sgstRate'       => null, // the printed rate follows the amounts (the parts may differ)
+                'cgstRate'       => null,
+                'grandTotal'     => $grandTotal,
+                'amountInWords'  => Quotation::convertToIndianCurrencyWords($grandTotal),
+                'isConsolidated' => true,
+                'billGst'        => $doc === 'bill' ? $all->every(fn ($d) => !empty($d['billGst'])) : ($data['billGst'] ?? null),
+            ], $defaults);
+        }
+
+        return ['docs' => $docs, 'defaults' => $defaults, 'differs' => $differs];
+    }
+
+    /**
+     * Popup: what the combined invoice of these receipts would show (fields the user may
+     * change, banks, amount), and its numbers if it was already created.
+     */
+    public function combinedPrefill(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids'   => 'required|array|min:2|max:100',
+            'ids.*' => 'integer|exists:payment_receipts,id',
+        ]);
+        $receipts = $this->combinedReceipts($data['ids']);
+        $built = $this->combinedDocs($receipts);
+        $existing = IssuedInvoice::where('source', 'combined')
+            ->where('customer_id', $receipts->first()->customer_id)
+            ->where('signature', self::combinedSignature($receipts))
+            ->get()->keyBy('invoice_type');
+        $saved = $existing['proforma']->snapshot['fields'] ?? [];
+        $last = $receipts->max(fn ($r) => optional($r->transaction_date)->toDateString()) ?: now()->toDateString();
+
+        return response()->json([
+            'fields'   => array_merge($built['defaults'], array_intersect_key($saved, $built['defaults'])),
+            'date'     => $existing->isNotEmpty() ? $existing['proforma']->invoice_date->toDateString() : $last,
+            'differs'  => $built['differs'],
+            'banks'    => $this->combinedBanks($receipts)->map(fn ($b) => $b->bank_name . ' (..' . substr((string) $b->account_number, -4) . ')')->all(),
+            'total'    => $built['docs']['proforma']['grandTotal'],
+            'rows'     => count($built['docs']['proforma']['items']),
+            'existing' => $existing->isEmpty() ? null : [
+                'id'      => $existing['proforma']->id,
+                'numbers' => $existing->map(fn ($i) => $i->invoice_no)->all(),
+            ],
+        ]);
+    }
+
+    /** Create (or update) the combined invoice of these receipts and give its print page. */
+    public function combinedStore(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids'                    => 'required|array|min:2|max:100',
+            'ids.*'                  => 'integer|exists:payment_receipts,id',
+            'date'                   => 'required|date',
+            'type'                   => 'nullable|in:proforma,tax,taxbill,bill',
+            'fields'                 => 'nullable|array',
+            'fields.particulars'     => 'nullable|string|max:500',
+            'fields.mineralName'     => 'nullable|string|max:120',
+            'fields.locationDetails' => 'nullable|string|max:500',
+            'fields.workOrderVia'    => 'nullable|string|max:200',
+            'fields.contactPerson'   => 'nullable|string|max:200',
+            'fields.contactNo'       => 'nullable|string|max:60',
+        ]);
+        $receipts = $this->combinedReceipts($data['ids']);
+        $date = \Carbon\Carbon::parse($data['date']);
+        $fields = array_map(fn ($v) => trim((string) $v), \Illuminate\Support\Arr::only($data['fields'] ?? [], self::COMBINED_FIELDS));
+
+        $set = DB::transaction(function () use ($receipts, $date, $fields) {
+            // two users (or a double click) creating the same selection at once: the second waits
+            // here until the first has its numbers, then finds and reuses them (no second set)
+            PaymentReceipt::whereIn('id', $receipts->pluck('id'))->orderBy('id')->lockForUpdate()->get(['id']);
+            $set = app(\App\Services\InvoiceNumbering::class)
+                ->forCombined((int) $receipts->first()->customer_id, self::combinedSignature($receipts), $date);
+            foreach ($set as $invoice) {
+                $invoice->update([
+                    'invoice_date' => $date->toDateString(),
+                    'snapshot'     => ['receipt_ids' => $receipts->pluck('id')->all(), 'fields' => $fields],
+                ]);
+            }
+            return $set;
+        });
+
+        return response()->json([
+            'url'     => route('accounts.receipts.combined-invoice', ['invoice' => $set['proforma']->id, 'type' => $data['type'] ?? 'proforma']),
+            'numbers' => collect($set)->map(fn ($i) => $i->invoice_no)->all(),
+        ]);
+    }
+
+    /** Print page of a combined invoice: the receipt print page with one merged invoice per document. */
+    public function combinedInvoice(IssuedInvoice $invoice): View
+    {
+        abort_unless($invoice->source === 'combined' && $invoice->invoice_type === 'proforma', 404);
+        $ids = $invoice->snapshot['receipt_ids'] ?? [];
+        abort_if(count($ids) < 2, 404);
+        $receipts = $this->combinedReceipts($ids);
+
+        $set = IssuedInvoice::where('source', 'combined')
+            ->where('customer_id', $invoice->customer_id)
+            ->where('signature', $invoice->signature)
+            ->get()->keyBy('invoice_type');
+        $fields = array_filter($invoice->snapshot['fields'] ?? [], fn ($v) => $v !== null && $v !== '');
+
+        $docData = [];
+        foreach ($this->combinedDocs($receipts)['docs'] as $doc => $d) {
+            $docData[$doc] = array_merge($d, $fields, [
+                'piInvoiceNo'  => $set['proforma']->invoice_no,
+                'tiInvoiceNo'  => $set['tax']->invoice_no ?? $set['proforma']->invoice_no,
+                'invInvoiceNo' => $set['taxbill']->invoice_no ?? $set['proforma']->invoice_no,
+                'invoiceDate'  => $invoice->invoice_date->format('d/m/Y'),
+            ]);
+        }
+
+        $banks = $this->combinedBanks($receipts);
+        $combined = [
+            'receipts' => $receipts,
+            'banks'    => $banks,
+            'refs'     => $receipts->pluck('receipt_number')->implode(', '),
+        ];
+        $receipt = $receipts->last();
+        $receipt->payment_mode = $receipts->every(fn ($r) => strtolower(trim((string) $r->payment_mode)) === 'cash') ? 'cash' : 'bank';
+        $selectedBankAccount = $banks->first();
+        $bankAccounts = $banks;
+        $invoiceData = $docData['proforma'];
+        $activeScope = 'auto';
+        $activeType = request('type', 'proforma');
+        if (!in_array($activeType, self::DOC_TYPES, true)) {
+            $activeType = 'proforma';
+        }
+
+        return view('pages.accounts.receipts.print', compact(
+            'receipt', 'invoiceData', 'docData', 'activeType', 'activeScope', 'selectedBankAccount', 'bankAccounts', 'combined'
+        ));
+    }
+
     public function print(PaymentReceipt $receipt): View
     {
         $receipt->load([
@@ -460,7 +771,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
     }
 
     /** Keys of the saved content of one document (items, amounts, particulars, reference). */
-    protected const SNAPSHOT_KEYS = ['items', 'piItems', 'tiBullets', 'subtotal', 'cgst', 'sgst', 'grandTotal', 'amountInWords',
+    protected const SNAPSHOT_KEYS = ['items', 'piItems', 'tiBullets', 'subtotal', 'cgst', 'sgst', 'sgstRate', 'cgstRate', 'grandTotal', 'amountInWords',
         'particulars', 'locationDetails', 'mineralName', 'districtName', 'isConsolidated', 'customerAppsCount'];
 
     /** The four documents of a receipt. The Bill has no invoice number of its own: its content is kept on the Proforma row. */
@@ -484,6 +795,53 @@ class PaymentReceiptController extends Controller implements HasMiddleware
     protected static function snapshotSlot(string $doc, string $scope): array
     {
         return $doc === 'bill' ? ['proforma', 'bill:' . $scope] : [$doc, $scope];
+    }
+
+    /**
+     * An invoice not edited yet is for this payment only: the lines of the invoice issued for the
+     * application's value, at the amount this receipt received for the fee (its GST part apart),
+     * with SGST / CGST at the same rates. So an advance of ₹25,000 is invoiced ₹25,000 + GST, the
+     * next part at its own amount, and so on (PI, TI, Invoice and Bill alike).
+     * Kept as they are: an invoice edited and saved ('edited'), a combined (consolidated)
+     * invoice, a receipt with no application, and content that is not the application's value.
+     */
+    protected static function forPayment(PaymentReceipt $receipt, array $snap, string $scope): array
+    {
+        if (!empty($snap['edited']) || $scope === 'consolidated' || empty($receipt->application_id) || empty($snap['items'])) {
+            return $snap;
+        }
+        $paid = round((float) $receipt->amount_paid - (float) ($receipt->gst_amount ?? 0), 2);
+        $sub = round((float) ($snap['subtotal'] ?? collect($snap['items'])->sum('amount')), 2);
+        if ($paid <= 0 || $sub <= 0 || $paid > $sub - 0.005) {
+            return $snap;
+        }
+        // only the invoice made for the application's value (now, or when this receipt was made)
+        $value = (float) ($receipt->application?->product_value ?? 0);
+        $valueThen = round((float) $receipt->previous_paid + (float) $receipt->amount_paid + (float) $receipt->balance_due
+            - (float) ($receipt->gst_amount ?? 0), 2);
+        if (abs($sub - $value) >= 0.01 && abs($sub - $valueThen) >= 0.01) {
+            return $snap;
+        }
+        // the lines share the payment as they share the value; the last line takes the rounding
+        $items = array_values($snap['items']);
+        $left = $paid;
+        foreach ($items as $i => $it) {
+            $amt = $i === count($items) - 1 ? $left : round((float) $it['amount'] * $paid / $sub, 2);
+            $items[$i]['amount'] = round($amt, 2);
+            $left = round($left - $amt, 2);
+        }
+        $sgst = round($paid * (float) ($snap['sgst'] ?? 0) / $sub, 2);
+        $cgst = round($paid * (float) ($snap['cgst'] ?? 0) / $sub, 2);
+        $grand = round($paid + $sgst + $cgst, 2);
+        return array_merge($snap, [
+            'items'         => $items,
+            'piItems'       => $items,
+            'subtotal'      => $paid,
+            'sgst'          => $sgst,
+            'cgst'          => $cgst,
+            'grandTotal'    => $grand,
+            'amountInWords' => Quotation::convertToIndianCurrencyWords($grand),
+        ]);
     }
 
     /**
@@ -520,7 +878,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $docs = [];
         foreach (self::DOC_TYPES as $doc) {
             [$row, $key] = self::snapshotSlot($doc, $scope);
-            $own = $set[$row]->snapshot[$key] ?? $shared;
+            $own = self::forPayment($receipt, $set[$row]->snapshot[$key] ?? $shared, $scope);
             $docs[$doc] = array_merge($data, $own, $fixed);
         }
         return $docs;
@@ -613,7 +971,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             foreach ($targets as $doc) {
                 [$row, $key] = self::snapshotSlot($doc, $scope);
                 if (!isset($snapshots[$row])) continue;
-                $old = $snapshots[$row][$key] ?? $shared;
+                $old = self::forPayment($receipt, $snapshots[$row][$key] ?? $shared, $scope);
 
                 // Keep the document's own GST rate (from its quotation or 18%). The Bill has no GST
                 // unless its GST box is ticked; then it uses the PI's rate.
@@ -623,11 +981,16 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                     : false;
                 if ($doc === 'bill') {
                     $halfRate = $billGst ? self::billHalfRate($shared) : 0.0;
+                    $sRate = $halfRate;
+                    $cRate = $halfRate;
                 } else {
-                    $halfRate = $oldSub > 0 ? ((float) ($old['cgst'] ?? 0)) / $oldSub : 0.09;
+                    // SGST and CGST each at its own rate (they may differ, set on Record Payment)
+                    $cRate = $oldSub > 0 ? ((float) ($old['cgst'] ?? 0)) / $oldSub : 0.09;
+                    $sRate = $oldSub > 0 ? ((float) ($old['sgst'] ?? 0)) / $oldSub : 0.09;
                 }
-                $cgst = round($subtotal * $halfRate, 2);
-                $grandTotal = round($subtotal + $cgst + $cgst, 2);
+                $cgst = round($subtotal * $cRate, 2);
+                $sgstAmt = round($subtotal * $sRate, 2);
+                $grandTotal = round($subtotal + $cgst + $sgstAmt, 2);
 
                 $new = array_merge($old, [
                     'items'           => $items,
@@ -635,7 +998,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                     'tiBullets'       => collect($items)->flatMap(fn ($it) => $it['bullets'])->values()->all(),
                     'subtotal'        => $subtotal,
                     'cgst'            => $cgst,
-                    'sgst'            => $cgst,
+                    'sgst'            => $sgstAmt,
                     'grandTotal'      => $grandTotal,
                     'amountInWords'   => Quotation::convertToIndianCurrencyWords($grandTotal),
                     'particulars'     => trim((string) ($data['particulars'] ?? '')),
@@ -646,6 +1009,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 if ($doc === 'bill') {
                     $new['billGst'] = $billGst;
                 }
+                $new['edited'] = true; // saved by hand: printed as it is (see forPayment)
 
                 // Document-wise details belong to the document being edited (all of them on older screens):
                 // a value replaces the default, blank brings the default back
@@ -870,6 +1234,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                         'Scrutiny of revenue records (Patta, Chitta, Adangal, Combined FMB Sketch)',
                         'Combined village cadastral map & MMS online portal statutory filing',
                     ],
+                    'gst_app'      => ['lease', (int) ($targetLease?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -888,6 +1253,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                         'Topographical field investigation & geological reserve calculation',
                         '5-Year production schedule & 6 hard copies submitted to Dept of Geology & Mining',
                     ],
+                    'gst_app'      => ['mining', (int) ($targetMining?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -906,6 +1272,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                         'Differential GPS baseline static observation & precision coordinate fixing',
                         'Geo-referenced KML file preparation & certified cadastral boundary demarcation map',
                     ],
+                    'gst_app'      => ['dgps', (int) ($targetDgps?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -924,6 +1291,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                         'DGCA-compliant UAV aerial photogrammetry survey of quarry concession area',
                         'High-resolution orthomosaic, Digital Elevation Model (DEM) & cut-fill volume report',
                     ],
+                    'gst_app'      => ['drone', (int) ($targetDrone?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -942,6 +1310,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                         'Form-1, Form-2, Pre-Feasibility Report (PFR) & Baseline Environmental Management Plan',
                         'Online portal submission on PARIVESH (MoEFCC / SEIAA-TN)',
                     ],
+                    'gst_app'      => ['environment', (int) ($targetEnv?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -959,6 +1328,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                     'bullets'      => [
                         'SEAC appraisal slide deck formulation & expert committee queries defense',
                     ],
+                    'gst_app'      => ['ppt', (int) ($targetPpt?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -976,6 +1346,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                     'bullets'      => [
                         'NABL ambient air, water, noise environmental testing & Parivesh portal filing',
                     ],
+                    'gst_app'      => ['ec_compliance', (int) ($targetEcc?->id ?? 0)], // the application whose GST rates apply
                     'amount'       => $val,
                 ];
             }
@@ -1103,8 +1474,10 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         }
 
         // Totals calculation
-        // Item amounts are base prices (exclusive of GST). GST @18% (9% CGST + 9% SGST) is added on top.
+        // Item amounts are base prices (exclusive of GST). SGST + CGST are added on top at each
+        // application's own rates (default 9% + 9%, changed on Record Payment).
         $grossTotal = collect($items)->sum('amount');
+        $sgstRate = null; $cgstRate = null; // one rate for the whole invoice, when all its items share it
         if ($receipt->quotation && !$isConsolidated && (float)$receipt->quotation->subtotal > 0) {
             $subtotal = (float)$receipt->quotation->subtotal;
             $cgst = (float)$receipt->quotation->tax_amount / 2;
@@ -1112,9 +1485,26 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             $grandTotal = (float)$receipt->quotation->total_amount;
         } else {
             $subtotal = round($grossTotal, 2);
-            $cgst = round($subtotal * 0.09, 2);
-            $sgst = round($subtotal * 0.09, 2);
-            $grandTotal = $subtotal + $cgst + $sgst;
+            $ownRates = ($app && !$isConsolidated && $type !== 'general')
+                ? \App\Support\ApplicationGst::rates($type, (int) $app->getKey())
+                : \App\Support\ApplicationGst::defaults();
+            $sgst = 0.0; $cgst = 0.0; $usedRates = [];
+            foreach ($items as $it) {
+                $r = !empty($it['gst_app'][1])
+                    ? \App\Support\ApplicationGst::rates($it['gst_app'][0], (int) $it['gst_app'][1])
+                    : $ownRates;
+                $usedRates[$r['sgst'] . '/' . $r['cgst']] = $r;
+                $part = \App\Support\ApplicationGst::split((float) $it['amount'], $r);
+                $sgst += $part['sgst'];
+                $cgst += $part['cgst'];
+            }
+            $sgst = round($sgst, 2);
+            $cgst = round($cgst, 2);
+            if (count($usedRates) <= 1) {
+                $one = $usedRates ? reset($usedRates) : $ownRates;
+                $sgstRate = $one['sgst']; $cgstRate = $one['cgst'];
+            }
+            $grandTotal = round($subtotal + $cgst + $sgst, 2);
         }
 
         $amountInWords = Quotation::convertToIndianCurrencyWords($grandTotal);
@@ -1133,6 +1523,8 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'subtotal'          => $subtotal,
             'cgst'              => $cgst,
             'sgst'              => $sgst,
+            'sgstRate'          => $sgstRate,
+            'cgstRate'          => $cgstRate,
             'grandTotal'        => $grandTotal,
             'amountInWords'     => $amountInWords,
             'piInvoiceNo'       => 'GTMS/' . (date('Y') . '-' . substr(date('Y') + 1, 2)) . '/PI' . str_pad($receipt->id, 3, '0', STR_PAD_LEFT),
@@ -1184,6 +1576,19 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $totalPaid = (float) ($appModel->paid_amount ?? $receipts->sum('amount_paid'));
         $pendingAmount = (float) ($appModel->pending_amount ?? ($receipts->last()?->balance_due ?? 0));
 
+        // GST on top of the fee: value, paid and pending below include it (fee + GST)
+        $feeValue = $productValue;
+        $gst = ['sgst' => 0.0, 'cgst' => 0.0, 'gst' => 0.0];
+        $gstRates = ['sgst' => 0.0, 'cgst' => 0.0];
+        if ($appModel && ($appModel->payment_status ?? null) !== 'free') {
+            $gstRates = \App\Support\ApplicationGst::rates($type, (int) $id);
+            $gst = \App\Support\ApplicationGst::split($feeValue, $gstRates);
+            $gstPaid = round((float) $receipts->sum('gst_amount'), 2);
+            $productValue = round($feeValue + $gst['gst'], 2);
+            $totalPaid = round($totalPaid + $gstPaid, 2);
+            $pendingAmount = round($pendingAmount + max(0.0, $gst['gst'] - $gstPaid), 2);
+        }
+
         $totalCount = $receipts->count();
         $installments = $receipts->map(function ($r, $index) use ($totalCount) {
             return [
@@ -1192,8 +1597,10 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 'installment_label'=> 'Installment #' . ($index + 1) . ' of ' . $totalCount,
                 'receipt_number'   => $r->receipt_number,
                 'amount_paid'      => (float) $r->amount_paid,
+                'gst_amount'       => (float) ($r->gst_amount ?? 0),
                 'previous_paid'    => (float) ($r->previous_paid ?? 0),
                 'balance_due'      => (float) ($r->balance_due ?? 0),
+                'balance_after'    => (float) ($r->balance_due ?? 0),
                 'payment_mode'     => $r->payment_mode,
                 'bank_name'        => $r->bank_name,
                 'reference_number' => $r->reference_number,
@@ -1212,7 +1619,11 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 'type'             => $type,
                 'id'               => (int) $id,
                 'reference'        => $receipts->first()?->application_reference ?? (ucfirst($type) . ' #' . $id),
-                'product_value'    => $productValue,
+                'product_value'    => $productValue, // fee + GST
+                'fee'              => $feeValue,
+                'sgst_rate'        => $gstRates['sgst'],
+                'cgst_rate'        => $gstRates['cgst'],
+                'gst'              => $gst['gst'],
                 'total_paid'       => $totalPaid,
                 'pending_amount'   => $pendingAmount,
                 'payment_status'   => (($appModel->payment_status ?? null) === 'free') ? 'free' : (($pendingAmount <= 0 && $totalPaid > 0) ? 'paid' : ($totalPaid > 0 ? 'partial' : 'pending')),
@@ -1220,6 +1631,12 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 'next_installment' => $totalCount + 1,
             ],
             'installments' => $installments,
+            // the same figures at the top level (read this way by the ledger's history window)
+            'product_value'       => $productValue,
+            'paid_amount'         => $totalPaid,
+            'pending_amount'      => $pendingAmount,
+            'total_installments'  => $totalCount,
+            'next_installment_no' => $totalCount + 1,
         ]);
     }
 }

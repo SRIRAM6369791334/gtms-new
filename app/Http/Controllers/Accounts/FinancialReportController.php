@@ -170,7 +170,8 @@ class FinancialReportController extends Controller implements HasMiddleware
      */
     protected function outstandingReceivables(): float
     {
-        return round((float) $this->collections->applications()->sum('pending'), 2);
+        // the fee still due plus the GST on it not yet received
+        return round((float) $this->collections->applications()->sum('total_pending'), 2);
     }
 
     /** [application_type => ids] of module records whose number contains the term. */

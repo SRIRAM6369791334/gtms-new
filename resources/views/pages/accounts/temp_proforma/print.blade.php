@@ -118,6 +118,7 @@
     table.pi-sub-ref-table td { border: none !important; padding: 0; }
     table.pi-sub-ref-table td.lbl { width: 1%; font-weight: bold; vertical-align: top; white-space: nowrap; padding-right: 6px; }
     table.pi-sub-ref-table td.val { vertical-align: top; }
+    table.pi-sub-ref-table tr.pi-ref-line td.val { text-align: justify; }
     .pi-sub-ref-box { font-size: 15px; margin-bottom: 8px; line-height: 1.35; }
     .pi-sub-ref-box .line { margin-bottom: 4px; }
     ul.pi-item-list { margin-left: 18px; list-style-type: disc; }
@@ -223,7 +224,9 @@
 
   @php
     $items = $tempProforma->items;
-    $chunks = $items->count() <= 4 ? collect([$items]) : $items->chunk(4);
+    // one flow: the sheet fills with as many items as fit, the rest runs on (letterhead and
+    // footer repeat on every sheet); a fixed 4-per-page split left half-empty sheets
+    $chunks = collect([$items]);
     $gstRate = (float) ($tempProforma->gst_rate ?? 0);
     $halfRateLabel = rtrim(rtrim(inr($gstRate / 2), '0'), '.');
     $gstAmount = round((float) $tempProforma->gst_amount, 2);
@@ -346,12 +349,10 @@
               <td class="lbl">Ref:</td>
               <td class="val">
                 {{-- Mineral name runs inline with the first reference line (still highlighted red) --}}
+                {{-- all reference lines run as one justified paragraph, so it spans the full width --}}
                 <div style="margin-bottom: 2px;">
-                  @if($tempProforma->reference_mineral)<span style="color: #dc2626; font-weight: bold;">{{ $tempProforma->reference_mineral }}</span>@endif{{ ($tempProforma->reference_mineral && !empty($refLines)) ? ' ' : '' }}{{ $refLines[0] ?? '' }}
+                  @if($tempProforma->reference_mineral)<span style="color: #dc2626; font-weight: bold;">{{ $tempProforma->reference_mineral }}</span>@endif{{ ($tempProforma->reference_mineral && !empty($refLines)) ? ' ' : '' }}{{ implode(' ', $refLines) }}
                 </div>
-                @foreach(array_slice($refLines, 1) as $rLine)
-                  <div style="margin-bottom: 2px;">{{ $rLine }}</div>
-                @endforeach
               </td>
             </tr>
             @endif

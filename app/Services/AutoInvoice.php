@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * An application that is fully paid gets its receipt and its Proforma / Tax / Invoice
- * numbers on its own, also when the payment was typed in the module's Payment step.
+ * Money typed in a module's Payment step gets its receipt and its Proforma / Tax / Invoice
+ * numbers on its own when it is saved: an advance or part payment at once (with the real
+ * balance due), so its receipt comes before the receipts of later payments.
  *
  * Collect Payment makes its own receipt, so it switches this off while it works
  * (otherwise the same money would be receipted twice).
@@ -92,8 +93,8 @@ class AutoInvoice
         }
     }
 
-    /** Receipt (and number) the paid money that has no receipt yet, only for a fully paid, submitted, non-Free application. */
-    public static function receiptWhatIsPaid(Model $app, string $type, ?\DateTimeInterface $date = null, ?string $note = null): bool
+    /** Receipt (and number) the paid money that has no receipt yet, for a submitted, non-Free application that is part paid (advance) or fully paid ($fullOnly: fully paid only). */
+    public static function receiptWhatIsPaid(Model $app, string $type, ?\DateTimeInterface $date = null, ?string $note = null, bool $fullOnly = false): bool
     {
         $isDraft = ApplicationCollections::modules()[$type][3];
         if (empty($app->customer_id) || $isDraft($app) || ($app->payment_status ?? null) === 'free') {
@@ -101,11 +102,17 @@ class AutoInvoice
         }
         $paid = round((float) ($app->paid_amount ?? 0), 2);
         $pending = round((float) ($app->pending_amount ?? 0), 2);
-        if (($app->payment_status ?? null) !== 'paid' || $paid <= 0.004 || $pending > 0.004) {
-            return false; // only a fully paid application
+        $fullyPaid = ($app->payment_status ?? null) === 'paid' && $pending <= 0.004;
+        if ($paid <= 0.004 || ($fullOnly && !$fullyPaid)) {
+            return false;
         }
+        if (!$fullyPaid && ($app->payment_status ?? null) !== 'partial') {
+            return false; // receipted only when the Payment step says part paid or paid
+        }
+        // an advance / part payment: the receipt shows what is still due after it
+        $balanceDue = $fullyPaid ? 0.0 : $pending;
 
-        return DB::transaction(function () use ($app, $type, $paid, $date, $note) {
+        return DB::transaction(function () use ($app, $type, $paid, $date, $note, $balanceDue, $fullyPaid) {
             $already = round((float) PaymentReceipt::where(function ($q) use ($type) {
                     $q->where('application_type', $type);
                     if ($type === 'ec') {
@@ -114,12 +121,17 @@ class AutoInvoice
                 })
                 ->where('application_id', $app->getKey())
                 ->lockForUpdate()
-                ->sum('amount_paid'), 2);
+                ->sum(DB::raw('amount_paid - gst_amount')), 2); // the fee part (GST from Record Payment is apart)
 
             $unreceipted = round($paid - $already, 2);
             if ($unreceipted <= 0.004) {
                 return false; // already receipted
             }
+            // GST on top of the fee, not yet received, is still due as well (a Free application owes none)
+            $gstPaid = \App\Support\ApplicationGst::paid($type, (int) $app->getKey());
+            $gstDue = ($app->payment_status ?? null) === 'free' ? 0.0
+                : \App\Support\ApplicationGst::split((float) ($app->product_value ?? 0), \App\Support\ApplicationGst::rates($type, (int) $app->getKey()))['gst'];
+            $balanceDue = round($balanceDue + max(0.0, $gstDue - $gstPaid), 2);
 
             $receipt = PaymentReceipt::create([
                 'receipt_number'   => PaymentReceipt::generateReceiptNumber(),
@@ -127,12 +139,14 @@ class AutoInvoice
                 'application_type' => $type,
                 'application_id'   => $app->getKey(),
                 'amount_paid'      => $unreceipted,
-                'balance_due'      => 0,
-                'previous_paid'    => $already,
+                'balance_due'      => $balanceDue,
+                'previous_paid'    => round($already + $gstPaid, 2),
                 'payment_mode'     => 'NEFT/RTGS', // bank transfer; the receipt is in the default bank account
                 'bank_account_id'  => BankAccount::where('is_default', true)->value('id') ?? BankAccount::value('id'),
                 'transaction_date' => ($date ? \Carbon\Carbon::instance($date) : now())->toDateString(),
-                'notes'            => $note ?? 'Auto-generated: full payment recorded in the application\'s Payment step.',
+                'notes'            => $note ?? ($fullyPaid
+                    ? 'Auto-generated: payment recorded in the application\'s Payment step.'
+                    : 'Auto-generated: advance / part payment recorded in the application\'s Payment step.'),
                 'branch_id'        => self::branchOf($app),
                 'created_by'       => Auth::id() ?? $app->created_by,
             ]);

@@ -62,6 +62,9 @@ class ApplicationCollections
     public function applications(array $opt = []): Collection
     {
         $rows = collect();
+        // GST on top of the fee: each application's own rates, else the default SGST + CGST
+        $gstRates = \App\Support\ApplicationGst::storedRates();
+        $gstPaid = \App\Support\ApplicationGst::paidMap(!empty($opt['customer_id']) ? (int) $opt['customer_id'] : null);
         foreach (self::modules() as $type => [$cls, $label, $refCol, $isDraft]) {
             if (!empty($opt['type']) && self::normalizeType($opt['type']) !== $type) {
                 continue;
@@ -77,6 +80,12 @@ class ApplicationCollections
                 $free = $r->payment_status === 'free';
                 $value = $free ? 0.0 : (float) $r->product_value;
                 $paid = $free ? 0.0 : (float) $r->paid_amount;
+                $gKey = $type . '_' . $r->id;
+                $rates = $free ? ['sgst' => 0.0, 'cgst' => 0.0] : ($gstRates[$gKey] ?? \App\Support\ApplicationGst::defaults());
+                $gst = \App\Support\ApplicationGst::split($value, $rates);
+                $gPaid = (float) ($gstPaid[$gKey] ?? 0);
+                $feePending = $free ? 0.0 : max(0.0, round($value - $paid, 2));
+                $gstPending = max(0.0, round($gst['gst'] - $gPaid, 2));
                 $rows->push((object) [
                     'type'          => $type,
                     'module'        => $label,
@@ -88,7 +97,16 @@ class ApplicationCollections
                     'created_by'    => $r->created_by,
                     'value'         => $value,
                     'paid'          => $paid,
-                    'pending'       => $free ? 0.0 : max(0.0, round($value - $paid, 2)),
+                    'pending'       => $feePending, // the fee still due (GST apart)
+                    'sgst_rate'     => $rates['sgst'],
+                    'cgst_rate'     => $rates['cgst'],
+                    'sgst'          => $gst['sgst'],
+                    'cgst'          => $gst['cgst'],
+                    'gst'           => $gst['gst'],
+                    'total'         => round($value + $gst['gst'], 2), // fee + GST
+                    'gst_paid'      => $gPaid,
+                    'gst_pending'   => $gstPending,
+                    'total_pending' => round($feePending + $gstPending, 2),
                     'payment_status'=> $r->payment_status,
                     'is_free'       => $free,
                     'waived_amount' => (float) ($r->waived_amount ?? 0),
@@ -108,9 +126,10 @@ class ApplicationCollections
         if (!empty($opt['customer_id'])) {
             $q->where('customer_id', $opt['customer_id']);
         }
-        return $q->get(['application_type', 'application_id', 'amount_paid'])
+        // the fee part only: GST received on Record Payment is not part of the application's paid amount
+        return $q->get(['application_type', 'application_id', 'amount_paid', 'gst_amount'])
             ->groupBy(fn ($r) => self::normalizeType($r->application_type) . '_' . $r->application_id)
-            ->map(fn ($g) => (float) $g->sum('amount_paid'));
+            ->map(fn ($g) => (float) $g->sum(fn ($r) => (float) $r->amount_paid - (float) $r->gst_amount));
     }
 
     /**

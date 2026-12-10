@@ -1504,12 +1504,16 @@
                                     </div>
 
                                     <div class="col-md-4">
+                                        @php $miningPaidLocked = \App\Support\ReceiptLock::has('mining', $prefillData['mining_app_id'] ?? null); @endphp
                                         <label class="lz-label" for="mining_paid_amount">Paid Amount (₹) - Advance Paid Amount <span class="text-danger">*</span></label>
                                         <div class="input-group lz-group {{ $isFreeM ? 's7-readonly' : '' }}">
                                             <span class="input-group-text lz-addon s7-addon-green" aria-hidden="true"><i class="bi bi-currency-rupee"></i></span>
                                             <input type="number" step="0.01" min="0" name="paid_amount" id="mining_paid_amount"
-                                                   class="form-control lz-input s7-amount s7-amount-green" placeholder="0.00" value="{{ $paM > 0 ? $paM : '' }}" inputmode="decimal" {{ $isFreeM ? 'readonly' : '' }}>
+                                                   class="form-control lz-input s7-amount s7-amount-green" placeholder="0.00" value="{{ $paM > 0 ? $paM : '' }}" inputmode="decimal" {{ ($isFreeM || $miningPaidLocked) ? 'readonly' : '' }} data-receipt-locked="{{ $miningPaidLocked ? 1 : 0 }}">
                                         </div>
+                                        @if($miningPaidLocked)
+                                            <div class="lz-hint text-danger"><i class="bi bi-lock-fill"></i> Locked: receipts are issued for this application. Use Accounts for payment corrections.</div>
+                                        @endif
                                         <div class="s7-presets" role="group" aria-label="Quick fill paid amount">
                                             <button type="button" class="s7-preset" id="btn_quick_full" title="Set paid equal to contract value">100%</button>
                                             <button type="button" class="s7-preset" id="btn_quick_half" title="Set paid to 50% advance">50%</button>
@@ -1538,7 +1542,7 @@
                                             <option value="pending" {{ $st === 'pending' ? 'selected' : '' }}>Pending — full balance due</option>
                                             <option value="partial" {{ $st === 'partial' ? 'selected' : '' }}>Partial — part payment received</option>
                                             <option value="paid" {{ $st === 'paid' ? 'selected' : '' }}>Paid — fully cleared</option>
-                                            <option value="free" {{ $st === 'free' ? 'selected' : '' }}>Free — fee waived (no charge)</option>
+                                            <option value="free" {{ $st === 'free' ? 'selected' : '' }} @disabled($miningPaidLocked ?? false)>Free — fee waived (no charge)</option>
                                         </select>
                                         <div class="lz-hint">Set automatically from the amounts; you can override it.</div>
                                     </div>
@@ -8204,12 +8208,14 @@ function initMiningWizard() {
         var isFree = sel.value === 'free';
         var box = document.getElementById('mining_s7_waiver');
         if (box) box.hidden = !isFree;
-        paid.readOnly = isFree;                       // readonly (not disabled) so it is still submitted
+        // Receipts issued in Accounts: the paid amount stays as recorded
+        var locked = paid.dataset.receiptLocked === '1';
+        paid.readOnly = isFree || locked;             // readonly (not disabled) so it is still submitted
         var grp = paid.closest('.lz-group');
-        if (grp) grp.classList.toggle('s7-readonly', isFree);
+        if (grp) grp.classList.toggle('s7-readonly', isFree || locked);
         if (isFree) paid.value = '0.00';
         ['btn_quick_full', 'btn_quick_half', 'btn_quick_zero'].forEach(function (id) {
-            var b = document.getElementById(id); if (b) b.disabled = isFree;
+            var b = document.getElementById(id); if (b) b.disabled = isFree || locked;
         });
         var lbl = document.getElementById('mining_kpi_contract_label');
         if (lbl) lbl.textContent = isFree ? 'Quoted · Waived' : 'Contract Value';

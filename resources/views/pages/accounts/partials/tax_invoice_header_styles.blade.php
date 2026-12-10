@@ -42,3 +42,25 @@
     /* Bank rows stretch to the height of the (taller) seal box: no empty band above "Name" */
     table.ti-footer-table > tbody > tr > td:first-child { height: 1px; }
     table.ti-footer-table table.ti-bank-inner-table { height: 100%; }
+    /* ---- Tax Invoice print: a work-description row is never cut across two sheets, so each
+       sheet's box closes on a whole row (the cut row's bottom line used to land on the next sheet) ---- */
+    /* the bank + seal box sits in the last row of the items table (partials/tax_invoice_footer_row) */
+    table.ti-items-table > tbody > tr.ti-footer-row > td { padding: 0 !important; border: 0 !important; }
+    table.ti-items-table > tbody > tr.ti-footer-row table.ti-footer-table { margin: 0 !important; border-top-left-radius: 0; border-top-right-radius: 0; }
+    @media print {
+      table.ti-items-table > tbody > tr,
+      table.ti-items-table > tbody > tr > td { break-inside: avoid; page-break-inside: avoid; }
+      /* Each sheet is filled as far as it goes (no gap under the items): Sub Total / SGST / CGST /
+         TOTAL stay together as one block but may start a new sheet without the last item, and the
+         bank + seal box moves on whole when it does not fit */
+      table.ti-items-table > tbody > tr:is(.ti-subtotal-row, .ti-total-row) + tr:is(.ti-subtotal-row, .ti-total-row) { break-before: avoid; page-break-before: avoid; }
+      table.ti-footer-table { break-inside: avoid; page-break-inside: avoid; }
+      table.ti-items-table > tbody > tr.ti-footer-row,
+      table.ti-items-table > tbody > tr.ti-footer-row > td { break-inside: avoid; page-break-inside: avoid; }
+      table.ti-items-table > tbody > tr.ti-footer-row > td:is(:first-child, :last-child) { border-left: 0 !important; border-right: 0 !important; }
+      /* side lines drawn by the cells, not the table: a table cut by a page break runs on to the
+         bottom of the sheet, and its own side lines would hang below the last row */
+      table.ti-items-table { border-left: 0 !important; border-right: 0 !important; }
+      table.ti-items-table > :is(thead, tbody) > tr > :is(td, th):first-child { border-left: 1px solid #000 !important; }
+      table.ti-items-table > :is(thead, tbody) > tr > :is(td, th):last-child { border-right: 1px solid #000 !important; }
+    }

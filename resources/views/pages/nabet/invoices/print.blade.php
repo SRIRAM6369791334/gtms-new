@@ -172,7 +172,11 @@
     @media print {
       body { background: #ffffff; padding: 0; gap: 0; }
       .screen-action-bar, .seal-backdrop { display: none !important; }
-      .page { box-shadow: none; width: 100%; min-height: auto; padding: 10mm 12mm; }
+      /* margins come from @page so every sheet keeps them when the invoice runs over */
+      @page { margin: 10mm 12mm; }
+      .page { box-shadow: none; width: 100%; min-height: auto; padding: 0; }
+      table.boxed tr, .bank-box, .sign-grid { break-inside: avoid; page-break-inside: avoid; }
+      table.boxed thead { display: table-header-group; }
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')

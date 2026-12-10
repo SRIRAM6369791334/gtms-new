@@ -6,7 +6,7 @@ use App\Models\Customer;
 use App\Models\IssuedInvoice;
 use App\Models\PaymentReceipt;
 use Carbon\Carbon;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -41,13 +41,13 @@ class InvoiceNumbering
         $date = $receipt->transaction_date ? Carbon::parse($receipt->transaction_date) : now();
         $out = [];
         foreach (self::TYPES as $type) {
-            $out[$type] = IssuedInvoice::where('receipt_id', $receipt->id)->where('invoice_type', $type)->first()
-                ?? $this->issue($type, [
-                    'source'       => 'receipt',
-                    'receipt_id'   => $receipt->id,
-                    'customer_id'  => $receipt->customer_id,
-                    'invoice_date' => $date->toDateString(),
-                ], $date);
+            $find = fn () => IssuedInvoice::where('receipt_id', $receipt->id)->where('invoice_type', $type)->first();
+            $out[$type] = $find() ?? $this->issue($type, [
+                'source'       => 'receipt',
+                'receipt_id'   => $receipt->id,
+                'customer_id'  => $receipt->customer_id,
+                'invoice_date' => $date->toDateString(),
+            ], $date, $find);
         }
         return $out;
     }
@@ -84,25 +84,58 @@ class InvoiceNumbering
         ], now());
     }
 
-    /** Give a new number inside (type, financial year); retries if two users race. */
-    private function issue(string $type, array $attrs, Carbon $date): IssuedInvoice
+    /**
+     * One combined invoice made from several receipts of a customer: a new PI, TI and
+     * Invoice number. The same selection of receipts keeps the same numbers on every
+     * reprint; another selection gets new numbers. Returns type => IssuedInvoice.
+     */
+    public function forCombined(int $customerId, string $signature, Carbon $date): array
+    {
+        $out = [];
+        foreach (self::TYPES as $type) {
+            $out[$type] = IssuedInvoice::where('source', 'combined')
+                ->where('customer_id', $customerId)
+                ->where('invoice_type', $type)
+                ->where('signature', $signature)
+                ->first()
+                ?? $this->issue($type, [
+                    'source'       => 'combined',
+                    'customer_id'  => $customerId,
+                    'signature'    => $signature,
+                    'invoice_date' => $date->toDateString(),
+                ], $date);
+        }
+        return $out;
+    }
+
+    /**
+     * Give a new number inside (type, financial year).
+     *
+     * The highest number is read without FOR UPDATE: a locking range read takes gap locks, and two
+     * users issuing at the same moment then deadlock on the insert (MySQL error 1213, a 500 error for
+     * one of them). The unique (type, fy, seq) index keeps numbers unique instead: when another user
+     * took the number first, the insert fails and the next number is tried. $find returns the row when
+     * another user issued this very invoice meanwhile (same receipt), so it is not issued twice.
+     */
+    private function issue(string $type, array $attrs, Carbon $date, ?callable $find = null): IssuedInvoice
     {
         $fy = self::financialYear($date);
-        for ($try = 0; $try < 5; $try++) {
+        $seq = 0;
+        for ($try = 0; $try < 10; $try++) {
+            $seq = max($seq + 1, 1 + (int) IssuedInvoice::where('invoice_type', $type)->where('fy', $fy)->max('seq'));
             try {
-                return DB::transaction(function () use ($type, $attrs, $fy) {
-                    $seq = 1 + (int) IssuedInvoice::where('invoice_type', $type)->where('fy', $fy)->lockForUpdate()->max('seq');
-                    return IssuedInvoice::create($attrs + [
-                        'invoice_type' => $type,
-                        'fy'           => $fy,
-                        'seq'          => $seq,
-                        'invoice_no'   => 'GTMS/' . $fy . '/' . self::CODES[$type] . str_pad((string) $seq, 4, '0', STR_PAD_LEFT),
-                        'created_by'   => Auth::id(),
-                    ]);
-                });
-            } catch (QueryException $e) {
-                // duplicate (type, fy, seq) from a parallel request: take the next number
-                if ($try === 4) {
+                return DB::transaction(fn () => IssuedInvoice::create($attrs + [
+                    'invoice_type' => $type,
+                    'fy'           => $fy,
+                    'seq'          => $seq,
+                    'invoice_no'   => 'GTMS/' . $fy . '/' . self::CODES[$type] . str_pad((string) $seq, 4, '0', STR_PAD_LEFT),
+                    'created_by'   => Auth::id(),
+                ]));
+            } catch (UniqueConstraintViolationException $e) {
+                if ($find && ($row = $find())) {
+                    return $row;
+                }
+                if ($try === 9) {
                     throw $e;
                 }
             }

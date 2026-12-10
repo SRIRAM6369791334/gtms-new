@@ -1207,3 +1207,7 @@
     });
 </script>
 @endpush
+
+@push('scripts')
+@include('pages.accounts.partials.receipt_group_print_modal')
+@endpush
