@@ -232,7 +232,7 @@
         <i class="fas fa-edit"></i> Edit
       </a>
       @endcan
-      <a href="{{ route('accounts.receipts.proforma', ['tab' => 'temp-tax']) }}" class="action-btn secondary">
+      <a href="{{ route('accounts.receipts.proforma', ['tab' => $activeType === 'taxbill' ? 'temp-invoice' : 'temp-tax']) }}" class="action-btn secondary">
         <i class="fas fa-arrow-left"></i> Back to TI List
       </a>
       <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">

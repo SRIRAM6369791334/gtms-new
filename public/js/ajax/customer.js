@@ -55,6 +55,71 @@ $(document).ready(function() {
         dataTable.search(query).draw();
     });
 
+    // =========================================================================
+    // LIVE SEARCH HIGHLIGHT (same look as the Proforma Invoices page):
+    // while typing, matching rows turn yellow and the typed letters are marked.
+    // Runs on every table draw, so paging / filters keep the highlight.
+    // =========================================================================
+    var HL_SKIP = /^(SCRIPT|STYLE|BUTTON|SELECT|OPTION|TEXTAREA|INPUT|FORM|svg)$/i;
+    function hlEscape(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function hlUnmark(row) {
+        row.querySelectorAll('mark.ls-hl').forEach(function (m) {
+            var p = m.parentNode;
+            p.replaceChild(document.createTextNode(m.textContent), m);
+            p.normalize();
+        });
+        row.classList.remove('ls-match');
+    }
+    function hlTextNodes(row) {
+        var out = [];
+        var walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+                for (var el = n.parentElement; el && el !== row; el = el.parentElement) {
+                    if (HL_SKIP.test(el.tagName) || el.classList.contains('btn') || el.classList.contains('cust-avatar-squircle')) return NodeFilter.FILTER_REJECT;
+                }
+                return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+        });
+        while (walker.nextNode()) out.push(walker.currentNode);
+        return out;
+    }
+    function hlMark(nodes, re) {
+        nodes.forEach(function (n) {
+            re.lastIndex = 0;
+            if (!re.test(n.nodeValue)) return;
+            var frag = document.createDocumentFragment(), text = n.nodeValue, last = 0;
+            text.replace(re, function (m, off) {
+                frag.append(text.slice(last, off));
+                var el = document.createElement('mark');
+                el.className = 'ls-hl';
+                el.textContent = m;
+                frag.append(el);
+                last = off + m.length;
+                return m;
+            });
+            frag.append(text.slice(last));
+            n.replaceWith(frag);
+        });
+    }
+    function custHighlight() {
+        var q = ($('#cust_table_search').val() || '').trim();
+        // the table's search matches each word on its own, so mark each word
+        var words = q.split(/\s+/).filter(function (w) { return w.length >= 2; });
+        var re = words.length ? new RegExp(words.sort(function (a, b) { return b.length - a.length; }).map(hlEscape).join('|'), 'gi') : null;
+        dataTable.rows().nodes().each(function (row) { hlUnmark(row); });
+        if (!re) return;
+        dataTable.rows({ page: 'current' }).nodes().each(function (row) {
+            if (row.children.length === 1) return; // "no customers" row
+            var nodes = hlTextNodes(row);
+            re.lastIndex = 0;
+            if (!re.test(nodes.map(function (n) { return n.nodeValue; }).join(' '))) return;
+            row.classList.add('ls-match');
+            hlMark(nodes, re);
+        });
+    }
+    $('#cust_table_search').attr('autocomplete', 'off');
+    dataTable.on('draw', custHighlight);
+
     // Clear Search Input
     $('#cust_search_clear').on('click', function () {
         $('#cust_table_search').val('');

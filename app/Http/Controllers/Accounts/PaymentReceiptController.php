@@ -751,7 +751,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $backUrl = $returnUrl;
         $backLabel = null;
         if (request('from') === 'pi-list') {
-            $backUrl = route('accounts.receipts.proforma', $activeType === 'tax' ? ['tab' => 'tax'] : []);
+            $backUrl = route('accounts.receipts.proforma', array_filter(['tab' => ['tax' => 'tax', 'taxbill' => 'invoice', 'bill' => 'bill'][$activeType] ?? null]));
             $backLabel = $activeType === 'tax' ? 'Tax Invoice List' : 'Proforma Invoice List';
         } elseif (request('from') === 'ti-list') {
             $backUrl = route('accounts.receipts.tax');

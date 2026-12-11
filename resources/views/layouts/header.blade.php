@@ -24,7 +24,7 @@
     }
 
     .nav-header .brand-logo img {
-        height: 38px !important;
+        height: 56px !important;
         width: auto !important;
         object-fit: contain !important;
         flex-shrink: 0 !important;
@@ -32,7 +32,7 @@
     }
 
     .nav-header .brand-text {
-        font-size: 1.2rem;
+        font-size: 1.35rem;
         font-weight: 800;
         color: #1b2653;
         letter-spacing: -0.02em;
@@ -61,7 +61,7 @@
     }
     #main-wrapper.menu-toggle .nav-header .brand-logo img {
         margin: 0 auto !important;
-        height: 36px !important;
+        height: 46px !important;
     }
     /* When hamburger touched, hide GTMS text beside the logo completely */
     #main-wrapper.menu-toggle .nav-header .brand-text,
@@ -335,6 +335,124 @@
         padding: 1px 5px;
         font-weight: 600;
         display: inline-block;
+    }
+
+    /* =========================================================
+       HEADER BUTTONS: same as the sidebar pills, each with its own colour.
+       Hover: light tinted background, lifts 2px, coloured shadow, a light sweeps across.
+       ========================================================= */
+    .header-action-btn.dz-theme-mode { --hd-tone: #d97706; }           /* theme toggle: amber */
+    .header-action-btn[title="Notifications"] { --hd-tone: #e11d48; }  /* notifications: rose */
+    .user-profile-pill { --hd-tone: #4f46e5; }                         /* profile: indigo */
+    .nav-header .nav-control { --hd-tone: #2563eb; }                   /* menu button: blue */
+    .header-search-wrap { --hd-tone: #0d9488; }                        /* search: teal */
+
+    :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control) {
+        --hd-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .7), transparent);
+        border-radius: 999px !important;
+        background-color: color-mix(in srgb, var(--hd-tone) 6%, #fff) !important;
+        background-image: var(--hd-shine) !important;
+        background-size: 52% 100% !important;
+        background-repeat: no-repeat !important;
+        background-position: 300% center !important;
+        border: 1px solid color-mix(in srgb, var(--hd-tone) 18%, #fff) !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
+        transition: background-position .55s ease, background-color .18s ease, border-color .18s ease, color .18s ease,
+                    box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
+    }
+    .header-action-btn i { color: color-mix(in srgb, var(--hd-tone) 88%, #000) !important; }
+    :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control):is(:hover, :focus-visible, [aria-expanded="true"]) {
+        background-color: color-mix(in srgb, var(--hd-tone) 13%, #fff) !important;
+        background-position: -200% center !important;
+        border-color: color-mix(in srgb, var(--hd-tone) 38%, #fff) !important;
+        box-shadow: 0 7px 15px -5px color-mix(in srgb, var(--hd-tone) 42%, transparent) !important;
+        transform: translateY(-2px) !important;
+    }
+    .user-profile-pill .user-avatar-initials {
+        background: linear-gradient(135deg, var(--hd-tone), color-mix(in srgb, var(--hd-tone) 60%, #000)) !important;
+    }
+
+    /* menu (hamburger) button: a round pill with lines in its colour */
+    .nav-header .nav-control {
+        width: 42px; height: 42px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .nav-header .nav-control .hamburger .line { background: color-mix(in srgb, var(--hd-tone) 85%, #000) !important; }
+    /* the theme centres this button with translateY(-50%): keep that, and lift 2px on hover */
+    .nav-header .nav-control { transform: translateY(-50%) !important; }
+    .nav-header .nav-control:is(:hover, :focus-visible) { transform: translateY(calc(-50% - 2px)) !important; }
+
+    /* search box: pill with a teal focus ring */
+    .header-search-input {
+        border-radius: 999px !important;
+        transition: border-color .18s ease, box-shadow .22s ease, background-color .18s ease !important;
+    }
+    .header-search-input:hover { border-color: color-mix(in srgb, var(--hd-tone) 35%, #fff) !important; }
+    .header-search-input:focus {
+        border-color: color-mix(in srgb, var(--hd-tone) 60%, #fff) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--hd-tone) 16%, transparent), 0 7px 15px -8px color-mix(in srgb, var(--hd-tone) 40%, transparent) !important;
+    }
+    .header-search-wrap:focus-within .search-icon { color: var(--hd-tone) !important; }
+
+    /* dark theme */
+    body[data-theme-version="dark"] :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control) {
+        --hd-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .14), transparent);
+        background-color: color-mix(in srgb, var(--hd-tone) 8%, transparent) !important;
+        border-color: color-mix(in srgb, var(--hd-tone) 28%, transparent) !important;
+        box-shadow: none !important;
+    }
+    body[data-theme-version="dark"] :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control):is(:hover, :focus-visible, [aria-expanded="true"]) {
+        background-color: color-mix(in srgb, var(--hd-tone) 18%, transparent) !important;
+        border-color: color-mix(in srgb, var(--hd-tone) 50%, transparent) !important;
+        box-shadow: 0 7px 15px -5px color-mix(in srgb, var(--hd-tone) 45%, transparent) !important;
+    }
+    body[data-theme-version="dark"] .header-action-btn i { color: color-mix(in srgb, var(--hd-tone) 60%, #fff) !important; }
+    body[data-theme-version="dark"] .nav-header .nav-control .hamburger .line { background: color-mix(in srgb, var(--hd-tone) 55%, #fff) !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control) { transition: none !important; transform: none !important; }
+    }
+
+    /* =========================================================
+       "GTMS" TEXT BESIDE THE LOGO: bigger, logo colours (navy to red),
+       and the same hover as the buttons (lifts 2px, light sweeps across)
+       ========================================================= */
+    .nav-header .brand-logo .brand-text {
+        font-size: 1.65rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.04em !important;
+        margin-left: 0.75rem !important;
+        line-height: 1 !important;
+        background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .85) 50%, transparent 60%) 220% center / 250% 100% no-repeat,
+                    linear-gradient(120deg, #b71c1c 0%, #d32f2f 55%, #e53935 100%) !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        color: #d32f2f !important;
+        display: inline-block;
+        transition: background-position .6s ease, transform .22s cubic-bezier(.16, 1, .3, 1), filter .22s ease !important;
+    }
+    .nav-header .brand-logo:is(:hover, :focus-visible) .brand-text {
+        background-position: -120% center, 0 0 !important;
+        transform: translateY(-2px);
+        filter: drop-shadow(0 5px 8px rgb(211 47 47 / .35));
+    }
+    .nav-header .brand-logo img { transition: transform .22s cubic-bezier(.16, 1, .3, 1) !important; }
+    .nav-header .brand-logo:is(:hover, :focus-visible) img { transform: translateY(-2px) scale(1.03); }
+
+    body[data-theme-version="dark"] .nav-header .brand-logo .brand-text {
+        background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .9) 50%, transparent 60%) 220% center / 250% 100% no-repeat,
+                    linear-gradient(120deg, #ef5350 0%, #f87171 55%, #fca5a5 100%) !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+    }
+    body[data-theme-version="dark"] .nav-header .brand-logo:is(:hover, :focus-visible) .brand-text {
+        background-position: -120% center, 0 0 !important;
+        filter: drop-shadow(0 5px 10px rgb(248 113 113 / .4));
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .nav-header .brand-logo :is(img, .brand-text) { transition: none !important; transform: none !important; }
     }
 </style>
 

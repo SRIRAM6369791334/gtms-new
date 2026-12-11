@@ -385,12 +385,23 @@
         @php
             $canReceipts = $canReceipts ?? true;
             $canTemp     = $canTemp ?? true;
-            $allowedPiTabs = array_merge($canReceipts ? ['receipts', 'tax'] : [], $canTemp ? ['temp', 'temp-tax', 'temp-bill'] : []);
+            $allowedPiTabs = array_merge($canReceipts ? ['receipts', 'tax', 'invoice', 'bill'] : [], $canTemp ? ['temp', 'temp-tax', 'temp-invoice', 'temp-bill'] : []);
             $activePiTab = in_array(request('tab'), $allowedPiTabs, true) ? request('tab') : ($allowedPiTabs[0] ?? 'receipts');
             if ($activePiTab === 'tax') {
                 $printType  = 'tax';
                 $printTitle = 'Print Tax Invoice (TI)';
                 $tableTitle = 'Tax Invoice (TI) Register';
+            }
+            // Same receipts, printed as Invoice (?type=taxbill) or Bill (?type=bill)
+            if ($activePiTab === 'invoice') {
+                $printType  = 'taxbill';
+                $printTitle = 'Print Invoice';
+                $tableTitle = 'Receipt Invoice Register';
+            }
+            if ($activePiTab === 'bill') {
+                $printType  = 'bill';
+                $printTitle = 'Print Bill';
+                $tableTitle = 'Receipt Bill Register';
             }
             $piTabUrl = fn ($tab) => request()->fullUrlWithQuery(['tab' => $tab, 'page' => null]);
         @endphp
@@ -408,6 +419,18 @@
                     <span class="badge bg-white text-dark ms-1">{{ $receipts->total() }}</span>
                 </a>
             </li>
+            <li class="nav-item" role="presentation">
+                <a href="{{ $piTabUrl('invoice') }}" class="nav-link fw-semibold {{ $activePiTab === 'invoice' ? 'active' : '' }}" id="tab-receipt-inv-btn">
+                    <i class="fas fa-file-invoice-dollar me-1"></i> Receipt Invoices
+                    <span class="badge bg-white text-dark ms-1">{{ $receipts->total() }}</span>
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a href="{{ $piTabUrl('bill') }}" class="nav-link fw-semibold {{ $activePiTab === 'bill' ? 'active' : '' }}" id="tab-receipt-bill-btn">
+                    <i class="fas fa-file-alt me-1"></i> Receipt Bills
+                    <span class="badge bg-white text-dark ms-1">{{ $receipts->total() }}</span>
+                </a>
+            </li>
             @endif
             @if($canTemp)
             <li class="nav-item" role="presentation">
@@ -419,6 +442,12 @@
             <li class="nav-item" role="presentation">
                 <a href="{{ $piTabUrl('temp-tax') }}" class="nav-link fw-semibold {{ $activePiTab === 'temp-tax' ? 'active' : '' }}" id="tab-temp-ti-btn">
                     <i class="fas fa-file-invoice-dollar me-1"></i> Temp Tax Invoices (Standalone)
+                    <span class="badge bg-white text-dark ms-1">{{ isset($tempTaxInvoices) ? $tempTaxInvoices->count() : 0 }}</span>
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a href="{{ $piTabUrl('temp-invoice') }}" class="nav-link fw-semibold {{ $activePiTab === 'temp-invoice' ? 'active' : '' }}" id="tab-temp-inv-btn">
+                    <i class="fas fa-file-invoice me-1"></i> Temp Invoices (Standalone)
                     <span class="badge bg-white text-dark ms-1">{{ isset($tempTaxInvoices) ? $tempTaxInvoices->count() : 0 }}</span>
                 </a>
             </li>
@@ -438,10 +467,13 @@
             <div class="tab-pane fade {{ $activePiTab === 'temp-tax' ? 'show active' : '' }}" id="pane-temp-ti" role="tabpanel">
                 @include('pages.accounts.temp_tax._list_section', ['tempTaxInvoices' => $tempTaxInvoices ?? collect()])
             </div>
+            <div class="tab-pane fade {{ $activePiTab === 'temp-invoice' ? 'show active' : '' }}" id="pane-temp-inv" role="tabpanel">
+                @include('pages.accounts.temp_tax._list_section', ['tempTaxInvoices' => $tempTaxInvoices ?? collect(), 'asInvoice' => true])
+            </div>
             <div class="tab-pane fade {{ $activePiTab === 'temp-bill' ? 'show active' : '' }}" id="pane-temp-bill" role="tabpanel">
                 @include('pages.accounts.temp_bill._list_section', ['tempBills' => $tempBills ?? collect()])
             </div>
-            <div class="tab-pane fade {{ in_array($activePiTab, ['receipts', 'tax'], true) ? 'show active' : '' }}" id="pane-receipt-pi" role="tabpanel">
+            <div class="tab-pane fade {{ in_array($activePiTab, ['receipts', 'tax', 'invoice', 'bill'], true) ? 'show active' : '' }}" id="pane-receipt-pi" role="tabpanel">
     @endif
 
     <!-- Receipts Table Card -->

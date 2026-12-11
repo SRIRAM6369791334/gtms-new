@@ -361,6 +361,180 @@
         border-color: #2d3139 !important;
         box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6) !important;
     }
+
+    /* =========================================================
+       PILL BUTTONS (same look as the Proforma Invoice tabs):
+       white pill with a thin border, mint on hover, lavender when active
+       ========================================================= */
+    :root {
+        --sb-pill-bg: #ffffff;
+        --sb-pill-border: #e6e9f2;
+        --sb-pill-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        --sb-pill-hover-bg: #def5ee;
+        --sb-pill-hover-ink: #0f6656;
+        --sb-pill-hover-border: #b7e9da;
+        --sb-pill-active-bg: #eae5ff;
+        --sb-pill-active-ink: #4930a3;
+        --sb-pill-active-border: #c9baf6;
+        --sb-pill-active-shadow: 0 6px 16px -8px rgba(73, 48, 163, .45);
+        /* the light that sweeps across a button on hover (same as the Proforma tabs) */
+        --sb-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .65), transparent);
+    }
+    body[data-theme-version="dark"] {
+        --sb-pill-bg: rgba(255, 255, 255, .03);
+        --sb-pill-border: rgba(255, 255, 255, .08);
+        --sb-pill-shadow: none;
+        --sb-pill-hover-bg: rgba(45, 212, 191, .14);
+        --sb-pill-hover-ink: #5eead4;
+        --sb-pill-hover-border: rgba(45, 212, 191, .35);
+        --sb-pill-active-bg: rgba(167, 139, 250, .18);
+        --sb-pill-active-ink: #c4b5fd;
+        --sb-pill-active-border: rgba(167, 139, 250, .45);
+        --sb-pill-active-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
+        --sb-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .14), transparent);
+    }
+
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li { margin: 0 0 7px !important; }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a {
+        background-color: var(--sb-pill-bg) !important;
+        background-image: var(--sb-shine) !important;
+        background-size: 52% 100% !important;
+        background-repeat: no-repeat !important;
+        background-position: 300% center !important;
+        border: 1px solid var(--sb-pill-border) !important;
+        border-radius: 999px !important;
+        box-shadow: var(--sb-pill-shadow) !important;
+        padding: 0.45rem 0.9rem 0.45rem 0.45rem !important;
+        transition: background-position .55s ease, background-color .18s ease, color .18s ease, border-color .18s ease,
+                    box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a i {
+        border-radius: 999px !important;
+        background: transparent !important;
+        border-color: transparent !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a:hover {
+        background-color: var(--sb-pill-hover-bg) !important;
+        background-position: -200% center !important;
+        border-color: var(--sb-pill-hover-border) !important;
+        color: var(--sb-pill-hover-ink) !important;
+        box-shadow: 0 7px 15px -5px var(--sb-tone-shadow, rgb(37 99 235 / .42)) !important;
+        transform: translateY(-2px) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a:hover :is(i, .nav-text) {
+        color: var(--sb-pill-hover-ink) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li.mm-active > a {
+        background-color: var(--sb-pill-active-bg) !important;
+        border: 1px solid var(--sb-pill-active-border) !important;
+        border-radius: 999px !important;
+        color: var(--sb-pill-active-ink) !important;
+        box-shadow: var(--sb-pill-active-shadow) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li.mm-active > a :is(i, .nav-text) {
+        color: var(--sb-pill-active-ink) !important;
+        background: transparent !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a.has-arrow:after { right: 1rem !important; }
+    /* the theme's dark bar at the left of the active item: the pill colour shows it now */
+    .dlabnav .metismenu > li.mm-active > a:before { display: none !important; }
+
+    /* sub-menu items: smaller pills */
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li a {
+        border: 1px solid transparent !important;
+        border-radius: 999px !important;
+        background-image: var(--sb-shine) !important;
+        background-size: 52% 100% !important;
+        background-repeat: no-repeat !important;
+        background-position: 300% center !important;
+        transition: background-position .55s ease, background-color .18s ease, color .18s ease, border-color .18s ease,
+                    box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li a:hover {
+        background-color: var(--sb-pill-hover-bg) !important;
+        background-position: -200% center !important;
+        box-shadow: 0 7px 15px -5px var(--sb-tone-shadow, rgb(37 99 235 / .32)) !important;
+        transform: translateY(-2px) !important;
+        border-color: var(--sb-pill-hover-border) !important;
+        color: var(--sb-pill-hover-ink) !important;
+    }
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li.mm-active > a,
+    #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li > a.mm-active {
+        background-color: var(--sb-pill-active-bg) !important;
+        border-color: var(--sb-pill-active-border) !important;
+        color: var(--sb-pill-active-ink) !important;
+        font-weight: 600 !important;
+    }
+
+    /* collapsed (icon only) sidebar: round icon buttons with the same colours */
+    #main-wrapper.menu-toggle .dlabnav .metismenu > li > a {
+        transition: background-color .18s ease, box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
+    }
+    #main-wrapper.menu-toggle .dlabnav .metismenu > li > a:hover {
+        background: var(--sb-pill-hover-bg) !important;
+        box-shadow: 0 7px 15px -5px var(--sb-tone-shadow, rgb(37 99 235 / .42)) !important;
+        transform: translateY(-2px) !important;
+    }
+    #main-wrapper.menu-toggle .dlabnav .metismenu > li.mm-active > a {
+        background: var(--sb-pill-active-bg) !important;
+        box-shadow: inset 0 0 0 1px var(--sb-pill-active-border) !important;
+    }
+    #main-wrapper.menu-toggle .dlabnav .metismenu > li:is(:hover, .mm-active) > a i {
+        color: var(--sb-pill-active-ink) !important;
+    }
+
+
+    /* =========================================================
+       EACH MENU ITEM HAS ITS OWN COLOUR (icon, hover, active and its sub-menu)
+       ========================================================= */
+    .dlabnav .metismenu > li[data-tone="home"]        { --sb-tone: #2563eb; }
+    .dlabnav .metismenu > li[data-tone="pipeline"]    { --sb-tone: #0d9488; }
+    .dlabnav .metismenu > li[data-tone="auth"]        { --sb-tone: #4f46e5; }
+    .dlabnav .metismenu > li[data-tone="customers"]   { --sb-tone: #0284c7; }
+    .dlabnav .metismenu > li[data-tone="lease"]       { --sb-tone: #059669; }
+    .dlabnav .metismenu > li[data-tone="mining"]      { --sb-tone: #b45309; }
+    .dlabnav .metismenu > li[data-tone="environment"] { --sb-tone: #16a34a; }
+    .dlabnav .metismenu > li[data-tone="ppt"]         { --sb-tone: #7c3aed; }
+    .dlabnav .metismenu > li[data-tone="nabet"]       { --sb-tone: #e11d48; }
+    .dlabnav .metismenu > li[data-tone="dgps"]        { --sb-tone: #ea580c; }
+    .dlabnav .metismenu > li[data-tone="drone"]       { --sb-tone: #0891b2; }
+    .dlabnav .metismenu > li[data-tone="accounts"]    { --sb-tone: #9333ea; }
+
+    .dlabnav .metismenu > li[data-tone] {
+        --sb-pill-hover-bg: color-mix(in srgb, var(--sb-tone) 11%, #fff);
+        --sb-pill-hover-ink: color-mix(in srgb, var(--sb-tone) 82%, #000);
+        --sb-pill-hover-border: color-mix(in srgb, var(--sb-tone) 30%, #fff);
+        --sb-pill-active-bg: color-mix(in srgb, var(--sb-tone) 16%, #fff);
+        --sb-pill-active-ink: color-mix(in srgb, var(--sb-tone) 85%, #000);
+        --sb-pill-active-border: color-mix(in srgb, var(--sb-tone) 42%, #fff);
+        --sb-pill-active-shadow: 0 6px 16px -8px color-mix(in srgb, var(--sb-tone) 55%, transparent);
+        --sb-tone-shadow: color-mix(in srgb, var(--sb-tone) 42%, transparent);
+    }
+    body[data-theme-version="dark"] .dlabnav .metismenu > li[data-tone] {
+        --sb-pill-hover-bg: color-mix(in srgb, var(--sb-tone) 16%, transparent);
+        --sb-pill-hover-ink: color-mix(in srgb, var(--sb-tone) 55%, #fff);
+        --sb-pill-hover-border: color-mix(in srgb, var(--sb-tone) 40%, transparent);
+        --sb-pill-active-bg: color-mix(in srgb, var(--sb-tone) 22%, transparent);
+        --sb-pill-active-ink: color-mix(in srgb, var(--sb-tone) 50%, #fff);
+        --sb-pill-active-border: color-mix(in srgb, var(--sb-tone) 50%, transparent);
+        --sb-pill-active-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
+        --sb-tone-shadow: color-mix(in srgb, var(--sb-tone) 45%, transparent);
+    }
+    /* the icon always shows the item's colour, so each button is easy to tell apart */
+    .dlabnav .metismenu > li[data-tone] > a i {
+        color: color-mix(in srgb, var(--sb-tone) 88%, #000) !important;
+    }
+    body[data-theme-version="dark"] .dlabnav .metismenu > li[data-tone] > a i {
+        color: color-mix(in srgb, var(--sb-tone) 60%, #fff) !important;
+    }
+    #main-wrapper.menu-toggle .dlabnav .metismenu > li[data-tone] > a i {
+        background: color-mix(in srgb, var(--sb-tone) 10%, transparent) !important;
+        border-color: color-mix(in srgb, var(--sb-tone) 25%, transparent) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dlabnav .metismenu a { transition: none !important; transform: none !important; }
+    }
 </style>
 
 <div class="dlabnav">
@@ -368,7 +542,7 @@
         <ul class="metismenu" id="menu">
 
             @can('dashboard.view')
-            <li class="{{ request()->is('dashboard*') ? 'mm-active' : '' }}"><a href="/dashboard" aria-expanded="false" class="{{ request()->is('dashboard*') ? 'mm-active' : '' }}">
+            <li data-tone="home" class="{{ request()->is('dashboard*') ? 'mm-active' : '' }}"><a href="/dashboard" aria-expanded="false" class="{{ request()->is('dashboard*') ? 'mm-active' : '' }}">
                     <i class="fas fa-home"></i>
                     <span class="nav-text">Home</span>
                 </a>
@@ -387,7 +561,7 @@
                 </a>
             </li> -->
 
-            <li class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}" style="display: none;">
+            <li data-tone="pipeline" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}" style="display: none;">
                 <a href="{{ route('master-pipeline.index') }}" aria-expanded="false" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}">
                     <i class="fas fa-project-diagram"></i>
                     <span class="nav-text">Master Pipeline</span>
@@ -401,7 +575,7 @@
             </li>
 
             @canany(['branch.view', 'roles.view', 'users.view'])
-            <li><a class="has-arrow " href="javascript:void()" aria-expanded="false">
+            <li data-tone="auth"><a class="has-arrow " href="javascript:void()" aria-expanded="false">
                     <i class="fas fa-user"></i>
                     <span class="nav-text">Authentication</span>
                 </a>
@@ -419,7 +593,7 @@
             </li>
             @endcanany
             @can('customer.view')
-            <li>
+            <li data-tone="customers">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="fas fa-users"></i>
                     <span class="nav-text">Customers</span>
@@ -432,7 +606,7 @@
             @endcan
 
             @can('application.view')
-            <li>
+            <li data-tone="lease">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="fas fa-chart-line"></i>
                     <span class="nav-text">Lease Applications</span>
@@ -445,7 +619,7 @@
 
 
             @can('mining.view')
-            <li>
+            <li data-tone="mining">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="fas fa-file-alt"></i>
                     <span class="nav-text">Mining Department</span>
@@ -458,7 +632,7 @@
             </li>
             @endcan
             @canany(['environment.view', 'ec_certificate.view', 'ec_compliance.view'])
-            <li>
+            <li data-tone="environment">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="fas fa-leaf"></i>
                     <span class="nav-text">Environment Clearance</span>
@@ -480,7 +654,7 @@
             </li>
             @endcanany
             @can('ppt.view')
-            <li>
+            <li data-tone="ppt">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="fas fa-landmark"></i>
                     <span class="nav-text">PPT Department</span>
@@ -491,7 +665,7 @@
             </li>
             @endcan
             @canany(['nabet.view', 'nabet.invoice.view'])
-            <li class="{{ request()->routeIs('nabet.*') ? 'mm-active' : '' }}">
+            <li data-tone="nabet" class="{{ request()->routeIs('nabet.*') ? 'mm-active' : '' }}">
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('nabet.*') ? 'true' : 'false' }}">
                     <i class="bi bi-award"></i>
                     <span class="nav-text">NABET Accreditation</span>
@@ -511,14 +685,14 @@
             </li>
             @endcanany
             @can('dgps.view')
-            <li><a href="{{ route('dgps-survey.index') }}" aria-expanded="false">
+            <li data-tone="dgps"><a href="{{ route('dgps-survey.index') }}" aria-expanded="false">
                     <i class="fa fa-map-marker-alt"></i>
                     <span class="nav-text">DGPS Survey</span>
                 </a>
             </li>
             @endcan
             @can('drone.view')
-            <li><a href="{{ route('drone-survey.index') }}" aria-expanded="false">
+            <li data-tone="drone"><a href="{{ route('drone-survey.index') }}" aria-expanded="false">
                     <i class="fa fa-paper-plane"></i>
                     <span class="nav-text">Drone Survey</span>
                 </a>
@@ -527,7 +701,7 @@
 
             {{-- Accounts & Financial Management Module --}}
             @canany(['account.view', 'account.create', 'receipt.view', 'temp_bill.view'])
-            <li class="{{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}">
+            <li data-tone="accounts" class="{{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}">
                 <a class="has-arrow {{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('accounts.*') ? 'true' : 'false' }}">
                     <i class="fas fa-file-invoice-dollar"></i>
                     <span class="nav-text">Accounts</span>

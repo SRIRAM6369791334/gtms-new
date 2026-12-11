@@ -431,6 +431,12 @@ body[data-theme-version="dark"] .cust-tab-pill.active {
     color: #ef4444;
 }
 
+/* Live search highlight: same as the Proforma Invoices page */
+#customersTable tbody tr.ls-match > td { background-color: #FEF9C3 !important; }
+#customersTable tbody tr.ls-match > td:first-child { box-shadow: inset 4px 0 0 #EAB308; }
+#customersTable mark.ls-hl { background: #FACC15; color: #111; padding: 0 1px; border-radius: 3px; }
+body[data-theme-version="dark"] #customersTable tbody tr.ls-match > td { background-color: rgba(234, 179, 8, 0.18) !important; }
+
 .cust-filter-select {
     background-color: var(--cust-surface) !important;
     border: 1px solid var(--cust-border) !important;
@@ -1790,5 +1796,5 @@ body[data-theme-version="dark"] .btn-primary:hover {
 
 @endsection
 @section('scripts')
-<script src="{{ asset('js/ajax/customer.js') }}?v=2"></script>
+<script src="{{ asset('js/ajax/customer.js') }}?v=3"></script>
 @endsection
