@@ -36,15 +36,93 @@
         padding: 4px 8px;
         border-radius: 6px;
     }
+    .ledger-dossier .accounts-heading .breadcrumb { margin-bottom: .55rem !important; }
+    .ledger-dossier.ledger-page .accounts-heading > .ledger-actions {
+        flex: 1 1 max-content;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: safe flex-end !important;
+        padding: .3rem .25rem .5rem;
+        overflow-x: auto;
+    }
+    .ledger-dossier .ledger-actions > .btn {
+        flex: 0 0 auto;
+        padding-inline: .75rem;
+        white-space: nowrap;
+    }
+    .ledger-dossier .ledger-profile {
+        margin-bottom: var(--ledger-gap) !important;
+        background: var(--proforma-gradient), var(--accounts-surface) !important;
+    }
+    .ledger-dossier .ledger-profile > .card-body { padding: clamp(.95rem, 2.2vw, 1.4rem); overflow-wrap: anywhere; }
+    .ledger-dossier .ledger-profile .rounded-circle {
+        border-radius: 11px !important;
+        background: var(--proforma-mint) !important;
+        color: var(--proforma-mint-ink) !important;
+    }
+    .ledger-dossier .ledger-profile .badge { white-space: normal; text-align: left; }
+    .ledger-dossier .ledger-address {
+        min-width: 0;
+        padding: .75rem .85rem;
+        border: 1px solid var(--ink-100);
+        border-radius: 10px;
+        background: var(--accounts-row);
+    }
+    .ledger-dossier .ledger-period .input-group-text { width: auto; min-width: 5rem; margin: 0; }
+    .ledger-dossier .ledger-period input[type="date"] { min-width: 0; }
+    .ledger-dossier .ledger-register { margin-bottom: var(--ledger-gap) !important; }
+    .ledger-dossier .ledger-register .table { min-width: 48rem; }
+    .ledger-dossier .ledger-register .table td { padding: .65rem .75rem; }
+    .ledger-dossier .ledger-register .table td .btn { min-height: 32px; }
+    .ledger-dossier .ledger-register .ledger-due-actions { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+    .ledger-dossier .ledger-register .table .ledger-icon-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 8px;
+        font-size: .9rem;
+        line-height: 1;
+    }
+    .ledger-dossier :is(.badge-debit, .badge-credit) { display: inline-block; }
+    .ledger-dossier .badge-debit { background: var(--proforma-lavender); color: var(--proforma-lavender-ink); border-color: #cfc2f5; }
+    .ledger-dossier .badge-credit { background: var(--proforma-mint); color: var(--proforma-mint-ink); border-color: #ace2d5; }
+    #appPaymentHistoryModal {
+        --history-inset: clamp(.85rem, 2vw, 1.35rem);
+    }
+    #appPaymentHistoryModal .modal-content { max-height: calc(100dvh - 2 * var(--bs-modal-margin, .5rem)); border-radius: 16px !important; }
+    #appPaymentHistoryModal :is(.modal-header, .modal-body) {
+        padding: var(--history-inset) !important;
+        background: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16)), var(--paper-raised, #fff) !important;
+    }
+    #appPaymentHistoryModal .modal-title { color: var(--navy-950) !important; }
+    #appPaymentHistoryModal .modal-title i { padding: .45rem; border-radius: 7px; background: #def5ee; color: #0f6656 !important; }
+    #appPaymentHistoryModal #modal_app_subtitle { color: var(--ink-500) !important; }
+    #appPaymentHistoryModal .btn-close { flex-shrink: 0; filter: none; }
+    body[data-theme-version="dark"] #appPaymentHistoryModal .btn-close { filter: invert(1); }
+    #appPaymentHistoryModal .modal-body { overflow: auto; }
+    #appPaymentHistoryModal .history-summary { background: var(--paper-raised, #fff) !important; }
+    #appPaymentHistoryModal #modal_hist_table_wrap { overflow: auto; }
+    #appPaymentHistoryModal #modal_hist_table_wrap table { min-width: 38rem; }
+    #appPaymentHistoryModal .modal-footer { gap: .55rem; padding: .75rem var(--history-inset) !important; }
+    #appPaymentHistoryModal .modal-footer > div { flex-wrap: wrap; }
 </style>
 @endpush
 
 @section('main_content')
 
-<div class="content-body">
-    <div class="container-fluid">
+@include('pages.accounts.partials.dashboard_theme')
+@include('pages.accounts.quotations.button_effects')
+@include('pages.accounts.partials.receipt_popup_theme')
+@include('pages.accounts.ledger.appearance')
+
+<div class="content-body accounts-dashboard account-button-effects ledger-page ledger-dossier">
+    <div class="container-fluid ledger-layout">
         <!-- Breadcrumb & Top Bar -->
-        <div class="row page-titles mb-3">
+        <div class="row page-titles mb-3 accounts-heading">
             <div class="col-sm-6 p-md-0 d-flex align-items-center">
                 <div class="welcome-text">
                     <nav aria-label="breadcrumb">
@@ -59,7 +137,7 @@
                     </h4>
                 </div>
             </div>
-            <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex gap-2">
+            <div class="d-flex ledger-actions">
                 <a href="{{ route('accounts.ledger.print', array_merge(['customer' => $customer->slug ?: $customer->id], request()->only(['from_date', 'to_date']))) }}" target="_blank" class="btn btn-outline-dark shadow-sm">
                     <i class="fas fa-print me-1"></i> Print Statement
                 </a>
@@ -81,7 +159,7 @@
         </div>
 
         <!-- Customer 360 Profile Banner -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card ledger-profile ledger-light-card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
                 <div class="row g-3 align-items-center">
                     <div class="col-lg-7">
@@ -120,17 +198,19 @@
                         </div>
                     </div>
                     <div class="col-lg-5 border-start-lg ps-lg-4">
-                        <div class="text-dark small mb-1"><i class="fas fa-map-pin me-1"></i>Registered Concession Address:</div>
-                        <div class="text-dark small fw-semibold">{{ $customer->address ?: 'Concession address on file' }}</div>
+                        <div class="ledger-address">
+                            <div class="text-dark small mb-1"><i class="fas fa-map-pin me-1"></i>Registered Concession Address:</div>
+                            <div class="text-dark small fw-semibold">{{ $customer->address ?: 'Concession address on file' }}</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Financial KPI Cards -->
-        <div class="row g-3 mb-4">
+        <div class="row ledger-metrics mb-4">
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-blue) !important;">
+                <div class="card card-kpi border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -153,7 +233,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-emerald) !important;">
+                <div class="card card-kpi accounts-tone-green border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -176,7 +256,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid {{ $netBalance > 0 ? 'var(--ct-accent-red)' : 'var(--ct-accent-emerald)' }} !important;">
+                <div class="card card-kpi {{ $netBalance > 0 ? 'accounts-tone-red' : 'accounts-tone-green' }} border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -197,7 +277,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-navy) !important;">
+                <div class="card card-kpi accounts-tone-violet border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -215,19 +295,19 @@
         </div>
 
         <!-- Date Range Filter Toolbar -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card accounts-filters border-0 shadow-sm mb-4" style="border-radius: 12px;">
             <div class="card-body p-3">
-                <form action="{{ route('accounts.ledger.show', $customer->slug ?: $customer->id) }}" method="GET" class="row g-2 align-items-center">
+                <form action="{{ route('accounts.ledger.show', $customer->slug ?: $customer->id) }}" method="GET" class="row align-items-center ledger-search ledger-period">
                     <div class="col-md-4 col-sm-6">
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white text-muted">From Date</span>
-                            <input type="date" name="from_date" class="form-control" value="{{ request('from_date', $fromDate) }}">
+                            <label class="input-group-text bg-white text-muted" for="ledgerFromDate">From Date</label>
+                            <input type="date" id="ledgerFromDate" name="from_date" class="form-control" value="{{ request('from_date', $fromDate) }}">
                         </div>
                     </div>
                     <div class="col-md-4 col-sm-6">
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white text-muted">To Date</span>
-                            <input type="date" name="to_date" class="form-control" value="{{ request('to_date', $toDate) }}">
+                            <label class="input-group-text bg-white text-muted" for="ledgerToDate">To Date</label>
+                            <input type="date" id="ledgerToDate" name="to_date" class="form-control" value="{{ request('to_date', $toDate) }}">
                         </div>
                     </div>
                     <div class="col-md-4 d-flex gap-2">
@@ -245,7 +325,7 @@
         </div>
 
         <!-- Chronological Ledger Transaction Table -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
+        <div class="card ledger-register border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
             <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-bold text-dark mb-0">
                     <i class="fas fa-history text-primary me-2"></i>Itemized Financial Ledger &amp; Running Balance
@@ -383,7 +463,7 @@
 
         <!-- Statutory Applications Dues Resolver -->
         @if(count($applicationDues) > 0)
-        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+        <div class="card ledger-register border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
             <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-bold text-dark mb-0">
                     <i class="fas fa-tasks text-primary me-2"></i>Statutory Applications &amp; Outstanding Dues
@@ -404,7 +484,7 @@
                                 <th class="text-end">Pending Amount</th>
                                 <th class="text-center">Installments</th>
                                 <th>Status</th>
-                                <th class="text-center" style="width: 180px;">Action</th>
+                                <th class="text-center" style="width: 116px;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -459,24 +539,25 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        <div class="d-inline-flex justify-content-center align-items-center gap-1">
+                                        <div class="ledger-due-actions">
                                             @if($due->receipts_count > 0)
                                                 <button type="button" 
-                                                        class="btn btn-xs btn-outline-info btn-view-app-history"
+                                                        class="btn btn-xs btn-outline-info btn-view-app-history ledger-icon-action"
                                                         data-type="{{ $due->app_type }}"
                                                         data-id="{{ $due->app_id }}"
                                                         data-ref="{{ $due->ref }}"
                                                         data-client="{{ $customer->company_name ?: ($customer->customer_name ?? 'Client') }}"
-                                                        title="View Installment History & Chain">
-                                                    <i class="fas fa-history me-1"></i> History
+                                                        title="View Installment History &amp; Chain"
+                                                        aria-label="View Installment History &amp; Chain">
+                                                    <i class="fas fa-history" aria-hidden="true"></i>
                                                 </button>
                                             @endif
                                             @if($due->is_free)
                                                 <span class="text-muted small"><i class="fas fa-gift me-1"></i> No fee</span>
                                             @elseif($due->pending > 0)
                                                 @can('account.create')
-                                                <a href="{{ route('accounts.payments.create', ['customer_id' => $customer->id, 'application_type' => $due->app_type, 'application_id' => $due->app_id]) }}" class="btn btn-xs btn-navy" title="Collect Installment #{{ $due->next_installment_no }}">
-                                                    <i class="fas fa-cash-register me-1"></i> Collect #{{ $due->next_installment_no }}
+                                                <a href="{{ route('accounts.payments.create', ['customer_id' => $customer->id, 'application_type' => $due->app_type, 'application_id' => $due->app_id]) }}" class="btn btn-xs btn-navy ledger-icon-action" title="Collect Installment #{{ $due->next_installment_no }}" aria-label="Collect Installment #{{ $due->next_installment_no }}">
+                                                    <i class="fas fa-cash-register" aria-hidden="true"></i>
                                                 </a>
                                                 @endcan
                                             @else
@@ -510,7 +591,7 @@
             </div>
             <div class="modal-body p-4">
                 {{-- Financial Snapshot Cards --}}
-                <div class="row g-2 mb-3 text-center p-3 rounded" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                <div class="row g-2 mb-3 text-center p-3 rounded history-summary" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
                     <div class="col-sm-3 col-6">
                         <div class="text-dark small fw-semibold text-uppercase" style="font-size:0.68rem;">Total Agreed Value</div>
                         <div class="fw-bold fs-6 text-dark" id="modal_hist_val">&#8377; 0.00</div>

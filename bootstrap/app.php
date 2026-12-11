@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         ]);
+        // Files sent in chunks (gtms-large-upload.js) arrive as normal uploaded files
+        $middleware->appendToGroup('web', \App\Http\Middleware\MergeChunkedUploads::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

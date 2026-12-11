@@ -1473,9 +1473,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
         @php
           $fPalette = $folderPalettes[$folder->name] ?? ['#0F1E4D', '#f1f5f9'];
           $docs = $documentsByFolder[$folder->id] ?? collect();
-          // Once Stage 6.3 is approved (processStage 4+) only uploaded documents are listed
+          // Once Stage 6.3 is approved (processStage 4+) only uploaded documents are listed.
+          // Not while B1 EIA is being prepared (sc2_prep): its checklist is new and still to be uploaded,
+          // although the ToR stage before it counts as past the PPT gate.
           $hiddenEmpty = 0;
-          if (($processStage ?? 0) >= 4) {
+          if (($processStage ?? 0) >= 4 && $project->b1_stage !== 'sc2_prep') {
               $hiddenEmpty = $docs->filter(fn ($d) => empty($d->file_path))->count();
               $docs = $docs->filter(fn ($d) => !empty($d->file_path))->values();
           }
@@ -1742,7 +1744,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
       </div>
       <div class="modal-body">
         <div class="mb-3">
-          <label class="form-label fw-semibold">Select File (PDF, DOCX, JPG, PNG, max 25MB) *</label>
+          <label class="form-label fw-semibold">Select File (PDF, DOCX, JPG, PNG, max 50 GB) *</label>
           <input type="file" name="file" class="form-control" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.tif,.tiff,.kml,.kmz,.t02,.gpx,.geojson,.osm,.xml,.zip,.rar,.7z,.dwg,.dxf">
         </div>
       </div>
@@ -1804,7 +1806,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           <input type="text" name="document_name" class="form-control" placeholder="e.g. Additional Site Photograph, Revised Map" required>
         </div>
         <div class="mb-3">
-          <label class="form-label fw-semibold">Select File (PDF, DOCX, JPG, PNG, KML, max 25MB) *</label>
+          <label class="form-label fw-semibold">Select File (PDF, DOCX, JPG, PNG, KML, max 50 GB) *</label>
           <input type="file" name="file" class="form-control" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.tif,.tiff,.kml,.kmz,.t02,.gpx,.geojson,.osm,.xml,.zip,.rar,.7z,.dwg,.dxf">
         </div>
       </div>
@@ -2505,6 +2507,8 @@ document.addEventListener('DOMContentLoaded', function() {
       counter.textContent = panel.querySelectorAll('.enviro-doc-row[data-has-file="1"]').length;
     }
   }
+  // the upload / remove handlers live in another <script> block: share the function with them
+  window.updateFolderUploadCount = updateFolderUploadCount;
 
   tabs.forEach(tab => {
     tab.addEventListener('click', function() {
@@ -2846,7 +2850,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       if (data.status === 1 || data.success) {
-        updateFolderUploadCount(row, true);
+        if (window.updateFolderUploadCount) window.updateFolderUploadCount(row, true);
         const isZip = data.is_zip || (data.file_name && data.file_name.toLowerCase().endsWith('.zip'));
         const fileCell = row.querySelector('.col-file-cell .file-cell-wrapper');
         const sizeStr = data.file_size ? '(' + data.file_size + ')' : '';
@@ -2956,7 +2960,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       if (data.status === 1 || data.success) {
-        updateFolderUploadCount(row, false);
+        if (window.updateFolderUploadCount) window.updateFolderUploadCount(row, false);
         const fileInput = row.querySelector('.row-file-input');
         if (fileInput) fileInput.value = '';
 

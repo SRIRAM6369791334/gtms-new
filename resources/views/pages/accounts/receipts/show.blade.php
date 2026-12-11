@@ -42,14 +42,157 @@
         font-size: 0.95rem;
         color: #0F1E4D;
     }
+    .receipt-detail-page .receipt-container { max-width: 1040px; }
+    .receipt-detail-page .accounts-heading {
+        padding: clamp(.9rem, 2vw, 1.4rem);
+        border: 1px solid var(--accounts-edge);
+        border-radius: 16px;
+        background: var(--proforma-gradient), var(--accounts-surface);
+    }
+    .receipt-detail-page .accounts-heading > div { gap: 1rem; }
+    .receipt-detail-page .breadcrumb { margin-bottom: .6rem !important; }
+    .receipt-detail-page .accounts-heading h4 { display: flex; align-items: center; gap: .65rem; }
+    .receipt-detail-page .accounts-heading h4 i { margin-inline-end: 0 !important; }
+    .receipt-detail-page .receipt-actions { flex-wrap: wrap; gap: .55rem !important; }
+    .receipt-detail-page .receipt-actions :is(.btn, .btn-group) { min-height: 40px; }
+    .receipt-detail-page .receipt-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+    }
+    .receipt-detail-page .receipt-print-actions {
+        align-items: stretch;
+        border: 1px solid #46588e;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #101d45, #1e3a80);
+    }
+    .receipt-detail-page .receipt-actions .receipt-print-actions > .btn {
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #fff !important;
+        translate: none;
+    }
+    .receipt-detail-page .receipt-actions .receipt-print-actions > .btn:first-child { border-radius: 9px 0 0 9px; }
+    .receipt-detail-page .receipt-actions .receipt-print-actions > .dropdown-toggle-split {
+        min-width: 38px;
+        padding-inline: .75rem;
+        border-inline-start: 1px solid rgb(255 255 255 / .32) !important;
+        border-radius: 0 9px 9px 0;
+    }
+    .receipt-detail-page .receipt-actions .receipt-print-actions > .btn:is(:hover, :focus-visible, .show) {
+        background: rgb(255 255 255 / .12) !important;
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .receipt-detail-page .receipt-print-actions { transition: translate .22s ease; }
+        .receipt-detail-page .receipt-print-actions:hover { translate: 0 -2px; }
+    }
+    .receipt-detail-page .voucher-banner {
+        padding: clamp(1rem, 2.6vw, 1.65rem);
+        border-bottom: 1px solid var(--ink-100);
+        background: var(--proforma-gradient), var(--accounts-surface);
+        color: var(--navy-950);
+    }
+    .receipt-detail-page .voucher-banner > div { gap: .8rem; }
+    .receipt-detail-page .voucher-banner .text-white { color: var(--navy-950) !important; }
+    .receipt-detail-page .voucher-body { padding: clamp(.9rem, 2.8vw, 1.65rem) !important; }
+    .receipt-detail-page .voucher-parties > div { display: flex; }
+    .receipt-detail-page .receipt-party {
+        width: 100%;
+        min-width: 0;
+        padding: .9rem 1rem;
+        overflow-wrap: anywhere;
+    }
+    .receipt-detail-page .receipt-party,
+    .receipt-detail-page .amount-highlight-box,
+    .receipt-detail-page .words-box {
+        border: 1px solid var(--ink-100);
+        border-radius: 12px;
+        background: var(--accounts-row);
+        color: var(--navy-950);
+    }
+    .receipt-detail-page .amount-highlight-box { background: linear-gradient(120deg, rgb(45 212 191 / .16), transparent), var(--accounts-row); }
+    .receipt-detail-page .words-box { background: linear-gradient(120deg, rgb(167 139 250 / .16), transparent), var(--accounts-row); }
+    .receipt-detail-page .receipt-party > .bg-light { background: var(--paper-raised) !important; }
+    .receipt-detail-page .voucher-table { border: 1px solid var(--ink-100); border-radius: 11px; }
+    .receipt-detail-page .detail-table { margin: 0; }
+    .receipt-detail-page :is(.detail-table, .receipt-schedule table) th {
+        background: var(--proforma-lavender) !important;
+        color: var(--proforma-lavender-ink);
+    }
+    .receipt-detail-page .detail-table td { overflow-wrap: anywhere; }
+    .receipt-detail-page .receipt-schedule table { min-width: 38rem; }
+    .receipt-detail-page .receipt-schedule .card-header { background: var(--proforma-gradient) !important; }
+    .receipt-detail-page .receipt-footer { gap: .65rem; flex-wrap: wrap; }
+    .receipt-detail-page .receipt-footer .btn { min-height: 38px; display: inline-flex; align-items: center; }
+    .receipt-detail-page :is(button, a.btn, a.dropdown-item) {
+        transition: translate .22s ease, box-shadow .22s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .receipt-detail-page.accounts-dashboard .btn:hover { transform: none; }
+    :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card {
+        --receipt-card-tone: 13 148 136;
+        position: relative;
+        isolation: isolate;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .receipt-detail-page :is(.words-box, .receipt-schedule).receipt-light-card { --receipt-card-tone: 124 58 237; }
+    :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background:
+            linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+            radial-gradient(ellipse at top right, rgb(var(--receipt-card-tone) / .28), transparent 76%);
+        opacity: 0;
+        pointer-events: none;
+    }
+    @media (hover: hover) {
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover {
+            border-color: rgb(var(--receipt-card-tone) / .5) !important;
+            box-shadow: 0 13px 27px -9px rgb(var(--receipt-card-tone) / .42), 0 0 15px rgb(var(--receipt-card-tone) / .12) !important;
+        }
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover::before { opacity: 1; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover { transform: translateY(-3px); }
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card::before { transition: opacity .2s ease, background-position .7s ease; }
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover::before { background-position: 210% center, center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card { transition: none; }
+    }
+    #changeReceiptBankModal .modal-content {
+        max-height: calc(100dvh - 2 * var(--bs-modal-margin, .5rem));
+        overflow: hidden;
+        border-radius: 16px;
+    }
+    #changeReceiptBankModal form { display: flex; flex-direction: column; min-height: 0; }
+    #changeReceiptBankModal :is(.modal-header, .modal-body) { background: var(--proforma-gradient), var(--proforma-modal-surface) !important; }
+    #changeReceiptBankModal .modal-body { overflow-y: auto; }
+    #changeReceiptBankModal .modal-title { color: var(--navy-950) !important; }
+    #changeReceiptBankModal .modal-title i { padding: .45rem; border-radius: 7px; background: var(--proforma-mint); color: var(--proforma-mint-ink) !important; }
+    #changeReceiptBankModal .btn-close { filter: none; }
+    body[data-theme-version="dark"] #changeReceiptBankModal .btn-close { filter: invert(1); }
+    #changeReceiptBankModal .receipt-light-card { height: 100%; background: var(--proforma-modal-surface) !important; overflow-wrap: anywhere; }
+    #changeReceiptBankModal .receipt-light-card:has(input:checked) { border-color: #a796df !important; background: var(--proforma-lavender) !important; }
+    #changeReceiptBankModal .modal-footer { flex-wrap: wrap; gap: .55rem; }
+    #changeReceiptBankModal .modal-footer .btn { min-height: 38px; border-radius: 8px; }
 </style>
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
+@include('pages.accounts.partials.dashboard_theme')
+@include('pages.accounts.quotations.button_effects')
+@include('pages.accounts.partials.receipt_popup_theme')
+
+<div class="content-body default-height accounts-dashboard account-button-effects receipt-detail-page">
 <div class="container-fluid py-3 px-4">
     <!-- Breadcrumb & Top Bar -->
-    <div class="receipt-container mb-4">
+    <div class="receipt-container mb-4 accounts-heading">
         <div class="d-flex flex-wrap justify-content-between align-items-center">
             <div>
                 <nav aria-label="breadcrumb">
@@ -63,11 +206,11 @@
                     <i class="fas fa-file-invoice text-primary me-2"></i>Official Money Receipt Voucher
                 </h4>
             </div>
-            <div class="mt-2 mt-sm-0 d-flex gap-2">
+            <div class="d-flex receipt-actions">
                 <a href="{{ route('accounts.receipts.index') }}" class="btn btn-outline-secondary btn-sm shadow-sm">
                     <i class="fas fa-arrow-left me-1"></i> Receipts List
                 </a>
-                <div class="btn-group shadow-sm">
+                <div class="btn-group receipt-print-actions shadow-sm" role="group" aria-label="Print invoice">
                     <a href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => 'tax']) }}" target="_blank" class="btn btn-primary btn-sm">
                         <i class="fas fa-print me-1"></i> Print Tax Invoice
                     </a>
@@ -151,10 +294,11 @@
                 </div>
             </div>
 
-            <div class="card-body p-4 p-md-5">
+            <div class="card-body voucher-body">
                 <!-- Received From (Payer) & Application Ref Row -->
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6 border-end-md">
+                <div class="row g-3 mb-4 voucher-parties">
+                    <div class="col-md-6">
+                      <div class="receipt-party receipt-light-card">
                         <h6 class="text-uppercase text-muted fw-bold small mb-2">Received With Thanks From</h6>
                         <h5 class="fw-bold text-dark mb-1">
                             {{ $receipt->customer->company_name ?: $receipt->customer->customer_name }}
@@ -173,9 +317,10 @@
                                 <div class="mt-1"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $receipt->customer->address }}</div>
                             @endif
                         </div>
+                      </div>
                     </div>
-
                     <div class="col-md-6">
+                      <div class="receipt-party receipt-light-card">
                         <h6 class="text-uppercase text-muted fw-bold small mb-2">Statutory Service &amp; Application Reference</h6>
                         <div class="p-3 bg-light rounded border">
                             <div class="fw-bold text-primary mb-1">
@@ -204,11 +349,12 @@
                                 </div>
                             @endif
                         </div>
+                      </div>
                     </div>
                 </div>
 
                 <!-- Prominent Amount Highlight Callout -->
-                <div class="amount-highlight-box mb-4">
+                <div class="amount-highlight-box receipt-light-card mb-4">
                     <div class="row align-items-center">
                         <div class="col-sm-6">
                             <div class="text-success fw-bold text-uppercase small">Amount Received in Cash / Bank</div>
@@ -228,7 +374,7 @@
                 </div>
 
                 <!-- Amount in Words Box -->
-                <div class="words-box mb-4">
+                <div class="words-box receipt-light-card mb-4">
                     <div class="text-dark small fw-semibold text-uppercase mb-1">Indian Currency in Words:</div>
                     <div class="fw-bold fs-6">
                         {{ $receipt->amount_in_words }}
@@ -236,7 +382,7 @@
                 </div>
 
                 <!-- Financial Statement of Account Table -->
-                <div class="table-responsive mb-4">
+                <div class="table-responsive voucher-table mb-4">
                     <table class="table table-bordered detail-table align-middle">
                         <thead class="table-light">
                             <tr>
@@ -321,7 +467,7 @@
                 @if(isset($siblingReceipts) && $siblingReceipts->count() > 1)
                 <!-- Complete Application Installment Chain Schedule -->
                 <div class="mb-4">
-                    <div class="card border rounded-3 overflow-hidden shadow-sm" style="border-color: #CBD5E1 !important;">
+                    <div class="card receipt-schedule receipt-light-card border rounded-3 overflow-hidden shadow-sm">
                         <div class="card-header py-2.5 px-3 bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <span class="fw-bold text-dark small">
                                 <i class="fas fa-layer-group text-primary me-1"></i> Application Payment Schedule &amp; Installment Chain ({{ $siblingReceipts->count() }} Payments Recorded)
@@ -410,7 +556,7 @@
             </div>
 
             <!-- Footer Action Bar -->
-            <div class="card-footer bg-light border-top py-3 px-4 d-flex justify-content-between align-items-center">
+            <div class="card-footer receipt-footer bg-light border-top py-3 px-4 d-flex justify-content-between align-items-center">
                 <span class="small text-muted">Computer-generated official receipt voucher issued under GTMS ERP.</span>
                 <a href="{{ route('accounts.receipts.print', ['receipt' => $receipt->id, 'type' => 'tax']) }}" target="_blank" class="btn btn-navy btn-sm">
                     <i class="fas fa-print me-1"></i> Print Tax Invoice
@@ -442,7 +588,7 @@
                         @foreach($bankAccounts as $acc)
                             @php $isCurrent = ($selectedBankAccount->id == $acc->id); @endphp
                             <div class="col-md-6">
-                                <label class="p-3 bg-white rounded border d-flex align-items-start gap-3 w-100 mb-0 {{ $isCurrent ? 'border-primary shadow-sm' : '' }}" style="cursor: pointer; {{ $isCurrent ? 'background-color: #EFF6FF !important;' : '' }}">
+                                <label class="receipt-light-card p-3 bg-white rounded border d-flex align-items-start gap-3 w-100 mb-0 {{ $isCurrent ? 'border-primary shadow-sm' : '' }}" style="cursor: pointer;">
                                     <input type="radio" name="bank_account_id" value="{{ $acc->id }}" class="form-check-input mt-1" {{ $isCurrent ? 'checked' : '' }}>
                                     <div class="flex-grow-1">
                                         <div class="d-flex justify-content-between align-items-center mb-1">

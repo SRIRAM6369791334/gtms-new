@@ -30,7 +30,7 @@
     <div class="nabet-dropzone" id="step4_dropzone">
       <i class="bi bi-cloud-arrow-up-fill text-primary" style="font-size:1.9rem;"></i>
       <div class="fw-bold text-dark mt-1">Drag &amp; drop multiple files here, or click to upload to selected category</div>
-      <div class="small text-dark mb-2">Allowed: PDF, DOC/DOCX, XLS/XLSX, JPG, PNG, ZIP, KML, KMZ, GPX (Max 25 MB per file)</div>
+      <div class="small text-dark mb-2">Allowed: PDF, DOC/DOCX, XLS/XLSX, JPG, PNG, ZIP, KML, KMZ, GPX (Max 50 GB per file)</div>
       <div class="d-inline-flex align-items-center gap-2 flex-wrap justify-content-center" onclick="event.stopPropagation()">
         <select class="form-select form-select-sm lz-input" id="step4_dz_target_cat" style="width:auto; min-width:240px;">
           <option value="resume_ih">4.1 Resume – IH Employee</option>

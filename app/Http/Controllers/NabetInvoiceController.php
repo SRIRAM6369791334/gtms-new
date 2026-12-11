@@ -262,7 +262,25 @@ class NabetInvoiceController extends Controller
      */
     public function storeBankAccount(Request $request): JsonResponse
     {
-        $validated = $this->validateBankAccountRequest($request);
+        // an account deleted earlier (switched off) with the same number is brought back, not duplicated
+        $deleted = NabetBankAccount::where('account_number', trim((string) $request->input('account_number')))
+            ->where('is_active', false)->first();
+        $validated = $this->validateBankAccountRequest($request, $deleted?->id);
+
+        if ($deleted) {
+            if ($request->boolean('is_default')) {
+                NabetBankAccount::query()->update(['is_default' => false]);
+            }
+            $deleted->update([
+                'bank_name'    => trim($validated['bank_name']),
+                'account_name' => trim($validated['account_name']),
+                'ifsc_code'    => strtoupper(trim($validated['ifsc_code'])),
+                'branch_name'  => !empty($validated['branch_name']) ? trim($validated['branch_name']) : null,
+                'is_default'   => $request->boolean('is_default') || !NabetBankAccount::where('is_active', true)->exists(),
+                'is_active'    => true,
+            ]);
+            return response()->json(['status' => 1, 'account' => $deleted->fresh()]);
+        }
 
         if ($request->boolean('is_default')) {
             NabetBankAccount::query()->update(['is_default' => false]);
@@ -334,13 +352,12 @@ class NabetInvoiceController extends Controller
      */
     public function destroyBankAccount(NabetBankAccount $bankAccount): JsonResponse
     {
+        // Only switched off: invoices that already print this account keep printing it
         $wasDefault = $bankAccount->is_default;
-        NabetInvoice::where('nabet_bank_account_id', $bankAccount->id)
-            ->update(['nabet_bank_account_id' => null]);
-        $bankAccount->delete();
+        $bankAccount->update(['is_active' => false, 'is_default' => false]);
 
         if ($wasDefault) {
-            $next = NabetBankAccount::where('is_active', true)->first();
+            $next = NabetBankAccount::where('is_active', true)->orderBy('id')->first();
             if ($next) {
                 $next->update(['is_default' => true]);
             }

@@ -64,7 +64,7 @@
         }
     }
 
-    const MAX_NABET_FILE_BYTES = 200 * 1024 * 1024;
+    const MAX_NABET_FILE_BYTES = 50 * 1024 * 1024 * 1024; // 50 GB (large files go in chunks)
     const CHUNK_THRESHOLD_BYTES = 10 * 1024 * 1024;
     const CHUNK_SIZE_BYTES = 2 * 1024 * 1024;
 
@@ -74,7 +74,7 @@
         Array.from(files || []).forEach(f => {
             const ext = (f.name.split('.').pop() || '').toLowerCase();
             if (!ALLOWED_EXTS.includes(ext)) rejected.push(`${f.name} (unsupported .${ext})`);
-            else if (f.size > MAX_NABET_FILE_BYTES) rejected.push(`${f.name} (>200 MB)`);
+            else if (f.size > MAX_NABET_FILE_BYTES) rejected.push(`${f.name} (>50 GB)`);
             else valid.push(f);
         });
         if (rejected.length) showBanner(bannerId, 'error', 'Rejected: ' + rejected.join(', '));
@@ -912,7 +912,7 @@
             if (files.length) {
                 const invalid = Array.from(files).filter(f => !ALLOWED_EXTS.includes((f.name.split('.').pop() || '').toLowerCase()) || f.size > MAX_NABET_FILE_BYTES);
                 if (invalid.length) {
-                    showNcErr(`Invalid file(s): ${invalid.map(f => f.name).join(', ')} (unsupported format or > 200 MB).`);
+                    showNcErr(`Invalid file(s): ${invalid.map(f => f.name).join(', ')} (unsupported format or > 50 GB).`);
                     return;
                 }
             }
@@ -1460,8 +1460,8 @@
                         notify('error', `Unsupported file type .${ext}.`);
                         return;
                     }
-                    if (file.size > 25 * 1024 * 1024) {
-                        notify('error', 'Replacement file must be 25 MB or less.');
+                    if (file.size > MAX_NABET_FILE_BYTES) {
+                        notify('error', 'Replacement file must be 50 GB or less.');
                         return;
                     }
                     const fd = new FormData();

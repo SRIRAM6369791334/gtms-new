@@ -615,7 +615,62 @@
     }
 </style>
 
-<div class="content-body pb-5">
+@include('pages.accounts.quotations.appearance')
+@include('pages.accounts.quotations.button_effects')
+
+<style>
+    .quotation-edit-page #quotationForm .card-body :is(.row.g-3, .row.g-4) {
+        --bs-gutter-x: 1rem;
+        --bs-gutter-y: 1rem;
+    }
+    .quotation-edit-page #quotationForm .form-label { margin-bottom: .45rem !important; }
+    .quotation-edit-page #quotationForm .icon-input-group > .input-icon-box {
+        background: #def5ee;
+        color: #0f6656;
+    }
+    .quotation-edit-page #quotationForm .calculation-box {
+        background: linear-gradient(125deg, rgb(45 212 191 / .12), rgb(167 139 250 / .14)), var(--paper-raised);
+    }
+    .quotation-edit-page .quotation-gst-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .55rem;
+        margin-block: .45rem;
+        padding: .75rem;
+        border: 1px solid var(--ink-100);
+        border-radius: 10px;
+        background: var(--paper-raised);
+    }
+    .quotation-edit-page .quotation-gst-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem;
+    }
+    .quotation-edit-page .quotation-gst-options .gst-pill {
+        justify-content: center;
+        min-height: 2.25rem;
+        text-align: center;
+        white-space: normal;
+    }
+    .quotation-edit-page #displayTaxRateBreakdown {
+        background: #eae5ff;
+        color: #4930a3;
+        white-space: normal;
+    }
+    .quotation-edit-page .bento-card-nav-footer,
+    .quotation-edit-page .bento-card-nav-footer > div { flex-wrap: wrap; gap: .65rem; }
+    #addBankAccountModal .modal-body {
+        background: linear-gradient(125deg, rgb(45 212 191 / .15), rgb(167 139 250 / .19)), var(--paper-raised) !important;
+    }
+    #addBankAccountModal .modal-title > i {
+        padding: .5rem;
+        border-radius: 8px;
+        background: #def5ee;
+        color: #0f6656 !important;
+    }
+</style>
+
+<div class="content-body quotation-page quotation-detail-page quotation-edit-page quotation-button-effects pb-5">
     <div class="container-fluid quotation-wrapper">
         <!-- Page Title & Navigation Bar -->
         <div class="row page-titles mb-3">
@@ -629,8 +684,8 @@
                         </ol>
                     </nav>
                     <div class="d-flex align-items-center gap-3 mt-1">
-                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background: #EFF6FF; border: 1px solid #BFDBFE; width: 44px; height: 44px;">
-                            <i class="fas fa-edit fs-4 text-primary"></i>
+                        <div class="quotation-title-icon" aria-hidden="true">
+                            <i class="fas fa-edit"></i>
                         </div>
                         <div>
                             <h4 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
@@ -946,10 +1001,10 @@
                             <thead>
                                 <tr>
                                     <th style="width: 4%; text-align: center;">#</th>
-                                    <th style="width: 46%;">Statutory Service Specification</th>
+                                    <th style="width: 42%;">Statutory Service Specification</th>
                                     <th style="width: 10%; text-align: center;">Qty / Extent</th>
                                     <th style="width: 10%; text-align: center;">Unit</th>
-                                    <th style="width: 13%; text-align: right;">Unit Rate (₹)</th>
+                                    <th style="width: 17%; text-align: right;">Unit Rate (₹)</th>
                                     <th style="width: 12%; text-align: right;">Line Total (₹)</th>
                                     <th style="width: 5%; text-align: center;">Actions</th>
                                 </tr>
@@ -1084,22 +1139,23 @@
                                         <span class="fw-semibold"><i class="fas fa-calculator me-1 text-primary"></i> Total Services Subtotal:</span>
                                         <span class="fw-bold text-dark fs-6 financial-number" id="displaySubtotal">₹ 0.00</span>
                                     </div>
-                                    <div class="calc-row flex-wrap">
-                                        <span class="d-flex align-items-center gap-2">
-                                            <i class="fas fa-percent me-1 text-info"></i> GST Rate:
-                                            <select name="tax_rate" id="tax_rate_select" class="form-select form-select-sm d-none" style="width: auto;">
-                                                <option value="18.00" {{ old('tax_rate', $quotation->tax_rate) == '18.00' ? 'selected' : '' }}>18%</option>
-                                                <option value="0.00" {{ old('tax_rate', $quotation->tax_rate) === '0.00' ? 'selected' : '' }}>0%</option>
-                                                <option value="5.00" {{ old('tax_rate', $quotation->tax_rate) === '5.00' ? 'selected' : '' }}>5%</option>
-                                                <option value="12.00" {{ old('tax_rate', $quotation->tax_rate) === '12.00' ? 'selected' : '' }}>12%</option>
-                                            </select>
-                                            <!-- Interactive GST Rate Pills -->
+                                    <div class="calc-row quotation-gst-row">
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                            <span class="fw-semibold"><i class="fas fa-percent me-1 text-info"></i> GST Rate</span>
+                                            <span class="badge rounded-pill" id="displayTaxRateBreakdown">CGST 9% + SGST 9%</span>
+                                        </div>
+                                        <select name="tax_rate" id="tax_rate_select" class="form-select form-select-sm d-none" style="width: auto;">
+                                            <option value="18.00" {{ old('tax_rate', $quotation->tax_rate) == '18.00' ? 'selected' : '' }}>18%</option>
+                                            <option value="0.00" {{ old('tax_rate', $quotation->tax_rate) === '0.00' ? 'selected' : '' }}>0%</option>
+                                            <option value="5.00" {{ old('tax_rate', $quotation->tax_rate) === '5.00' ? 'selected' : '' }}>5%</option>
+                                            <option value="12.00" {{ old('tax_rate', $quotation->tax_rate) === '12.00' ? 'selected' : '' }}>12%</option>
+                                        </select>
+                                        <div class="quotation-gst-options">
                                             <span class="quick-pill gst-pill {{ (old('tax_rate', $quotation->tax_rate) == '18.00') ? 'active' : '' }}" data-rate="18.00">18% Standard</span>
                                             <span class="quick-pill gst-pill {{ (old('tax_rate', $quotation->tax_rate) === '0.00') ? 'active' : '' }}" data-rate="0.00">0% Exempt</span>
                                             <span class="quick-pill gst-pill {{ (old('tax_rate', $quotation->tax_rate) === '5.00') ? 'active' : '' }}" data-rate="5.00">5% Transport</span>
                                             <span class="quick-pill gst-pill {{ (old('tax_rate', $quotation->tax_rate) === '12.00') ? 'active' : '' }}" data-rate="12.00">12% Concessional</span>
-                                        </span>
-                                        <span class="badge bg-light text-dark border fw-bold" id="displayTaxRateBreakdown">CGST 9% + SGST 9%</span>
+                                        </div>
                                     </div>
                                     <div class="calc-row">
                                         <span class="fw-semibold"><i class="fas fa-file-invoice-dollar me-1 text-info"></i> Total Statutory GST:</span>
@@ -1190,6 +1246,7 @@
                             <!-- Quick Signatory Presets -->
                             <div class="d-flex gap-1 flex-wrap mt-2">
                                 <span class="quick-pill signatory-pill" data-val="Dr. S. Karuppannan, M.Sc., Ph.D.">Dr. S. Karuppannan</span>
+                                <span class="quick-pill signatory-pill" data-val="Mr. G. Umamaheswaran, M.Sc.">Mr. G. Umamaheswaran</span>
                                 <span class="quick-pill signatory-pill" data-val="GTMS Head Office (Dharmapuri)">Head Office</span>
                                 <span class="quick-pill signatory-pill" data-val="Authorized Signatory">Generic</span>
                             </div>

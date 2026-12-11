@@ -585,6 +585,11 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:account.create')
             ->name('bank-accounts.store');
 
+        Route::delete('/bank-accounts/{bankAccount}', [QuotationController::class, 'destroyBankAccount'])
+            ->whereNumber('bankAccount')
+            ->middleware('permission:account.delete|account.edit')
+            ->name('bank-accounts.destroy');
+
         // Customer Concessions AJAX lookup
         Route::get('/quotations/customer-concessions/{customer}', [QuotationController::class, 'getCustomerConcessions'])
             ->middleware('permission:account.view')

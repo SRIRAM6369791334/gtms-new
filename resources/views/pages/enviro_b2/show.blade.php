@@ -148,7 +148,7 @@
                     <div class="modal-body">
                       <label class="form-label">Select Document File</label>
                       <input class="form-control" type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,.kml,.kmz,.t02,.gpx,.geojson,.osm,.dwg,.dxf">
-                      <small class="text-muted">PDF, Images, Office files, GIS KML or ZIP; max 25 MB.</small>
+                      <small class="text-muted">PDF, Images, Office files, GIS KML or ZIP; max 50 GB.</small>
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

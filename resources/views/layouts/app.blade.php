@@ -660,6 +660,9 @@
 
     <!-- GTMS Intelligent Open With Dispatcher -->
     <script src="/js/gtms-open-with.js?v=3"></script>
+    {{-- every upload: a file over 20 MB goes in chunks (max 50 GB) --}}
+    <script src="/js/gtms-chunk-uploader.js?v=1"></script>
+    <script src="/js/gtms-large-upload.js?v=1"></script>
 
     <!-- GTMS UI layer: SweetAlert confirms/toasts, button + input interactions -->
     @php

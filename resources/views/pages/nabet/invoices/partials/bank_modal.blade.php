@@ -146,6 +146,8 @@
     }
 
     document.getElementById('nabetManageBanksModal')?.addEventListener('show.bs.modal', () => loadBankAccounts(false));
+    // the invoice pages' own bank cards use this after deleting an account
+    window.nabetReloadBanks = (preferredId = null) => loadBankAccounts(true, preferredId);
     document.getElementById('nb_btn_open_add')?.addEventListener('click', () => openAccountForm(null));
     document.querySelectorAll('[data-bs-target="#nabetAddBankModal"]').forEach(btn => {
         btn.addEventListener('click', () => openAccountForm(null));
@@ -216,7 +218,7 @@
 
         const delBtn = e.target.closest('.btn-nb-del');
         if (delBtn) {
-            if (!confirm('Remove this NABET bank account?')) return;
+            if (!confirm('Delete this NABET bank account?\n\nIt will no longer be shown for new invoices. Invoices that already use it are not changed.')) return;
             const res = await fetch(`${urls.base}/${delBtn.dataset.id}`, {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': csrf(), 'Accept': 'application/json' }

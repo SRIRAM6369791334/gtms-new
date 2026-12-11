@@ -447,7 +447,7 @@ class EcCertificateController extends Controller
         $request->validate([
             'certificate_id' => 'required|integer|exists:ec_certificates,id',
             'upload_token'   => 'nullable|string|max:100',
-            'file'           => 'required_without:upload_token|nullable|file|max:102400',
+            'file'           => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
         $cert = EcCertificate::with('environmentProject')->findOrFail($request->input('certificate_id'));
         $this->guardCompleted($cert);
@@ -559,7 +559,7 @@ class EcCertificateController extends Controller
         $request->validate([
             'doc_id'       => 'required|integer|exists:ec_certificate_documents,id',
             'upload_token' => 'nullable|string|max:100',
-            'file'         => 'required_without:upload_token|nullable|file|max:512000',
+            'file'         => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
         $doc = \App\Models\EcCertificateDocument::with('certificate.environmentProject')->findOrFail($request->input('doc_id'));
         $cert = $doc->certificate;

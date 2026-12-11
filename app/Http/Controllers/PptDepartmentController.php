@@ -607,7 +607,7 @@ class PptDepartmentController extends Controller
         $doc = PptDocument::where('ppt_application_id', $app->id)->findOrFail($document);
         $request->validate([
             'upload_token' => 'nullable|string|max:100',
-            'file'         => 'required_without:upload_token|nullable|file|max:524288000',
+            'file'         => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
 
         $dir = PptDocument::uploadDir($app->application_no);
@@ -759,7 +759,7 @@ class PptDepartmentController extends Controller
                 'required_without:upload_token',
                 'nullable',
                 'file',
-                'max:524288000',
+                'max:52428800',
                 function ($attribute, $value, $fail) use ($allowedExtensions) {
                     if ($value instanceof \Illuminate\Http\UploadedFile) {
                         $ext = strtolower($value->getClientOriginalExtension());

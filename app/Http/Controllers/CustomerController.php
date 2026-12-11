@@ -781,7 +781,7 @@ class CustomerController extends Controller
                 'required_without:upload_token',
                 'nullable',
                 'file',
-                'max:524288000',
+                'max:52428800',
                 function ($attribute, $value, $fail) use ($allowedExtensions) {
                     if ($value instanceof \Illuminate\Http\UploadedFile) {
                         $ext = strtolower($value->getClientOriginalExtension());
@@ -2597,7 +2597,7 @@ class CustomerController extends Controller
                 'required_without:upload_token',
                 'nullable',
                 'file',
-                'max:524288000',
+                'max:52428800',
                 function ($attribute, $value, $fail) use ($allowedExtensions) {
                     if ($value instanceof \Illuminate\Http\UploadedFile) {
                         $ext = strtolower($value->getClientOriginalExtension());

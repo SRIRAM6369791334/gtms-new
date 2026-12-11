@@ -43,10 +43,15 @@
 
 @section('main_content')
 
-<div class="content-body">
-    <div class="container-fluid">
+@include('pages.accounts.partials.dashboard_theme')
+@include('pages.accounts.quotations.button_effects')
+@include('pages.accounts.partials.receipt_popup_theme')
+@include('pages.accounts.ledger.appearance')
+
+<div class="content-body accounts-dashboard account-button-effects ledger-page">
+    <div class="container-fluid ledger-layout">
         <!-- Page Title & Top Actions -->
-        <div class="row page-titles mb-4">
+        <div class="row page-titles mb-4 accounts-heading">
             <div class="col-sm-6 p-md-0 d-flex align-items-center">
                 <div class="welcome-text">
                     <h4 class="mb-0 fw-bold text-dark">
@@ -55,7 +60,7 @@
                     <span class="text-dark small">Single-pane financial dossiers, chronological debits &amp; credits, and real-time balance reconciliation.</span>
                 </div>
             </div>
-            <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex gap-2">
+            <div class="col-sm-6 p-md-0 justify-content-sm-end d-flex ledger-actions">
                 @can('account.create')
                 <a href="{{ route('accounts.payments.create') }}" class="btn btn-navy shadow-sm">
                     <i class="fas fa-cash-register me-1"></i> Collect Payment
@@ -71,9 +76,9 @@
         </div>
 
         <!-- KPI Summary Cards -->
-        <div class="row g-3 mb-4">
+        <div class="row ledger-metrics mb-4">
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #0F1E4D 0%, #1A327E 100%);">
+                <div class="card card-kpi border-0 shadow-sm h-100">
                     <div class="card-body p-4 text-white">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -90,7 +95,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-blue) !important;">
+                <div class="card card-kpi accounts-tone-violet border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -107,7 +112,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-emerald) !important;">
+                <div class="card card-kpi accounts-tone-green border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -124,7 +129,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-red) !important;">
+                <div class="card card-kpi accounts-tone-red border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -142,9 +147,9 @@
         </div>
 
         <!-- Filter & Search Toolbar -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card accounts-filters border-0 shadow-sm mb-4" style="border-radius: 12px;">
             <div class="card-body p-3">
-                <form action="{{ route('accounts.ledger.index') }}" method="GET" class="row g-2 align-items-center">
+                <form action="{{ route('accounts.ledger.index') }}" method="GET" class="row align-items-center ledger-search">
                     <div class="col-md-9 col-sm-8">
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
@@ -169,7 +174,7 @@
         @include('pages.accounts.partials.filter_chips', ['route' => 'accounts.ledger.index'])
 
         <!-- Customer Directory Table -->
-        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+        <div class="card ledger-register border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
             <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-bold text-dark mb-0">
                     <i class="fas fa-list text-primary me-2"></i>Customer Directory &amp; Ledger Balances

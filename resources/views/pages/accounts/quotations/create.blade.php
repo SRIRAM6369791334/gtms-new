@@ -60,7 +60,6 @@
         border-color: #93C5FD;
         background: #F8FAFC;
         color: #1E3A8A;
-        transform: translateY(-2px);
         box-shadow: 0 6px 16px -2px rgba(30, 58, 138, 0.08);
     }
     .stepper-card.active {
@@ -515,7 +514,6 @@
         background: #E2E8F0;
         color: #0F172A;
         border-color: #94A3B8;
-        transform: translateY(-1px);
     }
     .quick-pill.active {
         background: #0F1E4D;
@@ -560,6 +558,48 @@
         padding: 8px 0;
         font-size: 0.88rem;
         color: #475569;
+    }
+    .calc-row.quotation-gst-row {
+        container-type: inline-size;
+        display: grid;
+        align-items: stretch;
+        gap: .6rem;
+        margin-block: .45rem;
+        padding: .75rem;
+        border: 1px solid var(--ink-100);
+        border-radius: 10px;
+        background: rgb(37 99 235 / .045);
+    }
+    .quotation-gst-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .35rem .65rem;
+    }
+    .quotation-gst-breakdown {
+        padding: .25rem .55rem;
+        border: 1px solid #bfdbfe;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: .72rem;
+        font-weight: 650;
+    }
+    .quotation-gst-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem;
+    }
+    .quotation-gst-options .gst-pill {
+        justify-content: center;
+        min-height: 2.25rem;
+        padding: .35rem .45rem;
+        text-align: center;
+        line-height: 1.25;
+    }
+    @container (min-width: 30rem) {
+        .quotation-gst-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .calc-row.total-row {
         border-top: 2px dashed #CBD5E1;
@@ -613,9 +653,118 @@
         border-radius: 10px;
         padding: 18px;
     }
+
+    .quotation-create-page #quotationForm {
+        --field-gap: 1rem;
+        --section-gap: 1.25rem;
+    }
+    .quotation-create-page #quotationForm .card-body :is(.row.g-3, .row.g-4) {
+        --bs-gutter-x: var(--field-gap);
+        --bs-gutter-y: var(--field-gap);
+    }
+    .quotation-create-page #quotationForm .quotation-form-groups {
+        display: grid;
+        gap: var(--field-gap);
+        margin-block: var(--section-gap);
+    }
+    .quotation-create-page #quotationForm .quotation-field-group {
+        min-width: 0;
+        padding: clamp(.8rem, 1.8vw, 1.15rem);
+        border: 1px solid var(--ink-100);
+        border-radius: 12px;
+        background: var(--accounts-row);
+    }
+    .quotation-create-page #quotationForm :is(.quotation-subject, .quotation-notes) {
+        padding: clamp(.8rem, 1.8vw, 1.15rem);
+        border: 1px solid var(--ink-100);
+        border-radius: 12px;
+        background: var(--accounts-row);
+    }
+    .quotation-create-page #quotationForm .quotation-notes { margin-top: var(--field-gap); }
+    .quotation-create-page #quotationForm .bento-card .form-label { margin-bottom: .45rem !important; }
+    .quotation-create-page #quotationForm .quotation-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        margin-top: .55rem;
+    }
+    .quotation-create-page #quotationForm :is(#payment_terms_textarea, #exclusions_textarea) {
+        min-height: 8rem !important;
+    }
+    .quotation-create-page #quotationForm .bento-card-nav-footer,
+    .quotation-create-page #quotationForm .bento-card-nav-footer > div {
+        flex-wrap: wrap;
+        gap: .65rem;
+    }
+    .quotation-create-page #section-commercial .table-items thead th {
+        padding-inline: .7rem;
+        white-space: normal;
+        line-height: 1.3;
+    }
+    .quotation-create-page #section-commercial .table-items .item-main-row > td { padding: .75rem .65rem .35rem; }
+    .quotation-create-page #section-commercial .table-items .item-desc-row > td { padding: 0 .65rem .75rem; }
+    .quotation-create-page #section-commercial .table-items .item-main-row > td:last-child > div { gap: .3rem; }
+    .quotation-create-page #section-commercial .btn-row-duplicate { margin-right: 0; }
+    @media (min-width: 1200px) {
+        .quotation-create-page #quotationForm .quotation-form-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767.98px) {
+        .quotation-create-page #section-commercial .table-items,
+        .quotation-create-page #section-commercial .table-items tbody { display: block; }
+        .quotation-create-page #section-commercial .table-items thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+        .quotation-create-page #section-commercial .table-items .item-main-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .65rem;
+            padding: .85rem 1rem .5rem;
+        }
+        .quotation-create-page #section-commercial .table-items .item-main-row > td {
+            display: block;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+        .quotation-create-page #section-commercial .item-main-row > td:first-child { justify-self: start; }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(2) { grid-column: 1 / -1; }
+        .quotation-create-page #section-commercial .item-main-row > td:last-child {
+            grid-area: 1 / 2;
+            justify-self: end;
+        }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(n+2):nth-child(-n+6)::before {
+            display: block;
+            margin-bottom: .3rem;
+            color: var(--ink-500);
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(2)::before { content: 'Service'; }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(3)::before { content: 'Quantity'; }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(4)::before { content: 'Unit'; }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(5)::before { content: 'Unit rate'; }
+        .quotation-create-page #section-commercial .item-main-row > td:nth-child(6)::before { content: 'Line total'; }
+        .quotation-create-page #section-commercial .table-items .item-desc-row { display: block; }
+        .quotation-create-page #section-commercial .table-items .item-desc-row > td {
+            display: block;
+            padding: 0 1rem .85rem;
+        }
+        .quotation-create-page #section-commercial .dropdown-menu {
+            min-width: min(20rem, calc(100vw - 3rem)) !important;
+            max-width: calc(100vw - 3rem);
+        }
+    }
 </style>
 
-<div class="content-body pb-5">
+@include('pages.accounts.quotations.appearance')
+@include('pages.accounts.quotations.button_effects')
+
+<div class="content-body quotation-page quotation-detail-page quotation-button-effects quotation-create-page pb-5">
     <div class="container-fluid quotation-wrapper">
         <!-- Page Title & Navigation Bar -->
         <div class="row page-titles mb-3">
@@ -629,8 +778,8 @@
                         </ol>
                     </nav>
                     <div class="d-flex align-items-center gap-3 mt-1">
-                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background: #EFF6FF; border: 1px solid #BFDBFE; width: 44px; height: 44px;">
-                            <i class="fas fa-file-invoice-dollar fs-4 text-primary"></i>
+                        <div class="quotation-title-icon" aria-hidden="true">
+                            <i class="fas fa-file-invoice-dollar"></i>
                         </div>
                         <div>
                             <h4 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
@@ -642,7 +791,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-lg-5 col-md-12 p-md-0 justify-content-lg-end mt-3 mt-lg-0 d-flex align-items-center gap-2">
+            <div class="col-lg-5 col-md-12 p-md-0 justify-content-lg-end mt-3 mt-lg-0 d-flex align-items-center gap-2 quotation-header-actions">
                 <button type="button" class="btn btn-outline-success fw-semibold shadow-sm" id="btnHeaderLoadQ28" style="font-size: 0.84rem;">
                     <i class="fas fa-magic me-1"></i> Quick-Fill Q-28 (₹3.89L)
                 </button>
@@ -712,7 +861,7 @@
                     <div class="panel-inset mb-4">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label text-primary">
+                                <label class="form-label text-primary" for="customer_select">
                                     <i class="fas fa-building text-primary"></i> Select Registered Client Profile <span class="text-danger">*</span>
                                 </label>
                                 <select name="customer_id" id="customer_select" class="form-select @error('customer_id') is-invalid @enderror" required>
@@ -727,7 +876,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">
+                                <label class="form-label" for="quarry_name">
                                     <i class="fas fa-mountain text-primary"></i> Linked Quarry Concession / Lease Application
                                 </label>
                                 <div class="icon-input-group">
@@ -748,50 +897,50 @@
                         </div>
                     </div>
 
-                    <div class="row g-4 mb-4">
+                    <div class="quotation-form-groups">
                         <!-- Left Column: Name & Address of Consignee -->
-                        <div class="col-lg-6">
+                        <div class="quotation-field-group">
                             <div class="form-subsection-title">
                                 <i class="fas fa-user-tie text-primary"></i> Name &amp; Address of the Consignee
                             </div>
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label class="form-label">Client / Firm / Company Name</label>
+                                    <label class="form-label" for="company_name">Client / Firm / Company Name</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-building"></i></span>
                                         <input type="text" name="company_name" id="company_name" class="form-control fw-semibold" value="{{ old('company_name') }}" placeholder="M/s. Company Name">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Contact Person &amp; Designation</label>
+                                    <label class="form-label" for="customer_name">Contact Person &amp; Designation</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-user"></i></span>
                                         <input type="text" name="customer_name" id="customer_name" class="form-control" value="{{ old('customer_name') }}" placeholder="Contact Person Name">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Client GSTIN</label>
+                                    <label class="form-label" for="gst_number">Client GSTIN</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-receipt"></i></span>
                                         <input type="text" name="gst_number" id="gst_number" class="form-control text-uppercase font-monospace fw-bold" value="{{ old('gst_number') }}" placeholder="33ABCDE1234F1Z5">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Mobile / Phone Number</label>
+                                    <label class="form-label" for="phone">Mobile / Phone Number</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-phone-alt"></i></span>
                                         <input type="text" name="phone" id="phone" class="form-control" value="{{ old('phone') }}" placeholder="+91 94432 XXXXX">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Email Address</label>
+                                    <label class="form-label" for="email">Email Address</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-envelope"></i></span>
                                         <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" placeholder="client@example.com" autocomplete="new-password">
                                     </div>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">Registered Billing Address</label>
+                                    <label class="form-label" for="address">Registered Billing Address</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-map-marker-alt"></i></span>
                                         <input type="text" name="address" id="address" class="form-control" value="{{ old('address') }}" placeholder="Door No, Street, Town/District, Pincode, Tamil Nadu">
@@ -801,20 +950,20 @@
                         </div>
 
                         <!-- Right Column: Quarry Concession Statutory Coordinates -->
-                        <div class="col-lg-6">
+                        <div class="quotation-field-group">
                             <div class="form-subsection-title">
                                 <i class="fas fa-layer-group text-primary"></i> Quarry Concession Statutory Location
                             </div>
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Target Mineral Name</label>
+                                    <label class="form-label" for="mineral_name">Target Mineral Name</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-gem"></i></span>
                                         <input type="text" name="mineral_name" id="mineral_name" class="form-control" value="{{ old('mineral_name') }}" placeholder="e.g. Rough Stone">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Sanctioned Area Extent</label>
+                                    <label class="form-label" for="area_extent_ha">Sanctioned Area Extent</label>
                                     <div class="input-group">
                                         <input type="text" name="area_extent_ha" id="area_extent_ha" class="form-control font-monospace fw-bold" value="{{ old('area_extent_ha') }}" placeholder="e.g. 5.50 or 50.505.230">
                                         <span class="input-group-text">Ha</span>
@@ -822,14 +971,14 @@
                                     <small class="text-muted fs-11 mt-1 d-block">Accepts decimal (5.50) or revenue format (50.505.230 / Ha.Are.SqM)</small>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">Survey Field Nos (S.F. Nos)</label>
+                                    <label class="form-label" for="survey_numbers">Survey Field Nos (S.F. Nos)</label>
                                     <div class="icon-input-group">
                                         <span class="input-icon-box"><i class="fas fa-map"></i></span>
                                         <input type="text" name="survey_numbers" id="survey_numbers" class="form-control" value="{{ old('survey_numbers') }}" placeholder="e.g. 102/1A, 102/1B, 103/2">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Revenue District</label>
+                                    <label class="form-label" for="district_id">Revenue District</label>
                                     <select name="district_id" id="district_id" class="form-select">
                                         <option value="">-- District --</option>
                                         @foreach($districts as $d)
@@ -840,11 +989,11 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Taluk</label>
+                                    <label class="form-label" for="taluk">Taluk</label>
                                     <input type="text" name="taluk" id="taluk" class="form-control" value="{{ old('taluk') }}" placeholder="e.g. Sankari">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Village / Panchayat</label>
+                                    <label class="form-label" for="village">Village / Panchayat</label>
                                     <input type="text" name="village" id="village" class="form-control" value="{{ old('village') }}" placeholder="e.g. Chinnagoundanur">
                                 </div>
                             </div>
@@ -852,8 +1001,8 @@
                     </div>
 
                     <!-- Quotation Official Subject Line -->
-                    <div class="p-3 rounded-3 border" style="background: #F8FAFC; border-color: #E2E8F0 !important;">
-                        <label class="form-label text-dark fw-bold mb-2">
+                    <div class="quotation-subject">
+                        <label class="form-label text-dark fw-bold" for="subject_input">
                             <i class="fas fa-heading text-primary"></i> Official Quotation Subject (Printed on Letterhead &amp; Table Header) <span class="text-danger">*</span>
                         </label>
                         <input type="text" name="subject" id="subject_input" class="form-control fw-semibold text-dark"
@@ -940,10 +1089,10 @@
                             <thead>
                                 <tr>
                                     <th style="width: 4%; text-align: center;">#</th>
-                                    <th style="width: 46%;">Statutory Service Specification</th>
+                                    <th style="width: 42%;">Statutory Service Specification</th>
                                     <th style="width: 10%; text-align: center;">Qty / Extent</th>
                                     <th style="width: 10%; text-align: center;">Unit</th>
-                                    <th style="width: 13%; text-align: right;">Unit Rate (₹)</th>
+                                    <th style="width: 17%; text-align: right;">Unit Rate (₹)</th>
                                     <th style="width: 12%; text-align: right;">Line Total (₹)</th>
                                     <th style="width: 5%; text-align: center;">Actions</th>
                                 </tr>
@@ -1109,22 +1258,23 @@
                                         <span class="fw-semibold"><i class="fas fa-calculator me-1 text-primary"></i> Total Services Subtotal:</span>
                                         <span class="fw-bold text-dark fs-6 financial-number" id="displaySubtotal">₹ 0.00</span>
                                     </div>
-                                    <div class="calc-row flex-wrap">
-                                        <span class="d-flex align-items-center gap-2">
-                                            <i class="fas fa-percent me-1 text-info"></i> GST Rate:
-                                            <select name="tax_rate" id="tax_rate_select" class="form-select form-select-sm d-none" style="width: auto;">
-                                                <option value="18.00" {{ old('tax_rate', '18.00') == '18.00' ? 'selected' : '' }}>18%</option>
-                                                <option value="0.00" {{ old('tax_rate') === '0.00' ? 'selected' : '' }}>0%</option>
-                                                <option value="5.00" {{ old('tax_rate') === '5.00' ? 'selected' : '' }}>5%</option>
-                                                <option value="12.00" {{ old('tax_rate') === '12.00' ? 'selected' : '' }}>12%</option>
-                                            </select>
-                                            <!-- Interactive GST Rate Pills -->
-                                            <span class="quick-pill gst-pill active" data-rate="18.00">18% Standard</span>
-                                            <span class="quick-pill gst-pill" data-rate="0.00">0% Exempt</span>
-                                            <span class="quick-pill gst-pill" data-rate="5.00">5% Transport</span>
-                                            <span class="quick-pill gst-pill" data-rate="12.00">12% Concessional</span>
-                                        </span>
-                                        <span class="badge bg-light text-dark border fw-bold" id="displayTaxRateBreakdown">CGST 9% + SGST 9%</span>
+                                    <div class="calc-row quotation-gst-row">
+                                        <div class="quotation-gst-header">
+                                            <span class="fw-semibold" id="quotation_gst_label"><i class="fas fa-percent me-1 text-info" aria-hidden="true"></i> GST Rate</span>
+                                            <span class="quotation-gst-breakdown" id="displayTaxRateBreakdown" aria-live="polite">CGST 9% + SGST 9%</span>
+                                        </div>
+                                        <select name="tax_rate" id="tax_rate_select" class="form-select form-select-sm d-none" style="width: auto;">
+                                            <option value="18.00" {{ old('tax_rate', '18.00') == '18.00' ? 'selected' : '' }}>18%</option>
+                                            <option value="0.00" {{ old('tax_rate') === '0.00' ? 'selected' : '' }}>0%</option>
+                                            <option value="5.00" {{ old('tax_rate') === '5.00' ? 'selected' : '' }}>5%</option>
+                                            <option value="12.00" {{ old('tax_rate') === '12.00' ? 'selected' : '' }}>12%</option>
+                                        </select>
+                                        <div class="quotation-gst-options" role="group" aria-labelledby="quotation_gst_label">
+                                            <button type="button" class="quick-pill gst-pill active" data-rate="18.00" aria-pressed="true">18% Standard</button>
+                                            <button type="button" class="quick-pill gst-pill" data-rate="0.00" aria-pressed="false">0% Exempt</button>
+                                            <button type="button" class="quick-pill gst-pill" data-rate="5.00" aria-pressed="false">5% Transport</button>
+                                            <button type="button" class="quick-pill gst-pill" data-rate="12.00" aria-pressed="false">12% Concessional</button>
+                                        </div>
                                     </div>
                                     <div class="calc-row">
                                         <span class="fw-semibold"><i class="fas fa-file-invoice-dollar me-1 text-info"></i> Total Statutory GST:</span>
@@ -1163,13 +1313,13 @@
                 <div class="card-body p-4 bg-white">
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
-                            <label class="form-label">Offer Validity Period</label>
-                            <div class="input-group mb-2">
+                            <label class="form-label" for="validity_days_input">Offer Validity Period</label>
+                            <div class="input-group">
                                 <input type="number" min="1" max="365" name="validity_days" id="validity_days_input" class="form-control" value="{{ old('validity_days', 30) }}" required>
                                 <span class="input-group-text">Days</span>
                             </div>
                             <!-- Quick Validity Presets -->
-                            <div class="d-flex gap-1 flex-wrap">
+                            <div class="quotation-presets">
                                 <span class="quick-pill validity-pill" data-days="15">15 Days</span>
                                 <span class="quick-pill validity-pill active" data-days="30">30 Days</span>
                                 <span class="quick-pill validity-pill" data-days="45">45 Days</span>
@@ -1189,7 +1339,7 @@
                                 </select>
                             </div>
                             <!-- Quick Status Presets -->
-                            <div class="d-flex gap-1 flex-wrap mt-2">
+                            <div class="quotation-presets">
                                 <span class="quick-pill status-pill {{ old('status', 'draft') === 'draft' ? 'active' : '' }}" data-status="draft">Draft</span>
                                 <span class="quick-pill status-pill {{ old('status') === 'sent' ? 'active' : '' }}" data-status="sent">Sent</span>
                                 <span class="quick-pill status-pill {{ old('status') === 'accepted' ? 'active' : '' }}" data-status="accepted">Accepted</span>
@@ -1210,8 +1360,9 @@
                                        required>
                             </div>
                             <!-- Quick Signatory Presets -->
-                            <div class="d-flex gap-1 flex-wrap mt-2">
+                            <div class="quotation-presets">
                                 <span class="quick-pill signatory-pill" data-val="Dr. S. Karuppannan, M.Sc., Ph.D.">Dr. S. Karuppannan</span>
+                                <span class="quick-pill signatory-pill" data-val="Mr. G. Umamaheswaran, M.Sc.">Mr. G. Umamaheswaran</span>
                                 <span class="quick-pill signatory-pill" data-val="GTMS Head Office (Dharmapuri)">Head Office</span>
                                 <span class="quick-pill signatory-pill" data-val="Authorized Signatory">Generic</span>
                             </div>
@@ -1220,28 +1371,24 @@
 
                     <div class="row g-4 mb-4">
                         <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label mb-0">Commercial Payment Terms</label>
-                                <div class="d-flex gap-1">
-                                    <span class="quick-pill" onclick="setPaymentPreset('q28')">Q-28 Terms</span>
-                                    <span class="quick-pill" onclick="setPaymentPreset('50-30-20')">50-30-20</span>
-                                    <span class="quick-pill" onclick="setPaymentPreset('50-50')">50-50</span>
-                                    <span class="quick-pill" onclick="setPaymentPreset('100')">100% Adv</span>
-                                </div>
-                            </div>
+                            <label class="form-label" for="payment_terms_textarea">Commercial Payment Terms</label>
                             <textarea name="payment_terms" id="payment_terms_textarea" rows="4" class="form-control">{{ old('payment_terms', "1. All payments shall be made by Online payment or Demand Draft or Cheque, payable at GTMS.\n2. All the applicable statutory fees at various stages of the approvals (towards EC) shall be paid by the project proponent and is not included in the scope of this proposal.\n3. The scope of our consultancy services includes Environmental Clearance (EC) from SEIAA.") }}</textarea>
+                            <div class="quotation-presets">
+                                <span class="quick-pill" onclick="setPaymentPreset('q28')">Q-28 Terms</span>
+                                <span class="quick-pill" onclick="setPaymentPreset('50-30-20')">50-30-20</span>
+                                <span class="quick-pill" onclick="setPaymentPreset('50-50')">50-50</span>
+                                <span class="quick-pill" onclick="setPaymentPreset('100')">100% Adv</span>
+                            </div>
                             <div class="form-text small text-muted">Standard 3 conditions from Q-28 proposal letterhead.</div>
                         </div>
 
                         <div class="col-md-6">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label mb-0">Statutory Government Exclusions</label>
-                                <div class="d-flex gap-1">
-                                    <span class="quick-pill" onclick="setExclusionsPreset('standard')">Standard</span>
-                                    <span class="quick-pill" onclick="setExclusionsPreset('strict')">Strict Govt Fees</span>
-                                </div>
-                            </div>
+                            <label class="form-label" for="exclusions_textarea">Statutory Government Exclusions</label>
                             <textarea name="exclusions" id="exclusions_textarea" rows="4" class="form-control">{{ old('exclusions', "1. Government statutory scrutiny fees, SEIAA presentation fees, TNPCB consent application fees, and district DMF levies are to be paid directly by the client via government challans.\n2. In-person client representation before statutory committees if required.") }}</textarea>
+                            <div class="quotation-presets">
+                                <span class="quick-pill" onclick="setExclusionsPreset('standard')">Standard</span>
+                                <span class="quick-pill" onclick="setExclusionsPreset('strict')">Strict Govt Fees</span>
+                            </div>
                             <div class="form-text small text-muted">Statutory exclusions payable by client via government treasury challans.</div>
                         </div>
                     </div>
@@ -1249,11 +1396,9 @@
                     <!-- Dynamic Remittance Bank Account Selector & Modal -->
                     @include('pages.accounts.partials.bank_account_selector', ['bankAccounts' => $bankAccounts])
 
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label">Internal Remarks &amp; Workflow Instructions (Optional)</label>
-                            <textarea name="notes" rows="2" class="form-control" placeholder="Any special notes or concession history...">{{ old('notes') }}</textarea>
-                        </div>
+                    <div class="quotation-notes">
+                        <label class="form-label" for="quotation_notes">Internal Remarks &amp; Workflow Instructions (Optional)</label>
+                        <textarea name="notes" id="quotation_notes" rows="2" class="form-control" placeholder="Any special notes or concession history...">{{ old('notes') }}</textarea>
                     </div>
                 </div>
                 <div class="card-footer bento-card-nav-footer py-3 px-4 d-flex justify-content-between align-items-center border-top">
@@ -1609,8 +1754,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // GST Rate Interactive Pills
     document.querySelectorAll('.gst-pill').forEach(pill => {
         pill.addEventListener('click', function () {
-            document.querySelectorAll('.gst-pill').forEach(p => p.classList.remove('active'));
-            this.classList.add('active');
+            document.querySelectorAll('.gst-pill').forEach(p => {
+                p.classList.toggle('active', p === this);
+                p.setAttribute('aria-pressed', String(p === this));
+            });
             const rate = this.dataset.rate;
             if (taxRateSelect) {
                 taxRateSelect.value = rate;

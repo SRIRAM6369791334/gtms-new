@@ -270,9 +270,283 @@
         color: #0F172A;
         border-color: #94A3B8;
     }
+    .quotation-dossier {
+        --dossier-gap: 1rem;
+        --dossier-inset: clamp(.85rem, 2vw, 1.4rem);
+    }
+    .quotation-dossier .dossier-section-grid {
+        --bs-gutter-x: var(--dossier-gap);
+        --bs-gutter-y: var(--dossier-gap);
+    }
+    .quotation-dossier .page-titles h4 > .mono-voucher-badge {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .quotation-dossier .dossier-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem .9rem;
+        margin-top: .65rem;
+        color: var(--ink-500);
+        font-size: .8rem;
+    }
+    .quotation-dossier .dossier-table-wrap { padding-inline: var(--dossier-inset); }
+    .quotation-dossier .quotation-service-table { border-spacing: 0 .4rem; }
+    .quotation-dossier .quotation-service-table thead th {
+        padding: .65rem .7rem;
+        border-bottom: 1px solid var(--ink-100);
+        white-space: normal;
+    }
+    .quotation-dossier .quotation-service-table tbody td {
+        padding: .75rem .7rem;
+        border-block: 1px solid var(--ink-100);
+    }
+    .quotation-dossier .quotation-service-table tbody td:first-child {
+        border-inline-start: 1px solid var(--ink-100);
+        border-radius: 10px 0 0 10px;
+    }
+    .quotation-dossier .quotation-service-table tbody td:last-child {
+        border-inline-end: 1px solid var(--ink-100);
+        border-radius: 0 10px 10px 0;
+    }
+    .quotation-dossier .quotation-service-table .financial-number { white-space: nowrap; }
+    .quotation-dossier .dossier-amounts {
+        padding: var(--dossier-inset);
+        border-top: 1px solid var(--ink-100);
+    }
+    .quotation-dossier .dossier-amounts :is(.endorsement-box, .totals-summary-box) {
+        height: 100%;
+        padding: var(--dossier-inset);
+        border-radius: 12px;
+    }
+    .quotation-dossier .endorsement-box {
+        background: linear-gradient(145deg, rgb(37 99 235 / .075), transparent 72%), var(--accounts-row);
+        border-color: var(--ink-100);
+        border-inline-start-color: #2563eb;
+    }
+    .quotation-dossier .endorsement-words em { color: var(--navy-950); }
+    .quotation-dossier .totals-row {
+        align-items: baseline;
+        gap: .5rem .8rem;
+        color: var(--ink-500);
+    }
+    .quotation-dossier .totals-row > :last-child {
+        margin-inline-start: auto;
+        text-align: end;
+        color: var(--navy-950);
+    }
+    .quotation-dossier .dossier-gst {
+        margin-block: .35rem;
+        padding: .4rem .65rem;
+        border: 1px solid var(--ink-100);
+        border-radius: 9px;
+        background: rgb(37 99 235 / .055);
+    }
+    .quotation-dossier .dossier-grand-total { flex-wrap: wrap; padding-top: .25rem; }
+    .quotation-dossier .totals-grand-label { color: var(--navy-950); }
+    .quotation-dossier .totals-grand-value { font-size: clamp(1.05rem, .9rem + .65vw, 1.45rem); }
+
+    #quotationDossierExportModal .modal-dialog { --bs-modal-width: 840px; }
+    #quotationDossierExportModal .modal-content {
+        max-height: calc(100dvh - 2 * var(--bs-modal-margin));
+        border-radius: 18px !important;
+        color: var(--navy-950);
+        background: var(--paper-raised);
+    }
+    #quotationDossierExportModal .modal-header {
+        align-items: flex-start;
+        gap: .65rem;
+        border-bottom: 1px solid var(--ink-100);
+        background: linear-gradient(125deg, rgb(37 99 235 / .12), rgb(124 58 237 / .065), transparent) !important;
+    }
+    #quotationDossierExportModal .modal-header > div { min-width: 0; }
+    #quotationDossierExportModal .modal-header .rounded-circle {
+        flex: 0 0 36px;
+        border-radius: 11px !important;
+        background: linear-gradient(135deg, #2563eb, #60a5fa) !important;
+        box-shadow: 0 8px 16px -8px #2563eb;
+    }
+    #quotationDossierExportModal .modal-title {
+        color: var(--navy-950) !important;
+        font-size: clamp(.95rem, .85rem + .35vw, 1.15rem) !important;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+    #quotationDossierExportModal .modal-header small { color: var(--ink-500) !important; }
+    #quotationDossierExportModal .modal-header .btn-close {
+        flex-shrink: 0;
+        margin: 0 0 0 auto;
+        filter: none;
+    }
+    body[data-theme-version="dark"] #quotationDossierExportModal .modal-header .btn-close { filter: invert(1); }
+    #quotationDossierExportModal .modal-body {
+        overflow-y: auto;
+        background: linear-gradient(125deg, rgb(45 212 191 / .15), rgb(96 165 250 / .08) 48%, rgb(167 139 250 / .19)), var(--paper-raised);
+    }
+    #quotationDossierExportModal .modal-body > .form-label { color: var(--navy-950) !important; }
+    #quotationDossierExportModal_formats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .65rem;
+        margin: 0 0 1rem !important;
+    }
+    #quotationDossierExportModal_formats > div { width: auto; margin: 0; padding: 0; }
+    #quotationDossierExportModal .export-format-card {
+        --format-tone: 79 70 229;
+        position: relative;
+        overflow: hidden;
+        padding: .75rem;
+        border: 1px solid var(--ink-100);
+        border-radius: 12px;
+        background: var(--paper-raised);
+        transition: transform .2s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    #quotationDossierExportModal [data-format="excel"] { --format-tone: 4 120 87; }
+    #quotationDossierExportModal [data-format="pdf"] { --format-tone: 190 24 93; }
+    #quotationDossierExportModal [data-format="word"] { --format-tone: 3 105 161; }
+    #quotationDossierExportModal [data-format="print"] { --format-tone: 109 40 217; }
+    #quotationDossierExportModal [data-format="clipboard"] { --format-tone: 154 52 18; }
+    #quotationDossierExportModal .export-format-card:hover {
+        border-color: rgb(var(--format-tone) / .6);
+        box-shadow: 0 9px 18px -10px rgb(var(--format-tone) / .55);
+    }
+    #quotationDossierExportModal .export-format-card.active {
+        border-color: rgb(var(--format-tone) / .75) !important;
+        background: linear-gradient(135deg, rgb(var(--format-tone) / .10), transparent 85%), var(--paper-raised) !important;
+        box-shadow: inset 3px 0 rgb(var(--format-tone));
+    }
+    #quotationDossierExportModal .fmt-icon-box {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(145deg, rgb(var(--format-tone) / .08), rgb(var(--format-tone) / .19)), #fff !important;
+        color: rgb(var(--format-tone)) !important;
+        box-shadow: inset 0 0 0 1px rgb(var(--format-tone) / .16);
+    }
+    #quotationDossierExportModal .fmt-icon-box i { font-size: .93rem; }
+    #quotationDossierExportModal .export-format-card .flex-grow-1 { min-width: 0; }
+    #quotationDossierExportModal .export-format-card .justify-content-between {
+        justify-content: flex-start !important;
+        flex-wrap: wrap;
+        gap: .22rem .4rem;
+        margin-bottom: .22rem;
+    }
+    #quotationDossierExportModal .export-format-card .small { color: var(--ink-500) !important; }
+    #quotationDossierExportModal :is(.export-configuration, .export-notice) {
+        padding: .8rem !important;
+        border-color: var(--ink-100) !important;
+        border-radius: 11px !important;
+        background: var(--paper-raised) !important;
+    }
+    #quotationDossierExportModal .export-notice { flex-wrap: wrap; gap: .45rem .65rem; }
+    #quotationDossierExportModal .export-notice .badge {
+        margin-inline-start: auto;
+        border-color: #bfdbfe !important;
+        border-radius: 999px;
+        background: #eff6ff !important;
+        color: #1e40af !important;
+    }
+    #quotationDossierExportModal .export-configuration .input-group {
+        flex-wrap: nowrap;
+        overflow: hidden;
+        border: 1px solid var(--ink-100);
+        border-radius: 10px;
+        background: var(--paper-raised);
+    }
+    #quotationDossierExportModal .export-configuration .input-group:focus-within {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgb(99 102 241 / .18);
+    }
+    #quotationDossierExportModal .export-configuration .input-group > * {
+        margin: 0;
+        border: 0;
+        border-radius: 0 !important;
+    }
+    #quotationDossierExportModal .export-configuration .input-group-text {
+        justify-content: center;
+        min-width: 42px;
+        background: #def5ee !important;
+        color: #0f6656 !important;
+    }
+    #quotationDossierExportModal_filename {
+        min-width: 0;
+        min-height: 40px;
+        padding-inline: .7rem;
+        background: var(--paper-raised);
+        color: var(--navy-950);
+        box-shadow: none;
+    }
+    #quotationDossierExportModal #quotationDossierExportModal_extension {
+        padding-inline: .7rem;
+        background: #eae5ff !important;
+        color: #4930a3 !important;
+        font-variant-numeric: tabular-nums;
+    }
+    #quotationDossierExportModal .modal-footer {
+        gap: .5rem;
+        padding-block: .8rem !important;
+        border-color: var(--ink-100);
+        background: var(--paper-raised) !important;
+    }
+    #quotationDossierExportModal .modal-footer .btn { min-height: 38px; margin: 0; border-radius: 9px; }
+    #quotationDossierExportModal_btn_download { background: linear-gradient(135deg, #2563eb, #1e40af) !important; }
+    @media (max-width: 767.98px) {
+        #quotationDossierExportModal_formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575.98px) {
+        #quotationDossierExportModal :is(.modal-header, .modal-body, .modal-footer) { padding-inline: 1rem !important; }
+        #quotationDossierExportModal .export-format-card { padding: .65rem; }
+        #quotationDossierExportModal_btn_download { min-width: 0 !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #quotationDossierExportModal .export-format-card { transition: none; }
+        #quotationDossierExportModal .export-format-card:hover { transform: none; }
+    }
+
+    @media (max-width: 767.98px) {
+        .quotation-dossier .quotation-service-table,
+        .quotation-dossier .quotation-service-table tbody { display: block; }
+        .quotation-dossier .quotation-service-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+        .quotation-dossier .quotation-service-table tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .6rem .85rem;
+            margin-block: .65rem;
+            padding: .75rem;
+            border: 1px solid var(--ink-100);
+            border-radius: 10px;
+            background: var(--accounts-row);
+        }
+        .quotation-dossier .quotation-service-table tbody td {
+            display: block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            text-align: start !important;
+        }
+        .quotation-dossier .quotation-service-table tbody td:first-child,
+        .quotation-dossier .quotation-service-table tbody td:last-child { border: 0; }
+        .quotation-dossier .quotation-service-table td:is(:first-child, :nth-child(2), [colspan]) { grid-column: 1 / -1; }
+        .quotation-dossier .quotation-service-table td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: .12rem;
+            color: var(--ink-500);
+            font-size: .72rem;
+        }
+    }
 </style>
 
-<div class="content-body">
+@include('pages.accounts.quotations.appearance')
+@include('pages.accounts.quotations.button_effects')
+
+<div class="content-body quotation-page quotation-detail-page quotation-button-effects quotation-dossier">
     <div class="container-fluid">
         <!-- Breadcrumb & Top Executive Action Bar -->
         <div class="row page-titles mb-4">
@@ -287,7 +561,7 @@
                     </nav>
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
                         <h4 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
-                            <i class="fas fa-file-invoice-dollar text-primary"></i>
+                            <i class="fas fa-file-invoice-dollar quotation-title-icon" aria-hidden="true"></i>
                             <span>Quotation:</span>
                             <span class="mono-voucher-badge">{{ $quotation->quotation_number }}</span>
                         </h4>
@@ -314,12 +588,10 @@
                     </div>
 
                     <!-- Meta Subtitle -->
-                    <div class="d-flex flex-wrap align-items-center gap-3 mt-2" style="font-size: 0.82rem; color: #475569;">
+                    <div class="dossier-meta">
                         <span><i class="far fa-calendar-alt me-1 text-primary"></i> Generated: <strong class="text-dark">{{ $quotation->created_at->format('d-M-Y h:i A') }}</strong></span>
-                        <span>&bull;</span>
                         <span><i class="fas fa-building me-1 text-primary"></i> Branch: <strong class="text-dark">{{ $quotation->branch?->branch_name ?? 'Head Office (Salem)' }}</strong></span>
                         @if($quotation->creator)
-                            <span>&bull;</span>
                             <span><i class="fas fa-user-edit me-1 text-primary"></i> Prepared by: <strong class="text-dark">{{ $quotation->creator->name }}</strong></span>
                         @endif
                     </div>
@@ -375,7 +647,7 @@
         @endif
 
         <!-- Row 1: Bento Profile Snapshots (Client & Quarry Concession) -->
-        <div class="row g-4 mb-4">
+        <div class="row g-4 mb-4 dossier-section-grid">
             <!-- Client & Commercial Profile -->
             <div class="col-lg-6">
                 <div class="bento-card card-accent-blue h-100">
@@ -567,8 +839,8 @@
                 </div>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-line-items">
+                <div class="table-responsive dossier-table-wrap">
+                    <table class="table table-hover table-line-items quotation-service-table" role="table">
                         <thead>
                             <tr>
                                 <th style="width: 5%; text-align: center;">#</th>
@@ -593,16 +865,16 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="text-center fw-bold text-dark financial-number">
+                                <td class="text-center fw-bold text-dark financial-number" data-label="Quantity">
                                     {{ inr($item->quantity) }}
                                 </td>
-                                <td class="text-center text-muted fw-semibold" style="color: #475569 !important;">
+                                <td class="text-center text-muted fw-semibold" data-label="Unit">
                                     {{ $item->unit ?: 'Job' }}
                                 </td>
-                                <td style="text-align: right;" class="text-dark fw-semibold financial-number">
+                                <td style="text-align: right;" class="text-dark fw-semibold financial-number" data-label="Unit rate">
                                     ₹ {{ inr($item->unit_rate) }}
                                 </td>
-                                <td style="text-align: right;" class="fw-bold text-dark financial-number fs-6">
+                                <td style="text-align: right;" class="fw-bold text-dark financial-number fs-6" data-label="Subtotal">
                                     ₹ {{ inr($item->subtotal) }}
                                 </td>
                             </tr>
@@ -619,8 +891,13 @@
                 </div>
 
                 <!-- Financial Calculation Summary Footnote -->
-                <div class="p-4 bg-white border-top">
-                    <div class="row g-4 align-items-center">
+                @php
+                    $gstRate = (float) ($quotation->tax_rate ?? 18);
+                    $gstRateLabel = rtrim(rtrim(number_format($gstRate, 2, '.', ''), '0'), '.');
+                    $halfGstRateLabel = rtrim(rtrim(number_format($gstRate / 2, 3, '.', ''), '0'), '.');
+                @endphp
+                <div class="dossier-amounts">
+                    <div class="row g-4 align-items-stretch dossier-section-grid">
                         <!-- Total Quotation Value in Words FinTech Box -->
                         <div class="col-lg-7">
                             <div class="endorsement-box h-100">
@@ -633,7 +910,7 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top border-light" style="font-size: 0.78rem; color: #475569;">
                                     <i class="fas fa-shield-alt text-success"></i>
-                                    <span>Inclusive of statutory 18.00% Goods & Services Tax (CGST 9% + SGST 9%)</span>
+                                    <span>GST Rate {{ $gstRateLabel }}%</span>
                                 </div>
                             </div>
                         </div>
@@ -645,16 +922,18 @@
                                     <span><i class="fas fa-calculator me-1 text-primary"></i> Services Net Subtotal:</span>
                                     <span class="totals-row-value financial-number">₹ {{ inr($quotation->subtotal) }}</span>
                                 </div>
-                                <div class="totals-row">
-                                    <span><i class="fas fa-percent me-1 text-info"></i> Central Tax (CGST @ 9.00%):</span>
-                                    <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
-                                </div>
-                                <div class="totals-row">
-                                    <span><i class="fas fa-percent me-1 text-info"></i> State Tax (SGST @ 9.00%):</span>
-                                    <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
+                                <div class="dossier-gst">
+                                    <div class="totals-row">
+                                        <span>CGST {{ $halfGstRateLabel }}%</span>
+                                        <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
+                                    </div>
+                                    <div class="totals-row">
+                                        <span>SGST {{ $halfGstRateLabel }}%</span>
+                                        <span class="totals-row-value financial-number">₹ {{ inr($quotation->tax_amount / 2) }}</span>
+                                    </div>
                                 </div>
                                 <div class="totals-divider"></div>
-                                <div class="d-flex justify-content-between align-items-center pt-1">
+                                <div class="totals-row dossier-grand-total">
                                     <span class="totals-grand-label">
                                         <i class="fas fa-receipt me-1 text-primary"></i> Grand Total:
                                     </span>
@@ -674,7 +953,7 @@
             $bank = $quotation->bankAccount ?? \App\Models\BankAccount::where('is_default', true)->first() ?? \App\Models\BankAccount::first();
         @endphp
 
-        <div class="row g-4 mb-4">
+        <div class="row g-4 mb-4 dossier-section-grid">
             <!-- Official Remittance Bank Details -->
             <div class="col-lg-4">
                 <div class="bento-card card-accent-sky h-100">

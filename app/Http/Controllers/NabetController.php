@@ -489,7 +489,7 @@ class NabetController extends Controller
             'nc_record_id'         => 'nullable|integer|exists:nabet_nc_records,id',
             'document_title'       => 'nullable|string|max:255',
             'files'                => 'required_without:upload_tokens|array|min:1',
-            'files.*'              => 'file|max:25600',
+            'files.*'              => 'file|max:52428800',
             'upload_tokens'        => 'required_without:files|array|min:1',
             'upload_tokens.*'      => 'string|max:120',
         ]);
@@ -593,7 +593,7 @@ class NabetController extends Controller
     public function replaceDocument(Request $request, NabetDocument $document): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|max:25600',
+            'file' => 'required|file|max:52428800',
         ]);
 
         $uploadedFile = $request->file('file');
@@ -684,7 +684,7 @@ class NabetController extends Controller
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'files'       => 'nullable|array',
-            'files.*'     => 'file|max:25600',
+            'files.*'     => 'file|max:52428800',
         ]);
 
         if ($request->hasFile('files')) {

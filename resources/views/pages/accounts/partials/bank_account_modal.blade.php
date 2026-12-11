@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${acc.branch_name ? `<div class="small text-secondary mt-1" style="font-size: 0.74rem;">Branch: ${acc.branch_name}</div>` : ''}
                         </div>
                     </label>
+                    ${window.GTMS_CAN_DELETE_BANK ? `<button type="button" class="btn-delete-bank" data-id="${acc.id}" data-label="${acc.bank_name} - ${acc.account_number}" title="Delete this bank account"><i class="fas fa-trash-alt"></i> Delete</button>` : ''}
                 `;
 
                 // Unselect other cards

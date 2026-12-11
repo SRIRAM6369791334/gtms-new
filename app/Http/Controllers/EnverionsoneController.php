@@ -702,7 +702,7 @@ class EnverionsoneController extends Controller
                 'required_without:upload_token',
                 'nullable',
                 'file',
-                'max:524288000',
+                'max:52428800',
                 function ($attribute, $value, $fail) use ($allowedExtensions) {
                     if ($value instanceof \Illuminate\Http\UploadedFile) {
                         $ext = strtolower($value->getClientOriginalExtension());
@@ -925,7 +925,7 @@ class EnverionsoneController extends Controller
         $request->validate([
             'folder_id'     => 'required|integer',
             'document_name' => 'required|string|max:255',
-            'file'          => 'required|file|max:25600',
+            'file'          => 'required|file|max:52428800',
         ]);
 
         $project  = EnvironmentProject::findOrFail($id);

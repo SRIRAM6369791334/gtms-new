@@ -143,7 +143,7 @@
                                         <div class="modal-body">
                                             <label class="form-label">File to upload</label>
                                             <input type="file" name="file" class="form-control" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,.kml,.kmz,.t02,.gpx,.geojson,.osm,.dwg,.dxf">
-                                            <small class="text-muted">Supports PDF, EIA chapters, PPT, opinion recordings; max 25 MB.</small>
+                                            <small class="text-muted">Supports PDF, EIA chapters, PPT, opinion recordings; max 50 GB.</small>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

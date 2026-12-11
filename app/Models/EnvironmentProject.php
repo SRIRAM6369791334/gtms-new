@@ -124,8 +124,22 @@ class EnvironmentProject extends Model
      */
     public const EXCLUDED_FIELDS = [
         'B1' => [
-            'Report'         => ['Checklist for Category B2 Appraisal'],
-            'Signed Reports' => [...self::B2_SIGNED_REPORT_FIELDS, 'Checklist for Category B2 Appraisal'],
+            'Documents'      => ['School CER Letter', 'NOC Letters (Revenue / Forest / Panchayat)'],
+            'Report'         => [
+                'Checklist for Category B2 Appraisal',
+                'Baseline Environmental Study Report',
+                'Hydrogeological Report & Water Balance',
+                'Checklist for Category B1 Appraisal',
+            ],
+            'Signed Reports' => [
+                ...self::B2_SIGNED_REPORT_FIELDS,
+                'Checklist for Category B2 Appraisal',
+                'Baseline Environmental Study Report',
+                'Location Details & Site Description',
+                'Hydrogeological Report & Water Balance',
+                'Checklist for Category B1 Appraisal',
+                'Approval Letter',
+            ],
         ],
         'B2' => [
             'Report' => [

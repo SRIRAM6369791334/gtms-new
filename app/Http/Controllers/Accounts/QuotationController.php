@@ -818,6 +818,22 @@ class QuotationController extends Controller implements HasMiddleware
 
         // Check for duplicate account number
         $existing = BankAccount::where('account_number', $accountNumber)->first();
+        if ($existing && !$existing->is_active) {
+            // the account was deleted earlier: bring it back with the details entered now
+            $request->validate(['account_name' => 'required|string|max:255', 'bank_name' => 'required|string|max:255', 'ifsc_code' => 'required|string|max:20', 'branch_name' => 'nullable|string|max:255']);
+            $existing->update([
+                'account_name' => trim($request->input('account_name')),
+                'bank_name'    => trim($request->input('bank_name')),
+                'branch_name'  => trim($request->input('branch_name') ?: ''),
+                'ifsc_code'    => strtoupper(trim($request->input('ifsc_code'))),
+                'is_active'    => true,
+            ]);
+            return response()->json([
+                'success'      => true,
+                'message'      => 'Bank account added back successfully.',
+                'bank_account' => $existing->fresh(),
+            ]);
+        }
         if ($existing) {
             return response()->json([
                 'success' => false,
@@ -857,6 +873,31 @@ class QuotationController extends Controller implements HasMiddleware
             'success'      => true,
             'message'      => 'New bank account profile added successfully.',
             'bank_account' => $bankAccount,
+        ]);
+    }
+
+    /**
+     * Delete a bank account from the selection lists.
+     * It is only switched off (is_active = 0): quotations, receipts and invoices that already
+     * print this account keep printing it.
+     */
+    public function destroyBankAccount(BankAccount $bankAccount): JsonResponse
+    {
+        $wasDefault = (bool) $bankAccount->is_default;
+        $bankAccount->update(['is_active' => false, 'is_default' => false]);
+
+        $newDefault = null;
+        if ($wasDefault) {
+            $newDefault = BankAccount::where('is_active', true)->orderBy('id')->first();
+            $newDefault?->update(['is_default' => true]);
+        }
+
+        return response()->json([
+            'success'            => true,
+            'message'            => "Bank account '{$bankAccount->bank_name} - {$bankAccount->account_number}' deleted.",
+            'id'                 => $bankAccount->id,
+            'new_default_id'     => $newDefault?->id,
+            'remaining'          => BankAccount::where('is_active', true)->count(),
         ]);
     }
 }

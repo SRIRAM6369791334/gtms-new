@@ -317,7 +317,10 @@
           <div class="ninv-bento p-4 mb-3">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
               <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bank2 text-primary me-2"></i>Remittance Bank Account</h6>
-              <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold text-nowrap" data-bs-toggle="modal" data-bs-target="#nabetAddBankModal"><i class="bi bi-plus-circle me-1"></i>Add Bank</button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-3 fw-semibold text-nowrap" data-bs-toggle="modal" data-bs-target="#nabetManageBanksModal" title="Edit or delete bank accounts"><i class="bi bi-sliders me-1"></i>Manage / Delete</button>
+                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold text-nowrap" data-bs-toggle="modal" data-bs-target="#nabetAddBankModal"><i class="bi bi-plus-circle me-1"></i>Add Bank</button>
+              </div>
             </div>
             <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 mb-2">
               <select id="show_bank_select" class="form-select flex-grow-1">

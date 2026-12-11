@@ -64,7 +64,7 @@
         <td>www.gtmsind.com</td>
       </tr>
       <tr>
-        <td>Ph: +91 9443937841, 7010076633.</td>
+        <td>Ph: +91 7010076633, +91 9790462882.</td>
         <td class="tih-lbl tih-span-to-end" rowspan="2">Ofc Ph.:</td>
         <td>04342-232777</td>
       </tr>

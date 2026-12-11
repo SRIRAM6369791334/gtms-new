@@ -571,7 +571,7 @@ class DgpsSurveyController extends Controller
         $request->validate([
             'doc_id'       => 'required|integer|exists:dgps_documents,id',
             'upload_token' => 'nullable|string|max:100',
-            'file'         => 'required_without:upload_token|nullable|file|max:512000',
+            'file'         => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
         $doc = DgpsDocument::with('dgpsSurvey')->findOrFail($request->input('doc_id'));
         $survey = $doc->dgpsSurvey;

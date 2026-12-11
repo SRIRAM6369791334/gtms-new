@@ -31,15 +31,138 @@
     .badge-cheque { background-color: #fefce8; color: #a16207; border: 1px solid #fef08a; }
     .badge-upi { background-color: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
     .badge-other { background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+    .reports-page {
+        --report-gap: clamp(.85rem, 1.7vw, 1.25rem);
+        --report-inset: clamp(.85rem, 2vw, 1.35rem);
+    }
+    .reports-page .report-layout { container-type: inline-size; padding-inline: var(--report-inset); }
+    .reports-page.accounts-dashboard .accounts-heading {
+        gap: .85rem;
+        margin: 0 0 var(--report-gap) !important;
+        padding: var(--report-inset);
+        border: 1px solid var(--accounts-edge);
+        border-radius: 16px;
+        background: var(--proforma-gradient), var(--accounts-surface);
+    }
+    .reports-page .accounts-heading > div { flex: 1 1 24rem; min-width: 0; width: auto; padding: 0; margin: 0 !important; }
+    .reports-page .accounts-heading h4 { display: flex; align-items: center; gap: .65rem; }
+    .reports-page .accounts-heading h4 i { margin-inline-end: 0 !important; }
+    .reports-page .welcome-text > span { display: block; margin-top: .35rem; }
+    .reports-page .report-actions { gap: .55rem !important; }
+    .reports-page .accounts-heading .report-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        border-radius: 9px;
+    }
+    .reports-page .report-metrics {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--report-gap);
+        margin: 0 0 var(--report-gap) !important;
+    }
+    .reports-page .report-metrics > div { width: auto; min-width: 0; padding: 0; margin: 0; }
+    @container (min-width: 32rem) { .reports-page .report-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @container (min-width: 62rem) { .reports-page .report-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @container (max-width: 48rem) { .reports-page .report-actions { justify-content: flex-start !important; } }
+    .reports-page .card-kpi { --metric-tone: 13 148 136; --report-icon-bg: var(--proforma-mint); --report-icon-ink: var(--proforma-mint-ink); }
+    .reports-page .card-kpi.accounts-tone-green { --metric-tone: 16 185 129; }
+    .reports-page .card-kpi.accounts-tone-violet { --metric-tone: 124 58 237; --report-icon-bg: var(--proforma-lavender); --report-icon-ink: var(--proforma-lavender-ink); }
+    .reports-page .card-kpi.accounts-tone-red { --metric-tone: 220 38 38; --report-icon-bg: #ffe4ed; --report-icon-ink: #9d174d; }
+    .reports-page.accounts-dashboard .card-kpi .card-body { padding: var(--report-inset) !important; }
+    .reports-page .card-kpi .card-body > div { gap: .55rem; }
+    .reports-page .card-kpi .financial-number { overflow-wrap: anywhere; font-size: clamp(1.12rem, 1.5vw, 1.45rem) !important; }
+    .reports-page.accounts-dashboard .card-kpi .rounded-circle:has(> i) { background: var(--report-icon-bg) !important; }
+    .reports-page.accounts-dashboard .card-kpi .rounded-circle > i { color: var(--report-icon-ink) !important; }
+    .reports-page :is(.report-efficiency, .gviz-root, .accounts-filters) { margin-bottom: var(--report-gap) !important; }
+    .reports-page :is(.report-efficiency, .accounts-filters) > .card-body { padding: var(--report-inset) !important; }
+    .reports-page .report-efficiency .report-legend { display: flex; flex-wrap: wrap; gap: .35rem .75rem; }
+    .reports-page .report-efficiency .report-legend > span { margin-inline-end: 0 !important; }
+    .reports-page .gviz-root .gviz-head,
+    .reports-page :is(.accounts-filters, .report-register) .card-header { background: var(--proforma-gradient), var(--accounts-surface) !important; }
+    .reports-page .gviz-root :is(.gviz-head, .gviz-grid) { padding-inline: var(--report-inset); }
+    .reports-page .gviz-root .gviz-grid { gap: var(--report-gap); }
+    .reports-page .gviz-root .gviz-breakdown { margin: var(--report-gap) var(--report-inset) var(--report-inset); }
+    .reports-page .gviz-root .gviz-panel { padding: var(--report-inset); }
+    .reports-page .gviz-root .gviz-tile { background: var(--proforma-gradient), var(--gv-surface); }
+    .reports-page .gviz-root .gviz-seg button.active { background: var(--proforma-lavender); color: var(--proforma-lavender-ink); }
+    .reports-page .gviz-root .gviz-scope { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .reports-page .report-filters { --bs-gutter-x: .85rem; --bs-gutter-y: .85rem; }
+    .reports-page .report-filters .form-label { margin-bottom: .4rem; }
+    .reports-page .report-filters :is(.form-control, .form-select, .select2-selection--single, .btn) { min-height: 42px; }
+    .reports-page .report-filters > div { min-width: 0; }
+    .reports-page .report-register .card-header { gap: .65rem; }
+    .reports-page .report-register .card-footer { flex-wrap: wrap; gap: .65rem; }
+    .reports-page .report-register .pagination { flex-wrap: wrap; margin-bottom: 0; }
+    .reports-page .report-table { min-width: 54rem; }
+    .reports-page .report-table th { line-height: 1.35; background: var(--accounts-row); }
+    .reports-page .report-table :is(th, td) { padding: .7rem clamp(.55rem, .95vw, .85rem); }
+    .reports-page .account-mobile-card { padding: .85rem; background: var(--proforma-gradient), var(--accounts-row); }
+    .reports-page.accounts-dashboard :is(button, a.btn, a.page-link, .chip-remove-btn) {
+        transition: translate .22s ease, box-shadow .22s ease, background-color .18s ease, border-color .18s ease;
+    }
+    .reports-page.accounts-dashboard .btn:hover { transform: none; }
+    .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card) {
+        position: relative;
+        isolation: isolate;
+        transition: translate .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card)::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background:
+            linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+            radial-gradient(ellipse at top right, rgb(var(--metric-tone, 124 58 237) / .24), transparent 76%);
+        opacity: 0;
+        pointer-events: none;
+    }
+    @media (hover: hover) {
+        .reports-page.accounts-dashboard :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card):hover {
+            transform: none;
+            border-color: rgb(var(--metric-tone, 124 58 237) / .4) !important;
+            box-shadow: 0 12px 25px -10px rgb(var(--metric-tone, 124 58 237) / .4) !important;
+        }
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card):hover::before { opacity: 1; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .reports-page :is(.card-kpi, .gviz-tile, .account-mobile-card):hover { translate: 0 -3px; }
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card)::before { transition: opacity .2s ease, background-position .7s ease; }
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card):hover::before { background-position: 210% center, center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card, button, a.btn, a.page-link) { transition: none !important; }
+    }
+    #detailedChartModal {
+        --chart-inset: clamp(.85rem, 2vw, 1.35rem);
+        --chart-gradient: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+    }
+    #detailedChartModal .modal-content { max-height: calc(100dvh - 2 * var(--bs-modal-margin, .5rem)); border-radius: 16px !important; }
+    #detailedChartModal :is(.modal-header, .modal-body) { padding: var(--chart-inset) !important; background: var(--chart-gradient), var(--paper-raised, #fff) !important; }
+    #detailedChartModal .modal-title { color: var(--navy-950) !important; }
+    #detailedChartModal .modal-title i { padding: .45rem; border-radius: 7px; background: #def5ee; color: #0f6656 !important; }
+    #detailedChartModal #modal_chart_subtitle { color: var(--ink-500) !important; }
+    #detailedChartModal .btn-close { flex-shrink: 0; filter: none; }
+    body[data-theme-version="dark"] #detailedChartModal .btn-close { filter: invert(1); }
+    #detailedChartModal .modal-body { overflow: auto; }
+    #detailedChartModal .modal-footer { gap: .6rem; padding: .75rem var(--chart-inset) !important; }
+    #detailedChartModal #modal_chart_table { min-width: 33rem; }
 </style>
 @endpush
 
 @section('main_content')
 
-<div class="content-body">
-    <div class="container-fluid">
+@include('pages.accounts.partials.dashboard_theme')
+@include('pages.accounts.quotations.button_effects')
+@include('pages.accounts.partials.receipt_popup_theme')
+
+<div class="content-body accounts-dashboard account-button-effects reports-page">
+    <div class="container-fluid report-layout">
         <!-- Page Title & Top Actions -->
-        <div class="row page-titles mb-4">
+        <div class="row page-titles mb-4 accounts-heading">
             <div class="col-sm-6 p-md-0 d-flex align-items-center">
                 <div class="welcome-text">
                     <h4 class="mb-0 fw-bold text-dark">
@@ -48,7 +171,7 @@
                     <span class="text-dark small">Centralized financial dashboard, multi-parametric statutory filtering &amp; audit-ready CSV exports.</span>
                 </div>
             </div>
-            <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex gap-2">
+            <div class="col-sm-6 p-md-0 justify-content-sm-end d-flex report-actions">
                 <button type="button" class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#reportsExportModal">
                     <i class="fas fa-file-export me-1"></i> Export Report
                 </button>
@@ -64,9 +187,9 @@
         </div>
 
         <!-- KPI Summary Cards Grid -->
-        <div class="row g-3 mb-4">
+        <div class="row report-metrics mb-4">
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #0F1E4D 0%, #1A327E 100%);">
+                <div class="card card-kpi border-0 shadow-sm h-100">
                     <div class="card-body p-4 text-white">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -83,7 +206,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-emerald) !important;">
+                <div class="card card-kpi accounts-tone-green border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -100,7 +223,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-red) !important;">
+                <div class="card card-kpi accounts-tone-red border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -117,7 +240,7 @@
             </div>
 
             <div class="col-xl-3 col-sm-6">
-                <div class="card card-kpi border-0 shadow-sm h-100" style="background: #ffffff; border-left: 4px solid var(--ct-accent-blue) !important;">
+                <div class="card card-kpi accounts-tone-violet border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -135,7 +258,7 @@
         </div>
 
         <!-- Revenue Realization & Collection Efficiency Progress (P3.2) -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card report-efficiency border-0 shadow-sm mb-4" style="border-radius: 12px;">
             <div class="card-body p-3">
                 @php
                     $totalDemand = (float) $kpis['total_collected'] + (float) $kpis['total_outstanding'];
@@ -148,7 +271,7 @@
                         </span>
                         <span class="badge bg-success-subtle text-success ms-2">{{ $realizationPct }}% Realized</span>
                     </div>
-                    <div class="small fw-semibold">
+                    <div class="small fw-semibold report-legend">
                         <span class="text-success me-3"><i class="fas fa-circle fa-xs me-1"></i> Collected: ₹ {{ inr($kpis['total_collected']) }}</span>
                         <span class="text-danger"><i class="fas fa-circle fa-xs me-1"></i> Outstanding: ₹ {{ inr($kpis['total_outstanding']) }}</span>
                     </div>
@@ -283,7 +406,7 @@
         </section>
 
         <!-- Multi-Parametric Filter Card -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card accounts-filters border-0 shadow-sm mb-4" style="border-radius: 12px;">
             <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold text-dark mb-0">
                     <i class="fas fa-sliders-h text-primary me-2"></i>Multi-Parametric Transaction Filters
@@ -303,7 +426,7 @@
             </div>
             <div class="collapse d-md-block" id="reportsFilterCollapse">
                 <div class="card-body p-4">
-                    <form action="{{ route('accounts.reports.index') }}" method="GET" class="row g-3">
+                    <form action="{{ route('accounts.reports.index') }}" method="GET" class="row report-filters">
                         <!-- Date Range -->
                         <div class="col-md-3 col-sm-6">
                             <label class="form-label small fw-bold text-muted">From Date</label>
@@ -381,7 +504,7 @@
         @include('pages.accounts.partials.filter_chips', ['route' => 'accounts.reports.index', 'customers' => $customers])
 
         <!-- Filtered Transactions Table -->
-        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+        <div class="card report-register border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
             <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-bold text-dark mb-0">
                     <i class="fas fa-receipt text-primary me-2"></i>Payment Collection Audit Trail

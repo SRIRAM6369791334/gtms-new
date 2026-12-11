@@ -30,7 +30,7 @@
           <div class="mb-3">
             <label class="lz-label" for="nabet_add_doc_files">Select File(s) <span class="text-danger">*</span> <span class="text-dark fw-normal small">(Multiple attachments supported)</span></label>
             <input type="file" class="form-control lz-input" id="nabet_add_doc_files" multiple required>
-            <div class="lz-hint mt-1"><i class="bi bi-info-circle me-1"></i>Allowed: PDF, Office Docs, Images, ZIP, KML/KMZ/GPX (Max 200 MB via Chunked Upload).</div>
+            <div class="lz-hint mt-1"><i class="bi bi-info-circle me-1"></i>Allowed: PDF, Office Docs, Images, ZIP, KML/KMZ/GPX (Max 50 GB via Chunked Upload).</div>
           </div>
 
           <div class="alert alert-danger py-2 px-3 small d-none mb-0" id="nabet_add_doc_error"></div>
@@ -85,7 +85,7 @@
         <div class="nabet-dropzone py-3 mb-3" id="folder_modal_dropzone" onclick="document.getElementById('folder_modal_file_input').click()">
           <i class="bi bi-cloud-arrow-up text-primary fs-4"></i>
           <div class="fw-semibold text-dark small mt-1">Drag &amp; drop files into this folder, or click to browse</div>
-          <div class="text-dark" style="font-size:0.72rem;">PDF, Images, Office Docs, ZIP, KML/KMZ/GPX (Max 25 MB)</div>
+          <div class="text-dark" style="font-size:0.72rem;">PDF, Images, Office Docs, ZIP, KML/KMZ/GPX (Max 50 GB)</div>
         </div>
 
         <div class="nabet-state-banner" id="folder_modal_state_banner">
@@ -130,7 +130,7 @@
           </div>
 
           <div class="mb-3">
-            <label class="lz-label" for="nabet_nc_files">Attachment(s) <span class="text-dark fw-normal small">(Multiple allowed, Max 200 MB/file)</span></label>
+            <label class="lz-label" for="nabet_nc_files">Attachment(s) <span class="text-dark fw-normal small">(Multiple allowed, Max 50 GB/file)</span></label>
             <input type="file" class="form-control lz-input" id="nabet_nc_files" multiple>
           </div>
 

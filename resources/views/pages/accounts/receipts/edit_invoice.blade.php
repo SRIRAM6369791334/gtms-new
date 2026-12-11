@@ -121,14 +121,149 @@
     .ei-spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: eiSpin .7s linear infinite; vertical-align: -2px; }
     @keyframes eiSpin { to { transform: rotate(360deg); } }
     .ei-toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 2000; padding: 10px 18px; border-radius: 8px; background: #166534; color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: opacity .4s; }
+
+    .receipt-invoice-editor {
+        --invoice-inset: clamp(.85rem, 2vw, 1.3rem);
+        --invoice-gap: clamp(.85rem, 2vw, 1.25rem);
+    }
+    .receipt-invoice-editor .ei-layout { max-width: 1180px; padding-inline: var(--invoice-inset); }
+    .receipt-invoice-editor.accounts-dashboard .accounts-heading {
+        gap: var(--invoice-gap) !important;
+        margin-bottom: var(--invoice-gap) !important;
+        padding: var(--invoice-inset);
+        border: 1px solid var(--accounts-edge);
+        border-radius: 16px;
+        background: var(--proforma-gradient), var(--accounts-surface);
+    }
+    .receipt-invoice-editor .accounts-heading > div { min-width: 0; }
+    .receipt-invoice-editor .accounts-heading .breadcrumb { margin-bottom: .6rem !important; }
+    .receipt-invoice-editor #eiDocNo { white-space: normal; overflow-wrap: anywhere; }
+    .receipt-invoice-editor .ei-card { margin-bottom: var(--invoice-gap); }
+    .receipt-invoice-editor.accounts-dashboard .ei-card-header {
+        padding: .8rem var(--invoice-inset);
+        gap: .55rem .9rem;
+        background: var(--proforma-gradient) !important;
+    }
+    .receipt-invoice-editor .ei-card-header > span { min-width: 0; }
+    .receipt-invoice-editor .ei-card-header > span:first-child > i {
+        display: inline-grid;
+        place-items: center;
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 7px;
+        background: var(--proforma-mint);
+        color: var(--proforma-mint-ink) !important;
+    }
+    .receipt-invoice-editor .ei-card > :is(.p-3, .p-4) { padding: var(--invoice-inset) !important; }
+    .receipt-invoice-editor #eiForm .row.g-3 { --bs-gutter-x: 1rem; --bs-gutter-y: .9rem; }
+    .receipt-invoice-editor #eiForm .form-label { margin-bottom: .4rem !important; }
+    .receipt-invoice-editor #eiForm input.form-control { min-height: 42px; }
+    .receipt-invoice-editor #eiForm textarea.form-control { padding-block: .55rem; }
+    .receipt-invoice-editor .ei-info { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+    .receipt-invoice-editor .ei-hint { color: var(--ink-500); }
+    .receipt-invoice-editor.accounts-dashboard .ei-switch a {
+        min-width: 0;
+        gap: .55rem;
+        border-color: var(--ink-100);
+        background: var(--paper-raised);
+    }
+    .receipt-invoice-editor.accounts-dashboard .ei-switch a[aria-current="page"] {
+        border-color: #b7a7eb;
+        background: linear-gradient(130deg, rgb(167 139 250 / .22), transparent), var(--paper-raised);
+        box-shadow: 0 0 0 2px rgb(124 58 237 / .10);
+    }
+    .receipt-invoice-editor .ei-switch a > i {
+        display: grid;
+        place-items: center;
+        flex: 0 0 1.9rem;
+        height: 1.9rem;
+        border-radius: 7px;
+        background: var(--proforma-mint);
+        color: var(--proforma-mint-ink);
+        font-size: .95rem;
+    }
+    .receipt-invoice-editor .ei-switch a[aria-current="page"] > i { background: var(--proforma-lavender); color: var(--proforma-lavender-ink); }
+    .receipt-invoice-editor .ei-switch a > span { min-width: 0; }
+    .receipt-invoice-editor .ei-switch .ei-sw-label { color: var(--navy-950); overflow-wrap: anywhere; }
+    .receipt-invoice-editor .ei-item-head { flex-wrap: wrap; padding: .6rem var(--invoice-inset); }
+    .receipt-invoice-editor .ei-item-body { padding: var(--invoice-inset); }
+    .receipt-invoice-editor .ei-money > span {
+        display: grid;
+        place-items: center;
+        inset: 1px auto 1px 1px;
+        width: 2.2rem;
+        border-radius: 8px 0 0 8px;
+        background: var(--proforma-mint);
+        color: var(--proforma-mint-ink);
+        transform: none;
+    }
+    .receipt-invoice-editor.accounts-dashboard #eiForm .ei-money > input { padding-inline-start: 2.6rem !important; }
+    .receipt-invoice-editor .ei-summary { padding: var(--invoice-inset); background-image: var(--proforma-gradient); }
+    .receipt-invoice-editor .ei-summary .row-line { flex-wrap: wrap; gap: .3rem .65rem; }
+    .receipt-invoice-editor .ei-doc-title { flex-wrap: wrap; color: var(--navy-950); }
+    .receipt-invoice-editor .ei-add { background: var(--paper-raised); border-color: #a9d9ce; color: var(--navy-950); }
+    .receipt-invoice-editor .ei-add:hover { border-color: #67bca8; background: var(--proforma-mint); color: var(--proforma-mint-ink); }
+    .receipt-invoice-editor .ei-also label { background: var(--paper-raised); border-color: var(--ink-100); }
+    .receipt-invoice-editor .ei-also label:has(input:checked) { background: var(--proforma-lavender); color: var(--proforma-lavender-ink); border-color: #b7a7eb; }
+    .receipt-invoice-editor.accounts-dashboard .ei-actionbar { padding: .7rem var(--invoice-inset); background: var(--proforma-gradient), var(--paper-raised); }
+    .receipt-invoice-editor .ei-total-chip { padding: .3rem .6rem; border-radius: 8px; background: var(--proforma-lavender); color: var(--proforma-lavender-ink); }
+    .receipt-invoice-editor .ei-total-chip b { color: inherit; }
+    .receipt-invoice-editor .ei-actionbar .btn { min-height: 40px; border-radius: 8px; }
+    .receipt-invoice-editor.accounts-dashboard :is(button, a.btn, .ei-switch a) {
+        transition: translate .22s ease, box-shadow .22s ease, background-color .18s ease, border-color .18s ease;
+    }
+    .receipt-invoice-editor.accounts-dashboard :is(.btn, .ei-switch a):hover { transform: none; }
+    .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane) {
+        --invoice-card-tone: 13 148 136;
+        position: relative;
+        isolation: isolate;
+        transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    .receipt-invoice-editor :is(.ei-summary, .ei-doc-pane) { --invoice-card-tone: 124 58 237; }
+    .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane)::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background:
+            linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+            radial-gradient(ellipse at top right, rgb(var(--invoice-card-tone) / .24), transparent 76%);
+        pointer-events: none;
+        opacity: 0;
+    }
+    @media (hover: hover) {
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover {
+            border-color: rgb(var(--invoice-card-tone) / .42) !important;
+            box-shadow: 0 12px 24px -12px rgb(var(--invoice-card-tone) / .45) !important;
+        }
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover::before { opacity: 1; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane)::before { transition: opacity .2s ease, background-position .7s ease; }
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover::before { background-position: 210% center, center; }
+        .receipt-invoice-editor .ei-switch a:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 7px 15px -6px rgb(79 70 229 / .38); }
+    }
+    @media (max-width: 575.98px) {
+        .receipt-invoice-editor .ei-item-name { flex-basis: calc(100% - 4rem); }
+        .receipt-invoice-editor .ei-actionbar > div:last-child { width: 100%; }
+        .receipt-invoice-editor .ei-actionbar > div:last-child .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane, button, a.btn, .ei-switch a) { transition: none !important; }
+    }
 </style>
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
-<div class="container-fluid py-3 px-4" style="max-width: 1180px;">
+@include('pages.accounts.partials.dashboard_theme')
+@include('pages.accounts.quotations.button_effects')
+@include('pages.accounts.partials.receipt_popup_theme')
+
+<div class="content-body default-height accounts-dashboard account-button-effects receipt-invoice-editor">
+<div class="container-fluid py-3 ei-layout">
     {{-- Header --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 accounts-heading">
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1 small">

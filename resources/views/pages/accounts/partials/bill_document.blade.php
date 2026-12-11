@@ -10,6 +10,7 @@
   Needs $bill = [
     'bill_no' (optional), 'date', 'gstin', 'pan',
     'consignee_lines'  => [name, address lines...],
+    'consignee_address' (optional, saved multiline address shown before remaining address lines),
     'work_order_via', 'contact_person', 'contact_no', 'consignee_gstin' (optional),
     'subject', 'ref_mineral', 'ref_lines' => [...],
     'items'            => [['sl' => 1, 'bullets' => [...], 'amount' => 25000.0], ...],
@@ -182,6 +183,9 @@
           <div class="gb-col" style="flex: 1 1 55%;">
             <div class="gb-lbl">Bill To</div>
             <div class="gb-client">{{ $billName }}</div>
+            @if(($bill['consignee_address'] ?? '') !== '')
+              <div style="white-space: pre-line;">{{ $bill['consignee_address'] }}</div>
+            @endif
             @foreach($billAddress as $line)
               <div>{{ $line }}{{ $loop->last && !str_ends_with($line, '.') ? '.' : '' }}</div>
             @endforeach

@@ -234,7 +234,7 @@ class EnvironmentalB2Controller extends Controller
             'file' => [
                 'required',
                 'file',
-                'max:524288000',
+                'max:52428800',
                 function ($attribute, $value, $fail) use ($allowedExtensions) {
                     if ($value instanceof \Illuminate\Http\UploadedFile) {
                         $ext = strtolower($value->getClientOriginalExtension());

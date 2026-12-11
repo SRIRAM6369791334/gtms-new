@@ -200,7 +200,7 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
         </div>
       @endif
 
-      <div class="dropzone mb-3"><i class="fa fa-cloud-upload-alt fa-3x text-muted mb-2"></i><div class="dz-title">Drag & drop files onto any checklist row below</div><div class="dz-sub">PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, ZIP, KML &mdash; maximum 500 MB</div></div>
+      <div class="dropzone mb-3"><i class="fa fa-cloud-upload-alt fa-3x text-muted mb-2"></i><div class="dz-title">Drag & drop files onto any checklist row below</div><div class="dz-sub">PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, ZIP, KML &mdash; maximum 50 GB</div></div>
 
       @php
         $items = ['500m Radius Letter','Existing Pit Letter','Approved Mining Plan Book','DGPS Photograph','Pre-feasibility Report','GIS Data','Signed Reports','Common Application Form','Payment Receipt'];
@@ -247,7 +247,7 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
                   @if($isUp)
                     <span class="text-success fw-semibold"><i class="bi bi-paperclip"></i> {{ $fileName }}</span> &middot; {{ $fileSize }}
                   @else
-                    Not uploaded &middot; Max 500 MB <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
+                    Not uploaded &middot; Max 50 GB <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span>
                   @endif
                 </div>
               </div>
@@ -727,7 +727,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const metaDiv = row.querySelector('.ci-meta');
     if (metaDiv) {
-      metaDiv.innerHTML = 'Not uploaded &middot; Max 500 MB ' + (window.GTMS_DROP_HINT || '');
+      metaDiv.innerHTML = 'Not uploaded &middot; Max 50 GB ' + (window.GTMS_DROP_HINT || '');
     }
 
     const slot = row.querySelector('.action-slot');

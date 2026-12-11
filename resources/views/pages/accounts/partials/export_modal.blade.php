@@ -152,7 +152,7 @@
                 </div>
 
                 {{-- Configuration Row --}}
-                <div class="bg-white p-3 rounded border mb-3">
+                <div class="bg-white p-3 rounded border mb-3 export-configuration">
                     <div class="row g-3 align-items-center">
                         <div class="col-md-7">
                             <label class="form-label small fw-bold text-muted mb-1">Custom File Name (Optional)</label>
@@ -185,7 +185,7 @@
                 </div>
 
                 {{-- Information Strip --}}
-                <div class="d-flex align-items-center justify-content-between p-2.5 rounded bg-white border small text-muted" style="font-size: 0.76rem;">
+                <div class="d-flex align-items-center justify-content-between p-2.5 rounded bg-white border small text-muted export-notice" style="font-size: 0.76rem;">
                     <div>
                         <i class="fas fa-info-circle text-primary me-1"></i>
                         <span id="{{ $modalId }}_info_text">Ready to export table rows in high-fidelity formatted Excel workbook.</span>

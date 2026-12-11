@@ -293,7 +293,7 @@ class EcComplianceController extends Controller
                 'primary_phone'            => ['required', $this->mobileRule],
                 'secondary_contact_person' => 'nullable|string|max:255',
                 'secondary_phone'          => ['nullable', $this->mobileRule, 'different:primary_phone'],
-                'ec_certificate_file'      => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,zip,rar,7z,kml,kmz,gpx,geojson|max:51200',
+                'ec_certificate_file'      => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,zip,rar,7z,kml,kmz,gpx,geojson|max:52428800',
             ],
             3 => [
                 'nabl_lab_name'       => ($exit ? 'nullable' : 'required') . '|string|max:255',
@@ -606,7 +606,7 @@ class EcComplianceController extends Controller
         $request->validate([
             'doc_id'       => 'required|integer|exists:ec_compliance_documents,id',
             'upload_token' => 'nullable|string|max:100',
-            'file'         => 'required_without:upload_token|nullable|file|max:512000',
+            'file'         => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
         $doc = EcComplianceDocument::with('compliance')->findOrFail($request->input('doc_id'));
         $comp = $doc->compliance;

@@ -1064,9 +1064,10 @@ $(document).ready(function() {
     // -------------------------------------------------------------
     function uploadMiningDocFile($item, file) {
         if (!file || !$item.length) return;
-        var maxSize = 25 * 1024 * 1024; // 25MB
+        // over 20 MB the file goes in chunks (gtms-large-upload.js); the limit is 50 GB
+        var maxSize = 50 * 1024 * 1024 * 1024;
         if (file.size > maxSize) {
-            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'The selected file is ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB. Maximum allowed size is 25 MB.') : alert('The selected file is ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB. Maximum allowed size is 25 MB.'));
+            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.') : alert('The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.'));
             return;
         }
 

@@ -273,6 +273,7 @@
       font-size: 16px;
     }
     .pi-consignee-box .pi-text-red { font-size: 17.5px; }
+    .pi-consignee-address { white-space: pre-line; }
     .pi-sub-ref-box .pi-sub-line { font-size: 16px; }
     .pi-sub-ref-box .pi-ref-line { font-size: 15.5px; }
     .pi-total-words { font-weight: bold; font-style: italic; }
@@ -991,7 +992,9 @@
               <div class="pi-consignee-box">
                 <div class="pi-consignee-title">Consignee Name:</div>
                 <div class="pi-text-red">{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }},</div>
-                @if($receipt->customer->address ?: $receipt->customer->area)<div class="pi-text-red">{{ $receipt->customer->address ?: $receipt->customer->area }},</div>@endif
+                @if($receipt->customer->address ?: $receipt->customer->area)
+                  <div class="pi-text-red pi-consignee-address">{{ trim($receipt->customer->address ?: $receipt->customer->area) }}</div>
+                @endif
                 <div class="pi-text-red">{{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ', ' : '' }}Tamil Nadu.</div>
                 @if($receipt->customer->gstin)
                   <div class="pi-text-red" style="margin-top: 2px;">GSTIN: {{ $receipt->customer->gstin }}</div>
@@ -1170,9 +1173,9 @@
         // the receipt Bill shows no GSTIN / PAN line in its letterhead (the Temp Bill likewise)
         'gstin'           => null,
         'pan'             => null,
+        'consignee_address' => trim((string) ($billCustomer->address ?: $billCustomer->area)),
         'consignee_lines' => [
             $billCustomer->company_name ?: $billCustomer->customer_name,
-            $billCustomer->address ?: $billCustomer->area,
             $invoiceData['districtName'] ? $invoiceData['districtName'] . ' District' : '',
             'Tamil Nadu',
         ],

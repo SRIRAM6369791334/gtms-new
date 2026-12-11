@@ -64,10 +64,160 @@
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
-<div class="container-fluid py-3 px-4">
+@if($pageType === 'proforma')
+    @include('pages.accounts.partials.dashboard_theme')
+    @include('pages.accounts.quotations.button_effects')
+    @include('pages.accounts.partials.receipt_popup_theme')
+    <style>
+        .proforma-directory .proforma-layout {
+            --proforma-section-gap: clamp(1rem, 2vw, 1.5rem);
+            container-type: inline-size;
+            padding-inline: clamp(.85rem, 2vw, 1.5rem) !important;
+        }
+        .proforma-directory .accounts-heading {
+            display: grid !important;
+            gap: 1rem;
+            margin-bottom: var(--proforma-section-gap) !important;
+            padding: clamp(1rem, 2vw, 1.5rem);
+            border: 1px solid var(--accounts-edge);
+            border-radius: 16px;
+        }
+        .proforma-directory .accounts-heading .breadcrumb { margin-bottom: .6rem !important; }
+        .proforma-directory .accounts-heading h4 {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+        }
+        .proforma-directory .accounts-heading h4 > i { margin-inline-end: 0 !important; }
+        .proforma-directory .accounts-heading h4 + div { margin-top: .4rem; }
+        .proforma-directory .proforma-actions {
+            gap: .55rem !important;
+            margin-top: 0 !important;
+        }
+        .proforma-directory .accounts-heading .proforma-actions > .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: .55rem .9rem;
+            border-radius: 10px;
+            line-height: 1.3;
+        }
+        .proforma-directory .proforma-summary {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: clamp(.75rem, 1.4vw, 1.15rem);
+            margin: 0 0 var(--proforma-section-gap) !important;
+        }
+        .proforma-directory .proforma-summary > div { width: auto; min-width: 0; padding: 0; margin: 0; }
+        .proforma-directory .proforma-summary .card-body {
+            min-height: 6.25rem;
+            gap: .65rem;
+            padding: .95rem clamp(.75rem, 1.4vw, 1.2rem) !important;
+        }
+        .proforma-directory .proforma-summary .financial-number { overflow-wrap: anywhere; }
+        @container (min-width: 44rem) {
+            .proforma-directory .proforma-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @container (max-width: 26rem) {
+            .proforma-directory .proforma-actions > .btn { flex: 1 1 100%; }
+        }
+        .proforma-directory .kpi-card {
+            --metric-tone: 13 148 136;
+            min-height: 100%;
+        }
+        .proforma-directory .proforma-summary .kpi-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            border-radius: inherit;
+            background:
+                linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+                radial-gradient(ellipse at top right, rgb(var(--metric-tone) / .30), transparent 76%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .proforma-directory .proforma-summary .card-body { position: relative; z-index: 1; }
+        @media (hover: hover) {
+            .proforma-directory .proforma-summary .kpi-card:hover::before { opacity: 1; }
+            .proforma-directory.accounts-dashboard .proforma-summary .kpi-card:hover {
+                transform: translateY(-4px);
+                border-color: rgb(var(--metric-tone) / .48) !important;
+                box-shadow: 0 13px 27px -9px rgb(var(--metric-tone) / .45), 0 0 15px rgb(var(--metric-tone) / .12) !important;
+            }
+            .proforma-directory .proforma-summary .kpi-card:hover .rounded-circle {
+                box-shadow: 0 5px 16px rgb(var(--metric-tone) / .3);
+            }
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .proforma-directory .proforma-summary .kpi-card::before {
+                transition: opacity .2s ease, background-position .7s ease;
+            }
+            .proforma-directory .proforma-summary .kpi-card:hover::before {
+                background-position: 210% center, center;
+            }
+        }
+        .proforma-directory .kpi-card.accounts-tone-green { --metric-tone: 16 185 129; }
+        .proforma-directory .kpi-card.accounts-tone-violet { --metric-tone: 124 58 237; }
+        .proforma-directory.accounts-dashboard .kpi-card .rounded-circle {
+            flex: 0 0 3rem;
+            width: 3rem !important;
+            height: 3rem !important;
+            border-radius: 11px !important;
+            background: var(--proforma-mint) !important;
+            --proforma-icon-ink: var(--proforma-mint-ink);
+        }
+        .proforma-directory.accounts-dashboard .kpi-card .rounded-circle > i {
+            font-size: 1.25rem !important;
+            color: var(--proforma-icon-ink) !important;
+        }
+        .proforma-directory.accounts-dashboard .kpi-card.accounts-tone-violet .rounded-circle {
+            background: var(--proforma-lavender) !important;
+            --proforma-icon-ink: var(--proforma-lavender-ink);
+        }
+        .proforma-directory :is(.accounts-heading, .accounts-filters),
+        .proforma-directory #proformaModeTabsContent .card-header {
+            background: var(--proforma-gradient), var(--accounts-surface, var(--paper-raised, #fff)) !important;
+        }
+        .proforma-directory #proformaModeTabs .nav-link.active {
+            border-color: #c9baf6;
+            background: var(--proforma-lavender) !important;
+            color: var(--proforma-lavender-ink) !important;
+        }
+        .proforma-directory #proformaModeTabs .nav-link:hover:not(.active),
+        .proforma-directory #proformaModeTabsContent .dropdown-item:hover {
+            background: var(--proforma-mint);
+            color: var(--proforma-mint-ink);
+        }
+        .proforma-directory.accounts-dashboard :is(button, a.btn, a.nav-link, a.page-link, a.dropdown-item) {
+            transition: translate .22s cubic-bezier(.16, 1, .3, 1), box-shadow .22s ease,
+                background-color .18s ease, color .18s ease, border-color .18s ease;
+        }
+        .proforma-directory.accounts-dashboard :is(.btn, .nav-pills .nav-link):hover { transform: none; }
+        .proforma-directory :is(.accounts-filters, .account-mobile-card) {
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        @media (hover: hover) {
+            .proforma-directory :is(.accounts-filters, .account-mobile-card):hover {
+                border-color: rgb(99 102 241 / .35);
+                box-shadow: 0 13px 28px -14px rgb(79 70 229 / .45) !important;
+            }
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .proforma-directory :is(.accounts-filters, .account-mobile-card):hover { transform: translateY(-3px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .proforma-directory :is(.kpi-card, .accounts-filters, .account-mobile-card) { transition: none; }
+            .proforma-directory .kpi-card:hover { transform: none; }
+        }
+    </style>
+@endif
+
+<div class="content-body default-height{{ $pageType === 'proforma' ? ' accounts-dashboard proforma-directory account-button-effects' : '' }}">
+<div class="container-fluid py-3 px-4{{ $pageType === 'proforma' ? ' proforma-layout' : '' }}">
     <!-- Breadcrumb & Top Bar -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 accounts-heading">
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1 text-dark small">
@@ -80,7 +230,7 @@
             </h4>
             <div class="text-dark small">{{ $pageSubtitle }}</div>
         </div>
-        <div class="mt-2 mt-sm-0 d-flex flex-wrap gap-2">
+        <div class="mt-2 mt-sm-0 d-flex flex-wrap gap-2{{ $pageType === 'proforma' ? ' proforma-actions' : '' }}">
             @if($pageType === 'proforma')
                 @can('temp_bill.create')
                 <a href="{{ route('accounts.temp-proforma.create') }}" class="btn btn-primary shadow-sm">
@@ -121,7 +271,7 @@
 
     <!-- KPI Summary Cards Row (receipt totals: receipt.view only) -->
     @if($canReceipts ?? true)
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4{{ $pageType === 'proforma' ? ' proforma-summary' : '' }}">
         <div class="col-sm-6 col-xl-4">
             <div class="card kpi-card border-0 shadow-sm">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
@@ -136,7 +286,7 @@
             </div>
         </div>
         <div class="col-sm-6 col-xl-4">
-            <div class="card kpi-card border-0 shadow-sm">
+            <div class="card kpi-card accounts-tone-green border-0 shadow-sm">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-dark small fw-semibold text-uppercase">Collections This Month (MTD)</div>
@@ -149,7 +299,7 @@
             </div>
         </div>
         <div class="col-sm-12 col-xl-4">
-            <div class="card kpi-card border-0 shadow-sm">
+            <div class="card kpi-card accounts-tone-violet border-0 shadow-sm">
                 <div class="card-body p-3 d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-dark small fw-semibold text-uppercase">Official Receipts Issued</div>
@@ -165,7 +315,7 @@
     @endif
 
     <!-- Filters Card -->
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+    <div class="card accounts-filters border-0 shadow-sm mb-4" style="border-radius: 12px;">
         <div class="card-body p-3">
             <div class="d-md-none mb-2">
                 <button class="btn btn-sm btn-outline-secondary w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#receiptsFilterCollapse" aria-expanded="false" aria-controls="receiptsFilterCollapse">

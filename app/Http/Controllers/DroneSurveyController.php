@@ -747,7 +747,7 @@ class DroneSurveyController extends Controller
         $request->validate([
             'doc_id'       => 'required|integer|exists:drone_documents,id',
             'upload_token' => 'nullable|string|max:100',
-            'file'         => 'required_without:upload_token|nullable|file|max:2097152',
+            'file'         => 'required_without:upload_token|nullable|file|max:52428800',
         ]);
         $doc = DroneDocument::with('droneSurvey')->findOrFail($request->input('doc_id'));
         $survey = $doc->droneSurvey;

@@ -146,6 +146,7 @@
                       <div class="text-muted">{{ $acc->account_name }}</div>
                       <div class="font-monospace fw-bold text-dark mt-1">A/C: {{ $acc->account_number }} &bull; <span class="text-primary">IFSC: {{ $acc->ifsc_code }}</span></div>
                       @if($acc->branch_name)<div class="text-muted" style="font-size:0.72rem;">Branch: {{ $acc->branch_name }}</div>@endif
+                      <div class="text-end mt-2"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 nabet-card-del" data-id="{{ $acc->id }}" data-label="{{ $acc->bank_name }} - {{ $acc->account_number }}" style="font-size:0.72rem;"><i class="bi bi-trash3 me-1"></i>Delete</button></div>
                     </div>
                   </label>
                 </div>
@@ -331,10 +332,33 @@ window.addEventListener('nabet:banks-updated', function (ev) {
               <div class="text-muted">${esc(acc.account_name)}</div>
               <div class="font-monospace fw-bold text-dark mt-1">A/C: ${esc(acc.account_number)} &bull; <span class="text-primary">IFSC: ${esc(acc.ifsc_code)}</span></div>
               ${acc.branch_name ? `<div class="text-muted" style="font-size:0.72rem;">Branch: ${esc(acc.branch_name)}</div>` : ''}
+              <div class="text-end mt-2"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 nabet-card-del" data-id="${acc.id}" data-label="${esc(acc.bank_name)} - ${esc(acc.account_number)}" style="font-size:0.72rem;"><i class="bi bi-trash3 me-1"></i>Delete</button></div>
             </div>
           </label>
         </div>`;
     }).join('');
+});
+
+// Delete a bank account straight from its card
+document.getElementById('nabetBankCardsGrid')?.addEventListener('click', async function (e) {
+    const btn = e.target.closest('.nabet-card-del');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm('Delete bank account "' + btn.dataset.label + '"?\n\nIt will no longer be shown for new invoices. Invoices that already use it are not changed.')) return;
+    btn.disabled = true;
+    const res = await fetch(@json(url('/nabet/invoices/bank-accounts')) + '/' + btn.dataset.id, {
+        method: 'DELETE',
+        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.status) {
+        btn.disabled = false;
+        alert(data.message || 'Could not delete the bank account.');
+        return;
+    }
+    if (window.nabetReloadBanks) await window.nabetReloadBanks();
+    else btn.closest('.col-md-6')?.remove();
 });
 
 document.getElementById('nabetBankCardsGrid')?.addEventListener('change', function(e) {

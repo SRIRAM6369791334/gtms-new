@@ -106,31 +106,42 @@ class EnvironmentClearanceDocumentFieldsSeeder extends Seeder
             'Draft (12 Chapters)' => [
                 'sort_order' => 9,
                 'fields' => [
-                    ['name' => 'Draft Preparation — 12 Chapters', 'required' => true],
-                    ['name' => 'ToR Compliance', 'required' => true],
+                    ['name' => 'English Draft', 'required' => true],
+                    ['name' => 'Tamil Draft', 'required' => true],
+                    ['name' => 'English Executive Summary', 'required' => true],
+                    ['name' => 'Tamil Executive Summary', 'required' => true],
+                    ['name' => 'GIS Map', 'required' => true],
+                    ['name' => 'Baseline Monitoring Photos', 'required' => true],
                 ],
             ],
             'TNPCB Draft Submission' => [
                 'sort_order' => 10,
                 'fields' => [
-                    ['name' => 'Draft EIA & Executive Summary (Tamil & English)', 'required' => true],
-                    ['name' => 'Public Hearing PPT', 'required' => true],
-                    ['name' => 'Public Opinion Poll', 'required' => true],
-                    ['name' => 'Recording of Queries', 'required' => true],
+                    ['name' => 'English Draft', 'required' => true],
+                    ['name' => 'Tamil Draft', 'required' => true],
+                    ['name' => 'English Executive Summary', 'required' => true],
+                    ['name' => 'Tamil Executive Summary', 'required' => true],
+                    ['name' => 'Covering Letter', 'required' => true],
                 ],
             ],
             'Final EIA Report' => [
                 'sort_order' => 11,
                 'fields' => [
                     ['name' => 'Final EIA Report — 12 Chapters', 'required' => true],
-                    ['name' => 'Integrating Public Queries', 'required' => true],
-                    ['name' => 'Action Plan + EMP', 'required' => true],
+                    ['name' => 'Annexure', 'required' => true],
+                    ['name' => 'Covering Letter', 'required' => true],
+                    ['name' => 'PPT', 'required' => true],
+                    ['name' => 'KML', 'required' => true],
                 ],
             ],
             'Uploading File' => [
                 'sort_order' => 12,
                 'fields' => [
-                    ['name' => 'Online Submission on PARIVESH Portal', 'required' => true],
+                    ['name' => 'PARIVESH Portal Access Credentials (User ID & Password)', 'required' => true],
+                    ['name' => 'Common Application Form (CAF)', 'required' => true],
+                    ['name' => 'Form-1 / Form-2 Submission Copy', 'required' => true],
+                    ['name' => 'PARIVESH Scrutiny Fee Payment Receipt', 'required' => true],
+                    ['name' => 'SPCB Demand Note & Challan', 'required' => false],
                 ],
             ],
         ];
