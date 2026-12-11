@@ -18,32 +18,31 @@
     the print page are copied in once; its pagination scripts run once at the end.
   --}}
   <style>
-    .cp-bar { position: sticky; top: 0; z-index: 9999; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 8px 14px; background: #0f172a; color: #e2e8f0; font: 600 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
-    .cp-bar strong { color: #93c5fd; }
-    .cp-bar .cp-sp { flex: 1; }
-    .cp-bar a, .cp-bar button { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; border-radius: 4px;
-      padding: 4px 10px; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
-    .cp-bar a.active { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .cp-bar .cp-print { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .cp-bar .cp-print:disabled { opacity: .5; cursor: wait; }
-    #cpStatus { font-weight: 500; color: #cbd5e1; }
-    #cpStatus.err { color: #fca5a5; }
+    .no-print-bar { margin: 10px auto 14px; }
+    .cp-bar { padding: 10px 14px; font: 600 13px/1.4 system-ui, sans-serif; color: #9f1239; }
+    #cpPrint:disabled { opacity: .5; cursor: wait; }
+    #cpStatus { color: #475569; }
+    #cpStatus.err { color: #9f1239; }
     .cp-doc > .doc-format-container { display: block !important; }
     .cp-doc + .cp-doc { break-before: page; page-break-before: always; }
     @media print { .cp-bar { display: none !important; } }
   </style>
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body>
-  <div class="cp-bar">
-    <span><strong>{{ $receipts->count() }}</strong> {{ $typeLabels[$type] }}{{ $receipts->count() > 1 ? 's' : '' }} together</span>
-    <span id="cpStatus">Loading…</span>
-    <span class="cp-sp"></span>
-    @foreach($typeLabels as $t => $label)
-      <a href="{{ route('accounts.receipts.combined-print', ['ids' => $receipts->pluck('id')->all(), 'type' => $t]) }}" class="{{ $t === $type ? 'active' : '' }}">{{ $label }}</a>
-    @endforeach
-    <button type="button" class="cp-print" id="cpPrint" disabled onclick="window.print()">Print / Save PDF</button>
-  </div>
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name">{{ $receipts->count() }} {{ $typeLabels[$type] }}{{ $receipts->count() > 1 ? 's' : '' }} together</strong> &bull;
+      <span id="cpStatus" role="status">Loading…</span>
+    @endslot
+
+    <div class="action-links">
+      @foreach($typeLabels as $t => $label)
+        <a href="{{ route('accounts.receipts.combined-print', ['ids' => $receipts->pluck('id')->all(), 'type' => $t]) }}" class="doc-switch-btn {{ $t === $type ? 'active' : '' }}" @if($t === $type) aria-current="page" @endif>{{ $label }}</a>
+      @endforeach
+      <button type="button" class="action-btn" id="cpPrint" disabled onclick="window.print()">Print / Save PDF</button>
+    </div>
+  @endcomponent
 
   <div id="cpDocs"></div>
 

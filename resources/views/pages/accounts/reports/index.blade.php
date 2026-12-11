@@ -115,7 +115,7 @@
         inset: 0;
         border-radius: inherit;
         background:
-            linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
             radial-gradient(ellipse at top right, rgb(var(--metric-tone, 124 58 237) / .24), transparent 76%);
         opacity: 0;
         pointer-events: none;
@@ -130,8 +130,8 @@
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         .reports-page :is(.card-kpi, .gviz-tile, .account-mobile-card):hover { translate: 0 -3px; }
-        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card)::before { transition: opacity .2s ease, background-position .7s ease; }
-        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card):hover::before { background-position: 210% center, center; }
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card)::before { transition: opacity .2s ease, background-position var(--hover-light-motion); }
+        .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card):hover::before { background-position: var(--hover-light-end), center; }
     }
     @media (prefers-reduced-motion: reduce) {
         .reports-page :is(.card-kpi, .report-efficiency, .gviz-tile, .gviz-panel, .accounts-filters, .account-mobile-card, button, a.btn, a.page-link) { transition: none !important; }

@@ -227,7 +227,7 @@
         inset: 0;
         border-radius: inherit;
         background:
-            linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
             radial-gradient(ellipse at top right, rgb(var(--invoice-card-tone) / .24), transparent 76%);
         pointer-events: none;
         opacity: 0;
@@ -240,8 +240,8 @@
         .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover::before { opacity: 1; }
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane)::before { transition: opacity .2s ease, background-position .7s ease; }
-        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover::before { background-position: 210% center, center; }
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane)::before { transition: opacity .2s ease, background-position var(--hover-light-motion); }
+        .receipt-invoice-editor :is(.ei-card, .ei-item, .ei-summary, .ei-doc-pane):hover::before { background-position: var(--hover-light-end), center; }
         .receipt-invoice-editor .ei-switch a:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 7px 15px -6px rgb(79 70 229 / .38); }
     }
     @media (max-width: 575.98px) {

@@ -72,7 +72,6 @@
 
     .quotation-summary-card {
         --summary-hover-ease: cubic-bezier(.16, 1, .3, 1);
-        --summary-sheen-opacity: .55;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -118,16 +117,15 @@
     .quotation-summary-card::after {
         content: '';
         position: absolute;
-        inset: 0 auto 0 -70%;
-        width: 50%;
-        background: linear-gradient(105deg, transparent, rgb(255 255 255 / var(--summary-sheen-opacity)), transparent);
-        transform: skewX(-18deg);
+        inset: 0;
+        border-radius: inherit;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
         pointer-events: none;
-        transition: left .75s ease;
+        transition: background-position var(--hover-light-motion);
         z-index: 1;
     }
     .quotation-summary-card:is(:hover, :focus-visible)::before { transform: scaleX(1); }
-    .quotation-summary-card:is(:hover, :focus-visible)::after { left: 130%; }
+    .quotation-summary-card:is(:hover, :focus-visible)::after { background-position: var(--hover-light-end); }
     .quotation-summary-card:focus-visible,
     .quotation-heading .btn:focus-visible,
     .status-tab-pill:focus-visible,
@@ -141,7 +139,6 @@
     .summary-green { --summary-tone: 22 163 74; --summary-ink: #166534; }
     .summary-amber { --summary-tone: 217 119 6; --summary-ink: #92400e; }
 
-    body[data-theme-version="dark"] .quotation-summary-card { --summary-sheen-opacity: .10; }
     body[data-theme-version="dark"] .quotation-summary-label,
     body[data-theme-version="dark"] .quotation-summary-note {
         color: #cbd5e1;

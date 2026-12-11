@@ -133,7 +133,7 @@
             z-index: 0;
             border-radius: inherit;
             background:
-                linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .8) 50%, transparent 92%) -105% center / 55% 100% no-repeat,
+                var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
                 radial-gradient(ellipse at top right, rgb(var(--metric-tone) / .30), transparent 76%);
             opacity: 0;
             pointer-events: none;
@@ -152,10 +152,10 @@
         }
         @media (hover: hover) and (prefers-reduced-motion: no-preference) {
             .proforma-directory .proforma-summary .kpi-card::before {
-                transition: opacity .2s ease, background-position .7s ease;
+                transition: opacity .2s ease, background-position var(--hover-light-motion);
             }
             .proforma-directory .proforma-summary .kpi-card:hover::before {
-                background-position: 210% center, center;
+                background-position: var(--hover-light-end), center;
             }
         }
         .proforma-directory .kpi-card.accounts-tone-green { --metric-tone: 16 185 129; }

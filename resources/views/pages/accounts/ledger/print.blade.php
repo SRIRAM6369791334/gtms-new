@@ -20,44 +20,7 @@
       padding: 20px 0;
     }
 
-    /* Screen Action Bar */
-    .no-print-bar {
-      width: 210mm;
-      margin: 0 auto 15px auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0F1E4D;
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 6px;
-      font-family: system-ui, -apple-system, sans-serif;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
-    }
-    .no-print-bar a, .no-print-bar button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 4px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease;
-    }
-    .no-print-bar button:hover, .no-print-bar a:hover {
-      background: #1d4ed8;
-    }
-    .no-print-bar a.secondary {
-      background: #334155;
-    }
-    .no-print-bar a.secondary:hover {
-      background: #1e293b;
-    }
+    .no-print-bar { margin: 0 auto 15px; }
 
     /* Simulated A4 Sheet */
     .sheet {
@@ -297,31 +260,27 @@
     .words-box,
     .bank-box { border-radius: 10px; }
 
-    .statement-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 10px;
-    }
   </style>
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body>
 
   <!-- Floating Screen Action Bar -->
-  <div class="no-print-bar">
-    <div>
-      <strong>Statement of Account</strong> &bull; {{ $customer->company_name ?: $customer->customer_name }} &bull; Ref: {{ $statementRef }}
-    </div>
-    <div class="statement-actions">
-      <a href="{{ route('accounts.ledger.show', $customer->slug ?: $customer->id) }}" class="secondary">&larr; Back to Dossier</a>
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name">Statement of Account</strong> &bull; {{ $customer->company_name ?: $customer->customer_name }} &bull; Ref: {{ $statementRef }}
+    @endslot
+
+    <div class="action-links">
+      <a href="{{ route('accounts.ledger.show', $customer->slug ?: $customer->id) }}" class="action-btn secondary">&larr; Back to Dossier</a>
       @can('account.edit')
-        <button type="button" onclick="openSealModal()" id="sealActionBtn" title="Seal &amp; Signature Setup">
+        <button type="button" onclick="openSealModal()" id="sealActionBtn" class="action-btn seal-status-btn blank-mode" title="Seal &amp; Signature Setup">
           <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
         </button>
       @endcan
-      <button onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button type="button" class="action-btn" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print / Save PDF</button>
     </div>
-  </div>
+  @endcomponent
 
   <!-- A4 Printable Sheet -->
   <div class="sheet">

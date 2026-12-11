@@ -22,52 +22,6 @@
       align-items: center;
       gap: 16px;
     }
-    .no-print-bar {
-      width: 210mm;
-      max-width: calc(100vw - 32px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      background: #0F1E4D;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
-      position: sticky;
-      top: 10px;
-      z-index: 9999;
-    }
-    .no-print-bar .brand-info { font-size: 13px; line-height: 1.4; }
-    .action-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .action-btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-    }
-    .action-btn:hover { background: #1d4ed8; color: #fff; }
-    .action-btn.secondary { background: #334155; }
-    .action-btn.secondary:hover { background: #1e293b; }
-
-    /* Format switch: Tax Invoice / Invoice (same as the Receipt print) */
-    .bar-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .bar-section-label { white-space: nowrap; font-weight: 600; color: #94a3b8; font-size: 11.5px; margin-right: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .format-switcher-group { display: inline-flex; background: #1e293b; padding: 3px; border-radius: 6px; gap: 4px; }
-    .doc-switch-btn { background: transparent; color: #cbd5e1; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.2; transition: all 0.15s ease; text-decoration: none; }
-    .doc-switch-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
-    .doc-switch-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4); }
     .doc-format-container { display: none; width: 210mm; }
     .doc-format-container.active-doc { display: flex; flex-direction: column; align-items: center; gap: 20px; }
 
@@ -204,25 +158,16 @@
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body>
-  <div class="no-print-bar">
-    <div class="brand-info">
-      <strong style="color: #60a5fa;"><i class="fas fa-file-alt"></i> Temp Tax Invoice (Standalone)</strong> &bull;
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name"><i class="fas fa-file-alt"></i> Temp Tax Invoice (Standalone)</strong> &bull;
       No: <strong>{{ $tempTax->invoice_no }}</strong> &bull;
       <span>{{ $tempTax->consignee_name }}</span>
-    </div>
-    <div class="bar-group">
-      <span class="bar-section-label">Invoice:</span>
-      <div class="format-switcher-group">
-        <button type="button" id="btn-tax" class="doc-switch-btn format-btn {{ $activeType === 'tax' ? 'active' : '' }}" onclick="switchDocFormat('tax')">
-          <i class="fas fa-receipt"></i> Tax Invoice (TI)
-        </button>
-        <button type="button" id="btn-taxbill" class="doc-switch-btn format-btn {{ $activeType === 'taxbill' ? 'active' : '' }}" onclick="switchDocFormat('taxbill')">
-          <i class="fas fa-file-invoice-dollar"></i> Invoice
-        </button>
-      </div>
-    </div>
+    @endslot
+
     <div class="action-links">
       <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
         <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
@@ -242,7 +187,20 @@
         <i class="fas fa-print"></i> <span id="printBtnLabel">{{ $activeType === 'taxbill' ? 'Print Invoice' : 'Print Tax Invoice' }}</span>
       </button>
     </div>
-  </div>
+    <div class="bar-row-bottom">
+      <div class="bar-group">
+        <span class="bar-section-label">Invoice:</span>
+        <div class="format-switcher-group">
+          <button type="button" id="btn-tax" class="doc-switch-btn format-btn {{ $activeType === 'tax' ? 'active' : '' }}" onclick="switchDocFormat('tax')">
+            <i class="fas fa-receipt"></i> Tax Invoice (TI)
+          </button>
+          <button type="button" id="btn-taxbill" class="doc-switch-btn format-btn {{ $activeType === 'taxbill' ? 'active' : '' }}" onclick="switchDocFormat('taxbill')">
+            <i class="fas fa-file-invoice-dollar"></i> Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  @endcomponent
 
   @php
     $items = $tempTax->items;

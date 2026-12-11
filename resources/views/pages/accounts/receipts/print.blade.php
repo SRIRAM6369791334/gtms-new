@@ -25,130 +25,6 @@
       gap: 16px;
     }
 
-    /* Floating Screen Action Bar */
-    .no-print-bar {
-      width: 210mm;
-      max-width: calc(100vw - 32px);
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: #0F1E4D;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
-      position: sticky;
-      top: 10px;
-      z-index: 9999;
-    }
-    .bar-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      width: 100%;
-    }
-    .bar-row-bottom {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 22px;
-      width: 100%;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-      font-size: 12px;
-    }
-    .bar-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .bar-section-label {
-      white-space: nowrap;
-      font-weight: 600;
-      color: #94a3b8;
-      font-size: 11.5px;
-      margin-right: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .no-print-bar .brand-info {
-      font-size: 13px;
-      min-width: 0;
-      flex: 1 1 260px;
-      line-height: 1.4;
-    }
-    .format-switcher-group {
-      display: inline-flex;
-      background: #1e293b;
-      padding: 3px;
-      border-radius: 6px;
-      gap: 4px;
-    }
-    .doc-switch-btn {
-      background: transparent;
-      color: #cbd5e1;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      line-height: 1.2;
-      transition: all 0.15s ease;
-      text-decoration: none;
-    }
-    .doc-switch-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.1);
-    }
-    .doc-switch-btn.active {
-      background: #2563eb;
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
-    }
-    .action-links {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-    .action-btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      line-height: 1.2;
-      height: 34px;
-      box-sizing: border-box;
-      transition: background 0.15s ease;
-    }
-    #bankActionBtn span { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
-    #toolbarBankSelect { height: 28px; max-width: 220px; }
-    .action-btn:hover {
-      background: #1d4ed8;
-      color: #fff;
-    }
-    .action-btn.secondary {
-      background: #334155;
-    }
-    .action-btn.secondary:hover {
-      background: #1e293b;
-    }
 
     /* Container Visibility Control */
     .doc-format-container {
@@ -826,6 +702,7 @@
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
   @include('pages.accounts.partials.proforma_print_sizes')
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body>
   @php
@@ -835,23 +712,22 @@
   @endphp
 
   <!-- Floating Screen Action Bar with Document Switcher & Scope Controls -->
-  <div class="no-print-bar">
-    <div class="bar-row-top">
-      <div class="brand-info">
-        <strong style="color: #60a5fa;"><i class="fas fa-file-invoice"></i> GTMS Document Portal</strong> &bull;
-        @isset($combined)
-          <strong>Combined invoice</strong> of {{ $combined['receipts']->count() }} receipts &bull;
-        @else
-        Ref: <strong>{{ $receipt->receipt_number }}</strong> &bull;
-        @endisset
-        <span>{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }}</span>
-      </div>
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name"><i class="fas fa-file-invoice"></i> GTMS Document Portal</strong> &bull;
+      @isset($combined)
+        <strong>Combined invoice</strong> of {{ $combined['receipts']->count() }} receipts &bull;
+      @else
+      Ref: <strong>{{ $receipt->receipt_number }}</strong> &bull;
+      @endisset
+      <span>{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }}</span>
+    @endslot
 
       <!-- ACTIONS -->
       <div class="action-links">
         @if(!$isCashPayment && !isset($combined) && auth()->user()?->can('receipt.edit'))
-        <button type="button" class="action-btn" onclick="openBankPickerModal()" id="bankActionBtn" title="Select Remittance Bank Account" style="background: rgba(30, 58, 138, 0.4); border: 1px solid #3b82f6; color: #93c5fd;">
-          <i class="fas fa-university" style="color: #60a5fa;"></i> <span id="topBarBankNameDisplay">{{ $selectedBankAccount->bank_name ?? 'Indian Overseas Bank' }}</span>
+        <button type="button" class="action-btn" onclick="openBankPickerModal()" id="bankActionBtn" title="Select Remittance Bank Account">
+          <i class="fas fa-university"></i> <span id="topBarBankNameDisplay">{{ $selectedBankAccount->bank_name ?? 'Indian Overseas Bank' }}</span>
         </button>
         @endif
         <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
@@ -881,8 +757,6 @@
           <i class="fas fa-print"></i> Print Document
         </button>
       </div>
-    </div>
-
     <div class="bar-row-bottom">
       <!-- FORMAT SWITCHER BUTTONS -->
       <div class="bar-group">
@@ -924,22 +798,26 @@
       @if(!isset($combined) && auth()->user()?->can('receipt.edit'))
       <div class="bar-group">
         <span class="bar-section-label"><i class="fas fa-university text-warning"></i> Bank:</span>
-        <div class="format-switcher-group" style="padding: 3px; align-items: center;">
-          <select id="toolbarBankSelect" onchange="switchBankAccount(this.value)" style="background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; outline: none;">
+        <div class="format-switcher-group bank-controls">
+          <select id="toolbarBankSelect" onchange="switchBankAccount(this.value)" aria-label="Remittance bank account">
             @foreach($bankAccounts as $acc)
-              <option value="{{ $acc->id }}" {{ $selectedBankAccount->id == $acc->id ? 'selected' : '' }}>
-                {{ $acc->bank_name }} (..{{ substr($acc->account_number, -4) }}) {{ $acc->is_default ? '★' : '' }}
+              @php
+                $bankOptionLabel = $acc->bank_name . ' (..' . substr($acc->account_number, -4) . ')';
+                $bankOptionSelected = $selectedBankAccount->id == $acc->id;
+              @endphp
+              <option value="{{ $acc->id }}" data-bank-label="{{ $bankOptionLabel }}" data-default="{{ $acc->is_default ? 'true' : 'false' }}" @selected($bankOptionSelected)>
+                {{ $bankOptionLabel }}{{ $acc->is_default || $bankOptionSelected ? ' ★' : '' }}
               </option>
             @endforeach
           </select>
-          <button type="button" class="doc-switch-btn" onclick="openBankPickerModal()" title="View &amp; select Remittance Bank Cards" style="background: #2563eb; color: #fff; font-size: 11px; padding: 3px 8px;">
+          <button type="button" class="doc-switch-btn bank-cards-btn" onclick="openBankPickerModal()" title="View &amp; select Remittance Bank Cards">
             <i class="fas fa-th-large"></i> Cards
           </button>
         </div>
       </div>
       @endif
     </div>
-  </div>
+  @endcomponent
 
 
 

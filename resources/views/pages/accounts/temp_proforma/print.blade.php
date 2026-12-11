@@ -19,44 +19,6 @@
       align-items: center;
       gap: 16px;
     }
-    .no-print-bar {
-      width: 210mm;
-      max-width: calc(100vw - 32px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      background: #0F1E4D;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
-      position: sticky;
-      top: 10px;
-      z-index: 9999;
-    }
-    .no-print-bar .brand-info { font-size: 13px; line-height: 1.4; }
-    .action-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .action-btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-    }
-    .action-btn:hover { background: #1d4ed8; color: #fff; }
-    .action-btn.secondary { background: #334155; }
-    .action-btn.secondary:hover { background: #1e293b; }
 
     .pi-page {
       background: #ffffff;
@@ -193,14 +155,16 @@
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
   @include('pages.accounts.partials.proforma_print_sizes')
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body id="pi-temp">
-  <div class="no-print-bar">
-    <div class="brand-info">
-      <strong style="color: #60a5fa;"><i class="fas fa-file-alt"></i> Temp Proforma Invoice (Standalone)</strong> &bull;
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name"><i class="fas fa-file-alt"></i> Temp Proforma Invoice (Standalone)</strong> &bull;
       No: <strong>{{ $tempProforma->invoice_no }}</strong> &bull;
       <span>{{ $tempProforma->consignee_name }}</span>
-    </div>
+    @endslot
+
     <div class="action-links">
       <button type="button" class="action-btn seal-status-btn blank-mode" onclick="openSealModal()" id="sealActionBtn" title="Seal & Signature Setup">
         <i class="fas fa-stamp"></i> <span id="sealStatusLabel">Seal: Blank (Manual)</span>
@@ -220,7 +184,7 @@
         <i class="fas fa-print"></i> Print Proforma Invoice
       </button>
     </div>
-  </div>
+  @endcomponent
 
   @php
     $items = $tempProforma->items;

@@ -1,6 +1,8 @@
 <!-- INVOICE SEAL & SIGNATURE MANAGEMENT MODAL & CONTROLS -->
 <style>
   .seal-modal-backdrop {
+    --seal-modal-inset: clamp(14px, 3vw, 22px);
+    --seal-modal-gradient: linear-gradient(125deg, #e5f8f3, #f0ebff);
     display: none;
     position: fixed;
     top: 0;
@@ -12,7 +14,7 @@
     z-index: 100001;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 12px;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   .seal-modal-backdrop.show {
@@ -23,6 +25,7 @@
     border-radius: 14px;
     width: 100%;
     max-width: 580px;
+    max-height: calc(100dvh - 24px);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
     overflow: hidden;
     animation: sealModalFadeIn 0.2s ease-out;
@@ -34,12 +37,13 @@
     to { opacity: 1; transform: scale(1); }
   }
   .seal-modal-header {
-    padding: 16px 22px;
-    background: #0F1E4D;
-    color: #ffffff;
+    padding: 14px var(--seal-modal-inset);
+    background: var(--seal-modal-gradient);
+    color: #172554;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
   .seal-modal-header h3 {
     margin: 0;
@@ -50,10 +54,14 @@
     gap: 8px;
     letter-spacing: 0.3px;
   }
+  .seal-modal-header h3 i { flex: 0 0 auto; padding: 8px; border-radius: 8px; background: #def5ee; color: #0f6656; }
   .seal-modal-close {
-    background: transparent;
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eae5ff;
     border: none;
-    color: #94a3b8;
+    color: #4930a3;
     font-size: 22px;
     cursor: pointer;
     line-height: 1;
@@ -61,18 +69,19 @@
     transition: color 0.15s;
   }
   .seal-modal-close:hover {
-    color: #ffffff;
+    background: #ddd3ff;
   }
   .seal-modal-body {
-    padding: 22px;
-    max-height: 75vh;
+    padding: var(--seal-modal-inset);
+    min-height: 0;
     overflow-y: auto;
+    background: #f8fafc;
   }
   .seal-option-cards {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 14px;
   }
   .seal-option-card {
     border: 2px solid #e2e8f0;
@@ -80,29 +89,32 @@
     padding: 14px 16px;
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: 10px;
     cursor: pointer;
-    transition: all 0.2s ease;
-    background: #f8fafc;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+    background: #fff;
   }
   .seal-option-card:hover {
-    border-color: #93c5fd;
-    background: #f0fdf4;
+    border-color: #83cdbb;
+    background: #f1fbf8;
+    box-shadow: 0 10px 20px -10px rgb(15 118 110 / .45);
   }
   .seal-option-card.selected {
-    border-color: #2563eb;
-    background: #eff6ff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    border-color: #9d89e8;
+    background: #f2edff;
+    box-shadow: 0 4px 14px rgb(93 63 178 / .16);
   }
   .seal-option-card input[type="radio"] {
     margin-top: 4px;
     cursor: pointer;
-    accent-color: #2563eb;
+    accent-color: #4930a3;
+    flex: 0 0 auto;
     width: 18px;
     height: 18px;
   }
   .seal-option-info {
     flex: 1;
+    min-width: 0;
   }
   .seal-option-title {
     font-weight: 700;
@@ -110,9 +122,12 @@
     color: #0f172a;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 4px;
   }
+  .seal-option-title i { color: #0f6656; }
+  .seal-recommended { padding: 2px 7px; border-radius: 5px; background: #def5ee; color: #0f6656; font-size: 11px; }
   .seal-option-desc {
     font-size: 12px;
     color: #64748b;
@@ -129,8 +144,8 @@
     margin-top: 10px;
   }
   .seal-upload-zone:hover {
-    border-color: #2563eb;
-    background: #f8fafc;
+    border-color: #83cdbb;
+    background: #f1fbf8;
   }
   .seal-upload-zone i {
     font-size: 32px;
@@ -140,13 +155,15 @@
   .seal-preview-box {
     margin-top: 14px;
     padding: 12px;
-    background: #f1f5f9;
+    background: #edf8f4;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
+    flex-wrap: wrap;
   }
+  .seal-preview-box > div { min-width: 0; flex-wrap: wrap; }
   .seal-preview-box img {
     max-height: 60px;
     max-width: 160px;
@@ -157,19 +174,23 @@
     border: 1px solid #cbd5e1;
   }
   .seal-modal-footer {
-    padding: 14px 22px;
-    background: #f8fafc;
+    padding: 12px var(--seal-modal-inset);
+    background: #fff;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .seal-btn-primary {
-    background: #2563eb;
+    background: linear-gradient(135deg, #2949a2, #3730a3);
     color: #fff;
     border: none;
     padding: 8px 18px;
-    border-radius: 6px;
+    border-radius: 8px;
+    min-height: 36px;
+    margin-inline-start: auto;
     font-weight: 600;
     font-size: 13px;
     cursor: pointer;
@@ -179,7 +200,7 @@
     transition: background 0.15s;
   }
   .seal-btn-primary:hover {
-    background: #1d4ed8;
+    background: #3730a3;
   }
   .seal-btn-danger {
     background: transparent;
@@ -197,6 +218,25 @@
   }
   .seal-btn-danger:hover {
     background: #fee2e2;
+  }
+  .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone):focus-visible,
+  .seal-option-card:has(input:focus-visible) { outline: 2px solid #6554c0; outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone) { position: relative; }
+    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone)::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
+      transition: background-position var(--hover-light-motion);
+    }
+    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone):not(:disabled):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seal-modal-box { animation: none; }
+    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone) { transition: none; }
   }
   .action-btn.seal-status-btn {
     background: #0284c7;
@@ -268,7 +308,7 @@
   .seal-caption-input {
     width: 100%;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 8px 10px;
     font-size: 13px;
     font-family: inherit;
@@ -277,8 +317,8 @@
   }
   .seal-caption-input:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: #9d89e8;
+    box-shadow: 0 0 0 3px rgb(93 63 178 / .15);
   }
   .seal-caption-input.is-invalid {
     border-color: #dc2626;
@@ -342,10 +382,10 @@
 
 <!-- MODAL MARKUP -->
 <div id="sealModal" class="seal-modal-backdrop" onclick="handleSealBackdropClick(event)">
-  <div class="seal-modal-box">
+  <div class="seal-modal-box" role="dialog" aria-modal="true" aria-labelledby="sealModalTitle">
     <div class="seal-modal-header">
-      <h3><i class="fas fa-stamp text-warning"></i> Invoice Seal &amp; Authorized Signatory</h3>
-      <button type="button" class="seal-modal-close" onclick="closeSealModal()">&times;</button>
+      <h3 id="sealModalTitle"><i class="fas fa-stamp" aria-hidden="true"></i> Invoice Seal &amp; Authorized Signatory</h3>
+      <button type="button" class="seal-modal-close" onclick="closeSealModal()" aria-label="Close seal settings">&times;</button>
     </div>
 
     <div class="seal-modal-body">
@@ -356,7 +396,7 @@
           <div class="seal-option-info">
             <div class="seal-option-title">
               <i class="fas fa-pen-nib text-secondary"></i> Blank (Empty White Space)
-              <span style="font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Recommended</span>
+              <span class="seal-recommended">Recommended</span>
             </div>
             <div class="seal-option-desc">
               Leaves an 80px clean empty white space on the invoice. You can take a physical printout and manually affix the rubber stamp seal and pen signature before handing to customer.

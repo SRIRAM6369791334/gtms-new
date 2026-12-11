@@ -437,6 +437,7 @@
         }
     </style>
     @yield('styles')
+    @include('layouts.partials.hover_light')
     @stack('styles')
     {{-- Print / Save as PDF: only the page content, on the whole paper (no logo block, top bar, sidebar or its left offset) --}}
     <style media="print">

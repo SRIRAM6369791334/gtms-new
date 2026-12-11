@@ -1,6 +1,8 @@
 <!-- REMITTANCE BANK ACCOUNT PICKER MODAL (STANDALONE PRINT DIALOG) -->
 <style>
   .bank-modal-backdrop {
+    --bank-picker-inset: clamp(14px, 3vw, 22px);
+    --bank-picker-surface: linear-gradient(125deg, #e5f8f3, #f0ebff);
     display: none;
     position: fixed;
     top: 0;
@@ -12,7 +14,7 @@
     z-index: 100001;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 12px;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   .bank-modal-backdrop.show {
@@ -23,6 +25,7 @@
     border-radius: 14px;
     width: 100%;
     max-width: 680px;
+    max-height: calc(100dvh - 24px);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
     overflow: hidden;
     animation: bankModalFadeIn 0.2s ease-out;
@@ -34,12 +37,13 @@
     to { opacity: 1; transform: scale(1); }
   }
   .bank-modal-header {
-    padding: 16px 22px;
-    background: #0F1E4D;
-    color: #ffffff;
+    padding: 14px var(--bank-picker-inset);
+    background: var(--bank-picker-surface);
+    color: #172554;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
   .bank-modal-header h3 {
     margin: 0;
@@ -50,10 +54,14 @@
     gap: 8px;
     letter-spacing: 0.3px;
   }
+  .bank-modal-header h3 i { flex: 0 0 auto; padding: 8px; border-radius: 8px; color: #0f6656; background: #def5ee; }
   .bank-modal-close {
-    background: transparent;
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eae5ff;
     border: none;
-    color: #94a3b8;
+    color: #4930a3;
     font-size: 22px;
     cursor: pointer;
     line-height: 1;
@@ -61,11 +69,11 @@
     transition: color 0.15s;
   }
   .bank-modal-close:hover {
-    color: #ffffff;
+    background: #ddd3ff;
   }
   .bank-modal-body {
-    padding: 22px;
-    max-height: 75vh;
+    padding: var(--bank-picker-inset);
+    min-height: 0;
     overflow-y: auto;
     background: #f8fafc;
   }
@@ -76,7 +84,7 @@
   }
   @media (min-width: 560px) {
     .bank-card-grid {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   .bank-picker-card {
@@ -87,33 +95,60 @@
     align-items: flex-start;
     gap: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: translate .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
     background: #ffffff;
     position: relative;
   }
   .bank-picker-card:hover {
-    border-color: #93c5fd;
-    background: #f0f7ff;
+    border-color: #83cdbb;
+    background: #f1fbf8;
+    box-shadow: 0 10px 20px -10px rgb(15 118 110 / .45);
   }
   .bank-picker-card.selected {
-    border-color: #1e3a8a !important;
-    background: #eff6ff !important;
-    box-shadow: 0 4px 14px rgba(30, 58, 138, 0.15);
+    border-color: #9d89e8;
+    background: #f2edff;
+    box-shadow: 0 4px 14px rgb(93 63 178 / .16);
   }
   .bank-picker-card input[type="radio"] {
     margin-top: 3px;
+    flex: 0 0 auto;
     cursor: pointer;
-    accent-color: #1e3a8a;
+    accent-color: #4930a3;
     width: 17px;
     height: 17px;
   }
+  .bank-picker-card-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .bank-picker-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 5px; }
+  .bank-picker-selected-star { display: none; color: #946000; }
+  .bank-picker-card.selected .bank-picker-selected-star { display: inline; }
   .bank-modal-footer {
-    padding: 14px 22px;
+    padding: 12px var(--bank-picker-inset);
     background: #ffffff;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .bank-modal-footer .action-btn { margin-inline-start: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bank-modal-box :is(.bank-picker-card, .bank-modal-close, .action-btn) { position: relative; }
+    .bank-modal-box :is(.bank-picker-card, .bank-modal-close, .action-btn)::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
+      transition: background-position var(--hover-light-motion);
+    }
+    .bank-modal-box :is(.bank-picker-card, .bank-modal-close, .action-btn):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); }
+    .bank-picker-card:hover { translate: 0 -2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bank-modal-box { animation: none; }
+    .bank-picker-card { transition: none; }
   }
   .bank-toast-notice {
     position: fixed;
@@ -148,10 +183,10 @@
   <div class="bank-modal-box">
     <div class="bank-modal-header">
       <h3>
-        <i class="fas fa-university" style="color: #60a5fa;"></i>
+        <i class="fas fa-university" aria-hidden="true"></i>
         Official Remittance Bank Account
       </h3>
-      <button type="button" class="bank-modal-close" onclick="closeBankPickerModal()">&times;</button>
+      <button type="button" class="bank-modal-close" onclick="closeBankPickerModal()" aria-label="Close bank picker">&times;</button>
     </div>
 
     <div class="bank-modal-body">
@@ -167,10 +202,11 @@
           <div class="bank-picker-card {{ $isSelected ? 'selected' : '' }}"
                id="bank_picker_card_{{ $acc->id }}"
                onclick="selectRemittanceBank({{ $acc->id }})">
-            <input type="radio" name="modal_bank_account_id" id="rad_bank_{{ $acc->id }}" value="{{ $acc->id }}" {{ $isSelected ? 'checked' : '' }}>
-            <div style="flex-grow: 1;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <input type="radio" name="modal_bank_account_id" id="rad_bank_{{ $acc->id }}" value="{{ $acc->id }}" aria-label="{{ $acc->bank_name }}" {{ $isSelected ? 'checked' : '' }}>
+            <div class="bank-picker-card-content">
+              <div class="bank-picker-card-title">
                 <span style="font-weight: 700; color: #0f172a; font-size: 14px;">{{ $acc->bank_name }}</span>
+                <span class="bank-picker-selected-star" title="Selected account" aria-hidden="true">★</span>
                 @if($acc->is_default)
                   <span style="background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Default</span>
                 @endif
@@ -252,8 +288,12 @@
 
     // 2. Sync toolbar select dropdown
     const selectEl = document.getElementById('toolbarBankSelect');
-    if (selectEl && selectEl.value != bankId) {
+    if (selectEl) {
       selectEl.value = bankId;
+      for (const option of selectEl.options) {
+        const starred = option.selected || option.dataset.default === 'true';
+        option.textContent = option.dataset.bankLabel + (starred ? ' ★' : '');
+      }
     }
 
     // 3. Update top bar status display

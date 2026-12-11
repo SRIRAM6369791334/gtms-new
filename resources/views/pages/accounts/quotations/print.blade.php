@@ -28,43 +28,6 @@
       gap: 24px;
     }
 
-    /* Screen Action Bar (Hidden in Print) */
-    .screen-action-bar {
-      width: 210mm;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0F1E4D;
-      color: #ffffff;
-      padding: 10px 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .screen-action-bar a, .screen-action-bar button {
-      background: #2563EB;
-      color: #ffffff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 5px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background 0.15s ease;
-    }
-    .screen-action-bar a:hover, .screen-action-bar button:hover {
-      background: #1D4ED8;
-    }
-    .screen-action-bar a.btn-back {
-      background: #334155;
-    }
-    .screen-action-bar a.btn-back:hover {
-      background: #1E293B;
-    }
 
     /* A4 Physical Sheet Simulation */
     .page {
@@ -322,9 +285,6 @@
         padding: 0;
         gap: 0;
       }
-      .screen-action-bar {
-        display: none !important;
-      }
       .page {
         box-shadow: none;
         padding: 20mm 24mm;
@@ -335,28 +295,28 @@
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
+  @include('pages.accounts.partials.print_toolbar_styles')
 </head>
 <body>
 
   <!-- Screen Floating Action Bar (Hidden during Print) -->
-  <div class="screen-action-bar">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <a href="{{ route('accounts.quotations.show', $quotation->id) }}" class="btn-back">
+  @component('pages.accounts.partials.print_toolbar')
+    @slot('heading')
+      <strong class="brand-name">Quotation</strong> &bull; {{ $quotation->quotation_number }}
+    @endslot
+
+    <div class="action-links">
+      <a href="{{ route('accounts.quotations.show', $quotation->id) }}" class="action-btn secondary">
         <i class="fas fa-arrow-left"></i> Back to Quotation
       </a>
-      <span style="font-size: 13px; font-weight: 500; opacity: 0.9;">
-        Document: <strong>{{ $quotation->quotation_number }}</strong>
-      </span>
-    </div>
-    <div style="display: flex; gap: 10px;">
-      <button onclick="gtmsDownloadPdf()" style="background: #dc2626;" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
+      <button type="button" class="action-btn" onclick="gtmsDownloadPdf()" title="Opens the print window: choose Destination 'Save as PDF' and click Save">
         <i class="fas fa-file-pdf"></i> Download PDF
       </button>
-      <button onclick="window.print()" style="background: #059669;">
+      <button type="button" class="action-btn" onclick="window.print()">
         <i class="fas fa-print"></i> Print / Save as PDF
       </button>
     </div>
-  </div>
+  @endcomponent
 
   @php
       // Subject

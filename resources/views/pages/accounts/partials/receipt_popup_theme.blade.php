@@ -163,25 +163,19 @@
     }
     @media (prefers-reduced-motion: no-preference) {
         :is(#receiptsExportModal, #receiptVoucherExportModal, #ledgerExportModal, #ledgerDossierExportModal, #reportsExportModal, #rgpModal, #appPaymentHistoryModal, #changeReceiptBankModal, .receipt-detail-page, .receipt-invoice-editor, .ledger-page, .reports-page, #detailedChartModal) :is(button, a.btn, .ei-switch a, .rgp-doc, .rgp-ic, .export-format-card) {
-            --popup-light: 139 92 246;
-            --popup-light-strength: .4;
             position: relative;
-        }
-        :is(#receiptsExportModal, #receiptVoucherExportModal, #ledgerExportModal, #ledgerDossierExportModal, #reportsExportModal, #rgpModal, #appPaymentHistoryModal, #changeReceiptBankModal, .receipt-detail-page, .receipt-invoice-editor, .ledger-page, .reports-page, #detailedChartModal) :is(.rgp-btn.primary, .btn-navy, .btn-primary) {
-            --popup-light: 255 255 255;
-            --popup-light-strength: .85;
         }
         :is(#receiptsExportModal, #receiptVoucherExportModal, #ledgerExportModal, #ledgerDossierExportModal, #reportsExportModal, #rgpModal, #appPaymentHistoryModal, #changeReceiptBankModal, .receipt-detail-page, .receipt-invoice-editor, .ledger-page, .reports-page, #detailedChartModal) :is(button, a.btn, .ei-switch a, .rgp-doc, .rgp-ic, .export-format-card):not(:disabled, .disabled, [aria-disabled="true"])::before {
             content: '';
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: linear-gradient(112deg, transparent 8%, rgb(var(--popup-light) / var(--popup-light-strength)) 50%, transparent 92%) -105% center / 55% 100% no-repeat;
+            background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
             pointer-events: none;
-            transition: background-position .65s ease;
+            transition: background-position var(--hover-light-motion);
         }
         :is(#receiptsExportModal, #receiptVoucherExportModal, #ledgerExportModal, #ledgerDossierExportModal, #reportsExportModal, #rgpModal, #appPaymentHistoryModal, #changeReceiptBankModal, .receipt-detail-page, .receipt-invoice-editor, .ledger-page, .reports-page, #detailedChartModal) :is(button, a.btn, .ei-switch a, .rgp-doc, .rgp-ic, .export-format-card):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before {
-            background-position: 210% center;
+            background-position: var(--hover-light-end);
         }
         #rgpModal :is(.rgp-btn, .rgp-doc, .rgp-docbtn, .rgp-ic, .rgp-x) { transition: translate .2s ease, box-shadow .2s ease; }
         #rgpModal :is(.rgp-btn, .rgp-doc, .rgp-docbtn, .rgp-ic, .rgp-x):not(:disabled):is(:hover, :focus-visible) { translate: 0 -2px; }

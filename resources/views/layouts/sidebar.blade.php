@@ -377,8 +377,6 @@
         --sb-pill-active-ink: #4930a3;
         --sb-pill-active-border: #c9baf6;
         --sb-pill-active-shadow: 0 6px 16px -8px rgba(73, 48, 163, .45);
-        /* the light that sweeps across a button on hover (same as the Proforma tabs) */
-        --sb-shine: linear-gradient(110deg, transparent 4%, rgb(255 255 255 / .75) 24%, rgb(255 255 255 / 1) 40%, rgb(255 255 255 / 1) 60%, rgb(255 255 255 / .75) 76%, transparent 96%);
     }
     body[data-theme-version="dark"] {
         --sb-pill-bg: rgba(255, 255, 255, .03);
@@ -391,21 +389,20 @@
         --sb-pill-active-ink: #c4b5fd;
         --sb-pill-active-border: rgba(167, 139, 250, .45);
         --sb-pill-active-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
-        --sb-shine: linear-gradient(110deg, transparent 4%, rgb(255 255 255 / .3) 24%, rgb(255 255 255 / .62) 40%, rgb(255 255 255 / .62) 60%, rgb(255 255 255 / .3) 76%, transparent 96%);
     }
 
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li { margin: 0 0 7px !important; }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a {
         background-color: var(--sb-pill-bg) !important;
-        background-image: var(--sb-shine) !important;
-        background-size: 80% 100% !important;
+        background-image: var(--hover-light-gradient) !important;
+        background-size: var(--hover-light-size) !important;
         background-repeat: no-repeat !important;
-        background-position: -450% center !important;
+        background-position: var(--hover-light-start) !important;
         border: 1px solid var(--sb-pill-border) !important;
         border-radius: 999px !important;
         box-shadow: var(--sb-pill-shadow) !important;
         padding: 0.45rem 0.9rem 0.45rem 0.45rem !important;
-        transition: background-position 1s cubic-bezier(.45, .05, .55, .95), background-color 1s ease, color .18s ease, border-color .18s ease,
+        transition: background-position var(--hover-light-motion), background-color 1s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
     }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a i {
@@ -415,8 +412,8 @@
     }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a:hover {
         background-color: var(--sb-pill-hover-bg) !important;
-        background-position: 550% center !important;
-        transition: background-position 1s cubic-bezier(.45, .05, .55, .95), background-color .18s ease, color .18s ease, border-color .18s ease,
+        background-position: var(--hover-light-end) !important;
+        transition: background-position var(--hover-light-motion), background-color .18s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
         border-color: var(--sb-pill-hover-border) !important;
         color: var(--sb-pill-hover-ink) !important;
@@ -445,17 +442,17 @@
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li a {
         border: 1px solid transparent !important;
         border-radius: 999px !important;
-        background-image: var(--sb-shine) !important;
-        background-size: 80% 100% !important;
+        background-image: var(--hover-light-gradient) !important;
+        background-size: var(--hover-light-size) !important;
         background-repeat: no-repeat !important;
-        background-position: -450% center !important;
-        transition: background-position 1s cubic-bezier(.45, .05, .55, .95), background-color 1s ease, color .18s ease, border-color .18s ease,
+        background-position: var(--hover-light-start) !important;
+        transition: background-position var(--hover-light-motion), background-color 1s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
     }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li a:hover {
         background-color: var(--sb-pill-hover-bg) !important;
-        background-position: 550% center !important;
-        transition: background-position 1s cubic-bezier(.45, .05, .55, .95), background-color .18s ease, color .18s ease, border-color .18s ease,
+        background-position: var(--hover-light-end) !important;
+        transition: background-position var(--hover-light-motion), background-color .18s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
         box-shadow: 0 7px 15px -5px var(--sb-tone-shadow, rgb(37 99 235 / .32)) !important;
         transform: translateY(-2px) !important;

@@ -25,12 +25,12 @@
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: linear-gradient(105deg, transparent, rgb(255 255 255 / .37), transparent) 175% center / 52% 100% no-repeat;
+            background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
             pointer-events: none;
-            transition: background-position .55s ease;
+            transition: background-position var(--hover-light-motion);
         }
         :where(.account-button-effects, .quotation-button-effects, .payment-page-container, #quotationsExportModal, #quotationDossierExportModal, #confirmPaymentModal, #receiptsExportModal, #receiptVoucherExportModal, #ledgerExportModal, #ledgerDossierExportModal, #reportsExportModal, #changeReceiptBankModal, #addBankAccountModal) :is(button, a.btn, a.btn-action, a:is(.nav-link, .dropdown-item):where(.account-button-effects *), .status-tab-pill, .filter-btn-reset, a.page-link, .chip-remove-btn, .btn-clear-filters, .stepper-card, .quick-pill):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before {
-            background-position: -75% center;
+            background-position: var(--hover-light-end);
         }
     }
 
