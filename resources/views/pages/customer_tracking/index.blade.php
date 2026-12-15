@@ -1264,7 +1264,6 @@ body[data-theme-version="dark"] .content-body .card-footer {
 }
 
 body[data-theme-version="dark"] .content-body .bg-white,
-body[data-theme-version="dark"] .content-body .,
 body[data-theme-version="dark"] .modal-content,
 body[data-theme-version="dark"] .modal-header,
 body[data-theme-version="dark"] .modal-footer {
@@ -1577,6 +1576,313 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
 }
 
 /* Print CSS */
+@media screen {
+    /* Invoice modal is moved to body by gtms-ui when it opens. */
+    :is(.customer-tracking-page, :where(#customerInvoiceModal)) {
+        --ct-inset: clamp(.85rem, 2vw, 1.35rem);
+        --ct-gap: clamp(.75rem, 1.6vw, 1.15rem);
+        --ct-theme-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --ct-mint: #def5ee;
+        --ct-mint-ink: #0f6656;
+        --ct-lavender: #eae5ff;
+        --ct-lavender-ink: #4930a3;
+        --ct-theme-outline: #7862cd;
+    }
+
+    body[data-theme-version="dark"] :is(.customer-tracking-page, :where(#customerInvoiceModal)) {
+        --ct-mint: #20443c;
+        --ct-mint-ink: #99f6e4;
+        --ct-lavender: #392d55;
+        --ct-lavender-ink: #ddd6fe;
+        --ct-theme-outline: #b7a6ff;
+        --ct-text-muted: #a5b4cb;
+    }
+
+    .customer-tracking-page > .container-fluid { padding-inline: var(--ct-inset); }
+    .customer-tracking-page :is(.ct-page-header, .ct-hero-card, .ct-panel-accent, .card-header, .modal-header) {
+        background: var(--ct-theme-wash), var(--ct-surface);
+        border-color: var(--ct-border);
+    }
+    .customer-tracking-page .ct-dossier-banner {
+        background: linear-gradient(125deg, #154d49, #38296c) !important;
+    }
+    .customer-tracking-page .modal-content {
+        border-color: var(--ct-border);
+        background-color: var(--ct-surface);
+    }
+    .customer-tracking-page .modal-footer { gap: .5rem; }
+    .customer-tracking-page .modal-footer > * { margin: 0; }
+    .customer-tracking-page :is(.ct-page-header, .ct-filter-bar, .ct-kpi-card, .ct-customer-card) { padding: var(--ct-inset); }
+    .customer-tracking-page :is(.ct-kpi-grid, .ct-toolbar-actions) { gap: var(--ct-gap); }
+    .customer-tracking-page .ct-toolbar-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        margin: 0 !important;
+    }
+    .customer-tracking-page .ct-page-header h4 { flex-wrap: wrap; }
+    .customer-tracking-page .ct-brand-icon {
+        background: var(--ct-lavender);
+        color: var(--ct-lavender-ink);
+        box-shadow: var(--ct-card-shadow);
+    }
+    .customer-tracking-page .ct-hero-card {
+        padding: clamp(1rem, 3vw, 2rem);
+        border: 1px solid var(--ct-border);
+        color: var(--ct-text-primary);
+        box-shadow: var(--ct-card-shadow);
+    }
+    .customer-tracking-page .ct-hero-card h3 { color: var(--ct-text-primary) !important; }
+    .customer-tracking-page .ct-hero-card :is(p, .ct-filter-label, .ct-quick-label) { color: var(--ct-text-secondary) !important; }
+    .customer-tracking-page .ct-hero-badge {
+        background: var(--ct-mint);
+        color: var(--ct-mint-ink);
+        border-color: var(--ct-border);
+    }
+    .customer-tracking-page .ct-filter-bar {
+        margin-top: var(--ct-gap);
+        background: var(--ct-surface);
+        border-color: var(--ct-border);
+        box-shadow: var(--ct-card-shadow);
+    }
+    .customer-tracking-page :is(.ct-search-input, .ct-filter-select, .ct-filter-input) {
+        background-color: var(--ct-input-bg) !important;
+        color: var(--ct-text-primary) !important;
+        border-color: var(--ct-input-border);
+        box-shadow: var(--ct-card-shadow);
+    }
+    .customer-tracking-page :is(.ct-search-input, .ct-filter-select, .ct-filter-input):focus {
+        border-color: var(--ct-theme-outline) !important;
+        box-shadow: 0 0 0 3px rgb(167 139 250 / .23) !important;
+    }
+    .customer-tracking-page .ct-search-icon { color: var(--ct-lavender-ink); }
+    .customer-tracking-page :is(.ct-search-btn, .ct-btn-filter) {
+        background: linear-gradient(125deg, #17366b, #4930a3);
+        border-color: transparent;
+        box-shadow: var(--ct-card-shadow);
+    }
+    .customer-tracking-page :is(.ct-btn-reset, .quick-search-pill, .custom-enterprise-pills .nav-link.active, .ct-filter-chip.active, .ct-format-pill.active) {
+        background: var(--ct-lavender) !important;
+        color: var(--ct-lavender-ink) !important;
+        border-color: var(--ct-border) !important;
+    }
+    .customer-tracking-page .quick-search-pill i { color: var(--ct-lavender-ink) !important; }
+    .customer-tracking-page .ct-active-filter-chip { background: var(--ct-mint); color: var(--ct-mint-ink); }
+    .customer-tracking-page .ct-filter-actions { flex-wrap: wrap; }
+    .customer-tracking-page .ct-quick-switch { width: min(280px, 100%); }
+    .customer-tracking-page .ct-search-dropdown { background: var(--ct-surface) !important; }
+    .customer-tracking-page .ct-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .15), transparent 65%), var(--ct-surface);
+    }
+    .customer-tracking-page .ct-kpi-card:nth-child(even) {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 65%), var(--ct-surface);
+    }
+    .customer-tracking-page :is(.ct-customer-card, .ct-pillar-card, .ct-service-card, .ct-vault-kpi-card, .ct-doc-card):hover {
+        border-color: var(--ct-theme-outline);
+    }
+    .customer-tracking-page :is(.ct-customer-card, .ct-service-card, .ct-vault-kpi-card, .ct-doc-card) {
+        background-image: linear-gradient(145deg, rgb(167 139 250 / .06), transparent 60%);
+    }
+    :is(.customer-tracking-page, :where(#customerInvoiceModal)) :is(button, .btn, .ct-btn-track, .page-link):focus-visible {
+        outline: 2px solid var(--ct-theme-outline);
+        outline-offset: 2px;
+    }
+
+    #customerInvoiceModal .modal-content {
+        background-color: var(--ct-surface) !important;
+        border-color: var(--ct-border) !important;
+    }
+    #customerInvoiceModal .modal-header,
+    #customerInvoiceModal .modal-footer {
+        background: var(--ct-theme-wash), var(--ct-surface) !important;
+        border-color: var(--ct-border) !important;
+        padding: var(--ct-inset) !important;
+        gap: var(--ct-gap);
+    }
+    #customerInvoiceModal .modal-title {
+        color: var(--ct-text-primary) !important;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+    #customerInvoiceModal .ct-invoice-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex-shrink: 0;
+        border-radius: .75rem;
+        background: var(--ct-mint);
+        color: var(--ct-mint-ink);
+    }
+    #customerInvoiceModal .btn-close {
+        flex-shrink: 0;
+        margin: 0;
+        padding: .65rem;
+        border-radius: .6rem;
+    }
+    body[data-theme-version="dark"] #customerInvoiceModal .btn-close { filter: invert(1); }
+    #customerInvoiceForm {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+    #customerInvoiceModal .modal-body {
+        display: grid;
+        align-content: start;
+        min-height: 0;
+        gap: var(--ct-gap);
+        padding: var(--ct-inset) !important;
+        background: var(--ct-surface-subtle);
+    }
+    #customerInvoiceModal .ct-invoice-section {
+        min-width: 0;
+        padding: var(--ct-inset);
+        border: 1px solid var(--ct-border);
+        border-radius: .875rem;
+        background: var(--ct-surface);
+    }
+    #customerInvoiceModal .text-muted { color: var(--ct-text-muted) !important; }
+    #customerInvoiceModal .ct-invoice-formats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem;
+    }
+    #customerInvoiceModal .ct-invoice-format {
+        min-height: 44px;
+        background: var(--ct-surface-subtle);
+        color: var(--ct-text-primary);
+        border: 1px solid var(--ct-border);
+        border-radius: .65rem;
+    }
+    #customerInvoiceModal .ct-invoice-format:hover { border-color: var(--ct-theme-outline); }
+    #customerInvoiceModal #labelOptTax:has(input:checked) {
+        background: var(--ct-mint);
+        color: var(--ct-mint-ink);
+        border-color: currentColor;
+    }
+    #customerInvoiceModal #labelOptProforma:has(input:checked) {
+        background: var(--ct-lavender);
+        color: var(--ct-lavender-ink);
+        border-color: currentColor;
+    }
+    #customerInvoiceModal .ct-invoice-format input {
+        flex-shrink: 0;
+        accent-color: var(--ct-theme-outline);
+    }
+    #customerInvoiceModal .ct-invoice-app-list {
+        max-height: 21rem;
+        max-height: min(21rem, 40dvh);
+        overflow-y: auto;
+        padding: 2px .25rem 2px 2px;
+    }
+    #customerInvoiceModal .ct-app-choice-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: .75rem;
+        align-items: start;
+        padding: .75rem;
+        border: 1px solid var(--ct-border) !important;
+        border-radius: .65rem;
+        /* The existing selection handler sets inline colors. */
+        background: var(--ct-surface-subtle) !important;
+        cursor: pointer;
+    }
+    #customerInvoiceModal .ct-app-choice-row:has(input:checked) {
+        background: var(--ct-mint) !important;
+        border-color: color-mix(in srgb, var(--ct-mint-ink) 32%, var(--ct-border)) !important;
+    }
+    #customerInvoiceModal .ct-app-choice-row:hover { border-color: var(--ct-theme-outline) !important; }
+    #customerInvoiceModal .ct-app-choice-row input {
+        margin: .15rem 0 0;
+        width: 1.05rem;
+        height: 1.05rem;
+    }
+    #customerInvoiceModal .ct-app-choice-row input:checked {
+        background-color: var(--ct-mint-ink);
+        border-color: var(--ct-mint-ink);
+    }
+    body[data-theme-version="dark"] #customerInvoiceModal .ct-app-choice-row input:checked {
+        background-color: #0f6656;
+    }
+    #customerInvoiceModal :is(.ct-app-choice-row, .ct-invoice-format):focus-within {
+        outline: 2px solid var(--ct-theme-outline);
+        outline-offset: 1px;
+    }
+    #customerInvoiceModal .ct-invoice-app-details { min-width: 0; overflow-wrap: anywhere; }
+    #customerInvoiceModal .ct-invoice-app-amount { color: var(--ct-mint-ink); }
+    #customerInvoiceModal .ct-invoice-total { color: var(--ct-lavender-ink); }
+    #customerInvoiceModal .ct-invoice-summary { display: flex; gap: .45rem .85rem; flex-wrap: wrap; }
+    #customerInvoiceModal .ct-invoice-summary > span { white-space: nowrap; }
+    #customerInvoiceModal .modal-footer > * { margin: 0; }
+    #customerInvoiceModal .ct-invoice-actions { margin-inline-start: auto; }
+    #customerInvoiceModal :is(.ct-invoice-actions .btn, .ct-invoice-list-actions .btn) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .3rem;
+        min-height: 38px;
+    }
+    #customerInvoiceModal .ct-invoice-secondary {
+        background: var(--ct-lavender);
+        color: var(--ct-lavender-ink);
+        border: 1px solid var(--ct-border);
+        border-radius: .6rem;
+    }
+    #customerInvoiceModal #btnSubmitInvoice {
+        min-height: 42px;
+        border: 1px solid transparent !important;
+        border-radius: .65rem !important;
+        color: #fff !important;
+        background: linear-gradient(125deg, #14665a, #21504e) !important;
+    }
+    #customerInvoiceModal #btnSubmitInvoice.btn-primary {
+        background: linear-gradient(125deg, #17366b, #4930a3) !important;
+    }
+
+    @media (max-width: 575.98px) {
+        #customerInvoiceModal .ct-invoice-formats { grid-template-columns: 1fr; }
+        #customerInvoiceModal .ct-app-choice-row { grid-template-columns: auto minmax(0, 1fr); }
+        #customerInvoiceModal .ct-invoice-app-price { grid-column: 2; text-align: start !important; }
+        #customerInvoiceModal .ct-invoice-actions { width: 100%; justify-content: end; }
+        .customer-tracking-page .ct-search-input { padding-inline: 2.5rem .75rem; }
+        .customer-tracking-page .ct-search-icon { inset: 28px auto auto .85rem; }
+        .customer-tracking-page .ct-search-actions {
+            position: static;
+            transform: none;
+            justify-content: center;
+            margin-top: .65rem;
+        }
+        .customer-tracking-page .ct-dropdown { top: 100%; }
+        .customer-tracking-page .ct-toolbar-actions { justify-content: flex-start !important; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .customer-tracking-page :is(.ct-kpi-card, .ct-customer-card, .ct-pillar-card, .ct-service-card, .ct-vault-kpi-card, .ct-doc-card, .ct-panel-accent, .ct-dossier-banner),
+    :is(.customer-tracking-page, :where(#customerInvoiceModal)) :is(button, .btn, .ct-btn-track, .page-link):not(:disabled, .disabled, [aria-disabled="true"]) {
+        position: relative;
+    }
+
+    .customer-tracking-page :is(.ct-kpi-card, .ct-customer-card, .ct-pillar-card, .ct-service-card, .ct-vault-kpi-card, .ct-doc-card, .ct-panel-accent, .ct-dossier-banner)::before,
+    :is(.customer-tracking-page, :where(#customerInvoiceModal)) :is(button, .btn, .ct-btn-track, .page-link):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+
+    .customer-tracking-page :is(.ct-kpi-card, .ct-customer-card, .ct-pillar-card, .ct-service-card, .ct-vault-kpi-card, .ct-doc-card, .ct-panel-accent, .ct-dossier-banner):is(:hover, :focus-within)::before,
+    :is(.customer-tracking-page, :where(#customerInvoiceModal)) :is(button, .btn, .ct-btn-track, .page-link):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before,
+    #customerInvoiceModal .ct-invoice-format:focus-within::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
+
 @media print {
     body * { visibility: hidden; }
     .print-dossier-area, .print-dossier-area * { visibility: visible; }
@@ -1598,11 +1904,11 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
 }
 </style>
 
-<div class="content-body default-height">
+<div class="content-body default-height customer-tracking-page">
     <div class="container-fluid">
         <!-- Page Title & Navigation Header -->
         <div class="ct-page-header mb-4 no-print">
-            <div class="row align-items-center">
+            <div class="row align-items-center g-3">
                 <div class="col-md-7">
                     <ol class="breadcrumb mb-1">
                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}"><i class="bi bi-house-door me-1"></i>Dashboard</a></li>
@@ -1622,7 +1928,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                         </div>
                     </div>
                 </div>
-                <div class="col-md-5 text-end align-self-center mt-3 mt-md-0">
+                <div class="col-md-5 d-flex flex-wrap justify-content-md-end align-items-center ct-toolbar-actions">
                     @if($customer)
                         <button type="button" onclick="openCustomerInvoiceModal('proforma')" class="btn btn-sm text-white me-1 shadow-sm rounded-pill px-3" style="background:#0F1E4D;">
                             <i class="bi bi-file-earmark-text me-1 text-warning"></i> Proforma Invoice
@@ -1630,9 +1936,9 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                         <button type="button" onclick="openCustomerInvoiceModal('tax')" class="btn btn-success btn-sm me-1 shadow-sm rounded-pill px-3">
                             <i class="bi bi-receipt me-1"></i> Tax Invoice
                         </button>
-                        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm me-1 shadow-sm rounded-pill px-3">
+                        <!-- <button type="button" onclick="window.print()" class="btn btn-primary btn-sm me-1 shadow-sm rounded-pill px-3">
                             <i class="bi bi-printer me-1"></i> Print Dossier
-                        </button>
+                        </button> -->
                         <a href="{{ route('customer-tracking.index') }}" class="btn btn-light border text-dark btn-sm shadow-sm rounded-pill px-3">
                             <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
                         </a>
@@ -1702,6 +2008,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
 
                     <!-- Search & Multi-Filter Form -->
                     <form action="{{ route('customer-tracking.index') }}" method="GET" id="trackingSearchForm">
+                        <input type="hidden" name="page" value="1">
                         <div class="ct-search-box">
                             <i class="bi bi-search ct-search-icon"></i>
                             <input 
@@ -1773,7 +2080,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                                     <input type="date" name="date_to" id="filterDateTo" class="form-control ct-filter-input" value="{{ $dateTo ?? '' }}">
                                 </div>
 
-                                <div class="col-lg-4 col-md-4 d-flex align-items-end gap-2">
+                                <div class="col-lg-4 col-md-4 d-flex align-items-end gap-2 ct-filter-actions">
                                     <button type="submit" class="btn ct-btn-filter flex-grow-1" title="Apply filter criteria">
                                         <i class="bi bi-funnel-fill"></i> Filter Applications
                                     </button>
@@ -1789,7 +2096,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
 
                     <!-- Quick Filter Search Pills -->
                     <div class="ct-quick-pills-bar">
-                        <span class="text-white-50 fs-12 fw-semibold me-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Search:</span>
+                        <span class="ct-quick-label fs-12 fw-semibold me-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Search:</span>
                         <button type="button" class="btn btn-sm quick-search-pill" data-query="TN-MMS"><i class="bi bi-shield-check text-warning"></i> Customer Unique ID</button>
                         <button type="button" class="btn btn-sm quick-search-pill" data-query="Quarry"><i class="bi bi-building text-info"></i> Company / Quarry</button>
                         <button type="button" class="btn btn-sm quick-search-pill" data-query="Phone"><i class="bi bi-telephone text-success"></i> Phone Numbers</button>
@@ -1968,7 +2275,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
             <!-- Search Guide / Lookup Tips Card -->
             <div class="row mt-2 mb-4">
                 <div class="col-12">
-                    <div class="card bg-white border shadow-sm" style="border-radius: 16px;">
+                    <div class="card ct-panel-accent border shadow-sm" style="border-radius: 16px;">
                         <div class="card-body p-4">
                             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
                                 <i class="bi bi-info-circle-fill text-primary"></i> Search Intelligence & Pro Tips:
@@ -2005,9 +2312,9 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
             </div>
         @else
             <!-- Compact Customer Navigation Bar -->
-            <div class="card border-0 shadow-sm mb-3 no-print" style="border-radius: 14px; background: #ffffff;">
+            <div class="card ct-panel-accent border shadow-sm mb-3 no-print" style="border-radius: 14px;">
                 <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <a href="{{ route('customer-tracking.index') }}" class="btn btn-sm ct-back-btn rounded-pill px-3">
                             <i class="bi bi-arrow-left me-1"></i> Back to Customer Directory
                         </a>
@@ -2017,8 +2324,8 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                             {{ $customer->mimas_no ?: ('CUST-' . str_pad($customer->id, 4, '0', STR_PAD_LEFT)) }}
                         </span>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="position-relative" style="width: 280px;">
+                    <div class="ct-quick-switch">
+                        <div class="position-relative">
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text  border"><i class="bi bi-search text-muted"></i></span>
                                 <input type="text" id="universalSearchInput" class="form-control" placeholder="Quick switch customer..." autocomplete="off">
@@ -2035,7 +2342,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
             <div class="print-dossier-area">
 
                 <!-- 1. Customer Master Profile Header Card -->
-                <div class="card border mb-4 shadow-sm" style="border-radius: 18px;">
+                <div class="card ct-panel-accent border mb-4 shadow-sm" style="border-radius: 18px;">
                     <div class="card-body p-4">
                         <div class="row align-items-center">
                             <div class="col-lg-8 col-md-7 d-flex align-items-start gap-4">
@@ -2150,7 +2457,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
 
                 @if(!empty($dossierData['is_company_unified']))
                 <!-- Unified Corporate Portfolio Banner -->
-                <div class="card border-0 mb-4 shadow-sm" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1E3A8A 100%); color: #fff;">
+                <div class="card ct-dossier-banner border-0 mb-4 shadow-sm" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1E3A8A 100%); color: #fff;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
                             <div class="d-flex align-items-center gap-3">
@@ -2364,7 +2671,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                     @endphp
 
                     <!-- 4-Tab Workspace Navigation Bar -->
-                    <div class="card border-0 shadow-sm mb-4 no-print" style="border-radius: 16px; background: #ffffff;">
+                    <div class="card ct-panel-accent border shadow-sm mb-4 no-print" style="border-radius: 16px;">
                         <div class="card-body p-2">
                             <ul class="nav nav-pills custom-enterprise-pills" id="customerWorkspaceTabs" role="tablist">
                                 @if(count($dossierData['fullCycleChains']) > 0)
@@ -2446,7 +2753,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                         @if(count($dossierData['fullCycleChains']) > 0)
                         <div class="tab-pane fade {{ $curTab === 'portfolio' ? 'show active' : '' }}" id="portfolio-pane" role="tabpanel" aria-labelledby="portfolio-tab">
                             <!-- Portfolio Header Banner -->
-                            <div class="card border-0 shadow-sm mb-3" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1e3a8a 100%); color: #fff;">
+                            <div class="card ct-dossier-banner border-0 shadow-sm mb-3" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1e3a8a 100%); color: #fff;">
                                 <div class="card-body p-4">
                                     <div class="row align-items-center g-3">
                                         <div class="col-lg-7">
@@ -2638,7 +2945,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                         @if(count($dossierData['fullCycleChains']) > 0)
                         <div class="tab-pane fade {{ $curTab === 'lifecycle' ? 'show active' : '' }}" id="lifecycle-pane" role="tabpanel" aria-labelledby="lifecycle-tab">
                             <!-- Active Quarry Concession Banner & Rich Switcher -->
-                            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1e3a8a 100%); color: #fff;">
+                            <div class="card ct-dossier-banner border-0 shadow-sm mb-4" style="border-radius: 16px; background: linear-gradient(135deg, #0F1E4D 0%, #1e3a8a 100%); color: #fff;">
                                 <div class="card-body p-3 p-md-4">
                                     <div class="row align-items-center g-3">
                                         <div class="col-lg-6">
@@ -3446,7 +3753,7 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
             <!-- TAB 3: STANDALONE SERVICES PANE -->
             <div class="tab-pane fade {{ $curTab === 'standalone' ? 'show active' : '' }}" id="standalone-pane" role="tabpanel" aria-labelledby="standalone-tab">
                 <!-- Notice Banner -->
-                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff;">
+                <div class="card ct-dossier-banner border-0 shadow-sm mb-4" style="border-radius: 16px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                             <div>
@@ -3647,6 +3954,52 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                         </div>
                     </div>
                 </div>
+
+                @can('receipt.view')
+                    <section class="card border mb-4 shadow-sm rounded-4 no-print" aria-labelledby="vaultAccountsInvoicesTitle">
+                        <div class="card-header bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <h5 class="card-title fw-bold text-dark mb-0" id="vaultAccountsInvoicesTitle">
+                                <i class="bi bi-receipt me-2 text-primary" aria-hidden="true"></i>Accounts Invoices by Application
+                            </h5>
+                            <a href="{{ route('accounts.receipts.proforma', ['customer_id' => $customer->id]) }}"
+                                target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                View Accounts Register <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                        @forelse($dossierData['accountsInvoices'] as $application)
+                            <section class="border-bottom px-3 py-3">
+                                <h6 class="fw-bold text-dark mb-3">
+                                    {{ $application['label'] }} <span class="text-muted">· {{ $application['application'] }}</span>
+                                </h6>
+                                <ul class="list-unstyled d-grid gap-2 mb-0">
+                                    @foreach($application['receipts'] as $entry)
+                                        <li class="d-flex flex-wrap align-items-center justify-content-between gap-3 rounded-3 border p-3">
+                                            <div>
+                                                <div class="fw-semibold text-dark">{{ $entry['reference'] }}</div>
+                                                @if($entry['date'])
+                                                    <time class="text-muted fs-12" datetime="{{ $entry['date']->toDateString() }}">{{ $entry['date']->format('d M Y') }}</time>
+                                                @endif
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                @foreach(['proforma' => 'Proforma Invoice', 'tax' => 'Tax Invoice', 'taxbill' => 'Invoice'] as $type => $label)
+                                                    @if($document = $entry['documents']->get($type))
+                                                        <a href="{{ $document['url'] }}" target="_blank" rel="noopener"
+                                                            class="btn btn-sm btn-outline-primary text-start">
+                                                            {{ $label }} <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                                                            <span class="d-block font-monospace fs-11">{{ $document['number'] }}</span>
+                                                        </a>
+                                                    @endif
+                                                @endforeach
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </section>
+                        @empty
+                            <p class="text-muted px-3 py-3 mb-0">No issued Accounts invoices are linked to this customer's applications yet.</p>
+                        @endforelse
+                    </section>
+                @endcan
 
                 <!-- 2. Master Pipeline Official Vault Banner (if linked) -->
                 @if(!empty($dossierData['selectedChain']['master_project_url']))
@@ -4268,27 +4621,27 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
             @if(isset($customerAppsCatalog))
             <!-- Multi-Select Applications Invoice Modal (Idea 2) -->
             <div class="modal fade" id="customerInvoiceModal" tabindex="-1" aria-labelledby="customerInvoiceModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-                        <div class="modal-header text-white" style="background: #0F1E4D; padding: 16px 24px;">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
                             <h5 class="modal-title fs-16 fw-bold d-flex align-items-center gap-2" id="customerInvoiceModalLabel">
-                                <i class="bi bi-receipt text-warning fs-18"></i>
+                                <i class="bi bi-receipt ct-invoice-icon"></i>
                                 <span>Generate Official Invoice &bull; {{ $customer->company_name ?: $customer->customer_name }}</span>
                             </h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         
                         <form id="customerInvoiceForm" method="GET" target="_blank" action="{{ route('customer-tracking.tax-invoice', $customer->slug ?? $customer->id) }}">
-                            <div class="modal-body p-4 ">
+                            <div class="modal-body">
                                 <!-- Format Selection Switcher -->
-                                <div class="bg-white p-3 rounded-3 border mb-3 shadow-sm">
-                                    <label class="form-label fs-12 text-uppercase fw-bold text-muted mb-2">1. Select Invoice Document Format</label>
-                                    <div class="d-flex gap-3">
-                                        <label class="btn btn-outline-success flex-fill d-flex align-items-center justify-content-center gap-2 py-2" id="labelOptTax">
+                                <div class="ct-invoice-section">
+                                    <h6 class="fs-13 fw-bold text-dark mb-2">Invoice Document Format</h6>
+                                    <div class="ct-invoice-formats">
+                                        <label class="btn ct-invoice-format d-flex align-items-center justify-content-center gap-2 py-2" id="labelOptTax">
                                             <input type="radio" name="invoice_doc_type" id="optTaxInvoice" value="tax" checked onchange="updateInvoiceDocType('tax')">
                                             <span class="fw-bold">Tax Invoice (TI)</span>
                                         </label>
-                                        <label class="btn btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-2 py-2" id="labelOptProforma">
+                                        <label class="btn ct-invoice-format d-flex align-items-center justify-content-center gap-2 py-2" id="labelOptProforma">
                                             <input type="radio" name="invoice_doc_type" id="optProformaInvoice" value="proforma" onchange="updateInvoiceDocType('proforma')">
                                             <span class="fw-bold">Proforma Invoice (PI)</span>
                                         </label>
@@ -4296,28 +4649,28 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                                 </div>
 
                                 <!-- Multi-Select Applications List -->
-                                <div class="bg-white p-3 rounded-3 border shadow-sm">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="ct-invoice-section">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                         <div>
-                                            <label class="form-label fs-12 text-uppercase fw-bold text-muted mb-0">2. Select Applications to Include in Invoice</label>
+                                            <h6 class="fs-13 fw-bold text-dark mb-1">Applications to Include</h6>
                                             <div class="fs-12 text-muted">Choose single or multiple applications. Deliverables &amp; GST will compute dynamically.</div>
                                         </div>
-                                        <div class="d-flex gap-2">
-                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleIndexModalApps(true)">
+                                        <div class="d-flex flex-wrap gap-2 ct-invoice-list-actions">
+                                            <button type="button" class="btn btn-sm ct-invoice-secondary" onclick="toggleIndexModalApps(true)">
                                                 <i class="bi bi-check-all"></i> Select All
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleIndexModalApps(false)">
+                                            <button type="button" class="btn btn-sm ct-invoice-secondary" onclick="toggleIndexModalApps(false)">
                                                 <i class="bi bi-x"></i> Clear
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div class="d-flex flex-column gap-2" style="max-height: 340px; overflow-y: auto; padding-right: 4px;">
+                                    <div class="d-flex flex-column gap-2 ct-invoice-app-list">
                                         @forelse($customerAppsCatalog as $app)
-                                            <label class="p-3 rounded border d-flex align-items-start gap-3 ct-app-choice-row" id="row-{{ $app['key'] }}" style="cursor: pointer; transition: background 0.15s ease; background: #eff6ff; border-color: #93c5fd;">
-                                                <input type="checkbox" name="apps[]" value="{{ $app['key'] }}" class="form-check-input mt-1 app-calc-cb" checked onchange="onIndexAppCheckChange(this)" data-amount="{{ $app['amount'] }}" style="width: 18px; height: 18px;">
-                                                <div class="flex-grow-1">
-                                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                            <label class="ct-app-choice-row" id="row-{{ $app['key'] }}">
+                                                <input type="checkbox" name="apps[]" value="{{ $app['key'] }}" class="form-check-input app-calc-cb" checked onchange="onIndexAppCheckChange(this)" data-amount="{{ $app['amount'] }}">
+                                                <div class="ct-invoice-app-details">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                                         <span class="badge" style="background: {{ $app['badge_color'] }};">{{ $app['module_label'] }}</span>
                                                         <strong class="fs-13 text-dark">{{ $app['app_no'] }}</strong>
                                                         @if(!empty($app['status']))
@@ -4330,8 +4683,8 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                                                         @if(!empty($app['applicant_name'])) &bull; <span class="badge bg-secondary-subtle text-secondary py-0 px-1 border"><i class="fa fa-user me-1"></i>{{ $app['applicant_name'] }}</span> @endif
                                                     </div>
                                                 </div>
-                                                <div class="text-end">
-                                                    <span class="fs-14 fw-bold text-success">₹{{ inr($app['amount']) }}</span>
+                                                <div class="text-end ct-invoice-app-price">
+                                                    <span class="fs-14 fw-bold ct-invoice-app-amount">₹{{ inr($app['amount']) }}</span>
                                                     <div class="fs-11 text-muted">SAC: {{ $app['sac'] }}</div>
                                                 </div>
                                             </label>
@@ -4345,15 +4698,15 @@ body[data-theme-version="dark"] .ct-doc-card-footer {
                                 </div>
                             </div>
 
-                            <div class="modal-footer bg-white d-flex justify-content-between align-items-center py-3 px-4">
-                                <div>
-                                    <span id="indexSelectedCount" class="fw-bold text-dark">{{ count($customerAppsCatalog ?? []) }}</span> selected &bull;
-                                    Subtotal: <strong id="indexSubtotal" class="text-success">₹0.00</strong> &bull;
-                                    GST (18%): <strong id="indexGst" class="text-secondary">₹0.00</strong> &bull;
-                                    Total: <strong id="indexGrandTotal" class="text-primary fs-15">₹0.00</strong>
+                            <div class="modal-footer d-flex justify-content-between align-items-center">
+                                <div class="ct-invoice-summary">
+                                    <span><strong id="indexSelectedCount" class="text-dark">{{ count($customerAppsCatalog ?? []) }}</strong> selected</span>
+                                    <span>Subtotal: <strong id="indexSubtotal" class="ct-invoice-app-amount">₹0.00</strong></span>
+                                    <span>GST (18%): <strong id="indexGst" class="text-dark">₹0.00</strong></span>
+                                    <span>Total: <strong id="indexGrandTotal" class="ct-invoice-total fs-15">₹0.00</strong></span>
                                 </div>
-                                <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+                                <div class="d-flex flex-wrap gap-2 ct-invoice-actions">
+                                    <button type="button" class="btn ct-invoice-secondary px-3" data-bs-dismiss="modal">Cancel</button>
                                     <button type="submit" class="btn btn-success px-4 fw-bold" id="btnSubmitInvoice">
                                         <i class="bi bi-box-arrow-up-right me-1"></i> Generate Tax Invoice
                                     </button>

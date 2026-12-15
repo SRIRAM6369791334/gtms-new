@@ -1394,7 +1394,7 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 env-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="env-kpi-card dossier-kpi-card env-kpi-total">
           <div class="env-kpi-icon">
@@ -1910,6 +1910,131 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(15, 30, 77, 0.2);
   }
+
+  @media screen {
+    :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) {
+      --env-inset: clamp(.85rem, 2vw, 1.35rem);
+      --env-gap: clamp(.65rem, 1.5vw, 1.1rem);
+      --env-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+      --env-mint: #def5ee;
+      --env-mint-ink: #0f6656;
+      --env-lavender: #eae5ff;
+      --env-lavender-ink: #4930a3;
+      --env-focus: #7862cd;
+      --env-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) {
+      --env-mint: #20443c;
+      --env-mint-ink: #99f6e4;
+      --env-lavender: #392d55;
+      --env-lavender-ink: #ddd6fe;
+      --env-focus: #b7a6ff;
+    }
+    .env-directory-container { padding-inline: var(--env-inset); }
+    .env-directory-container :is(.env-header-suite, .env-directory-header) {
+      background: var(--env-wash), var(--env-surface);
+    }
+    .env-directory-container :is(.env-header-suite, .env-directory-header, .env-toolbar, .env-dt-footer) {
+      padding: var(--env-inset);
+      gap: var(--env-gap);
+    }
+    .env-directory-container .env-brand-icon {
+      background: var(--env-lavender);
+      color: var(--env-lavender-ink);
+      box-shadow: var(--env-shadow-card);
+    }
+    .env-directory-container :is(.env-quick-tabs, .env-dt-paginate) { flex-wrap: wrap; }
+    .env-directory-container .env-kpi-grid {
+      --bs-gutter-x: var(--env-gap);
+      --bs-gutter-y: var(--env-gap);
+    }
+    .env-directory-container .env-kpi-card {
+      padding: var(--env-inset);
+      background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--env-surface);
+    }
+    .env-directory-container .env-kpi-grid > :nth-child(even) .env-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--env-surface);
+    }
+    .env-directory-container .env-kpi-card:hover { border-color: var(--env-focus); }
+    .env-directory-container .env-header-suite .btn-env-primary,
+    #modalIndexUpdateStatus .btn-save-status {
+      min-height: 42px;
+      background: linear-gradient(125deg, #17366b, #4930a3);
+    }
+    .env-directory-container .env-toolbar { background: var(--env-surface-subtle); }
+    .env-directory-container :is(.env-search-input, .env-filter-select, .btn-env-reset) {
+      min-height: 40px;
+      background-color: var(--env-surface);
+    }
+    .env-directory-container .btn-env-reset:hover { background: var(--env-mint); color: var(--env-mint-ink); }
+    .env-directory-container :is(.env-quick-tabs .env-tab-pill.active, .env-dt-paginate .paginate_button.current),
+    #modalIndexUpdateStatus .preset-status-btn.active-preset {
+      background: var(--env-lavender) !important;
+      color: var(--env-lavender-ink) !important;
+      border-color: var(--env-focus) !important;
+      box-shadow: none !important;
+    }
+    .env-directory-container .env-tab-pill.active .env-tab-count {
+      background: var(--env-surface);
+      color: var(--env-lavender-ink);
+    }
+    .env-directory-container #envTable thead th {
+      background: var(--env-lavender) !important;
+      color: var(--env-lavender-ink) !important;
+    }
+    .env-directory-container #envTable :is(th, td) { padding-block: .75rem !important; }
+    .env-directory-container #envTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--env-focus); }
+    .env-directory-container .env-action-dock { gap: .35rem; }
+    :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--env-focus);
+      outline-offset: 2px;
+    }
+    #modalIndexUpdateStatus :is(.modal-header, .modal-footer) {
+      background: var(--env-wash), var(--env-surface) !important;
+      border-color: var(--env-border) !important;
+      padding: var(--env-inset) !important;
+      gap: var(--env-gap);
+    }
+    #modalIndexUpdateStatus .modal-header::before { background: linear-gradient(90deg, #2dd4bf, #a78bfa); }
+    #modalIndexUpdateStatus .modal-body { padding: var(--env-inset) !important; }
+    #modalIndexUpdateStatus .modal-title { color: var(--env-text-primary) !important; }
+    #modalIndexUpdateStatus .status-icon-wrapper { background: var(--env-mint); color: var(--env-mint-ink); }
+    #modalIndexUpdateStatus .preset-status-btn.active-preset i { color: var(--env-lavender-ink) !important; }
+    #modalIndexUpdateStatus .modal-footer > *, #modalIndexUpdateStatus .modal-header .btn-close { margin: 0; }
+    #modalIndexUpdateStatus .modal-header .btn-close { flex-shrink: 0; }
+    #modalIndexUpdateStatus textarea.form-control { background: var(--env-surface-subtle); color: var(--env-text-primary); }
+    body[data-theme-version="dark"] #modalIndexUpdateStatus .btn-close { filter: invert(1); }
+    body .swal2-popup.gtms-gate-swal-compact {
+      background: var(--env-wash), var(--env-surface) !important;
+      color: var(--env-text-primary) !important;
+    }
+    @media (max-width: 575.98px) {
+      .env-directory-container .env-toolbar .env-search-wrap { flex-basis: 100%; min-width: 0; }
+      .env-directory-container .env-toolbar .env-filter-select { max-width: none; }
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    #modalIndexUpdateStatus .modal-header .btn-close,
+    :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-env-dock, .btn-env-primary, .btn-env-resume):not(.env-search-clear, .btn-close) {
+      position: relative;
+    }
+    .env-directory-container .env-kpi-card::after,
+    :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-env-dock, .btn-env-primary, .btn-env-resume):not(:disabled, .disabled, [aria-disabled="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+      opacity: .4;
+    }
+    .env-directory-container .env-kpi-card:hover::after,
+    :is(.env-directory-container, #modalIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-env-dock, .btn-env-primary, .btn-env-resume):is(:hover, :focus-visible)::before {
+      background-position: var(--hover-light-end);
+      animation: hover-light-enter var(--hover-light-motion);
+    }
+  }
 </style>
 
 <div class="modal fade" id="modalIndexUpdateStatus" tabindex="-1" aria-labelledby="modalIndexUpdateStatusLabel" aria-hidden="true">
@@ -2218,18 +2343,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      envTable.search(query).draw();
+      envTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#env_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#env_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('eviron.index'));
       return;
     }
-    envTable.search('').draw();
+    envTable.search('').draw('full-reset');
     $('#env_table_search').focus();
   });
 
@@ -2244,27 +2370,27 @@ $(document).ready(function() {
   // District Filter (Column 4: District)
   $('#filter_district').on('change', function() {
     var val = $(this).val();
-    envTable.column(4).search(val ? val : '', true, false).draw();
+    envTable.column(4).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Category Filter (Column 5: Category)
   $('#filter_category').on('change', function() {
     var val = $(this).val();
-    envTable.column(5).search(val ? val : '', true, false).draw();
+    envTable.column(5).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Status Filter (Column 7: Status)
   $('#filter_status').on('change', function() {
     var val = $(this).val();
-    envTable.column(7).search(val ? val : '', true, false).draw();
+    envTable.column(7).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Page Length Select
   $('#env_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    envTable.page.len(len).draw();
+    envTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -2284,24 +2410,20 @@ $(document).ready(function() {
 
     if (filter === 'B1') {
       $('#filter_category').val('B1');
-      $('#filter_status').val('');
-      envTable.column(5).search('B1', true, false).column(7).search('').draw();
+      envTable.column(5).search('B1', true, false).draw('full-reset');
     } else if (filter === 'B2') {
       $('#filter_category').val('B2');
-      $('#filter_status').val('');
-      envTable.column(5).search('B2', true, false).column(7).search('').draw();
+      envTable.column(5).search('B2', true, false).draw('full-reset');
     } else if (filter === 'approved') {
-      $('#filter_category').val('');
       $('#filter_status').val('Approved');
-      envTable.column(5).search('').column(7).search('Approved', true, false).draw();
+      envTable.column(7).search('Approved', true, false).draw('full-reset');
     } else if (filter === 'in_progress') {
-      $('#filter_category').val('');
       $('#filter_status').val('');
-      envTable.column(5).search('').column(7).search('Draft|Validation', true, false).draw();
+      envTable.column(7).search('Draft|Validation', true, false).draw('full-reset');
     } else {
       $('#filter_category').val('');
       $('#filter_status').val('');
-      envTable.column(5).search('').column(7).search('').draw();
+      envTable.column(5).search('').column(7).search('').draw('full-reset');
     }
   });
 
@@ -2325,6 +2447,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('eviron.index'));
       return;
@@ -2340,7 +2463,7 @@ $(document).ready(function() {
     $('.env-tab-pill').removeClass('active');
     $('.env-tab-pill[data-filter="all"]').addClass('active');
 
-    envTable.search('').columns().search('').page.len(10).draw();
+    envTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 

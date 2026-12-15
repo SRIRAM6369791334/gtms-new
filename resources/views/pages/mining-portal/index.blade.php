@@ -1126,6 +1126,134 @@ table.mining-table thead th,
     min-width: 36px !important; height: 36px !important; padding: 0 12px !important; margin: 0 !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
+
+@media screen {
+    :is(.mining-directory-container, #modalMoveToEnvDynamic) {
+        --mining-inset: clamp(.85rem, 2vw, 1.35rem);
+        --mining-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --mining-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --mining-mint: #def5ee;
+        --mining-mint-ink: #0f6656;
+        --mining-lavender: #eae5ff;
+        --mining-lavender-ink: #4930a3;
+        --mining-focus: #7862cd;
+        --mining-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.mining-directory-container, #modalMoveToEnvDynamic) {
+        --mining-mint: #20443c;
+        --mining-mint-ink: #99f6e4;
+        --mining-lavender: #392d55;
+        --mining-lavender-ink: #ddd6fe;
+        --mining-focus: #b7a6ff;
+        --mining-text-muted: #a5b4cb;
+    }
+    .mining-directory-container { padding-inline: var(--mining-inset); }
+    .mining-directory-container :is(.mining-header-suite, .mining-directory-header) {
+        background: var(--mining-wash), var(--mining-surface);
+    }
+    .mining-directory-container :is(.mining-header-suite, .mining-directory-header, .mining-toolbar, .mining-dt-footer) {
+        padding: var(--mining-inset);
+        gap: var(--mining-gap);
+    }
+    .mining-directory-container :is(.mining-heading, .mining-breadcrumb, .mining-quick-tabs, .mining-dt-paginate) {
+        flex-wrap: wrap;
+    }
+    .mining-directory-container .mining-title-group .mining-brand-icon {
+        background: var(--mining-lavender);
+        color: var(--mining-lavender-ink);
+        box-shadow: var(--mining-shadow-card);
+    }
+    .mining-directory-container .mining-kpi-grid {
+        --bs-gutter-x: var(--mining-gap);
+        --bs-gutter-y: var(--mining-gap);
+    }
+    .mining-directory-container .mining-kpi-card {
+        padding: var(--mining-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--mining-surface);
+    }
+    .mining-directory-container .mining-kpi-grid > :nth-child(even) .mining-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--mining-surface);
+    }
+    .mining-directory-container .mining-kpi-card:hover { border-color: var(--mining-focus); }
+    .mining-directory-container .mining-header-suite .btn-mining-primary,
+    #modalMoveToEnvDynamic #btnSubmitMoveEnvDynamic {
+        min-height: 42px;
+        color: #fff !important;
+        background: linear-gradient(125deg, #17366b, #4930a3);
+    }
+    .mining-directory-container .mining-directory-header .mining-tab-pill.active,
+    .mining-directory-container #mining_dt_footer_container .paginate_button.current {
+        background: var(--mining-lavender) !important;
+        color: var(--mining-lavender-ink) !important;
+        border-color: var(--mining-focus) !important;
+        box-shadow: none;
+    }
+    .mining-directory-container .mining-tab-pill.active .mining-tab-count {
+        background: var(--mining-surface);
+        color: var(--mining-lavender-ink);
+    }
+    .mining-directory-container .mining-toolbar { background: var(--mining-surface-subtle); }
+    .mining-directory-container :is(.mining-search-input, .mining-filter-select, .btn-mining-reset) {
+        min-height: 40px;
+        background: var(--mining-surface);
+    }
+    .mining-directory-container .btn-mining-reset:hover { background: var(--mining-mint); color: var(--mining-mint-ink); }
+    .mining-directory-container #miningTable thead th {
+        background: var(--mining-lavender) !important;
+        color: var(--mining-lavender-ink) !important;
+    }
+    .mining-directory-container #miningTable :is(th, td) { padding-block: .75rem !important; }
+    .mining-directory-container .mining-action-dock { gap: .35rem; }
+    :is(.mining-directory-container, #modalMoveToEnvDynamic) :is(a, button, input, select):focus-visible {
+        outline: 2px solid var(--mining-focus);
+        outline-offset: 2px;
+    }
+    #modalMoveToEnvDynamic .modal-content {
+        background-color: var(--mining-surface);
+        color: var(--mining-text-primary);
+    }
+    #modalMoveToEnvDynamic :is(.modal-header, .modal-footer) {
+        background: var(--mining-wash), var(--mining-surface) !important;
+        border-color: var(--mining-border) !important;
+        padding: var(--mining-inset) !important;
+        gap: var(--mining-gap);
+    }
+    #modalMoveToEnvDynamic .modal-body { padding: var(--mining-inset) !important; }
+    #modalMoveToEnvDynamic .modal-title { color: var(--mining-text-primary) !important; }
+    #modalMoveToEnvDynamic .mining-modal-summary { background: var(--mining-surface-subtle); border-color: var(--mining-border) !important; }
+    #modalMoveToEnvDynamic .mining-modal-summary > div { flex-wrap: wrap; gap: .25rem .65rem; }
+    #modalMoveToEnvDynamic .mining-modal-summary .text-dark { color: var(--mining-text-secondary) !important; }
+    #modalMoveToEnvDynamic .modal-footer > *,
+    #modalMoveToEnvDynamic .modal-header .btn-close { margin: 0; }
+    #modalMoveToEnvDynamic .modal-header .btn-close { flex-shrink: 0; }
+    body[data-theme-version="dark"] #modalMoveToEnvDynamic .btn-close { filter: invert(1); }
+
+    @media (max-width: 575.98px) {
+        .mining-directory-container .mining-toolbar .mining-search-wrap { flex-basis: 100%; min-width: 0; }
+        .mining-directory-container .mining-toolbar .mining-filter-select { max-width: none; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    :is(.mining-directory-container, #modalMoveToEnvDynamic) :is(.btn-mining-primary, .btn-mining-reset, .mining-tab-pill, .btn-dock-icon, .btn-dock-resume, .paginate_button, .btn, .btn-close) {
+        position: relative;
+    }
+    .mining-directory-container .mining-kpi-card::after,
+    :is(.mining-directory-container, #modalMoveToEnvDynamic) :is(.btn-mining-primary, .btn-mining-reset, .mining-tab-pill, .btn-dock-icon, .btn-dock-resume, .paginate_button, .btn, .btn-close):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .mining-directory-container .mining-kpi-card:hover::after,
+    :is(.mining-directory-container, #modalMoveToEnvDynamic) :is(.btn-mining-primary, .btn-mining-reset, .mining-tab-pill, .btn-dock-icon, .btn-dock-resume, .paginate_button, .btn, .btn-close):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 <div class="content-body default-height">
@@ -1189,7 +1317,7 @@ table.mining-table thead th,
         @endif
 
         <!-- 2. 4 Bento KPI Metric Cards -->
-        <div class="row g-3 mb-4">
+        <div class="row mb-4 mining-kpi-grid">
             <div class="col-xl-3 col-md-6">
                 <div class="mining-kpi-card mining-kpi-total">
                     <div class="mining-kpi-icon">
@@ -1545,15 +1673,15 @@ table.mining-table thead th,
         <div class="modal-content border-0 shadow">
             <form id="formMoveToEnvDynamic" action="" method="POST" novalidate>
                 @csrf
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #0F1E4D 0%, #1E3A8A 100%);">
-                    <h5 class="modal-title text-white d-flex align-items-center gap-2">
-                        <i class="bi bi-rocket-takeoff text-warning fs-5"></i>
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center gap-2">
+                        <i class="bi bi-rocket-takeoff fs-5"></i>
                         <span>Move to Environment Clearance</span>
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="p-3 mb-3 rounded border bg-light">
+                <div class="modal-body">
+                    <div class="p-3 mb-3 rounded border mining-modal-summary">
                         <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Universal Common ID:</span><strong class="text-primary font-monospace" id="envDynCommonId"></strong></div>
                         <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Mining App No:</span><strong class="font-monospace" id="envDynAppNo"></strong></div>
                         <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Applicant / Firm:</span><strong id="envDynClient"></strong></div>
@@ -1567,9 +1695,9 @@ table.mining-table thead th,
                         <li>Create an EC <b>Draft</b>. Resume it in <b>Environment Clearance</b> to choose <b>B1 / B2</b> and complete the application.</li>
                     </ul>
                 </div>
-                <div class="modal-footer bg-light">
+                <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-sm px-3 text-white" id="btnSubmitMoveEnvDynamic" style="background:#0F1E4D;">
+                    <button type="submit" class="btn btn-sm px-3 text-white" id="btnSubmitMoveEnvDynamic">
                         <i class="bi bi-rocket-takeoff me-1 text-warning"></i> Proceed &amp; Move to EC
                     </button>
                 </div>
@@ -1707,39 +1835,40 @@ $(document).ready(function() {
         }
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function() {
-            miningTable.search(query).draw();
+            miningTable.search(query).draw('full-reset');
         }, 150);
     });
 
     $('#mining_search_clear').on('click', function() {
+        clearTimeout(searchTimer);
         $('#mining_table_search').val('');
         $(this).hide();
-        miningTable.search('').draw();
+        miningTable.search('').draw('full-reset');
     });
 
     // District Filter (Column 3: Location)
     $('#filter_district').on('change', function() {
         var val = $(this).val();
-        miningTable.column(3).search(val ? val : '', true, false).draw();
+        miningTable.column(3).search(val ? val : '', true, false).draw('full-reset');
     });
 
     // Nature of Work Filter (Column 4: Mineral & Scheme)
     $('#filter_now').on('change', function() {
         var val = $(this).val();
-        miningTable.column(4).search(val ? val : '', true, false).draw();
+        miningTable.column(4).search(val ? val : '', true, false).draw('full-reset');
     });
 
     // Status Filter (Column 5: Stage & Status)
     $('#filter_status').on('change', function() {
         var val = $(this).val();
-        miningTable.column(5).search(val ? val : '', true, false).draw();
+        miningTable.column(5).search(val ? val : '', true, false).draw('full-reset');
         syncTabState(val);
     });
 
     // Page Length Select
     $('#mining_page_length').on('change', function() {
         var len = parseInt($(this).val());
-        miningTable.page.len(len).draw();
+        miningTable.page.len(len).draw('full-reset');
     });
 
     // ==========================================================================
@@ -1764,7 +1893,7 @@ $(document).ready(function() {
         }
 
         $('#filter_status').val(statusSelectVal);
-        miningTable.column(5).search(statusSelectVal ? statusSelectVal : '', true, false).draw();
+        miningTable.column(5).search(statusSelectVal ? statusSelectVal : '', true, false).draw('full-reset');
     });
 
     function syncTabState(statusVal) {
@@ -1784,6 +1913,7 @@ $(document).ready(function() {
     // 5. RESET ALL FILTERS
     // ==========================================================================
     $('#btn_reset_filters').on('click', function() {
+        clearTimeout(searchTimer);
         $('#mining_table_search').val('');
         $('#mining_search_clear').hide();
         $('#filter_district').val('');
@@ -1796,7 +1926,7 @@ $(document).ready(function() {
             .column(3).search('')
             .column(4).search('')
             .column(5).search('')
-            .draw();
+            .draw('full-reset');
     });
 
     // ==========================================================================

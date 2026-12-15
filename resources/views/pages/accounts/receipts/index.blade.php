@@ -3,6 +3,8 @@
 @php
     $pageRoute      = $invoicePage['route'] ?? 'accounts.receipts.index';
     $pageType       = $invoicePage['type'] ?? null;
+    $tabParams      = $pageType === 'proforma' && request()->filled('tab') ? ['tab' => request('tab')] : [];
+    $resetFiltersUrl = route($pageRoute, $tabParams);
     $printType      = $pageType ?? 'tax';
     $pageTitle      = $invoicePage['title'] ?? 'Official Money Receipts & Payment Vouchers - GTMS Accounts';
     $pageHeading    = $invoicePage['heading'] ?? 'Official Money Receipts & Vouchers';
@@ -69,6 +71,16 @@
     @include('pages.accounts.quotations.button_effects')
     @include('pages.accounts.partials.receipt_popup_theme')
     <style>
+        :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) {
+            --proforma-sweep-gradient: linear-gradient(105deg, transparent, rgb(255 255 255 / .7), transparent);
+            --proforma-sweep-motion: .85s ease-in-out;
+            --hover-light-gradient: var(--proforma-sweep-gradient);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) * {
+                --hover-light-motion: var(--proforma-sweep-motion);
+            }
+        }
         .proforma-directory .proforma-layout {
             --proforma-section-gap: clamp(1rem, 2vw, 1.5rem);
             container-type: inline-size;
@@ -91,6 +103,7 @@
         .proforma-directory .accounts-heading h4 > i { margin-inline-end: 0 !important; }
         .proforma-directory .accounts-heading h4 + div { margin-top: .4rem; }
         .proforma-directory .proforma-actions {
+            align-items: center;
             gap: .55rem !important;
             margin-top: 0 !important;
         }
@@ -102,6 +115,47 @@
             padding: .55rem .9rem;
             border-radius: 10px;
             line-height: 1.3;
+        }
+        .accounts-dashboard.proforma-directory .btn.btn-proforma-gradient {
+            --proforma-action-fill: linear-gradient(135deg, #873f6d, #633b82, #332d7e);
+            background-image: var(--proforma-action-fill) !important;
+            border-color: transparent !important;
+            color: #fff;
+        }
+        :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) :is(button, a.btn, a.btn-action, a.nav-link, a.dropdown-item, a.page-link, .rgp-ic, .chip-remove-btn) {
+            --proforma-button-glow: 13 148 136;
+            isolation: isolate;
+            translate: 0 0;
+        }
+        :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) :is(button, a.btn, a.btn-action, a.nav-link, a.dropdown-item, a.page-link, .rgp-ic, .chip-remove-btn):not(:disabled, .disabled, [aria-disabled="true"])::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background:
+                var(--proforma-sweep-gradient) -300% center / 75% 100% no-repeat,
+                radial-gradient(ellipse at top right, rgb(var(--proforma-button-glow) / var(--proforma-action-glow, 0)), transparent 76%) center;
+            pointer-events: none;
+        }
+        :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) :is(button, a.btn, a.btn-action, a.nav-link, a.dropdown-item, a.page-link, .rgp-ic, .chip-remove-btn):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible, :active) {
+            --proforma-action-glow: .3;
+            translate: 0 0;
+            border-color: rgb(var(--proforma-button-glow) / .48) !important;
+            box-shadow: 0 13px 27px -9px rgb(var(--proforma-button-glow) / .45), 0 0 15px rgb(var(--proforma-button-glow) / .12) !important;
+        }
+        .proforma-directory .btn-proforma-gradient:is(:hover, :focus-visible, :active) {
+            text-shadow: 0 1px 2px rgb(48 33 76 / .75);
+        }
+        :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) :is(button, a.btn, a.btn-action, a.nav-link, a.dropdown-item, a.page-link, .rgp-ic, .chip-remove-btn):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before {
+            animation: none;
+            background-position: -300% center, center;
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            :is(.proforma-directory, #receiptsExportModal, #rgpModal, #appPaymentHistoryModal) :is(button, a.btn, a.btn-action, a.nav-link, a.dropdown-item, a.page-link, .rgp-ic, .chip-remove-btn):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before {
+                background-position: 420% center, center;
+                transition: background-position var(--proforma-sweep-motion);
+            }
         }
         .proforma-directory .proforma-summary {
             display: grid;
@@ -133,7 +187,7 @@
             z-index: 0;
             border-radius: inherit;
             background:
-                var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
+                var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
                 radial-gradient(ellipse at top right, rgb(var(--metric-tone) / .30), transparent 76%);
             opacity: 0;
             pointer-events: none;
@@ -152,10 +206,12 @@
         }
         @media (hover: hover) and (prefers-reduced-motion: no-preference) {
             .proforma-directory .proforma-summary .kpi-card::before {
-                transition: opacity .2s ease, background-position var(--hover-light-motion);
+                transition: opacity .2s ease;
             }
             .proforma-directory .proforma-summary .kpi-card:hover::before {
+                --hover-light-from: var(--hover-light-start), center;
                 background-position: var(--hover-light-end), center;
+                animation: hover-light-enter var(--hover-light-motion);
             }
         }
         .proforma-directory .kpi-card.accounts-tone-green { --metric-tone: 16 185 129; }
@@ -233,20 +289,20 @@
         <div class="mt-2 mt-sm-0 d-flex flex-wrap gap-2{{ $pageType === 'proforma' ? ' proforma-actions' : '' }}">
             @if($pageType === 'proforma')
                 @can('temp_bill.create')
-                <a href="{{ route('accounts.temp-proforma.create') }}" class="btn btn-primary shadow-sm">
+                <a href="{{ route('accounts.temp-proforma.create') }}" class="btn btn-primary btn-proforma-gradient shadow-sm">
                     <i class="fas fa-plus-circle me-1"></i> Generate Temp Proforma Invoice
                 </a>
                 @endcan
             @endif
             @if($pageType === 'proforma')
                 @can('temp_bill.create')
-                <a href="{{ route('accounts.temp-tax.create') }}" class="btn btn-primary shadow-sm">
+                <a href="{{ route('accounts.temp-tax.create') }}" class="btn btn-primary btn-proforma-gradient shadow-sm">
                     <i class="fas fa-plus-circle me-1"></i> Generate Temp Tax Invoice
                 </a>
                 @endcan
             @endif
             @can('account.create')
-            <a href="{{ route('accounts.payments.create') }}" class="btn btn-navy shadow-sm">
+            <a href="{{ route('accounts.payments.create') }}" class="btn btn-navy btn-proforma-gradient shadow-sm">
                 <i class="fas fa-cash-register me-1"></i> Collect Payment Desk
             </a>
             @endcan
@@ -325,9 +381,10 @@
             </div>
             <div class="collapse d-md-block" id="receiptsFilterCollapse">
                 <form method="GET" action="{{ route($pageRoute) }}" class="row g-2 align-items-end">
-                    @if($pageType === 'proforma' && request()->filled('tab'))
-                        <input type="hidden" name="tab" value="{{ request('tab') }}">
-                    @endif
+                    <input type="hidden" name="page" value="1">
+                    @foreach($tabParams as $name => $value)
+                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                    @endforeach
                     <div class="col-md-3">
                         <label class="form-label small text-muted mb-1 fw-semibold">Search Keywords</label>
                         <input type="text" name="q" class="form-control form-control-sm"
@@ -364,11 +421,11 @@
                         <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date', request('date_to')) }}">
                     </div>
                     <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-                        <button type="submit" class="btn btn-sm btn-navy">
+                        <button type="submit" class="btn btn-sm btn-navy btn-proforma-gradient">
                             <i class="fas fa-filter me-1"></i> Apply Filters
                         </button>
                         @if(request()->anyFilled(['q', 'search', 'customer_id', 'payment_mode', 'application_type', 'start_date', 'end_date', 'date_from', 'date_to']))
-                            <a href="{{ route($pageRoute) }}" class="btn btn-sm btn-outline-secondary">
+                            <a href="{{ $resetFiltersUrl }}" class="btn btn-sm btn-outline-secondary">
                                 <i class="fas fa-times me-1"></i> Reset
                             </a>
                         @endif
@@ -379,7 +436,7 @@
     </div>
 
     <!-- Active Filter Chips (P0.5) -->
-    @include('pages.accounts.partials.filter_chips', ['route' => $pageRoute, 'customers' => $customers])
+    @include('pages.accounts.partials.filter_chips', ['route' => $pageRoute, 'customers' => $customers, 'resetFiltersUrl' => $resetFiltersUrl])
 
     @if($pageType === 'proforma')
         @php
@@ -403,7 +460,7 @@
                 $printTitle = 'Print Bill';
                 $tableTitle = 'Receipt Bill Register';
             }
-            $piTabUrl = fn ($tab) => request()->fullUrlWithQuery(['tab' => $tab, 'page' => null]);
+            $piTabUrl = fn ($tab) => route($pageRoute, array_merge(request()->except('page'), ['tab' => $tab]));
         @endphp
         <ul class="nav nav-pills gap-2 mb-3" id="proformaModeTabs" role="tablist">
             @if($canReceipts)
@@ -643,7 +700,7 @@
                                         'icon' => 'fas fa-receipt',
                                         'title' => 'No Payment Receipts Found',
                                         'desc' => 'No money receipts match the selected filters or search keywords.',
-                                        'resetRoute' => route($pageRoute),
+                                        'resetRoute' => $resetFiltersUrl,
                                         'createRoute' => route('accounts.payments.create'),
                                         'createLabel' => 'Collect First Payment',
                                         'createPermission' => 'account.create'
@@ -767,7 +824,7 @@
                         'icon' => 'fas fa-receipt',
                         'title' => 'No Payment Receipts Found',
                         'desc' => 'No money receipts match the selected filters or search keywords.',
-                        'resetRoute' => route($pageRoute),
+                        'resetRoute' => $resetFiltersUrl,
                         'createRoute' => route('accounts.payments.create'),
                         'createLabel' => 'Collect First Payment',
                         'createPermission' => 'account.create'

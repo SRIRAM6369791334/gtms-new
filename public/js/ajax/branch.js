@@ -51,32 +51,32 @@ $(document).ready(function() {
         } else {
             $('#branch_search_clear').hide();
         }
-        table.search(query).draw();
+        table.search(query).draw('full-reset');
     });
 
     // Clear Search Input
     $('#branch_search_clear').on('click', function () {
         $('#branch_table_search').val('');
         $(this).hide();
-        table.search('').draw();
+        table.search('').draw('full-reset');
     });
 
     // Connect Custom Page Length
     $('#branch_page_length').on('change', function () {
         var len = parseInt($(this).val(), 10);
-        table.page.len(len).draw();
+        table.page.len(len).draw('full-reset');
     });
 
     // Quick Filter by City (Column index 4 Address / Jurisdiction or 1)
     $('#filter_city').on('change', function () {
         var val = $(this).val();
-        table.column(4).search(val ? val : '').draw();
+        table.column(4).search(val ? val : '').draw('full-reset');
     });
 
     // Quick Filter by Status (Column index 5)
     $('#filter_status').on('change', function () {
         var val = $(this).val();
-        table.column(5).search(val ? val : '').draw();
+        table.column(5).search(val ? val : '').draw('full-reset');
     });
 
     // Quick Status Filter Tabs (Segmented Tabs in Panel Header)
@@ -95,7 +95,7 @@ $(document).ready(function() {
         $('#filter_status').val('');
         $('.branch-tab-pill').removeClass('active');
         $('.branch-tab-pill[data-status=""]').addClass('active');
-        table.search('').columns().search('').draw();
+        table.search('').columns().search('').draw('full-reset');
     });
 
     // Clear validation errors on modal dismissal

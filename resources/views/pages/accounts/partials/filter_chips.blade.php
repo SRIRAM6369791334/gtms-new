@@ -2,7 +2,7 @@
     $activeChips = [];
 
     // 1. Text Search
-    $searchVal = trim((string) (request('search') ?: request('q')));
+    $searchVal = trim((string) request('search', request('q')));
     if ($searchVal !== '') {
         $activeChips[] = [
             'label' => 'Search: "' . (strlen($searchVal) > 20 ? substr($searchVal, 0, 18) . '...' : $searchVal) . '"',
@@ -115,7 +115,7 @@
                 </a>
             </span>
         @endforeach
-        <a href="{{ route($targetRoute) }}" class="btn-clear-filters" aria-label="Clear all active filters" title="Reset all filters">
+        <a href="{{ $resetFiltersUrl ?? route($targetRoute) }}" class="btn-clear-filters" aria-label="Clear all active filters" title="Reset all filters">
             <i class="fas fa-redo-alt me-1" aria-hidden="true"></i> Reset All
         </a>
     </div>

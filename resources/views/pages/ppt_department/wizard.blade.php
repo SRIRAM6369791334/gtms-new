@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'PPT Department Workflow')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 @php
   // 7-step wizard (DB draft): Client · District · Mineral · Documents · Handling Team · Payment · Review
@@ -18,7 +19,7 @@
   $missingMandatory = $allDocs->filter(fn ($d) => $d['mandatory'] && !$d['file_url'])->pluck('name');
 @endphp
 
-<div class="content-body default-height" id="gtms-ppt-wizard-page">
+<div class="content-body gtms-workspace default-height" id="gtms-ppt-wizard-page">
   <div class="container-fluid">
     <div class="wizard-wrap" style="max-width:980px;">
 

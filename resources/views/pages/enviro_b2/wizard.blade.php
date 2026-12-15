@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('title', 'B2 Workflow Step '.$step)
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 @php
 $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approval','Handling Team','Payment','Preview'];
 @endphp
-<div class="content-body default-height"><div class="container-fluid"><div class="wizard-wrap" style="max-width:920px;">
+<div class="content-body gtms-workspace default-height"><div class="container-fluid"><div class="wizard-wrap" style="max-width:920px;">
   <div class="step-progress">
     @foreach($labels as $number => $label)
       <div class="sp-step {{ $number + 1 < $step ? 'done' : ($number + 1 === $step ? 'active' : '') }}">

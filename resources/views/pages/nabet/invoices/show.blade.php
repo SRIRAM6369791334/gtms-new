@@ -117,12 +117,13 @@
 @endpush
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 @php
   $isProforma = $invoice->invoice_type === 'proforma_invoice';
   $docTypeLabel = $isProforma ? 'Proforma Invoice' : 'Tax Invoice';
 @endphp
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid">
     <div id="gtms-nabet-invoice-show" class="lz-page nabet-page" style="max-width: 1220px;">
 

@@ -245,6 +245,9 @@ let dataSet = [
 			}
 		  }
 	});
+	$('#example3').on('length.dt', function () {
+		$(this).DataTable().page(0);
+	});
 	$('#example tbody').on('click', 'tr', function () {
 		var data = table.row( this ).data();
 	});

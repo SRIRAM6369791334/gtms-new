@@ -395,14 +395,14 @@
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a {
         background-color: var(--sb-pill-bg) !important;
         background-image: var(--hover-light-gradient) !important;
-        background-size: var(--hover-light-size) !important;
+        background-size: var(--hover-light-width) 100% !important;
         background-repeat: no-repeat !important;
         background-position: var(--hover-light-start) !important;
         border: 1px solid var(--sb-pill-border) !important;
         border-radius: 999px !important;
         box-shadow: var(--sb-pill-shadow) !important;
         padding: 0.45rem 0.9rem 0.45rem 0.45rem !important;
-        transition: background-position var(--hover-light-motion), background-color 1s ease, color .18s ease, border-color .18s ease,
+        transition: background-color 1s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
     }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu > li > a i {
@@ -443,10 +443,10 @@
         border: 1px solid transparent !important;
         border-radius: 999px !important;
         background-image: var(--hover-light-gradient) !important;
-        background-size: var(--hover-light-size) !important;
+        background-size: var(--hover-light-width) 100% !important;
         background-repeat: no-repeat !important;
         background-position: var(--hover-light-start) !important;
-        transition: background-position var(--hover-light-motion), background-color 1s ease, color .18s ease, border-color .18s ease,
+        transition: background-color 1s ease, color .18s ease, border-color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
     }
     #main-wrapper:not(.menu-toggle) .dlabnav .metismenu ul li a:hover {

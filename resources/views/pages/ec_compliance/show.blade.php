@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('title', 'EC Compliance Dossier — ' . $comp->compliance_no)
 @section('main_content')
-<div class="content-body default-height ec-compliance-dossier">
+@include('layouts.partials.workspace_theme')
+<div class="content-body gtms-workspace default-height ec-compliance-dossier">
   <div class="container-fluid">
     @if(session('success'))
       <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -16,7 +17,7 @@
       </div>
     @endif
     {{-- Top Action Header --}}
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="gtms-workspace-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
       <div>
         <div class="d-flex align-items-center gap-2 mb-1">
           <a href="{{ route('ec-compliance.index') }}" class="btn btn-sm btn-outline-secondary">

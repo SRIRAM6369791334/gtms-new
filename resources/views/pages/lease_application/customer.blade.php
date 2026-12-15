@@ -1164,6 +1164,129 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
 @media (max-width: 575.98px) {
     .app-dt-footer { flex-direction: column; align-items: center; }
 }
+
+@media screen {
+    :is(.app-directory-container, #modalMoveToMiningDynamic) {
+        --app-inset: clamp(.85rem, 2vw, 1.35rem);
+        --app-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --app-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --app-mint: #def5ee;
+        --app-mint-ink: #0f6656;
+        --app-lavender: #eae5ff;
+        --app-lavender-ink: #4930a3;
+        --app-focus: #7862cd;
+        --app-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.app-directory-container, #modalMoveToMiningDynamic) {
+        --app-mint: #20443c;
+        --app-mint-ink: #99f6e4;
+        --app-lavender: #392d55;
+        --app-lavender-ink: #ddd6fe;
+        --app-focus: #b7a6ff;
+    }
+    .app-directory-container { padding-inline: var(--app-inset); }
+    .app-directory-container :is(.app-header-suite, .app-directory-header) {
+        background: var(--app-wash), var(--app-surface);
+    }
+    .app-directory-container :is(.app-header-suite, .app-directory-header, .app-toolbar) {
+        padding: var(--app-inset);
+        gap: var(--app-gap);
+    }
+    .app-directory-container .app-heading,
+    .app-directory-container .app-breadcrumb { flex-wrap: wrap; }
+    .app-directory-container .app-title-group .app-brand-icon {
+        background: var(--app-lavender);
+        color: var(--app-lavender-ink);
+        box-shadow: var(--app-shadow-card);
+    }
+    .app-directory-container .app-kpi-grid {
+        --bs-gutter-x: var(--app-gap);
+        --bs-gutter-y: var(--app-gap);
+    }
+    .app-directory-container .app-kpi-card {
+        padding: var(--app-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--app-surface);
+    }
+    .app-directory-container .app-kpi-grid > :nth-child(even) .app-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--app-surface);
+    }
+    .app-directory-container .app-kpi-card:hover { border-color: var(--app-focus); }
+    :is(.app-directory-container, #modalMoveToMiningDynamic) .btn-app-primary {
+        min-height: 42px;
+        background: linear-gradient(125deg, #17366b, #4930a3);
+    }
+    .app-directory-container .app-quick-tabs { flex-wrap: wrap; }
+    .app-directory-container .app-tab-pill.active,
+    .app-directory-container .app-dt-footer .paginate_button.current {
+        background: var(--app-lavender) !important;
+        color: var(--app-lavender-ink) !important;
+        border-color: var(--app-focus) !important;
+        box-shadow: none;
+    }
+    .app-directory-container .app-tab-pill.active .app-tab-count {
+        background: var(--app-surface);
+        color: var(--app-lavender-ink);
+    }
+    .app-directory-container .app-toolbar { background: var(--app-surface-subtle); }
+    .app-directory-container :is(.app-search-input, .app-filter-select, .btn-app-reset) {
+        min-height: 40px;
+        background: var(--app-surface);
+    }
+    .app-directory-container .btn-app-reset:hover { background: var(--app-mint); color: var(--app-mint-ink); }
+    .app-directory-container #example10 thead th {
+        background: var(--app-lavender) !important;
+        color: var(--app-lavender-ink) !important;
+    }
+    .app-directory-container #example10 :is(th, td) { padding-block: .75rem !important; }
+    .app-directory-container #example10 tbody tr:hover td:first-child {
+        box-shadow: inset 3px 0 0 var(--app-focus);
+    }
+    .app-directory-container #example10 .app-action-dock { gap: .35rem; }
+    .app-directory-container .app-dt-footer { padding: var(--app-inset) !important; }
+    .app-directory-container .app-dt-footer .dataTables_paginate > span { flex-wrap: wrap; justify-content: center; }
+    :is(.app-directory-container, #modalMoveToMiningDynamic) :is(a, button, select, input):focus-visible {
+        outline: 2px solid var(--app-focus);
+        outline-offset: 2px;
+    }
+    #modalMoveToMiningDynamic :is(.modal-header, .modal-footer) {
+        background: var(--app-wash), var(--app-surface) !important;
+        border-color: var(--app-border) !important;
+        gap: var(--app-gap);
+        padding: var(--app-inset) !important;
+    }
+    #modalMoveToMiningDynamic .modal-body { padding: var(--app-inset) !important; }
+    #modalMoveToMiningDynamic .modal-title { color: var(--app-text-primary) !important; }
+    #modalMoveToMiningDynamic .app-modal-row { gap: .4rem .75rem; flex-wrap: wrap; }
+    #modalMoveToMiningDynamic .modal-header .btn-close { margin: 0; flex-shrink: 0; }
+    body[data-theme-version="dark"] #modalMoveToMiningDynamic .btn-close { filter: invert(1); }
+
+    @media (max-width: 575.98px) {
+        .app-directory-container .app-search-wrap { flex-basis: 100%; min-width: 0; }
+        .app-directory-container .app-filter-select { max-width: none; }
+        #modalMoveToMiningDynamic .modal-footer > * { margin: 0; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    :is(.app-directory-container, #modalMoveToMiningDynamic) :is(.btn-app-primary, .btn-app-reset, .app-tab-pill, .btn-dock-icon, .app-vault-pill, .paginate_button, .btn, .btn-close) {
+        position: relative;
+    }
+    .app-directory-container .app-kpi-card::after,
+    :is(.app-directory-container, #modalMoveToMiningDynamic) :is(.btn-app-primary, .btn-app-reset, .app-tab-pill, .btn-dock-icon, .app-vault-pill, .paginate_button, .btn, .btn-close):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .app-directory-container .app-kpi-card:hover::after,
+    :is(.app-directory-container, #modalMoveToMiningDynamic) :is(.btn-app-primary, .btn-app-reset, .app-tab-pill, .btn-dock-icon, .app-vault-pill, .paginate_button, .btn, .btn-close):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 <div class="content-body default-height">
@@ -1228,7 +1351,7 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
         @endif
 
         <!-- 2. Bento KPI Metric Cards -->
-        <div class="row g-3 mb-2">
+        <div class="row mb-2 app-kpi-grid">
             <!-- Total Applications -->
             <div class="col-xl-3 col-md-6">
                 <div class="app-kpi-card kpi-total">
@@ -1654,14 +1777,14 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
         <div class="modal-content">
             <form id="formMoveToMiningDynamic" action="" method="POST">
                 @csrf
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #0F1E4D 0%, #1E3A8A 100%);">
-                    <h5 class="modal-title text-white d-flex align-items-center gap-2">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center gap-2">
                         <i class="bi bi-rocket-takeoff text-warning fs-5"></i>
                         <span>Move to Mining Plan Domain</span>
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div class="app-modal-details mb-3">
                         <div class="app-modal-row">
                             <span class="text-dark small">Universal Common ID:</span>
@@ -1690,7 +1813,7 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                         <li>Initialize <b>Stage 6.1 (Draft Intake)</b> in the Mining Portal.</li>
                     </ul>
                 </div>
-                <div class="modal-footer" style="background: var(--app-surface-subtle); border-top: 1px solid var(--app-border);">
+                <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary btn-sm px-3" style="border-radius: 8px;" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn-app-primary btn-sm px-3" style="border-radius: 8px;">
                         <i class="bi bi-rocket-takeoff me-1 text-warning"></i> Proceed &amp; Move to Mining Plan
@@ -1756,7 +1879,7 @@ $(document).ready(function() {
     // ==========================================================================
     $('#app_table_search').on('input', function() {
         var val = $(this).val();
-        table.search(val).draw();
+        table.search(val).draw('full-reset');
         if (val.length > 0) {
             $('#app_search_clear').show();
         } else {
@@ -1766,7 +1889,7 @@ $(document).ready(function() {
 
     $('#app_search_clear').on('click', function() {
         $('#app_table_search').val('');
-        table.search('').draw();
+        table.search('').draw('full-reset');
         $(this).hide();
         $('#app_table_search').focus();
     });
@@ -1790,19 +1913,19 @@ $(document).ready(function() {
 
         var filter = $(this).data('filter');
         if (filter === 'approved') {
-            table.column(7).search('Approved').draw();
+            table.column(7).search('Approved').draw('full-reset');
             $('#filter_status').val('Approved');
         } else if (filter === 'under_validation') {
-            table.column(7).search('Validation|Validated|Submitted|Scrutiny', true, false).draw();
+            table.column(7).search('Validation|Validated|Submitted|Scrutiny', true, false).draw('full-reset');
             $('#filter_status').val('Under Validation');
         } else if (filter === 'revision_required') {
-            table.column(7).search('Revision Required').draw();
+            table.column(7).search('Revision Required').draw('full-reset');
             $('#filter_status').val('Revision Required');
         } else if (filter === 'draft') {
-            table.column(7).search('Draft').draw();
+            table.column(7).search('Draft').draw('full-reset');
             $('#filter_status').val('Draft');
         } else {
-            table.column(7).search('').draw();
+            table.column(7).search('').draw('full-reset');
             $('#filter_status').val('');
         }
     });
@@ -1810,22 +1933,22 @@ $(document).ready(function() {
     // District Filter Dropdown (Column 4)
     $('#filter_district').on('change', function() {
         var val = $(this).val();
-        table.column(4).search(val ? val : '').draw();
+        table.column(4).search(val ? val : '').draw('full-reset');
     });
 
     // Category Filter Dropdown (Column 5)
     $('#filter_category').on('change', function() {
         var val = $(this).val();
-        table.column(5).search(val ? val : '').draw();
+        table.column(5).search(val ? val : '').draw('full-reset');
     });
 
     // Status Filter Dropdown (Column 7)
     $('#filter_status').on('change', function() {
         var val = $(this).val();
         if (val === 'Under Validation') {
-            table.column(7).search('Validation|Validated|Submitted|Scrutiny', true, false).draw();
+            table.column(7).search('Validation|Validated|Submitted|Scrutiny', true, false).draw('full-reset');
         } else {
-            table.column(7).search(val ? val : '').draw();
+            table.column(7).search(val ? val : '').draw('full-reset');
         }
 
         // Sync with quick tabs
@@ -1846,7 +1969,7 @@ $(document).ready(function() {
     // Page Length Selector
     $('#filter_page_length').on('change', function() {
         var length = parseInt($(this).val(), 10);
-        table.page.len(length).draw();
+        table.page.len(length).draw('full-reset');
     });
 
     // Reset All Filters
@@ -1861,7 +1984,7 @@ $(document).ready(function() {
         $('.app-tab-pill').removeClass('active');
         $('.app-tab-pill[data-filter="all"]').addClass('active');
 
-        table.search('').columns().search('').page.len(10).draw();
+        table.search('').columns().search('').page.len(10).draw('full-reset');
     });
 
     // ==========================================================================

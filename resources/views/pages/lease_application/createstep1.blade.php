@@ -6,8 +6,9 @@
 @endpush
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid py-3">
 
     <!-- UNIQUE SCOPED CONTAINER FOR STEP 1 (Guarantees zero CSS leakage to other steps/pages) -->

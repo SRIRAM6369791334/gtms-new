@@ -27,7 +27,7 @@ $(document).ready(function() {
     // 3. Connect Live Instant Search
     $('#role_table_search').on('input', function() {
         var val = $(this).val();
-        table.search(val).draw();
+        table.search(val).draw('full-reset');
         if (val.length > 0) {
             $('#role_search_clear').show();
         } else {
@@ -37,7 +37,7 @@ $(document).ready(function() {
 
     $('#role_search_clear').on('click', function() {
         $('#role_table_search').val('');
-        table.search('').draw();
+        table.search('').draw('full-reset');
         $(this).hide();
         $('#role_table_search').focus();
     });
@@ -45,7 +45,7 @@ $(document).ready(function() {
     // 4. Role Tier Filter Dropdown
     $('#filter_tier').on('change', function() {
         var val = $(this).val();
-        table.column(1).search(val ? val : '').draw();
+        table.column(1).search(val ? val : '').draw('full-reset');
 
         // Sync quick tabs
         $('.ro-tab-pill').removeClass('active');
@@ -61,13 +61,13 @@ $(document).ready(function() {
     // 5. Permission Coverage Filter Dropdown
     $('#filter_coverage').on('change', function() {
         var val = $(this).val();
-        table.column(2).search(val ? val : '').draw();
+        table.column(2).search(val ? val : '').draw('full-reset');
     });
 
     // 6. Page Length Selector
     $('#role_page_length').on('change', function() {
         var len = parseInt($(this).val(), 10);
-        table.page.len(len).draw();
+        table.page.len(len).draw('full-reset');
     });
 
     // 7. Quick Segmented Filter Tabs
@@ -78,13 +78,13 @@ $(document).ready(function() {
         var filter = $(this).data('filter');
         if (filter === 'system') {
             $('#filter_tier').val('Super Admin');
-            table.column(1).search('Super Admin').draw();
+            table.column(1).search('Super Admin').draw('full-reset');
         } else if (filter === 'custom') {
             $('#filter_tier').val('Custom Role');
-            table.column(1).search('Custom Role').draw();
+            table.column(1).search('Custom Role').draw('full-reset');
         } else {
             $('#filter_tier').val('');
-            table.column(1).search('').draw();
+            table.column(1).search('').draw('full-reset');
         }
     });
 
@@ -97,7 +97,7 @@ $(document).ready(function() {
         $('#role_page_length').val('10');
         $('.ro-tab-pill').removeClass('active');
         $('.ro-tab-pill[data-filter="all"]').addClass('active');
-        table.search('').columns().search('').page.len(10).draw();
+        table.search('').columns().search('').page.len(10).draw('full-reset');
     });
 
     // ==========================================================================

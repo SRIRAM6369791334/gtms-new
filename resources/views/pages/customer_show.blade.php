@@ -682,6 +682,124 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
     color: #3b82f6;
     border-color: #3b82f6;
 }
+
+@media screen {
+    .dossier-shell {
+        --dos-inset: clamp(.85rem, 2vw, 1.35rem);
+        --dos-gap: clamp(.7rem, 1.6vw, 1.15rem);
+        --dos-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --dos-mint: #def5ee;
+        --dos-mint-ink: #0f6656;
+        --dos-lavender: #eae5ff;
+        --dos-lavender-ink: #4930a3;
+        --dos-focus: #7862cd;
+        --dos-hover: #f5f2ff;
+    }
+
+    body[data-theme-version="dark"] .dossier-shell {
+        --dos-mint: #20443c;
+        --dos-mint-ink: #99f6e4;
+        --dos-lavender: #392d55;
+        --dos-lavender-ink: #ddd6fe;
+        --dos-focus: #b7a6ff;
+        --dos-hover: #2b263b;
+    }
+
+    .dossier-shell > .container-fluid { padding-inline: var(--dos-inset); }
+    .dossier-shell :is(.dossier-main-grid, .dossier-metric-grid) {
+        --bs-gutter-x: var(--dos-gap);
+        --bs-gutter-y: var(--dos-gap);
+    }
+    .dossier-shell .dossier-main-grid > * { min-width: 0; }
+    .dossier-shell .dossier-header-bar,
+    .dossier-shell .dossier-sub-card-header {
+        background: var(--dos-wash), var(--dos-surface) !important;
+    }
+    .dossier-shell .dossier-header-bar { padding: var(--dos-inset); margin-bottom: var(--dos-gap); }
+    .dossier-shell .dossier-header-title { overflow-wrap: anywhere; }
+    .dossier-shell .dossier-header-actions { gap: .55rem; }
+    .dossier-shell .dossier-header-actions .btn { min-height: 40px; justify-content: center; }
+    .dossier-shell .dossier-header-actions .btn.btn-dos-primary {
+        background: linear-gradient(125deg, #17366b, #4930a3) !important;
+        border-color: transparent !important;
+    }
+    .dossier-shell .dossier-header-actions .btn.btn-dos-tracking {
+        background: var(--dos-mint) !important;
+        color: var(--dos-mint-ink) !important;
+        border-color: var(--dos-border) !important;
+    }
+    .dossier-shell .dossier-header-actions .btn.btn-dos-edit {
+        background: var(--dos-lavender) !important;
+        color: var(--dos-lavender-ink) !important;
+        border-color: var(--dos-border) !important;
+    }
+    .dossier-shell .profile-sidebar-card .profile-header-banner {
+        background: linear-gradient(125deg, var(--dos-mint), var(--dos-lavender));
+    }
+    .dossier-shell .profile-avatar-squircle { background: linear-gradient(135deg, #17366b, #4930a3); }
+    .dossier-shell .profile-details { padding: var(--dos-inset); }
+    .dossier-shell .info-chip-card { padding: .65rem .75rem; }
+    .dossier-shell :is(.info-chip-card.d-flex, .info-chip-card > .d-flex) { flex-wrap: wrap; gap: .25rem .5rem; }
+    .dossier-shell .profile-address-card { overflow-wrap: anywhere; }
+    .dossier-shell .info-chip-card.dos-chip-id { background: var(--dos-lavender) !important; }
+    .dossier-shell .info-chip-card.dos-chip-success { background: var(--dos-mint) !important; }
+    .dossier-shell .dos-chip-id > .text-primary { color: var(--dos-lavender-ink) !important; }
+    .dossier-shell .dos-chip-success > .text-success { color: var(--dos-mint-ink) !important; }
+    body[data-theme-version="dark"] .dossier-shell .text-dark { color: var(--dos-text-primary) !important; }
+    .dossier-shell .kpi-metric-card {
+        padding: var(--dos-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--dos-surface) !important;
+    }
+    .dossier-shell .dossier-metric-grid > :nth-child(even) .kpi-metric-card {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .2), transparent 70%), var(--dos-surface) !important;
+    }
+    .dossier-shell :is(.kpi-metric-card, .info-chip-card, .partner-contact-item):hover {
+        border-color: var(--dos-focus) !important;
+    }
+    .dossier-shell .dossier-tab-bar {
+        padding: var(--dos-inset);
+        background: var(--dos-wash), var(--dos-surface);
+        border-color: var(--dos-border) !important;
+    }
+    .dossier-shell #customerDossierTabs .segmented-tab-btn.active {
+        background: var(--dos-lavender) !important;
+        color: var(--dos-lavender-ink) !important;
+        box-shadow: var(--dos-shadow-sm);
+    }
+    .dossier-shell .segmented-tab-btn.active .tab-count-pill {
+        color: var(--dos-lavender-ink);
+        background: var(--dos-surface);
+    }
+    .dossier-shell .dossier-table thead th {
+        background: var(--dos-lavender) !important;
+        color: var(--dos-lavender-ink) !important;
+    }
+    .dossier-shell .dossier-table :is(th, td) { padding: .75rem clamp(.65rem, 1.25vw, 1rem); }
+    .dossier-shell .dossier-nested-table-wrap { overflow-x: auto; }
+    .dossier-shell :is(.btn, .btn-dos-action, .segmented-tab-btn, .partner-contact-item):focus-visible {
+        outline: 2px solid var(--dos-focus);
+        outline-offset: 2px;
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .dossier-shell :is(.kpi-metric-card, .info-chip-card, .profile-footprint-box, .dossier-sub-card, .btn, .btn-dos-action, .segmented-tab-btn, .partner-contact-item) {
+        position: relative;
+    }
+    .dossier-shell :is(.kpi-metric-card, .info-chip-card, .profile-footprint-box, .dossier-sub-card, .btn, .btn-dos-action, .segmented-tab-btn, .partner-contact-item):not(:disabled, .disabled)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .dossier-shell :is(.kpi-metric-card, .info-chip-card, .profile-footprint-box, .dossier-sub-card, .btn, .btn-dos-action, .segmented-tab-btn, .partner-contact-item):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 <div class="content-body default-height dossier-shell">
@@ -720,7 +838,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                     @endif
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center flex-wrap dossier-header-actions">
                 @can('customer.edit')
                 <a href="{{ route('customers.index') }}#edit-{{ $customer->id }}" class="btn btn-sm btn-dos-edit" title="Edit in Customer Directory">
                     <i class="fa fa-edit me-1"></i> Edit Profile
@@ -741,7 +859,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
         </div>
 
         <!-- SPLIT-SCREEN LAYOUT -->
-        <div class="row g-4">
+        <div class="row dossier-main-grid">
 
             <!-- ============================================================= -->
             <!-- LEFT COLUMN: STICKY CUSTOMER PROFILE DOSSIER (col-xl-3 col-lg-4) -->
@@ -768,7 +886,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                     </div>
 
                     <!-- Profile Metadata List -->
-                    <div class="p-3">
+                    <div class="profile-details">
                         
                         <!-- Legal & Tax Identifiers -->
                         <div class="mb-3">
@@ -922,8 +1040,8 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
             <div class="col-xl-9 col-lg-8">
 
                 <!-- 4 TOP KPI METRIC CARDS -->
-                <div class="row g-3 mb-4">
-                    <div class="col-sm-6 col-xl-3">
+                <div class="row mb-4 dossier-metric-grid">
+                    <div class="col-sm-6 col-xxl-3">
                         <div class="kpi-metric-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
@@ -938,7 +1056,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 col-xxl-3">
                         <div class="kpi-metric-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
@@ -958,7 +1076,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 col-xxl-3">
                         <div class="kpi-metric-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
@@ -973,7 +1091,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 col-xxl-3">
                         <div class="kpi-metric-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
@@ -996,7 +1114,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                 <div class="dossier-table-panel mb-4">
                     
                     <!-- Segmented Control Nav Header -->
-                    <div class="p-3 border-bottom" style="background: var(--dos-surface); border-color: var(--dos-border) !important;">
+                    <div class="dossier-tab-bar border-bottom">
                         <div class="segmented-tabs-wrapper" id="customerDossierTabs" role="tablist">
                             <button class="segmented-tab-btn active" id="tab-leases-btn" data-bs-toggle="pill" data-bs-target="#tab-leases" type="button" role="tab">
                                 <i class="fa fa-file-contract"></i>

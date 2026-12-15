@@ -1393,9 +1393,138 @@ table.pr-table thead th,
     min-width: 36px !important; height: 36px !important; padding: 0 12px !important; margin: 0 !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
+
+@media screen {
+    :is(.mining-process-page, .pr-process-modal) {
+        --pr-inset: clamp(.85rem, 2vw, 1.35rem);
+        --pr-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --pr-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --pr-mint: #def5ee;
+        --pr-mint-ink: #0f6656;
+        --pr-lavender: #eae5ff;
+        --pr-lavender-ink: #4930a3;
+        --pr-focus: #7862cd;
+        --pr-hover-bg: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.mining-process-page, .pr-process-modal) {
+        --pr-mint: #20443c;
+        --pr-mint-ink: #99f6e4;
+        --pr-lavender: #392d55;
+        --pr-lavender-ink: #ddd6fe;
+        --pr-focus: #b7a6ff;
+        --pr-text-muted: #a5b4cb;
+    }
+    .mining-process-page > .container-fluid { padding-inline: var(--pr-inset); }
+    .mining-process-page :is(.pr-header-bar, .pr-registry-heading, .gt-prev .gt-prev-head) {
+        background: var(--pr-wash), var(--pr-surface);
+    }
+    .mining-process-page :is(.pr-header-bar, .pr-toolbar, .pr-registry-heading, .pr-pagination, .pr-content-panel) {
+        padding: var(--pr-inset);
+    }
+    .mining-process-page :is(.pr-header-bar, .pr-toolbar, .pr-kpi-grid, .pr-step-track, .pr-doc-toolbar) { gap: var(--pr-gap); }
+    .mining-process-page :is(.pr-brand-squircle, .gt-prev .gt-prev-icon, .mai-head-icon) {
+        background: var(--pr-lavender);
+        color: var(--pr-lavender-ink);
+        box-shadow: var(--pr-shadow-sm);
+    }
+    .mining-process-page .pr-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--pr-surface);
+        padding: var(--pr-inset);
+    }
+    .mining-process-page .pr-kpi-card:nth-child(even) {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--pr-surface);
+    }
+    .mining-process-page :is(.pr-kpi-card, .pr-doc-item):hover { border-color: var(--pr-focus); }
+    .mining-process-page :is(.pr-btn-cta, .pr-btn-workflow) {
+        justify-content: center;
+        background: linear-gradient(125deg, #17366b, #4930a3) !important;
+    }
+    .mining-process-page :is(.pr-toolbar, .pr-pagination) { background: var(--pr-surface-subtle); }
+    .mining-process-page :is(.pr-filter-pill.active:not(.pill-flagged), .pr-doc-filter-btn.active),
+    .mining-process-page .pagination .page-item.active .page-link {
+        background: var(--pr-lavender) !important;
+        color: var(--pr-lavender-ink) !important;
+        border-color: var(--pr-focus) !important;
+        box-shadow: none;
+    }
+    .mining-process-page .pagination { flex-wrap: wrap; margin-bottom: 0; }
+    .mining-process-page :is(.pr-search-input, #inputFilterDocList, .pr-btn-reset) {
+        min-height: 40px;
+        background-color: var(--pr-surface);
+        color: var(--pr-text-primary);
+        border-color: var(--pr-border);
+    }
+    .mining-process-page .pr-table thead th {
+        background-color: var(--pr-lavender);
+        color: var(--pr-lavender-ink);
+    }
+    .mining-process-page .pr-table :is(th, td) { padding-block: .72rem; }
+    .mining-process-page .pr-step-track { margin-bottom: 0; }
+    .mining-process-page .pr-step-title { white-space: normal; overflow-wrap: anywhere; }
+    .mining-process-page .pr-step-node.active-stage { background: var(--pr-lavender); border-color: var(--pr-focus); }
+    .mining-process-page .pr-step-node.done-stage { background: var(--pr-mint); }
+    .mining-process-page #listChecklistDocs .pr-doc-item { margin-bottom: 0; }
+    .mining-process-page #listChecklistDocs { gap: .55rem !important; }
+    .mining-process-page .pr-doc-actions { flex-wrap: wrap; }
+    .mining-process-page .pr-doc-actions .btn { min-height: 34px; min-width: 34px; }
+    .mining-process-page :is(.mai-dossier, .mai-chapter, .gt-prev) { border-color: var(--pr-border); }
+    .mining-process-page :is(.mai-dossier, .mai-chapter, .gt-prev-head) { padding: var(--pr-inset); }
+    .mining-process-page #miningAppInfo .mai-chapter { background: var(--pr-wash), var(--pr-surface); }
+    :is(.mining-process-page, .pr-process-modal) :is(a, button, input, select, textarea):focus-visible {
+        outline: 2px solid var(--pr-focus) !important;
+        outline-offset: 2px;
+    }
+    .pr-process-modal .modal-content { background: var(--pr-surface); color: var(--pr-text-primary); }
+    .pr-process-modal :is(.modal-header, .modal-footer) {
+        background: var(--pr-wash), var(--pr-surface) !important;
+        border-color: var(--pr-border) !important;
+        gap: var(--pr-gap);
+        padding: var(--pr-inset) !important;
+    }
+    .pr-process-modal .modal-body { padding: var(--pr-inset) !important; }
+    .pr-process-modal .modal-title { color: var(--pr-text-primary) !important; }
+    .pr-process-modal .pr-modal-summary { background: var(--pr-surface-subtle); border-color: var(--pr-border) !important; }
+    .pr-process-modal .pr-modal-summary > div { flex-wrap: wrap; gap: .25rem .65rem; }
+    .pr-process-modal .pr-modal-summary .text-dark { color: var(--pr-text-secondary) !important; }
+    .pr-process-modal .modal-footer > *, .pr-process-modal .modal-header .btn-close { margin: 0; }
+    .pr-process-modal .modal-header .btn-close { flex-shrink: 0; }
+    body[data-theme-version="dark"] .pr-process-modal .btn-close { filter: invert(1); }
+
+    @media (max-width: 991.98px) {
+        .mining-process-page .pr-table-wrap { overflow-x: auto !important; }
+        .mining-process-page .pr-table { min-width: 830px; }
+    }
+    @media (max-width: 575.98px) {
+        .mining-process-page .pr-toolbar .pr-search-wrap { flex-basis: 100%; min-width: 0; }
+        .mining-process-page .pr-app-switcher-wrap { width: 100%; min-width: 0; }
+        .mining-process-page .pr-app-switcher-select { flex: 1 1 auto; min-width: 0; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .mining-process-page :is(.pr-kpi-card, .pr-step-node, .pr-doc-item, .mai-cell),
+    :is(.mining-process-page, .pr-process-modal) :is(button, .btn, .pr-btn-cta, .pr-btn-workflow, .pr-btn-back, .pr-btn-outline-subtle, .pr-btn-outline-primary-custom, .pr-btn-resume, .pr-file-link-chip, .page-link):not(.pr-search-clear) {
+        position: relative;
+    }
+    .mining-process-page :is(.pr-kpi-card, .pr-step-node, .pr-doc-item, .mai-cell)::after,
+    :is(.mining-process-page, .pr-process-modal) :is(button, .btn, .pr-btn-cta, .pr-btn-workflow, .pr-btn-back, .pr-btn-outline-subtle, .pr-btn-outline-primary-custom, .pr-btn-resume, .pr-file-link-chip, .page-link):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .mining-process-page :is(.pr-kpi-card, .pr-step-node, .pr-doc-item, .mai-cell):hover::after,
+    :is(.mining-process-page, .pr-process-modal) :is(button, .btn, .pr-btn-cta, .pr-btn-workflow, .pr-btn-back, .pr-btn-outline-subtle, .pr-btn-outline-primary-custom, .pr-btn-resume, .pr-file-link-chip, .page-link):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
-<div class="content-body default-height">
+<div class="content-body default-height mining-process-page">
     <div class="container-fluid">
 
         {{-- Alerts --}}
@@ -1550,7 +1679,7 @@ table.pr-table thead th,
 
             <!-- Table Panel -->
             <div class="pr-panel overflow-hidden mb-4">
-                <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:var(--pr-surface-subtle);">
+                <div class="pr-registry-heading border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
                             <i class="bi bi-table text-primary"></i> Applications Statutory Workflow Registry
@@ -1791,7 +1920,7 @@ table.pr-table thead th,
                 </div>
 
                 @if($applications->hasPages())
-                    <div class="p-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:var(--pr-surface);">
+                    <div class="pr-pagination border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="small text-muted">
                             Showing page {{ $applications->currentPage() }} of {{ $applications->lastPage() }}
                         </div>
@@ -2039,7 +2168,7 @@ table.pr-table thead th,
             @php
                 $stage = (string)($application->stage ?? '6.1');
             @endphp
-            <div class="pr-panel p-3 p-lg-4 mb-4">
+            <div class="pr-panel pr-content-panel mb-4">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                     <h6 class="fw-bold text-uppercase text-secondary mb-0" style="font-size:0.75rem; letter-spacing:0.05em;">
                         <i class="bi bi-diagram-3 text-primary me-1"></i> Statutory Lifecycle Stepper (Stages 6.1 &ndash; 6.4)
@@ -2260,7 +2389,7 @@ table.pr-table thead th,
             @endif
 
             <!-- Mines Department Validation Queue -->
-            <div class="pr-panel p-3 p-lg-4 mb-4">
+            <div class="pr-panel pr-content-panel mb-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
                     <div>
                         <h2 class="h5 fw-bold mb-0 text-dark d-flex align-items-center gap-2">
@@ -2274,7 +2403,7 @@ table.pr-table thead th,
                 </div>
 
                 {{-- Document Search & Filter Toolbar --}}
-                <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                <div class="d-flex align-items-center pr-doc-toolbar mb-3 flex-wrap">
                     <div style="flex: 1 1 200px;">
                         <input type="text" id="inputFilterDocList" class="form-control form-control-sm" placeholder="Filter checklist documents by name or folder...">
                     </div>
@@ -2349,7 +2478,7 @@ table.pr-table thead th,
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center gap-2">
+                                <div class="d-flex align-items-center gap-2 pr-doc-actions">
                                     @if($dStatus === 'validated')
                                         <span class="pr-val-badge val-passed">Passed</span>
                                     @elseif($dStatus === 'revision_required')
@@ -2392,7 +2521,7 @@ table.pr-table thead th,
                     </div>
 
                     <!-- Single Dynamic Reject / Flag Modal -->
-                    <div class="modal fade" id="modalRejectMiningDoc" tabindex="-1" aria-hidden="true">
+                    <div class="modal fade pr-process-modal" id="modalRejectMiningDoc" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog">
                             <form method="POST" id="formRejectMiningDoc" action="" class="modal-content">
                                 @csrf
@@ -2416,7 +2545,7 @@ table.pr-table thead th,
             </div>
 
             <!-- Unified Lifecycle Tracking & Audit Trail -->
-            <div class="pr-panel p-4 mb-4">
+            <div class="pr-panel pr-content-panel mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h6 class="fw-bold mb-0 text-dark">
                         <i class="bi bi-clock-history text-primary me-2"></i>Unified Lifecycle Tracking &amp; Audit Trail
@@ -2457,17 +2586,17 @@ table.pr-table thead th,
 
 @if(isset($application) && empty($linkedEnv))
 <!-- Modal: Move to Environment Clearance -->
-<div class="modal fade" id="modalMoveToEnv" tabindex="-1" aria-hidden="true">
+<div class="modal fade pr-process-modal" id="modalMoveToEnv" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
       <form id="formMoveToEnv" action="{{ route('mining.application.moveToEnvironment', $application->id) }}" method="POST" novalidate>
         @csrf
-        <div class="modal-header text-white" style="background:#0F1E4D;">
-          <h5 class="modal-title text-white"><i class="bi bi-rocket-takeoff me-2 text-warning"></i> Move to Environment Clearance</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-rocket-takeoff me-2"></i> Move to Environment Clearance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4">
-          <div class="p-3 mb-3 rounded border bg-light">
+        <div class="modal-body">
+          <div class="p-3 mb-3 rounded border pr-modal-summary">
             <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Universal Common ID:</span><strong class="font-monospace text-primary">{{ $application->common_id ?? '-' }}</strong></div>
             <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Mining App No:</span><strong class="font-monospace">{{ $application->application_no }}</strong></div>
             <div class="d-flex justify-content-between mb-1"><span class="text-dark small">Applicant / Firm:</span><strong>{{ $application->customer?->company_name ?: ($application->customer?->customer_name ?? 'Applicant') }}</strong></div>
@@ -2482,7 +2611,7 @@ table.pr-table thead th,
             <li>Create an EC <b>Draft</b>. Resume it in <b>Environment Clearance</b> to choose <b>B1 / B2</b> and complete the application.</li>
           </ul>
         </div>
-        <div class="modal-footer bg-light">
+        <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" id="btnSubmitMoveEnv" class="btn btn-navy text-white btn-sm px-3">
             <i class="bi bi-rocket-takeoff me-1"></i> Proceed &amp; Move to EC

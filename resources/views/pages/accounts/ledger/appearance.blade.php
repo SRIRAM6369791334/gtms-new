@@ -92,7 +92,7 @@
         z-index: -1;
         border-radius: inherit;
         background:
-            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
+            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
             radial-gradient(ellipse at top right, rgb(var(--metric-tone, 124 58 237) / .28), transparent 76%);
         opacity: 0;
         pointer-events: none;
@@ -107,8 +107,8 @@
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         .ledger-page :is(.card-kpi, .account-mobile-card):hover { translate: 0 -3px; }
-        .ledger-page :is(.card-kpi, .accounts-filters, .account-mobile-card, .ledger-light-card)::before { transition: opacity .2s ease, background-position var(--hover-light-motion); }
-        .ledger-page :is(.card-kpi, .accounts-filters, .account-mobile-card, .ledger-light-card):hover::before { background-position: var(--hover-light-end), center; }
+        .ledger-page :is(.card-kpi, .accounts-filters, .account-mobile-card, .ledger-light-card)::before { transition: opacity .2s ease; }
+        .ledger-page :is(.card-kpi, .accounts-filters, .account-mobile-card, .ledger-light-card):hover::before { --hover-light-from: var(--hover-light-start), center; background-position: var(--hover-light-end), center; animation: hover-light-enter var(--hover-light-motion); }
     }
     @media (prefers-reduced-motion: reduce) {
         .ledger-page :is(.card-kpi, .accounts-filters, .account-mobile-card, .ledger-light-card, button, a.btn, a.page-link) { transition: none !important; }

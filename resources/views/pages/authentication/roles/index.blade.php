@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Roles & RBAC Permissions')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 <style>
 /* ==========================================================================
@@ -728,7 +729,7 @@ body[data-theme-version="dark"] .role-avatar-squircle {
 }
 </style>
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
     <div class="container-fluid">
 
         <!-- Top Breadcrumbs & Header Suite -->

@@ -7,7 +7,8 @@
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
+@include('layouts.partials.workspace_theme')
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid">
     <div id="gtms-nabet-page" class="lz-page nabet-page">
 

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'NABET Application Dossier #' . ($application->application_no ?? '—'))
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 @php
   $appId = $application->application_no;
@@ -403,7 +404,7 @@
   }
 </style>
 
-<div class="content-body default-height dossier-book-shell" id="gtms-nabet-dossier">
+<div class="content-body gtms-workspace default-height dossier-book-shell" id="gtms-nabet-dossier">
   <div class="container-fluid">
     <div class="content">
 

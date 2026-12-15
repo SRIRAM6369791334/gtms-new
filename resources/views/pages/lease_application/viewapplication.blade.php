@@ -1140,6 +1140,121 @@
   body[data-theme-version="dark"] .gtms-compact-gate-body .text-dark {
     color: #f8fafc !important;
   }
+
+  @media screen {
+    :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) {
+      --dossier-inset: clamp(.85rem, 2vw, 1.35rem);
+      --dossier-gap: clamp(.65rem, 1.5vw, 1.1rem);
+      --dossier-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+      --dossier-mint: #def5ee;
+      --dossier-mint-ink: #0f6656;
+      --dossier-lavender: #eae5ff;
+      --dossier-lavender-ink: #4930a3;
+      --dossier-focus: #7862cd;
+      --dossier-table-hover: #f5f2ff;
+    }
+    body[data-theme-version="dark"] :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) {
+      --dossier-mint: #20443c;
+      --dossier-mint-ink: #99f6e4;
+      --dossier-lavender: #392d55;
+      --dossier-lavender-ink: #ddd6fe;
+      --dossier-focus: #b7a6ff;
+      --dossier-table-hover: #2b263b;
+    }
+    .dossier-book-shell > .container-fluid { padding-inline: var(--dossier-inset); }
+    .dossier-book-shell .row.g-3 {
+      --bs-gutter-x: var(--dossier-gap);
+      --bs-gutter-y: var(--dossier-gap);
+    }
+    .dossier-book-shell .row > * { min-width: 0; }
+    .dossier-book-shell :is(.dossier-book-masthead, .card-panel, .dossier-kpi-card) { padding: var(--dossier-inset); }
+    .dossier-book-shell .dossier-book-masthead { background: var(--dossier-wash), var(--dossier-card-bg); }
+    .dossier-book-shell .dossier-title-main { overflow-wrap: anywhere; }
+    .dossier-book-shell .dossier-toolbar-actions { gap: .5rem; }
+    .dossier-book-shell .btn-dossier-tool .tool-label { color: inherit; }
+    .dossier-book-shell .btn-dossier-tool.active-primary { background: linear-gradient(125deg, #17366b, #4930a3); }
+    .dossier-book-shell .dossier-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--dossier-card-bg);
+    }
+    .dossier-book-shell .dossier-kpi-grid > :nth-child(even) .dossier-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(167 139 250 / .2), transparent 70%), var(--dossier-card-bg);
+    }
+    .dossier-book-shell :is(.dossier-kpi-card, .data-cell):hover { border-color: var(--dossier-focus); }
+    .dossier-book-shell .chapter-header { gap: var(--dossier-gap); margin-bottom: var(--dossier-gap); }
+    .dossier-book-shell .chapter-title-group { flex-wrap: wrap; }
+    .dossier-book-shell .dossier-badge-crest {
+      background: var(--dossier-mint);
+      color: var(--dossier-mint-ink);
+      border-color: var(--dossier-card-border);
+    }
+    .dossier-book-shell :is(.chapter-tag, .doc-filter-btn.active) {
+      background: var(--dossier-lavender);
+      color: var(--dossier-lavender-ink);
+      border-color: var(--dossier-card-border);
+    }
+    .dossier-book-shell .data-cell { padding: .7rem .85rem; }
+    .dossier-book-shell .data-cell-label { gap: .35rem; }
+    .dossier-book-shell .doc-filter-btn { min-height: 33px; }
+    .dossier-book-shell .doc-table thead th {
+      --bs-table-bg: var(--dossier-lavender);
+      --bs-table-color: var(--dossier-lavender-ink);
+      background-color: var(--dossier-lavender);
+      color: var(--dossier-lavender-ink);
+    }
+    .dossier-book-shell .doc-table tbody tr:hover td { background-color: var(--dossier-table-hover); }
+    .dossier-book-shell .doc-table :is(th, td) { padding: .7rem clamp(.55rem, 1.1vw, .85rem); }
+    :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--dossier-focus);
+      outline-offset: 2px;
+    }
+    .lease-dossier-modal :is(.modal-header, .modal-footer) {
+      background: var(--dossier-wash), var(--dossier-card-bg) !important;
+      border-color: var(--dossier-card-border) !important;
+      padding: var(--dossier-inset) !important;
+      gap: var(--dossier-gap);
+    }
+    .lease-dossier-modal .modal-body { padding: var(--dossier-inset) !important; }
+    .lease-dossier-modal .modal-title { color: var(--dossier-text-title) !important; }
+    .lease-dossier-modal .modal-title.text-danger { color: var(--bs-danger-text-emphasis, #be123c) !important; }
+    .lease-dossier-modal .modal-header .btn-close { margin: 0; flex-shrink: 0; }
+    .lease-dossier-modal .modal-footer > * { margin: 0; }
+    body[data-theme-version="dark"] .lease-dossier-modal .btn-close { filter: invert(1); }
+    #modalZipFilePreview .dossier-archive-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      background: var(--dossier-mint);
+      color: var(--dossier-mint-ink);
+      font-size: 1.25rem;
+    }
+    body .swal2-popup.gtms-gate-swal-compact {
+      background: var(--dossier-wash), var(--dossier-card-bg) !important;
+      color: var(--dossier-text-body) !important;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .dossier-book-shell :is(.dossier-kpi-card, .card-panel, .data-cell),
+    :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) :is(.btn, .btn-close, .btn-dossier-tool, .btn-copy-chip, .btn-action-icon, .btn-pass-tool, .dossier-back-link, .doc-filter-btn, .swal2-styled) {
+      position: relative;
+    }
+    .dossier-book-shell :is(.dossier-kpi-card, .card-panel, .data-cell)::after,
+    :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) :is(.btn, .btn-close, .btn-dossier-tool, .btn-copy-chip, .btn-action-icon, .btn-pass-tool, .dossier-back-link, .doc-filter-btn, .swal2-styled):not(:disabled, .disabled, [aria-disabled="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+      opacity: .4;
+    }
+    .dossier-book-shell .card-panel::after { opacity: .18; }
+    .dossier-book-shell :is(.dossier-kpi-card, .card-panel, .data-cell):hover::after,
+    :is(.dossier-book-shell, .lease-dossier-modal, .gtms-gate-swal-compact) :is(.btn, .btn-close, .btn-dossier-tool, .btn-copy-chip, .btn-action-icon, .btn-pass-tool, .dossier-back-link, .doc-filter-btn, .swal2-styled):is(:hover, :focus-visible)::before {
+      background-position: var(--hover-light-end);
+      animation: hover-light-enter var(--hover-light-motion);
+    }
+  }
 </style>
 
 <div class="content-body default-height dossier-book-shell">
@@ -1308,7 +1423,7 @@
       </div>
 
       <!-- EXECUTIVE KPI METRICS ROW -->
-      <div class="row g-3 mb-4">
+      <div class="row g-3 mb-4 dossier-kpi-grid">
         <div class="col-6 col-lg-3">
           <div class="dossier-kpi-card h-100">
             <div class="dossier-kpi-head">
@@ -2364,7 +2479,7 @@
 </div>
 
 <!-- Modal for Review & Correct (Send for Revision) -->
-<div class="modal fade" id="revisionModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade lease-dossier-modal" id="revisionModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content" style="background:var(--dossier-card-bg); color:var(--dossier-text-body); border:1px solid var(--dossier-card-border);">
       <form action="{{ route('application.reject', $application->id) }}" method="POST">
@@ -2390,7 +2505,7 @@
 </div>
 
 <!-- Modal for Flagging Single Document -->
-<div class="modal fade" id="flagDocModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade lease-dossier-modal" id="flagDocModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="background:var(--dossier-card-bg); color:var(--dossier-text-body); border:1px solid var(--dossier-card-border);">
       <div class="modal-header border-bottom" style="border-color:var(--dossier-card-border) !important;">
@@ -2415,14 +2530,14 @@
 </div>
 
 <!-- Modal for Move to Mining Plan -->
-<div class="modal fade" id="modalMoveToMining" tabindex="-1" aria-hidden="true">
+<div class="modal fade lease-dossier-modal" id="modalMoveToMining" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow" style="background:var(--dossier-card-bg); color:var(--dossier-text-body);">
       <form id="formMoveToMining" action="{{ route('application.moveToMining', $application->id) }}" method="POST">
         @csrf
-        <div class="modal-header text-white" style="background:#0F1E4D;">
-          <h5 class="modal-title text-white"><i class="bi bi-rocket-takeoff me-2 text-warning"></i> Move to Mining Plan Domain</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-rocket-takeoff me-2"></i> Move to Mining Plan Domain</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
           <div class="p-3 mb-3 rounded" style="background:var(--dossier-navy-soft); border:1px solid var(--dossier-navy-border);">
@@ -2465,20 +2580,20 @@
 </div>
 
 <!-- Custom ZIP / Archive Download Modal -->
-<div class="modal fade" id="modalZipFilePreview" tabindex="-1" aria-hidden="true">
+<div class="modal fade lease-dossier-modal" id="modalZipFilePreview" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden; background:var(--dossier-card-bg); color:var(--dossier-text-body);">
-      <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #0F1E4D 0%, #1e3a8a 100%); color: #fff; padding: 1.5rem 1.5rem 1.25rem;">
+      <div class="modal-header">
         <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px);">
-            <i class="bi bi-file-earmark-zip text-warning" style="font-size: 1.75rem;"></i>
+          <div class="rounded-3 d-flex align-items-center justify-content-center dossier-archive-icon">
+            <i class="bi bi-file-earmark-zip"></i>
           </div>
           <div>
-            <h5 class="modal-title fw-bold text-white mb-0" style="font-size: 1.1rem;">Compressed ZIP Archive</h5>
-            <small class="text-white-50" style="font-size: 0.78rem;">Statutory Archive Package</small>
+            <h5 class="modal-title fw-bold mb-0">Compressed ZIP Archive</h5>
+            <small class="text-muted">Statutory Archive Package</small>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body p-4" style="background: var(--dossier-card-bg);">

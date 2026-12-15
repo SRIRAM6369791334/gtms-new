@@ -5,8 +5,9 @@
 @endpush
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid">
     <div id="gtms-step6-page" class="lz-page">
       <div class="wizard-wrap">

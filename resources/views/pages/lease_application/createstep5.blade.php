@@ -5,6 +5,7 @@
 @endpush
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 @php
   $allAllowedExt = '.pdf,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.zip,.rar,.7z,.tar,.gz,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.rtf,.kml,.kmz,.t02,.gpx,.geojson,.osm,.xml,.dwg,.dxf,.shp,.las,.laz,.ply,.obs,.rnx,.dat,.xyz,.mp4,.webm,.mkv,.avi,.mov';
@@ -16,7 +17,7 @@
   $percent = $totalCount > 0 ? min(100, round(($uploadedCount / $totalCount) * 100)) : 0;
 @endphp
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid">
     <div id="gtms-step5-page" class="lz-page">
       <div class="wizard-wrap">

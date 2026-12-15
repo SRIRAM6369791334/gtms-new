@@ -188,6 +188,7 @@
       .toolbar-print { display: none !important; }
     }
   </style>
+@include('layouts.partials.portal_gloss')
 </head>
 <body>
 

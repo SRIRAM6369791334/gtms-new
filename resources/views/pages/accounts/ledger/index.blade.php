@@ -150,17 +150,18 @@
         <div class="card accounts-filters border-0 shadow-sm mb-4" style="border-radius: 12px;">
             <div class="card-body p-3">
                 <form action="{{ route('accounts.ledger.index') }}" method="GET" class="row align-items-center ledger-search">
+                    <input type="hidden" name="page" value="1">
                     <div class="col-md-9 col-sm-8">
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
-                            <input type="text" name="search" id="ledgerSearchInput" autocomplete="off" class="form-control border-start-0" placeholder="Search by customer name, company name, mobile, email, or MIMAS ID..." value="{{ request('search') }}">
+                            <input type="text" name="search" id="ledgerSearchInput" autocomplete="off" class="form-control border-start-0" placeholder="Search by customer name, company name, mobile, email, or MIMAS ID..." value="{{ request('search', request('q')) }}">
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-4 d-flex gap-2">
                         <button type="submit" class="btn btn-navy flex-grow-1">
                             <i class="fas fa-filter me-1"></i> Search
                         </button>
-                        @if(request('search'))
+                        @if(request()->anyFilled(['search', 'q', 'district_id']))
                         <a href="{{ route('accounts.ledger.index') }}" class="btn btn-outline-secondary" title="Clear Filters">
                             <i class="fas fa-redo"></i>
                         </a>

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Drone Volumetric Survey Dossier — ' . $survey->survey_no)
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 @php
   $docRows = collect($docGroups)->flatMap(fn ($g) => $g['docs']);
@@ -412,7 +413,7 @@
   }
 </style>
 
-<div id="gtms-drone-dossier-page" class="content-body default-height">
+<div id="gtms-drone-dossier-page" class="content-body gtms-workspace default-height">
   <div class="container-fluid px-3 px-md-4 pt-2 pb-5">
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $survey])
@@ -428,7 +429,7 @@
     </div>
 
     {{-- Executive Header Bar --}}
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="gtms-workspace-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
       <div>
         <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
           {{-- Survey No Badge --}}

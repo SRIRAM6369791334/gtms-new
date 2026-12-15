@@ -1183,7 +1183,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 comp-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="comp-kpi-card dossier-kpi-card comp-kpi-total">
           <div class="comp-kpi-icon">
@@ -1631,6 +1631,111 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(15, 30, 77, 0.2);
   }
+
+  @media screen {
+    :is(.comp-directory-container, #modalCompIndexUpdateStatus) {
+      --comp-inset: clamp(.85rem, 2vw, 1.35rem);
+      --comp-gap: clamp(.65rem, 1.5vw, 1.1rem);
+      --comp-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+      --comp-mint: #def5ee;
+      --comp-mint-ink: #0f6656;
+      --comp-lavender: #eae5ff;
+      --comp-lavender-ink: #4930a3;
+      --comp-focus: #7862cd;
+      --comp-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.comp-directory-container, #modalCompIndexUpdateStatus) {
+      --comp-mint: #20443c;
+      --comp-mint-ink: #99f6e4;
+      --comp-lavender: #392d55;
+      --comp-lavender-ink: #ddd6fe;
+      --comp-focus: #b7a6ff;
+    }
+    .comp-directory-container { padding-inline: var(--comp-inset); }
+    .comp-directory-container :is(.comp-header-suite, .comp-directory-header) { background: var(--comp-wash), var(--comp-surface); }
+    .comp-directory-container :is(.comp-header-suite, .comp-directory-header, .comp-toolbar, .comp-dt-footer) { padding: var(--comp-inset); gap: var(--comp-gap); }
+    .comp-directory-container .comp-header-suite .comp-brand-icon {
+      background: var(--comp-lavender);
+      color: var(--comp-lavender-ink);
+      box-shadow: var(--comp-shadow-card);
+    }
+    .comp-directory-container :is(.comp-quick-tabs, .comp-dt-paginate) { flex-wrap: wrap; }
+    .comp-directory-container .comp-kpi-grid { --bs-gutter-x: var(--comp-gap); --bs-gutter-y: var(--comp-gap); }
+    .comp-directory-container .comp-kpi-card {
+      padding: var(--comp-inset);
+      background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--comp-surface);
+    }
+    .comp-directory-container .comp-kpi-grid > :nth-child(even) .comp-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--comp-surface);
+    }
+    .comp-directory-container .comp-kpi-card:hover { border-color: var(--comp-focus); }
+    .comp-directory-container .comp-header-suite .btn-comp-primary,
+    #modalCompIndexUpdateStatus .btn-save-status { min-height: 42px; background: linear-gradient(125deg, #17366b, #4930a3); }
+    .comp-directory-container .comp-toolbar { align-items: center; background: var(--comp-surface-subtle); }
+    .comp-directory-container :is(.comp-search-input, .comp-filter-select, .btn-comp-reset) {
+      min-height: 40px;
+      background-color: var(--comp-surface);
+    }
+    .comp-directory-container .btn-comp-reset:hover { background: var(--comp-mint); color: var(--comp-mint-ink); }
+    .comp-directory-container :is(.comp-quick-tabs .comp-tab-pill.active, .comp-dt-paginate .paginate_button.current),
+    #modalCompIndexUpdateStatus .preset-status-btn.active-preset {
+      background: var(--comp-lavender) !important;
+      color: var(--comp-lavender-ink) !important;
+      border-color: var(--comp-focus) !important;
+      box-shadow: none !important;
+    }
+    .comp-directory-container .comp-tab-pill.active .comp-tab-count { background: var(--comp-surface); color: var(--comp-lavender-ink); }
+    .comp-directory-container #compTable thead th { background: var(--comp-lavender) !important; color: var(--comp-lavender-ink) !important; }
+    .comp-directory-container #compTable :is(th, td) { padding-block: .75rem !important; }
+    .comp-directory-container #compTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--comp-focus); }
+    .comp-directory-container .comp-action-dock { gap: .35rem; }
+    :is(.comp-directory-container, #modalCompIndexUpdateStatus) :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--comp-focus);
+      outline-offset: 2px;
+    }
+    #modalCompIndexUpdateStatus :is(.modal-header, .modal-footer) {
+      background: var(--comp-wash), var(--comp-surface) !important;
+      border-color: var(--comp-border) !important;
+      padding: var(--comp-inset) !important;
+      gap: var(--comp-gap);
+    }
+    #modalCompIndexUpdateStatus .modal-header::before { background: linear-gradient(90deg, #2dd4bf, #a78bfa); }
+    #modalCompIndexUpdateStatus .modal-body { padding: var(--comp-inset) !important; }
+    #modalCompIndexUpdateStatus .modal-title { color: var(--comp-text-primary) !important; }
+    #modalCompIndexUpdateStatus .status-icon-wrapper { background: var(--comp-mint); color: var(--comp-mint-ink); }
+    #modalCompIndexUpdateStatus .preset-status-btn.active-preset i { color: var(--comp-lavender-ink) !important; }
+    #modalCompIndexUpdateStatus .modal-footer > *, #modalCompIndexUpdateStatus .modal-header .btn-close { margin: 0; }
+    #modalCompIndexUpdateStatus .modal-header .btn-close { flex-shrink: 0; }
+    #modalCompIndexUpdateStatus .input-group > * { min-height: 40px; }
+    #modalCompIndexUpdateStatus .form-control { background: var(--comp-surface-subtle); color: var(--comp-text-primary); }
+    body[data-theme-version="dark"] #modalCompIndexUpdateStatus .btn-close { filter: invert(1); }
+    @media (max-width: 575.98px) {
+      .comp-directory-container .comp-toolbar .comp-search-wrap { flex-basis: 100%; min-width: 0; }
+      .comp-directory-container .comp-toolbar .comp-filter-select { max-width: none; }
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    #modalCompIndexUpdateStatus .modal-header .btn-close,
+    :is(.comp-directory-container, #modalCompIndexUpdateStatus) :is(button, .btn, .btn-comp-dock, .btn-comp-primary):not(.comp-search-clear, .btn-close) {
+      position: relative;
+    }
+    .comp-directory-container .comp-kpi-card::after,
+    :is(.comp-directory-container, #modalCompIndexUpdateStatus) :is(button, .btn, .btn-comp-dock, .btn-comp-primary):not(:disabled, .disabled, [aria-disabled="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+      opacity: .4;
+    }
+    .comp-directory-container .comp-kpi-card:hover::after,
+    :is(.comp-directory-container, #modalCompIndexUpdateStatus) :is(button, .btn, .btn-comp-dock, .btn-comp-primary):is(:hover, :focus-visible)::before {
+      background-position: var(--hover-light-end);
+      animation: hover-light-enter var(--hover-light-motion);
+    }
+  }
 </style>
 
 <div class="modal fade" id="modalCompIndexUpdateStatus" tabindex="-1" aria-labelledby="modalCompIndexUpdateStatusLabel" aria-hidden="true">
@@ -1941,18 +2046,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      compTable.search(query).draw();
+      compTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#comp_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#comp_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('ec-compliance.index'));
       return;
     }
-    compTable.search('').draw();
+    compTable.search('').draw('full-reset');
     $('#comp_table_search').focus();
   });
 
@@ -1967,32 +2073,32 @@ $(document).ready(function() {
   // District Filter (Column 1: Compliance No. & District)
   $('#filter_district').on('change', function() {
     var val = $(this).val();
-    compTable.column(1).search(val ? val : '', true, false).draw();
+    compTable.column(1).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Compliance Period Filter (Column 3: Compliance Period)
   $('#filter_period').on('change', function() {
     var val = $(this).val();
-    compTable.column(3).search(val ? val : '', true, false).draw();
+    compTable.column(3).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Stage Status Filter (Column 6: Stage Status)
   $('#filter_status').on('change', function() {
     var val = $(this).val();
-    compTable.column(6).search(val ? val : '', true, false).draw();
+    compTable.column(6).search(val ? val : '', true, false).draw('full-reset');
     syncTabState(val);
   });
 
   // Payment Filter (Column 7: Payment)
   $('#filter_payment').on('change', function() {
     var val = $(this).val();
-    compTable.column(7).search(val ? val : '', true, false).draw();
+    compTable.column(7).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Page Length Select
   $('#comp_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    compTable.page.len(len).draw();
+    compTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -2012,16 +2118,16 @@ $(document).ready(function() {
 
     if (filter === 'lab') {
       $('#filter_status').val('');
-      compTable.column(6).search('Draft|Documents Collected|Lab Analysed', true, false).draw();
+      compTable.column(6).search('Draft|Documents Collected|Lab Analysed', true, false).draw('full-reset');
     } else if (filter === 'uploaded') {
       $('#filter_status').val('Uploaded To Parivesh');
-      compTable.column(6).search('Uploaded To Parivesh', true, false).draw();
+      compTable.column(6).search('Uploaded To Parivesh', true, false).draw('full-reset');
     } else if (filter === 'completed') {
       $('#filter_status').val('Completed');
-      compTable.column(6).search('Completed', true, false).draw();
+      compTable.column(6).search('Completed', true, false).draw('full-reset');
     } else {
       $('#filter_status').val('');
-      compTable.column(6).search('').draw();
+      compTable.column(6).search('').draw('full-reset');
     }
   });
 
@@ -2042,6 +2148,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('ec-compliance.index'));
       return;
@@ -2058,7 +2165,7 @@ $(document).ready(function() {
     $('.comp-tab-pill').removeClass('active');
     $('.comp-tab-pill[data-filter="all"]').addClass('active');
 
-    compTable.search('').columns().search('').page.len(10).draw();
+    compTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 

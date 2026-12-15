@@ -32,7 +32,8 @@ class DgpsSurveyController extends Controller
         $query = DgpsSurvey::with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'documents']);
 
         // Search filter
-        if ($search = $request->input('search')) {
+        if ($request->filled('search')) {
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('survey_no', 'like', "%{$search}%")
                   ->orWhere('location', 'like', "%{$search}%")

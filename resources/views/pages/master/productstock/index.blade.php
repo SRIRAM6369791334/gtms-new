@@ -1,8 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Products')
+@include('pages.master.theme')
+@section('title', 'Product Stock')
 @section('main_content')
 
-    <div class="content-body default-height">
+    <div class="content-body default-height gtms-workspace master-directory">
         <div class="container-fluid">
 
             <div class="row page-titles">

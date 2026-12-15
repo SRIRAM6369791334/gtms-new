@@ -3,6 +3,7 @@
 @section('title', 'Universal Master Projects Pipeline • GTMS')
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 <style>
 /* ==========================================================================
@@ -1094,7 +1095,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 }
 </style>
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
   <div class="container-fluid mp-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1609,7 +1610,7 @@ $(document).ready(function() {
   // ==========================================================================
   // 3. TOOLBAR CONTROLS & INSTANT SEARCH
   // ==========================================================================
-  var hasServerQuery = {{ ($search || $branchId || $stage || $status) ? 'true' : 'false' }};
+  var hasServerQuery = {{ ($search !== '' || $branchId || $stage || $status) ? 'true' : 'false' }};
   var searchTimer = null;
 
   $('#mp_table_search').on('keyup input', function() {
@@ -1621,18 +1622,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      mpTable.search(query).draw();
+      mpTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#mp_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#mp_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('master-pipeline.index'));
       return;
     }
-    mpTable.search('').draw();
+    mpTable.search('').draw('full-reset');
     $('#mp_table_search').focus();
   });
 
@@ -1647,26 +1649,26 @@ $(document).ready(function() {
   // Branch Filter (Column 1: Master Project ID & Branch)
   $('#filter_branch').on('change', function() {
     var val = $(this).val();
-    mpTable.column(1).search(val ? val : '', true, false).draw();
+    mpTable.column(1).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Current Stage Filter (Column 5: Current Stage)
   $('#filter_stage').on('change', function() {
     var val = $(this).val();
-    mpTable.column(5).search(val ? 'stage_key:' + val : '', true, false).draw();
+    mpTable.column(5).search(val ? 'stage_key:' + val : '', true, false).draw('full-reset');
   });
 
   // Pipeline Status Filter (Column 6: Pipeline Status)
   $('#filter_status').on('change', function() {
     var val = $(this).val();
-    mpTable.column(6).search(val ? 'status_key:' + val : '', true, false).draw();
+    mpTable.column(6).search(val ? 'status_key:' + val : '', true, false).draw('full-reset');
     syncTabState(val);
   });
 
   // Page Length Select
   $('#mp_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    mpTable.page.len(len).draw();
+    mpTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -1686,10 +1688,10 @@ $(document).ready(function() {
 
     if (filter === 'all') {
       $('#filter_status').val('');
-      mpTable.column(6).search('').draw();
+      mpTable.column(6).search('').draw('full-reset');
     } else {
       $('#filter_status').val(filter);
-      mpTable.column(6).search('status_key:' + filter, true, false).draw();
+      mpTable.column(6).search('status_key:' + filter, true, false).draw('full-reset');
     }
   });
 
@@ -1706,6 +1708,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('master-pipeline.index'));
       return;
@@ -1721,7 +1724,7 @@ $(document).ready(function() {
     $('.mp-tab-pill').removeClass('active');
     $('.mp-tab-pill[data-filter="all"]').addClass('active');
 
-    mpTable.search('').columns().search('').page.len(10).draw();
+    mpTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 </script>

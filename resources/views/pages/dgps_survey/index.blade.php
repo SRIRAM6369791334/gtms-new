@@ -1054,6 +1054,98 @@ body[data-theme-version="dark"] .content-body .text-dark {
 body[data-theme-version="dark"] .content-body .text-secondary {
     color: var(--dgps-text-secondary) !important;
 }
+
+@media screen {
+    .dgps-directory-container {
+        --dgps-inset: clamp(.85rem, 2vw, 1.35rem);
+        --dgps-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --dgps-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --dgps-mint: #def5ee;
+        --dgps-mint-ink: #0f6656;
+        --dgps-lavender: #eae5ff;
+        --dgps-lavender-ink: #4930a3;
+        --dgps-focus: #7862cd;
+        --dgps-row-hover: rgb(167 139 250 / .12);
+        padding-inline: var(--dgps-inset);
+    }
+    body[data-theme-version="dark"] .dgps-directory-container {
+        --dgps-mint: #20443c;
+        --dgps-mint-ink: #99f6e4;
+        --dgps-lavender: #392d55;
+        --dgps-lavender-ink: #ddd6fe;
+        --dgps-focus: #b7a6ff;
+    }
+    .dgps-directory-container :is(.dgps-header-suite, .dgps-directory-header) { background: var(--dgps-wash), var(--dgps-surface); }
+    .dgps-directory-container :is(.dgps-header-suite, .dgps-directory-header, .dgps-toolbar, .dgps-dt-footer) {
+        padding: var(--dgps-inset);
+        gap: var(--dgps-gap);
+    }
+    .dgps-directory-container .dgps-header-suite .dgps-brand-icon {
+        background: var(--dgps-lavender);
+        color: var(--dgps-lavender-ink);
+        box-shadow: var(--dgps-shadow-card);
+    }
+    .dgps-directory-container :is(.dgps-quick-tabs, .dgps-dt-paginate, .dgps-heading) { flex-wrap: wrap; }
+    .dgps-directory-container .dgps-kpi-grid { --bs-gutter-x: var(--dgps-gap); --bs-gutter-y: var(--dgps-gap); }
+    .dgps-directory-container .dgps-kpi-card {
+        padding: var(--dgps-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--dgps-surface);
+    }
+    .dgps-directory-container .dgps-kpi-grid > :nth-child(even) .dgps-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--dgps-surface);
+    }
+    .dgps-directory-container .dgps-kpi-card:hover { border-color: var(--dgps-focus); }
+    .dgps-directory-container .dgps-header-suite .btn-dgps-primary {
+        min-height: 42px;
+        background: linear-gradient(125deg, #17366b, #4930a3);
+    }
+    .dgps-directory-container .dgps-toolbar { align-items: center; background: var(--dgps-surface-subtle); }
+    .dgps-directory-container :is(.dgps-search-input, .dgps-filter-select, .btn-dgps-reset) {
+        min-height: 40px;
+        background-color: var(--dgps-surface);
+    }
+    .dgps-directory-container .btn-dgps-reset:hover { background: var(--dgps-mint); color: var(--dgps-mint-ink); }
+    .dgps-directory-container :is(.dgps-quick-tabs .dgps-tab-pill.active, .dgps-dt-paginate .paginate_button.current) {
+        background: var(--dgps-lavender) !important;
+        color: var(--dgps-lavender-ink) !important;
+        border-color: var(--dgps-focus) !important;
+        box-shadow: none;
+    }
+    .dgps-directory-container .dgps-tab-pill.active .dgps-tab-count { background: var(--dgps-surface); color: var(--dgps-lavender-ink); }
+    .dgps-directory-container #dgpsTable thead th { background: var(--dgps-lavender) !important; color: var(--dgps-lavender-ink) !important; }
+    .dgps-directory-container #dgpsTable :is(th, td) { padding-block: .75rem !important; }
+    .dgps-directory-container #dgpsTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--dgps-focus); }
+    .dgps-directory-container .dgps-action-dock { gap: .35rem; }
+    .dgps-directory-container :is(a, button, input, select):focus-visible {
+        outline: 2px solid var(--dgps-focus);
+        outline-offset: 2px;
+    }
+    @media (max-width: 575.98px) {
+        .dgps-directory-container .dgps-toolbar .dgps-search-wrap { flex-basis: 100%; min-width: 0; }
+        .dgps-directory-container .dgps-toolbar .dgps-filter-select { max-width: none; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .dgps-directory-container :is(button, .btn, .btn-dgps-dock, .btn-dgps-primary):not(.dgps-search-clear, .btn-close) {
+        position: relative;
+    }
+    .dgps-directory-container .dgps-kpi-card::after,
+    .dgps-directory-container :is(button, .btn, .btn-dgps-dock, .btn-dgps-primary):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .dgps-directory-container .dgps-kpi-card:hover::after,
+    .dgps-directory-container :is(button, .btn, .btn-dgps-dock, .btn-dgps-primary):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 @php
@@ -1122,7 +1214,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 dgps-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="dgps-kpi-card dossier-kpi-card dgps-kpi-total">
           <div class="dgps-kpi-icon">
@@ -1585,18 +1677,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      dgpsTable.search(query).draw();
+      dgpsTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#dgps_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#dgps_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('dgps-survey.index'));
       return;
     }
-    dgpsTable.search('').draw();
+    dgpsTable.search('').draw('full-reset');
     $('#dgps_table_search').focus();
   });
 
@@ -1611,33 +1704,33 @@ $(document).ready(function() {
   // Location Filter (Column 3: Location / Village)
   $('#filter_location').on('change', function() {
     var val = $(this).val();
-    dgpsTable.column(3).search(val ? val : '', true, false).draw();
+    dgpsTable.column(3).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Survey Status Filter (Column 5: Survey Status)
   $('#filter_survey_status').on('change', function() {
     var val = $(this).val();
-    dgpsTable.column(5).search(val ? val : '', true, false).draw();
+    dgpsTable.column(5).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Report Status Filter (Column 6: Report Status)
   $('#filter_report_status').on('change', function() {
     var val = $(this).val();
-    dgpsTable.column(6).search(val ? val : '', true, false).draw();
+    dgpsTable.column(6).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Payment Filter (Column 7: Payment)
   $('#filter_payment').on('change', function() {
     var val = $(this).val();
-    dgpsTable.column(7).search(val ? val : '', true, false).draw();
+    dgpsTable.column(7).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Page Length Select
   $('#dgps_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    dgpsTable.page.len(len).draw();
+    dgpsTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -1657,20 +1750,17 @@ $(document).ready(function() {
 
     if (filter === 'field') {
       $('#filter_survey_status').val('In Progress');
-      $('#filter_report_status').val('');
-      dgpsTable.column(5).search('In Progress', true, false).column(6).search('').draw();
+      dgpsTable.column(5).search('In Progress', true, false).draw('full-reset');
     } else if (filter === 'completed') {
       $('#filter_survey_status').val('Completed');
-      $('#filter_report_status').val('');
-      dgpsTable.column(5).search('Completed', true, false).column(6).search('').draw();
+      dgpsTable.column(5).search('Completed', true, false).draw('full-reset');
     } else if (filter === 'uploaded') {
-      $('#filter_survey_status').val('');
       $('#filter_report_status').val('Verified');
-      dgpsTable.column(5).search('').column(6).search('Verified', true, false).draw();
+      dgpsTable.column(6).search('Verified', true, false).draw('full-reset');
     } else {
       $('#filter_survey_status').val('');
       $('#filter_report_status').val('');
-      dgpsTable.column(5).search('').column(6).search('').draw();
+      dgpsTable.column(5).search('').column(6).search('').draw('full-reset');
     }
   });
 
@@ -1694,6 +1784,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('dgps-survey.index'));
       return;
@@ -1710,7 +1801,7 @@ $(document).ready(function() {
     $('.dgps-tab-pill').removeClass('active');
     $('.dgps-tab-pill[data-filter="all"]').addClass('active');
 
-    dgpsTable.search('').columns().search('').page.len(10).draw();
+    dgpsTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 </script>

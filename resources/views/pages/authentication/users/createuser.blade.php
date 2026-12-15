@@ -162,7 +162,7 @@ body[data-theme-version="dark"] .usr-modal-header {
      1. ADD USER MODAL
      ========================================================================== --}}
 @can('users.create')
-<div class="modal fade bd-user-modal-lg" tabindex="-1" id="userModal" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade bd-user-modal-lg" tabindex="-1" id="userModal" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form id="useradd" class="modal-content usr-modal-content" enctype="multipart/form-data">
             @csrf
@@ -288,7 +288,7 @@ body[data-theme-version="dark"] .usr-modal-header {
      2. EDIT USER MODAL
      ========================================================================== --}}
 @can('users.edit')
-<div class="modal fade bd-useredit-modal-lg" tabindex="-1" id="usereditModal" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade bd-useredit-modal-lg" tabindex="-1" id="usereditModal" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form id="useredit" class="modal-content usr-modal-content" enctype="multipart/form-data">
             @csrf

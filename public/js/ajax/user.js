@@ -33,7 +33,7 @@ $(document).ready(function() {
     // ==========================================================================
     $('#user_table_search').on('input', function() {
         var val = $(this).val();
-        table.search(val).draw();
+        table.search(val).draw('full-reset');
         if (val.length > 0) {
             $('#user_search_clear').show();
         } else {
@@ -43,7 +43,7 @@ $(document).ready(function() {
 
     $('#user_search_clear').on('click', function() {
         $('#user_table_search').val('');
-        table.search('').draw();
+        table.search('').draw('full-reset');
         $(this).hide();
         $('#user_table_search').focus();
     });
@@ -59,13 +59,13 @@ $(document).ready(function() {
 
         var filter = $(this).data('filter');
         if (filter === 'active') {
-            table.column(5).search('Active').draw();
+            table.column(5).search('Active').draw('full-reset');
             $('#filter_status').val('Active');
         } else if (filter === 'inactive') {
-            table.column(5).search('Inactive').draw();
+            table.column(5).search('Inactive').draw('full-reset');
             $('#filter_status').val('Inactive');
         } else {
-            table.column(5).search('').draw();
+            table.column(5).search('').draw('full-reset');
             $('#filter_status').val('');
         }
     });
@@ -73,19 +73,19 @@ $(document).ready(function() {
     // Role Filter Dropdown (Column 2)
     $('#filter_role').on('change', function() {
         var val = $(this).val();
-        table.column(2).search(val ? val : '').draw();
+        table.column(2).search(val ? val : '').draw('full-reset');
     });
 
     // Branch / Department Filter Dropdown (Column 3)
     $('#filter_branch').on('change', function() {
         var val = $(this).val();
-        table.column(3).search(val ? val : '').draw();
+        table.column(3).search(val ? val : '').draw('full-reset');
     });
 
     // Status Filter Dropdown (Column 5)
     $('#filter_status').on('change', function() {
         var val = $(this).val();
-        table.column(5).search(val ? val : '').draw();
+        table.column(5).search(val ? val : '').draw('full-reset');
 
         // Sync with quick tabs
         $('.usr-tab-pill').removeClass('active');
@@ -101,7 +101,7 @@ $(document).ready(function() {
     // Page Length Selector
     $('#filter_page_length').on('change', function() {
         var len = parseInt($(this).val(), 10);
-        table.page.len(len).draw();
+        table.page.len(len).draw('full-reset');
     });
 
     // Reset All Filters Button
@@ -116,7 +116,7 @@ $(document).ready(function() {
         $('.usr-tab-pill').removeClass('active');
         $('.usr-tab-pill[data-filter="all"]').addClass('active');
 
-        table.search('').columns().search('').page.len(10).draw();
+        table.search('').columns().search('').page.len(10).draw('full-reset');
     });
 
     // ==========================================================================

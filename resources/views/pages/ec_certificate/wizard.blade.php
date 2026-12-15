@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Issue EC Certificate')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 @php
   // 6-step wizard (DB draft): Approval Details · Certificate PDF · Communication · Handling Team · Payment · Review & Issue
@@ -18,7 +19,7 @@
   $hasFile = $cert && $cert->certificate_file && is_file(public_path($cert->certificate_file));
 @endphp
 
-<div class="content-body default-height" id="gtms-ec-wizard-page">
+<div class="content-body gtms-workspace default-height" id="gtms-ec-wizard-page">
   <div class="container-fluid">
     <div class="wizard-wrap" style="max-width:980px;">
 

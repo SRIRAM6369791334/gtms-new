@@ -81,10 +81,11 @@
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
+@include('layouts.partials.workspace_theme')
+<div class="content-body gtms-workspace default-height">
 <div class="container-fluid py-3 px-4" style="max-width: 1180px;">
     {{-- Header --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 gtms-workspace-heading">
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1 small">

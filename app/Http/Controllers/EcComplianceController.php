@@ -34,7 +34,8 @@ class EcComplianceController extends Controller
         $query = EcCompliance::with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'documents']);
 
         // Search
-        if ($search = $request->input('search')) {
+        if ($request->filled('search')) {
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('compliance_no', 'like', "%{$search}%")
                   ->orWhere('project_name', 'like', "%{$search}%")

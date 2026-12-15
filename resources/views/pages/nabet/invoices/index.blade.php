@@ -4,12 +4,13 @@
 @push('styles')
 <link href="/css/gtms-lease.css?v=3" rel="stylesheet">
 <link href="/css/nabet-ui.css?v=5" rel="stylesheet">
+@include('pages.nabet.partials.register-theme')
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
+<div class="content-body default-height nabet-register-shell">
   <div class="container-fluid">
-    <div id="gtms-nabet-invoices" class="lz-page nabet-page" style="max-width: 100%;">
+    <div id="gtms-nabet-invoices" class="lz-page nabet-page nabet-register-page" style="max-width: 100%;">
 
       {{-- Executive Cockpit Header --}}
       <div class="nabet-cockpit-header flex-md-nowrap">
@@ -48,7 +49,7 @@
       </div>
 
       {{-- 4 KPI Cards --}}
-      <div class="row g-3 mb-4">
+      <div class="row mb-4 nabet-register-kpis">
         <div class="col-sm-6 col-lg-3">
           <div class="nabet-kpi-card d-flex align-items-center justify-content-between" style="--kpi-accent:#0F1E4D;">
             <div>
@@ -94,8 +95,9 @@
       {{-- Register Table --}}
       <div class="nabet-register-card">
         <form method="GET" action="{{ route('nabet.invoices.index') }}" class="nabet-filter-bar" id="nabet_inv_filter_form">
+          <input type="hidden" name="page" value="1">
           <input type="hidden" name="per_page" id="nabet_inv_per_page_hidden" value="{{ $perPage ?? 10 }}">
-          <div class="row g-2 align-items-center">
+          <div class="row align-items-center nabet-filter-row">
             <div class="col-md-5">
               <div class="input-group">
                 <span class="input-group-text bg-white"><i class="bi bi-search text-dark"></i></span>
@@ -202,7 +204,7 @@
         </div>
 
         {{-- Pagination Bar (Directory Parity) --}}
-        <div class="px-3 py-2 bg-light border-top d-flex align-items-center justify-content-between flex-wrap gap-2 small text-dark">
+        <div class="nabet-register-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2 small text-dark">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <span>
               @if($invoices->total() > 0)
@@ -274,7 +276,7 @@ document.addEventListener('click', function(e) {
         }).then(r => r.json()).then(res => { if (res.status === 1) window.location.reload(); });
     };
     if (window.Swal) {
-        window.Swal.fire({ icon: 'warning', title: `Delete ${no}?`, text: 'This will remove the standalone NABET invoice.', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Delete' })
+        window.Swal.fire({ icon: 'warning', title: `Delete ${no}?`, text: 'This will remove the standalone NABET invoice.', showCancelButton: true, customClass: { popup: 'nabet-register-confirm' }, confirmButtonColor: '#dc2626', confirmButtonText: 'Delete' })
             .then(r => { if (r.isConfirmed) runDel(); });
     } else if (confirm(`Delete ${no}?`)) runDel();
 });

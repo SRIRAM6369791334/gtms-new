@@ -229,10 +229,9 @@
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
-      transition: background-position var(--hover-light-motion);
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
     }
-    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone):not(:disabled):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); }
+    .seal-modal-box :is(button, .seal-option-card, .seal-upload-zone):not(:disabled):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
   }
   @media (prefers-reduced-motion: reduce) {
     .seal-modal-box { animation: none; }

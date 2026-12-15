@@ -37,8 +37,8 @@
     overflow: hidden;
     display: flex;
     align-items: center;
-    padding: 4rem;
-    background-image: url('{{ asset('images/background.png') }}');
+    padding: clamp(1.5rem, 5vw, 4rem);
+    background-image: linear-gradient(135deg, rgb(51 45 126 / .72), rgb(15 43 65 / .85)), url('{{ asset('images/background.png') }}');
     background-position: center;
     background-size: cover;
   }
@@ -59,7 +59,7 @@
     height: 480px;
     top: -120px;
     left: -100px;
-    background: radial-gradient(circle at 30% 30%, #ffb35c, transparent 70%);
+    background: radial-gradient(circle at 30% 30%, #2dd4bf, transparent 70%);
   }
 
   .login-art::after {
@@ -98,11 +98,12 @@
 
   /* RIGHT SIDE — Modern Enterprise SaaS Form Panel */
   .login-form-side {
-    flex: 1;
+    flex: 1 0 min(100%, 30rem);
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at top right, #f1f5f9 0%, #f8fafc 100%);
+    background: linear-gradient(125deg, #dcf7f3, #f0ebff);
     padding: 2.5rem 1.5rem;
     position: relative;
   }
@@ -110,9 +111,9 @@
   .login-card {
     width: 100%;
     max-width: 430px;
-    background: #ffffff;
+    background: var(--portal-light) -300% center / 75% 100% no-repeat, #fcfcff;
     border-radius: 16px;
-    padding: 2.25rem 2.25rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
     border: 1px solid #e2e8f0;
     box-shadow: 
       0 1px 2px 0 rgba(15, 23, 42, 0.04),
@@ -127,8 +128,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    background: #eff4fe;
-    color: var(--navy);
+    background: #e0f7f2;
+    color: #08675f;
     padding: 0.35rem 0.75rem;
     border-radius: 9999px;
     font-size: 0.75rem;
@@ -184,8 +185,8 @@
 
   .auth-input-group:focus-within {
     background: #ffffff;
-    border-color: var(--navy);
-    box-shadow: 0 0 0 3.5px rgba(27, 38, 83, 0.12);
+    border-color: #7254bf;
+    box-shadow: 0 0 0 3px rgb(114 84 191 / .14);
   }
 
   .auth-input-group.is-invalid {
@@ -201,9 +202,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-left: 14px;
-    padding-right: 2px;
-    color: #94a3b8;
+    flex: 0 0 2.5rem;
+    color: #0f766e;
     font-size: 1.05rem;
     transition: color 0.2s ease;
     user-select: none;
@@ -217,7 +217,9 @@
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
-    padding: 0.68rem 0.85rem 0.68rem 0.45rem;
+    min-width: 0;
+    min-height: 46px;
+    padding: .68rem .85rem .68rem 0;
     font-size: 0.875rem;
     font-weight: 500;
     color: #0f172a;
@@ -286,7 +288,6 @@
 
   /* Primary Button */
   .btn-auth-submit {
-    background: linear-gradient(180deg, #24336e 0%, #1b2653 100%);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.92rem;
@@ -310,18 +311,17 @@
     transition: transform 0.2s ease;
   }
 
-  .btn-auth-submit:hover {
-    background: linear-gradient(180deg, #2a3d85 0%, #1e2c66 100%);
-    color: #ffffff;
-    box-shadow: 
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 4px 8px 0 rgba(15, 23, 42, 0.1),
-      0 10px 20px -3px rgba(27, 38, 83, 0.35);
-    transform: translateY(-1px);
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-auth-submit:hover i { transform: translateX(3px); }
+    .login-card:hover {
+      background-position: 420% center;
+      transition: background-position var(--portal-motion), box-shadow .2s ease;
+    }
   }
-
-  .btn-auth-submit:hover i {
-    transform: translateX(3px);
+  .login-card:hover { box-shadow: var(--portal-shadow); }
+  #forgotPasswordModal .modal-header {
+    background: linear-gradient(125deg, #dcf7f3, #f0ebff);
+    border-radius: 12px 12px 0 0;
   }
 
   .btn-auth-submit:active {
@@ -369,14 +369,10 @@
     .login-form-side {
       padding: 1.5rem 1rem;
     }
-    .login-card {
-      padding: 1.75rem 1.25rem;
-      border: none;
-      box-shadow: none;
-      background: transparent;
-    }
+    .login-card form .justify-content-between { flex-wrap: wrap; gap: .5rem; }
   }
 </style>
+@include('layouts.partials.portal_gloss')
 </head>
 <body>
 
@@ -575,7 +571,7 @@
 <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
-      <div class="modal-header py-3 px-4 border-0 pb-0">
+      <div class="modal-header py-3 px-4 border-0">
         <h6 class="modal-title fw-bold" id="forgotPasswordModalLabel" style="color: var(--navy);">
           <i class="bi bi-shield-lock me-1 text-primary"></i> Forgot Password
         </h6>

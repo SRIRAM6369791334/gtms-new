@@ -140,10 +140,9 @@
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
-      transition: background-position var(--hover-light-motion);
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
     }
-    .bank-modal-box :is(.bank-picker-card, .bank-modal-close, .action-btn):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); }
+    .bank-modal-box :is(.bank-picker-card, .bank-modal-close, .action-btn):is(:hover, :focus-within)::before { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
     .bank-picker-card:hover { translate: 0 -2px; }
   }
   @media (prefers-reduced-motion: reduce) {

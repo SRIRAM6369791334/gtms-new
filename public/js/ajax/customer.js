@@ -52,7 +52,7 @@ $(document).ready(function() {
         } else {
             $('#cust_search_clear').hide();
         }
-        dataTable.search(query).draw();
+        dataTable.search(query).draw('full-reset');
     });
 
     // =========================================================================
@@ -124,25 +124,25 @@ $(document).ready(function() {
     $('#cust_search_clear').on('click', function () {
         $('#cust_table_search').val('');
         $(this).hide();
-        dataTable.search('').draw();
+        dataTable.search('').draw('full-reset');
     });
 
     // Connect Custom Page Length
     $('#cust_page_length').on('change', function () {
         var len = parseInt($(this).val(), 10);
-        dataTable.page.len(len).draw();
+        dataTable.page.len(len).draw('full-reset');
     });
 
     // Quick Filter by District (Column index 2)
     $('#filter_district').on('change', function () {
         var val = $(this).val();
-        dataTable.column(2).search(val ? val : '').draw();
+        dataTable.column(2).search(val ? val : '').draw('full-reset');
     });
 
     // Quick Filter by Status (Column index 5)
     $('#filter_status').on('change', function () {
         var val = $(this).val();
-        dataTable.column(5).search(val ? val : '').draw();
+        dataTable.column(5).search(val ? val : '').draw('full-reset');
     });
 
     // Quick Status Filter Tabs (Segmented Tabs in Panel Header)
@@ -161,7 +161,7 @@ $(document).ready(function() {
         $('#filter_status').val('');
         $('.cust-tab-pill').removeClass('active');
         $('.cust-tab-pill[data-status=""]').addClass('active');
-        dataTable.search('').columns().search('').draw();
+        dataTable.search('').columns().search('').draw('full-reset');
     });
 
     // =========================================================================
@@ -470,8 +470,7 @@ $(document).ready(function() {
             text: 'Are you sure you want to delete "' + name + '"? This will soft-delete the record.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            customClass: { popup: 'cust-delete-confirm' },
             confirmButtonText: 'Yes, delete!'
         }).then((result) => {
             if (result.isConfirmed) {

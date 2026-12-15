@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('title', 'B2 Project — '.$project->project_code)
 @section('main_content')
-<div class="content-body default-height"><div class="container-fluid">
+@include('layouts.partials.workspace_theme')
+<div class="content-body gtms-workspace default-height"><div class="container-fluid">
   {{-- Earlier pipeline stages: read-only view / download --}}
   @include('partials.previous_stage_documents', ['record' => $project])
 
-  <div class="d-flex justify-content-between align-items-start mb-4">
+  <div class="d-flex justify-content-between align-items-start mb-4 gtms-workspace-heading flex-wrap gap-3">
     <div>
       <a href="{{ route('environment-b2.index') }}" class="text-dark small"><i class="fa fa-arrow-left"></i> All B2 projects</a>
       <h3 class="mb-1">{{ $project->project_name }}</h3>

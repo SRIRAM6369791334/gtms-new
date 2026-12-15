@@ -1,5 +1,5 @@
 {{-- Add / Edit NABET Remittance Bank Account Modal --}}
-<div class="modal fade" id="nabetAddBankModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetAddBankModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-light">
@@ -49,7 +49,7 @@
 </div>
 
 {{-- Manage All NABET Bank Accounts Modal --}}
-<div class="modal fade" id="nabetManageBanksModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetManageBanksModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header bg-light">

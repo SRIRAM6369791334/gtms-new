@@ -4,7 +4,7 @@
      ===================================================================== --}}
 
 {{-- 1. ADD DOCUMENT MODAL (Reusable across Step 4, Step 6 Folder, Step 7) --}}
-<div class="modal fade" id="nabetAddDocModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetAddDocModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
       <div class="modal-header nabet-modal-header border-0">
@@ -45,7 +45,7 @@
 </div>
 
 {{-- 2. STEP 6: ORGANIZATIONAL FOLDER DOCUMENT MANAGEMENT MODAL --}}
-<div class="modal fade" id="nabetFolderModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetFolderModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
       <div class="modal-header nabet-modal-header border-0">
@@ -105,7 +105,7 @@
 </div>
 
 {{-- 3. STEP 5: ADD NC / ADD NC REPLY MODAL --}}
-<div class="modal fade" id="nabetNcModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetNcModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
       <div class="modal-header nabet-modal-header border-0">
@@ -146,7 +146,7 @@
 </div>
 
 {{-- 4. DOCUMENT PREVIEW MODAL (VIEW ACTION) --}}
-<div class="modal fade" id="nabetPreviewDocModal" tabindex="-1" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="nabetPreviewDocModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
       <div class="modal-header nabet-modal-header border-0">

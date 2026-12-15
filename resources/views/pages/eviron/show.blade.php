@@ -268,9 +268,126 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 .btn-copy-chip:hover {
   color: #0F1E4D;
 }
+
+@media screen {
+  :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) {
+    --env-dossier-inset: clamp(.85rem, 2vw, 1.35rem);
+    --env-dossier-gap: clamp(.65rem, 1.5vw, 1.1rem);
+    --env-dossier-surface: #fff;
+    --env-dossier-subtle: #f8fafc;
+    --env-dossier-border: #e2e8f0;
+    --env-dossier-text: #0f172a;
+    --env-dossier-muted: #526278;
+    --env-dossier-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+    --env-dossier-mint: #def5ee;
+    --env-dossier-mint-ink: #0f6656;
+    --env-dossier-lavender: #eae5ff;
+    --env-dossier-lavender-ink: #4930a3;
+    --env-dossier-focus: #7862cd;
+    --env-dossier-hover: #f5f2ff;
+  }
+  body[data-theme-version="dark"] :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) {
+    --env-dossier-surface: #1a1d27;
+    --env-dossier-subtle: #222634;
+    --env-dossier-border: #34394b;
+    --env-dossier-text: #f1f5f9;
+    --env-dossier-muted: #a5b4cb;
+    --env-dossier-mint: #20443c;
+    --env-dossier-mint-ink: #99f6e4;
+    --env-dossier-lavender: #392d55;
+    --env-dossier-lavender-ink: #ddd6fe;
+    --env-dossier-focus: #b7a6ff;
+    --env-dossier-hover: #2b263b;
+  }
+  .env-dossier-page > .container-fluid { padding-inline: var(--env-dossier-inset); }
+  .env-dossier-page .row.g-3 { --bs-gutter-x: var(--env-dossier-gap); --bs-gutter-y: var(--env-dossier-gap); }
+  .env-dossier-page .row > * { min-width: 0; }
+  .env-dossier-page :is(.page-titles, .env-dossier-summary, .card > .card-header, .admin-panel .panel-head, .gt-prev .gt-prev-head) {
+    background: var(--env-dossier-wash), var(--env-dossier-surface) !important;
+    border-color: var(--env-dossier-border) !important;
+  }
+  .env-dossier-page :is(.card-panel, .card > .card-header, .card > .card-body, .admin-panel .panel-head) {
+    padding: var(--env-dossier-inset) !important;
+  }
+  .env-dossier-page :is(.card-panel, .admin-panel, .data-cell) {
+    background: var(--env-dossier-surface);
+    border-color: var(--env-dossier-border);
+  }
+  .env-dossier-page :is(.chapter-header, .admin-panel .panel-head) { gap: var(--env-dossier-gap); flex-wrap: wrap; }
+  .env-dossier-page :is(.chapter-title-group, .env-summary-actions, .env-folder-actions) { flex-wrap: wrap; }
+  .env-dossier-page :is(.panel-title, .data-cell-value, .env-project-code) { color: var(--env-dossier-text) !important; }
+  .env-dossier-page :is(.panel-sub, .data-cell-label, .data-cell-sub) { color: var(--env-dossier-muted); }
+  .env-dossier-page .chapter-tag {
+    background: var(--env-dossier-lavender) !important;
+    color: var(--env-dossier-lavender-ink);
+  }
+  .env-dossier-page .data-cell { padding: .75rem .9rem; background: var(--env-dossier-subtle); }
+  .env-dossier-page .data-cell:hover { border-color: var(--env-dossier-focus); }
+  .env-dossier-page .admin-tabs { gap: .55rem; }
+  .env-dossier-page .admin-tab { background: var(--env-dossier-surface); color: var(--env-dossier-muted); border-color: var(--env-dossier-border); }
+  .env-dossier-page .admin-tab.active {
+    background: var(--env-dossier-lavender);
+    color: var(--env-dossier-lavender-ink);
+    border-color: var(--env-dossier-focus);
+  }
+  .env-dossier-page .admin-tab.active .cnt { color: var(--env-dossier-lavender-ink); }
+  .env-dossier-page .table-admin thead th {
+    background: var(--env-dossier-lavender) !important;
+    color: var(--env-dossier-lavender-ink) !important;
+    border-bottom-color: var(--env-dossier-border) !important;
+  }
+  .env-dossier-page .table-admin :is(th, td) { padding: .72rem clamp(.55rem, 1.2vw, .95rem) !important; }
+  .env-dossier-page .table-admin tbody tr:hover:not(.row-dragover) td { background-color: var(--env-dossier-hover) !important; }
+  .env-dossier-page .env-project-switcher { max-width: 100%; }
+  .env-dossier-page .env-project-switcher select { min-width: 0; max-width: 100%; }
+  .env-dossier-modal .modal-content { background: var(--env-dossier-surface) !important; color: var(--env-dossier-text); }
+  .env-dossier-modal :is(.modal-header, .modal-footer) {
+    background: var(--env-dossier-wash), var(--env-dossier-surface) !important;
+    border-color: var(--env-dossier-border) !important;
+    padding: var(--env-dossier-inset) !important;
+    gap: var(--env-dossier-gap);
+  }
+  .env-dossier-modal .modal-title { color: var(--env-dossier-text) !important; }
+  .env-dossier-modal .modal-body { padding: var(--env-dossier-inset) !important; }
+  .env-dossier-modal .modal-footer > *, .env-dossier-modal .modal-header .btn-close { margin: 0; }
+  .env-dossier-modal .modal-header .btn-close { flex-shrink: 0; }
+  body[data-theme-version="dark"] .env-dossier-modal .btn-close { filter: invert(1); }
+  #modalDocPreview .modal-header { flex-wrap: wrap; }
+  #modalDocPreview #modalDocPreviewBody { padding: 0 !important; min-height: min(550px, 58vh); background: var(--env-dossier-subtle) !important; }
+  #modalUpdateStatus.env-dossier-modal .status-icon-wrapper { background: var(--env-dossier-mint); color: var(--env-dossier-mint-ink); }
+  #modalUpdateStatus.env-dossier-modal .preset-status-btn.active-preset { background: var(--env-dossier-lavender) !important; color: var(--env-dossier-lavender-ink) !important; border-color: var(--env-dossier-focus) !important; }
+  #modalUpdateStatus.env-dossier-modal .preset-status-btn.active-preset i { color: var(--env-dossier-lavender-ink) !important; }
+  body .swal2-popup.gtms-gate-swal-compact { background: var(--env-dossier-wash), var(--env-dossier-surface) !important; color: var(--env-dossier-text) !important; }
+  :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--env-dossier-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .env-dossier-page :is(.card-panel, .data-cell, .card, .admin-tab),
+  .env-dossier-modal .btn-close,
+  :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) :is(button, .btn, .btn-action-icon):not(.btn-close) { position: relative; }
+  .env-dossier-page :is(.card-panel, .data-cell, .card, .admin-tab)::after,
+  :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) :is(button, .btn, .btn-action-icon):not(:disabled, .disabled, [aria-disabled="true"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+    opacity: .4;
+  }
+  .env-dossier-page :is(.card-panel, .card)::after { opacity: .18; }
+  .env-dossier-page :is(.card-panel, .data-cell, .card, .admin-tab):hover::after,
+  :is(.env-dossier-page, .env-dossier-modal, .gtms-gate-swal-compact) :is(button, .btn, .btn-action-icon):is(:hover, :focus-visible)::before {
+    background-position: var(--hover-light-end);
+    animation: hover-light-enter var(--hover-light-motion);
+  }
+}
 </style>
 
-<div class="content-body default-height">
+<div class="content-body default-height env-dossier-page">
   <div class="container-fluid">
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $project, 'open' => true])
@@ -287,7 +404,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
       </div>
       <div class="col-md-6 text-end">
         @if($allProjects->isNotEmpty())
-        <div class="d-inline-flex align-items-center gap-2">
+        <div class="d-inline-flex flex-wrap align-items-center gap-2 env-project-switcher">
           <label class="small text-muted mb-0">Switch Project:</label>
           <select class="form-select form-select-sm w-auto" onchange="if(this.value) window.location.href='{{ route('eviron.index') }}/' + this.value;">
             @foreach($allProjects as $p)
@@ -329,12 +446,12 @@ body[data-theme-version="dark"] .table-admin .doc-name {
     @endif
 
     {{-- ================= PROJECT SUMMARY CARD ================= --}}
-    <div class="card mb-4 border-0 shadow-sm" style="border-radius:14px;">
+    <div class="card mb-4 border shadow-sm env-dossier-summary" style="border-radius:14px;">
       <div class="card-body p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <h4 class="mb-0 fw-bold" style="color:#0F1E4D; font-family:'Sora',sans-serif;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h4 class="mb-0 fw-bold env-project-code" style="font-family:'Sora',sans-serif;">
                 {{ $project->project_code }}
               </h4>
               <span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:.82rem;">
@@ -374,7 +491,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
           </div>
 
           {{-- Stage Action Buttons --}}
-          <div class="d-flex gap-2 align-items-center">
+          <div class="d-flex gap-2 align-items-center env-summary-actions">
             @if(\App\Support\CompletedEdit::allowed())
             <a href="{{ route('eviron.edit', $project) }}" class="btn btn-primary btn-sm">
               <i class="fa fa-pen-to-square me-1"></i> Edit Application
@@ -1489,7 +1606,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
               <h5 class="mb-0">{{ $idx + 1 }} &middot; {{ $folder->name }}</h5>
               <p class="sub mb-0">Checklist items for {{ $folder->name }}</p>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 env-folder-actions">
               @canany(['environment.b2.upload', 'environment.create', 'environment.edit'])
               <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 btn-open-add-enviro-doc"
                       data-folder-id="{{ $folder->id }}"
@@ -1702,28 +1819,28 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 {{-- ================= SHARED MODALS (OUTSIDE TABLE TO PREVENT BACKDROP FREEZE) ================= --}}
 
 {{-- In-Modal PDF & Image Document Previewer --}}
-<div class="modal fade" id="modalDocPreview" tabindex="-1" aria-labelledby="modalDocPreviewTitle" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalDocPreview" tabindex="-1" aria-labelledby="modalDocPreviewTitle" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 90vw;">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
-      <div class="modal-header py-3 px-4" style="background: #0F1E4D; color: #ffffff;">
+      <div class="modal-header">
         <div class="d-flex align-items-center gap-2">
-          <i class="fa fa-file-lines text-warning fs-5"></i>
+          <i class="fa fa-file-lines text-primary fs-5"></i>
           <div>
-            <h6 class="modal-title fw-bold mb-0 text-white" id="modalDocPreviewTitle">Document Preview</h6>
-            <small class="text-white-50" id="modalDocPreviewSubtitle">Statutory Dossier In-Modal Viewer</small>
+            <h6 class="modal-title fw-bold mb-0" id="modalDocPreviewTitle">Document Preview</h6>
+            <small class="text-muted" id="modalDocPreviewSubtitle">Statutory Dossier In-Modal Viewer</small>
           </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <a href="#" id="modalDocDownloadBtn" class="btn btn-sm btn-outline-light" download>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a href="#" id="modalDocDownloadBtn" class="btn btn-sm btn-outline-primary" download>
             <i class="fa fa-download me-1"></i> Download
           </a>
-          <a href="#" id="modalDocNewTabBtn" class="btn btn-sm btn-outline-light" target="_blank" rel="noopener noreferrer">
+          <a href="#" id="modalDocNewTabBtn" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer">
             <i class="fa fa-external-link-alt me-1"></i> Open in New Tab
           </a>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
       </div>
-      <div class="modal-body p-0 text-center bg-light" style="min-height: 550px; max-height: 80vh; overflow: auto;" id="modalDocPreviewBody">
+      <div class="modal-body text-center" style="max-height: 80vh; overflow: auto;" id="modalDocPreviewBody">
         <div class="p-5 text-muted">
           <i class="fa fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
           <div>Loading preview...</div>
@@ -1734,7 +1851,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 </div>
 
 {{-- Shared Upload Modal --}}
-<div class="modal fade" id="modalUploadDoc" tabindex="-1" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalUploadDoc" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form class="modal-content" id="formUploadDoc" method="POST" enctype="multipart/form-data" action="">
       @csrf
@@ -1757,7 +1874,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 </div>
 
 {{-- Shared Review Modal --}}
-<div class="modal fade" id="modalReviewDoc" tabindex="-1" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalReviewDoc" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form class="modal-content" id="formReviewDoc" method="POST" action="">
       @csrf
@@ -1787,7 +1904,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 </div>
 
 {{-- Shared Add Custom Document Modal --}}
-<div class="modal fade" id="modalAddEnviroDoc" tabindex="-1" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalAddEnviroDoc" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form class="modal-content" id="formAddEnviroDoc" method="POST" enctype="multipart/form-data" action="{{ route('eviron.documents.add', $project->id) }}">
       @csrf
@@ -1922,7 +2039,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
   $envDistricts = \App\Models\District::where('status', 1)->orderBy('name')->get(['id', 'name']);
   $envMinerals  = \App\Models\Mineral::where('status', 1)->orderBy('name')->get(['id', 'name']);
 @endphp
-<div class="modal fade" id="modalEditEnvDetails" tabindex="-1" aria-labelledby="modalEditEnvDetailsLabel" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalEditEnvDetails" tabindex="-1" aria-labelledby="modalEditEnvDetailsLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <form class="modal-content" id="formEditEnvDetails" action="{{ route('eviron.updateDetails', $project->id) }}" method="POST" novalidate>
       @csrf
@@ -2062,7 +2179,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<div class="modal fade" id="modalUpdateStatus" tabindex="-1" aria-labelledby="modalUpdateStatusLabel" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalUpdateStatus" tabindex="-1" aria-labelledby="modalUpdateStatusLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <form method="POST" id="formShowUpdateStatus" action="{{ route('eviron.status', $project->id) }}">
@@ -2241,16 +2358,16 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 {{-- Modal for Promote to PPT Department --}}
-<div class="modal fade" id="modalMoveToPpt" tabindex="-1" aria-hidden="true">
+<div class="modal fade env-dossier-modal" id="modalMoveToPpt" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow" style="border-radius:14px; overflow:hidden;">
       <form id="formMoveToPpt" action="" method="POST">
         @csrf
-        <div class="modal-header text-white" style="background:#0F1E4D;">
-          <h5 class="modal-title text-white mb-0" style="font-size:1.05rem;">
+        <div class="modal-header">
+          <h5 class="modal-title mb-0" style="font-size:1.05rem;">
             <i class="fa fa-rocket me-2 text-warning"></i> Promote to PPT Department
           </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
           <div class="p-3 mb-3 rounded" style="background:#f8fafc; border:1px solid #e2e8f0;">

@@ -649,11 +649,6 @@ body[data-theme-version="dark"] .cust-avatar-squircle {
     gap: 4px;
     line-height: 1.3;
 }
-.cust-meta-dot {
-    color: var(--cust-text-subtle);
-    font-size: 0.6rem;
-    margin: 0 2px;
-}
 .cust-contact-person {
     color: var(--cust-text-muted);
     font-size: 0.74rem;
@@ -774,48 +769,6 @@ body[data-theme-version="dark"] .cust-phone-link {
     text-transform: uppercase;
 }
 
-/* Tax & Statutory Badges */
-.cust-tax-pill {
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.72rem;
-    border-radius: 5px;
-    overflow: hidden;
-    white-space: nowrap;
-    border: 1px solid var(--cust-border);
-}
-.cust-tax-pill .tax-tag {
-    background: var(--cust-chip-bg);
-    color: var(--cust-text-muted);
-    font-weight: 700;
-    font-size: 0.64rem;
-    padding: 1px 5px;
-    border-right: 1px solid var(--cust-border);
-    letter-spacing: 0.04em;
-}
-.cust-tax-pill .tax-val {
-    background: var(--cust-surface);
-    color: var(--cust-text-secondary);
-    font-family: 'SF Mono', Consolas, Monaco, monospace;
-    font-weight: 600;
-    padding: 1px 6px;
-}
-body[data-theme-version="dark"] .cust-tax-pill .tax-val {
-    background: #191a1d;
-    color: #cbd5e1;
-}
-.cust-pill-aadhaar {
-    background: #f0f9ff !important;
-    color: #0284c7 !important;
-    border-color: #bae6fd !important;
-    font-weight: 600;
-    padding: 1px 7px;
-}
-body[data-theme-version="dark"] .cust-pill-aadhaar {
-    background: rgba(14, 165, 233, 0.15) !important;
-    color: #38bdf8 !important;
-    border-color: rgba(14, 165, 233, 0.3) !important;
-}
 .cust-tax-empty {
     font-size: 0.75rem;
     color: var(--cust-text-subtle);
@@ -1130,10 +1083,316 @@ body[data-theme-version="dark"] .btn-primary:hover {
     background: #1d4ed8 !important;
     border-color: #1d4ed8 !important;
 }
+
+:is(.customers-directory, .cust-dialog, .cust-delete-confirm) {
+    --cust-inset: clamp(.85rem, 2vw, 1.35rem);
+    --cust-gap: clamp(.75rem, 1.6vw, 1.15rem);
+    --cust-gradient: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+    --cust-mint: #def5ee;
+    --cust-mint-ink: #0f6656;
+    --cust-lavender: #eae5ff;
+    --cust-lavender-ink: #4930a3;
+}
+body[data-theme-version="dark"] :is(.customers-directory, .cust-dialog, .cust-delete-confirm) {
+    --cust-mint: #20443c;
+    --cust-mint-ink: #99f6e4;
+    --cust-lavender: #392d55;
+    --cust-lavender-ink: #ddd6fe;
+}
+.customers-directory .cust-layout { padding-inline: var(--cust-inset); }
+.customers-directory .cust-page-header {
+    margin-bottom: var(--cust-gap);
+    padding: var(--cust-inset);
+    border: 1px solid var(--cust-border);
+    border-radius: 16px;
+    background: var(--cust-gradient), var(--cust-surface);
+}
+.customers-directory .cust-kpi-grid { gap: var(--cust-gap); margin-bottom: var(--cust-gap); }
+.customers-directory .cust-kpi-card {
+    --cust-card-tone: 13 148 136;
+    position: relative;
+    isolation: isolate;
+    gap: .8rem;
+    min-width: 0;
+    padding: var(--cust-inset);
+    background: radial-gradient(ellipse at top right, rgb(var(--cust-card-tone) / .14), transparent 76%), var(--cust-surface);
+}
+.customers-directory .cust-kpi-card:has(.icon-pending) { --cust-card-tone: 180 83 9; }
+.customers-directory .cust-kpi-card:has(.icon-leases) { --cust-card-tone: 124 58 237; }
+.customers-directory .cust-kpi-card:hover {
+    border-color: rgb(var(--cust-card-tone) / .42);
+    box-shadow: 0 13px 27px -9px rgb(var(--cust-card-tone) / .43);
+}
+.customers-directory .cust-kpi-icon:is(.icon-active, .icon-customers) { background: var(--cust-mint); color: var(--cust-mint-ink); }
+.customers-directory .cust-kpi-icon.icon-leases { background: var(--cust-lavender); color: var(--cust-lavender-ink); }
+.customers-directory :is(.cust-panel-head, .cust-table-toolbar),
+.cust-dialog .modal-header { background: var(--cust-gradient), var(--cust-surface) !important; }
+.customers-directory :is(.cust-panel-head, .cust-table-toolbar) { padding: var(--cust-inset); gap: .7rem; }
+.customers-directory :is(.cust-panel-head > div, .cust-toolbar-left, .cust-toolbar-right) { min-width: 0; }
+.customers-directory :is(.cust-quick-tabs, .cust-toolbar-left, .cust-toolbar-right) { flex-wrap: wrap; gap: .5rem; }
+.customers-directory .cust-badge-count,
+.customers-directory .cust-tab-pill.active {
+    border-color: #c6b8ef;
+    background: var(--cust-lavender);
+    color: var(--cust-lavender-ink);
+}
+.customers-directory .cust-tab-pill.active .tab-count { color: inherit; background: rgb(124 58 237 / .12); }
+.customers-directory .cust-quick-tabs .cust-tab-pill.active {
+    background: var(--cust-lavender) !important;
+    color: var(--cust-lavender-ink) !important;
+    box-shadow: 0 3px 8px -4px rgb(124 58 237 / .45);
+}
+.customers-directory .cust-tab-pill { min-height: 34px; }
+.customers-directory .cust-table-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem 1rem;
+}
+.customers-directory .cust-toolbar-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 10rem) auto;
+}
+.customers-directory :is(.cust-search-input, .cust-filter-select, .cust-btn-reset, .cust-page-select, .btn-cust-add) { height: 42px; }
+.customers-directory .cust-search-box { width: 100%; max-width: none; min-width: 0; }
+.customers-directory #filter_district { width: 100% !important; min-width: 0; max-width: none; }
+.customers-directory .cust-search-icon { color: var(--cust-mint-ink); }
+.customers-directory .cust-page-title { font-size: clamp(1.35rem, 1rem + 1vw, 1.85rem); }
+.customers-directory #customersTable thead th {
+    background: var(--cust-lavender) !important;
+    color: var(--cust-lavender-ink) !important;
+    padding: .65rem .55rem !important;
+    white-space: normal !important;
+}
+.customers-directory #customersTable tbody td { padding: .6rem .55rem !important; vertical-align: middle; }
+.customers-directory #customersTable tbody tr:not(.child):focus-within td { background: var(--cust-hover-bg) !important; }
+.customers-directory #customersTable .col-th-cust { min-width: 145px; }
+.customers-directory #customersTable :is(.col-th-dist, .col-th-phone, .col-th-tax, .col-th-status) { min-width: 0; }
+.customers-directory #customersTable .col-th-action { min-width: 108px; text-align: center !important; }
+.customers-directory .cust-identity { gap: .55rem !important; }
+.customers-directory .cust-identity > div { min-width: 0; }
+.customers-directory .cust-identity .cust-name-link { white-space: normal; overflow-wrap: anywhere; }
+.customers-directory .cust-subinfo { gap: .2rem .45rem; }
+.customers-directory .cust-subinfo :is(.cust-badge-id, .cust-badge-mimas, .cust-badge-mimas-number) {
+    max-width: 100%;
+    padding: .1rem .3rem;
+    border: 0;
+    background: var(--cust-surface-subtle);
+    color: var(--cust-text-secondary);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.customers-directory .cust-contact-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .55rem;
+    margin-top: .25rem;
+    color: var(--cust-text-muted);
+    font-size: .74rem;
+    line-height: 1.35;
+}
+.customers-directory .cust-contact-line .cust-email-text { min-width: 0; max-width: 100%; }
+.customers-directory .cust-tax-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: .2rem .55rem;
+    margin: 0;
+    font-size: .74rem;
+    line-height: 1.35;
+}
+.customers-directory .cust-tax-details dt { color: var(--cust-text-muted); font-weight: 600; }
+.customers-directory .cust-tax-details dd {
+    margin: 0;
+    color: var(--cust-text-secondary);
+    font-family: Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+.customers-directory .cust-avatar-squircle {
+    width: 34px;
+    height: 34px;
+    background: var(--cust-mint);
+    color: var(--cust-mint-ink);
+    box-shadow: none;
+}
+.customers-directory .cust-action-dock {
+    gap: .25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.customers-directory .dock-btn {
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--cust-border);
+}
+.customers-directory .dock-view:not(:hover) { background: var(--cust-mint); color: var(--cust-mint-ink); }
+.customers-directory .dock-edit:not(:hover) { background: var(--cust-lavender); color: var(--cust-lavender-ink); }
+.customers-directory .dock-delete:not(:hover) { background: var(--cust-surface); color: #be123c; }
+body[data-theme-version="dark"] .customers-directory .dock-delete:not(:hover) { color: #fda4af; }
+.customers-directory :is(.cust-dt-footer, .dataTables_paginate) { flex-wrap: wrap; }
+@media (max-width: 767.98px) {
+    .customers-directory .cust-table-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .customers-directory .cust-toolbar-left { grid-template-columns: minmax(0, 1fr) auto; }
+    .customers-directory .cust-search-box { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+    .customers-directory #customersTable .col-th-cust { min-width: 114px; }
+    .customers-directory #customersTable .cust-avatar-squircle { display: none; }
+    .customers-directory #customersTable .cust-name-link { white-space: normal; overflow-wrap: anywhere; }
+}
+.cust-dialog .modal-header,
+.cust-dialog .modal-footer { padding: .85rem var(--cust-inset) !important; }
+.cust-dialog .modal-body { padding: var(--cust-inset) !important; }
+.cust-dialog .modal-footer { gap: .55rem; }
+.cust-dialog .modal-footer > .btn { min-height: 40px; margin: 0; border-radius: 8px; }
+.cust-dialog :is(input.form-control:not([type="hidden"]), .form-select) { min-height: 42px; }
+.cust-dialog .input-group .input-group-text { background: var(--cust-mint) !important; color: var(--cust-mint-ink) !important; }
+.cust-dialog .input-group .input-group-text i { color: inherit !important; }
+.cust-dialog .input-group > .form-control { border-radius: 0 8px 8px 0 !important; }
+.cust-dialog textarea.form-control { min-height: 5rem; }
+.cust-form-dialog .modal-dialog { --bs-modal-width: 850px; }
+.cust-form-dialog .modal-title { display: flex; align-items: center; gap: .65rem; }
+.cust-form-dialog .modal-title > i {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    background: var(--cust-mint);
+    color: var(--cust-mint-ink);
+    font-size: .9rem;
+}
+.cust-form-dialog .modal-body { background: var(--cust-surface-subtle); }
+.cust-form-section {
+    padding: .85rem var(--cust-inset);
+    border: 1px solid var(--cust-border);
+    border-radius: 12px;
+    background: var(--cust-surface);
+}
+.cust-form-section + .cust-form-section { margin-top: .75rem; }
+.cust-form-section > h6 {
+    margin: 0 0 .7rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--cust-border);
+    color: var(--cust-text-primary);
+    font-size: .85rem;
+    font-weight: 700;
+}
+.cust-form-section > .row { --bs-gutter-x: 1rem; --bs-gutter-y: .7rem; }
+.cust-form-section .input-group-text { justify-content: center; min-width: 2.6rem; }
+.cust-form-section .form-control { min-height: 42px; }
+.cust-form-section .error-text:not(:empty) { display: block; margin-top: .25rem; }
+.cust-form-dialog .modal-footer { background: var(--cust-surface); }
+.cust-form-dialog .modal-footer > .btn { padding-inline: 1rem; }
+.cust-view-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: .75rem;
+    padding: .85rem var(--cust-inset);
+    border: 1px solid var(--cust-border);
+    border-radius: 12px;
+    background: var(--cust-gradient), var(--cust-surface);
+}
+.cust-view-summary .cust-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    height: 3rem;
+    border-radius: 10px;
+    background: var(--cust-mint);
+    color: var(--cust-mint-ink);
+    font-weight: 700;
+}
+.cust-view-identity { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.cust-view-identity p { color: var(--cust-text-muted); }
+.cust-view-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .55rem;
+    margin: 0;
+}
+.cust-view-details > div {
+    min-width: 0;
+    padding: .55rem .7rem;
+    border: 1px solid var(--cust-border);
+    border-radius: 8px;
+    background: var(--cust-surface-subtle);
+}
+.cust-view-details dt { color: var(--cust-text-muted); font-size: .74rem; font-weight: 600; }
+.cust-view-details dd { margin: .15rem 0 0; color: var(--cust-text-primary); font-size: .85rem; overflow-wrap: anywhere; }
+.cust-view-address { grid-column: 1 / -1; }
+.cust-view-address dd { white-space: pre-wrap; }
+.swal2-popup.cust-delete-confirm {
+    width: min(28rem, 100%);
+    padding: clamp(1rem, 4vw, 1.6rem) !important;
+    border: 1px solid var(--cust-border) !important;
+    background: var(--cust-gradient), var(--cust-surface);
+    color: var(--cust-text-primary);
+    box-shadow: var(--cust-shadow-lg) !important;
+}
+.cust-delete-confirm .swal2-icon.swal2-warning { margin: 0 auto .8rem; }
+.cust-delete-confirm .swal2-title { margin: 0 !important; padding: 0; color: var(--cust-text-primary) !important; }
+.cust-delete-confirm .swal2-html-container {
+    margin: .55rem 0 0;
+    color: var(--cust-text-secondary) !important;
+    overflow-wrap: anywhere;
+}
+.cust-delete-confirm .swal2-actions { flex-wrap: wrap; gap: .55rem !important; margin: 1.1rem 0 0 !important; }
+.cust-delete-confirm .swal2-styled {
+    position: relative;
+    min-height: 42px;
+    margin: 0;
+    padding: .55rem 1rem !important;
+    border: 1px solid transparent;
+}
+.cust-delete-confirm .swal2-actions .swal2-confirm { background: #be123c !important; }
+.cust-delete-confirm .swal2-actions .swal2-cancel {
+    border-color: var(--cust-border);
+    background: var(--cust-lavender) !important;
+    color: var(--cust-lavender-ink) !important;
+    box-shadow: none !important;
+}
+.cust-delete-confirm .swal2-styled:focus-visible { outline: 2px solid #6554c0; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .cust-delete-confirm .swal2-styled::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+    }
+    .cust-delete-confirm .swal2-styled:is(:hover, :focus-visible)::before { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .customers-directory :is(.btn, .dock-btn, .cust-tab-pill, .paginate_button),
+    .cust-dialog :is(.btn, .btn-close) { position: relative; }
+    .customers-directory :is(.cust-kpi-card, .btn, .dock-btn, .cust-tab-pill, .paginate_button):not(:disabled, .disabled, [aria-disabled="true"])::before,
+    .cust-dialog :is(.btn, .btn-close):not(:disabled, .disabled)::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+    }
+    .customers-directory .cust-kpi-card::before { z-index: -1; }
+    .customers-directory :is(.cust-kpi-card, .btn, .dock-btn, .cust-tab-pill, .paginate_button):not(:disabled, .disabled, [aria-disabled="true"]):is(:hover, :focus-visible)::before,
+    .cust-dialog :is(.btn, .btn-close):not(:disabled, .disabled):is(:hover, :focus-visible)::before { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .customers-directory .cust-kpi-card:hover, .customers-directory .cust-kpi-card:hover .cust-kpi-icon { transform: none; }
+}
 </style>
 
-    <div class="content-body default-height">
-        <div class="container-fluid">
+    <div class="content-body default-height customers-directory">
+        <div class="container-fluid cust-layout">
             <!-- PAGE HERO HEADER -->
             <div class="cust-page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div>
@@ -1232,12 +1491,12 @@ body[data-theme-version="dark"] .btn-primary:hover {
                     <div class="cust-toolbar-left">
                         <div class="cust-search-box">
                             <i class="fa fa-search cust-search-icon"></i>
-                            <input type="text" id="cust_table_search" class="form-control cust-search-input" placeholder="Search name, phone, PAN, MIMAS...">
+                            <input type="text" id="cust_table_search" class="form-control cust-search-input" aria-label="Search customers" placeholder="Search name, phone, PAN, MIMAS...">
                             <button type="button" id="cust_search_clear" class="cust-search-clear" style="display:none;" title="Clear search">
                                 <i class="fa fa-times"></i>
                             </button>
                         </div>
-                        <select id="filter_district" class="form-select cust-filter-select shadow-none">
+                        <select id="filter_district" class="form-select cust-filter-select shadow-none" aria-label="Filter by district">
                             <option value="">All Districts</option>
                             @foreach($districts as $d)
                                 <option value="{{ $d->name }}">{{ $d->name }}</option>
@@ -1272,13 +1531,13 @@ body[data-theme-version="dark"] .btn-primary:hover {
                     <table id="customersTable" class="table table-hover align-middle mb-0 display" style="width:100%">
                         <thead>
                             <tr>
-                                <th class="col-th-num text-center">#</th>
-                                <th class="col-th-cust">Customer / Company</th>
-                                <th class="col-th-dist">District</th>
-                                <th class="col-th-phone">Contact Numbers</th>
-                                <th class="col-th-tax">Tax & Statutory IDs</th>
-                                <th class="col-th-status text-center">Status</th>
-                                <th class="col-th-action text-end pe-3">Actions</th>
+                                <th class="all col-th-num text-center">#</th>
+                                <th class="all col-th-cust">Customer / Company</th>
+                                <th class="col-th-dist" data-priority="4">District</th>
+                                <th class="col-th-phone" data-priority="5">Contact Numbers</th>
+                                <th class="col-th-tax" data-priority="6">Tax &amp; Statutory IDs</th>
+                                <th class="col-th-status text-center" data-priority="3">Status</th>
+                                <th class="all col-th-action text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1286,7 +1545,7 @@ body[data-theme-version="dark"] .btn-primary:hover {
                             <tr>
                                 <td class="text-center text-muted fw-semibold" style="font-size: 0.78rem;">{{ $loop->iteration }}</td>
                                 <td>
-                                    <div class="d-flex align-items-center gap-3">
+                                    <div class="d-flex align-items-center cust-identity">
                                         <span class="cust-avatar-squircle">
                                             {{ strtoupper(substr($customer->company_name ?? $customer->customer_name, 0, 2)) }}
                                         </span>
@@ -1307,14 +1566,17 @@ body[data-theme-version="dark"] .btn-primary:hover {
                                                 @if($customer->mimas_number)
                                                     <span class="cust-badge-mimas-number" title="MIMAS Portal No: {{ $customer->mimas_number }} @if($customer->mimas_status)({{ $customer->mimas_status }})@endif">{{ $customer->mimas_number }}</span>
                                                 @endif
-                                                @if($customer->customer_name && $customer->customer_name !== $customer->company_name)
-                                                    <span class="cust-contact-person"><i class="fa fa-user me-1 opacity-50"></i>{{ $customer->customer_name }}</span>
-                                                @endif
-                                                @if($customer->email)
-                                                    <span class="cust-meta-dot">&bull;</span>
-                                                    <span class="cust-email-text text-truncate" title="{{ $customer->email }}">{{ $customer->email }}</span>
-                                                @endif
                                             </div>
+                                            @if(($customer->customer_name && $customer->customer_name !== $customer->company_name) || $customer->email)
+                                                <div class="cust-contact-line">
+                                                    @if($customer->customer_name && $customer->customer_name !== $customer->company_name)
+                                                        <span class="cust-contact-person"><i class="fa fa-user me-1 opacity-50" aria-hidden="true"></i>{{ $customer->customer_name }}</span>
+                                                    @endif
+                                                    @if($customer->email)
+                                                        <span class="cust-email-text text-truncate" title="{{ $customer->email }}">{{ $customer->email }}</span>
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -1345,29 +1607,20 @@ body[data-theme-version="dark"] .btn-primary:hover {
                                     @endif
                                 </td>
                                 <td>
-                                    <div class="d-flex flex-wrap align-items-center gap-1.5">
-                                        @if($customer->pan)
-                                            <span class="cust-tax-pill cust-pill-pan" title="Permanent Account Number: {{ $customer->pan }}">
-                                                <span class="tax-tag">PAN</span>
-                                                <span class="tax-val">{{ $customer->pan }}</span>
-                                            </span>
-                                        @endif
-                                        @if($customer->aadhaar_no)
-                                            <span class="cust-tax-pill cust-pill-aadhaar" title="Aadhaar UID: {{ $customer->aadhaar_no }}">
-                                                <i class="fa fa-id-card me-1 opacity-70"></i>{{ $customer->aadhaar_no }}
-                                            </span>
-                                        @endif
-                                        @if(!$customer->pan && !$customer->aadhaar_no && !$customer->gstin)
-                                            <span class="cust-tax-empty">
-                                                <i class="fa fa-shield-alt me-1 opacity-40"></i>Not Registered
-                                            </span>
-                                        @endif
-                                    </div>
-                                    @if($customer->gstin)
-                                        <div class="cust-tax-pill cust-pill-gst mt-1" title="GST Identification Number: {{ $customer->gstin }}">
-                                            <span class="tax-tag">GST</span>
-                                            <span class="tax-val">{{ $customer->gstin }}</span>
-                                        </div>
+                                    @if($customer->pan || $customer->aadhaar_no || $customer->gstin)
+                                        <dl class="cust-tax-details">
+                                            @if($customer->pan)
+                                                <dt>PAN</dt><dd>{{ $customer->pan }}</dd>
+                                            @endif
+                                            @if($customer->aadhaar_no)
+                                                <dt>Aadhaar</dt><dd>{{ $customer->aadhaar_no }}</dd>
+                                            @endif
+                                            @if($customer->gstin)
+                                                <dt>GST</dt><dd>{{ $customer->gstin }}</dd>
+                                            @endif
+                                        </dl>
+                                    @else
+                                        <span class="cust-tax-empty">Not registered</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
@@ -1383,7 +1636,7 @@ body[data-theme-version="dark"] .btn-primary:hover {
                                         </span>
                                     @endif
                                 </td>
-                                <td class="text-end text-nowrap pe-3">
+                                <td class="text-center text-nowrap">
                                     <div class="cust-action-dock">
                                         <a href="{{ route('customers.show', $customer->slug ?? $customer->id) }}" class="dock-btn dock-view" title="View 360° Profile">
                                             <i class="fa fa-eye"></i>
@@ -1432,118 +1685,131 @@ body[data-theme-version="dark"] .btn-primary:hover {
 <!-- ========================================================================= -->
 <!-- MODAL: ADD CUSTOMER                                                       -->
 <!-- ========================================================================= -->
-<div class="modal fade bd-customer-modal-lg" tabindex="-1" id="customerModal" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade bd-customer-modal-lg cust-dialog cust-form-dialog" tabindex="-1" id="customerModal" role="dialog" aria-labelledby="addCustomerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form id="customeradd" class="modal-content" data-validate novalidate>
             @csrf
             <div class="modal-header">
-                <h5 class="modal-title">Add New Customer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title" id="addCustomerTitle"><i class="fa fa-user-plus" aria-hidden="true"></i> Add New Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row">
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-bold">Customer Unique ID <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-fingerprint text-primary"></i></span>
-                            <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_no" placeholder="e.g. CUST-001 or TN-MMS-2026/001" required data-v="code" data-v-label="Customer Unique ID">
+                <section class="cust-form-section" aria-labelledby="addCustomerRegistration">
+                    <h6 id="addCustomerRegistration">Registration</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold" for="add_mimas_no">Customer Unique ID <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-fingerprint text-primary"></i></span>
+                                <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_no" id="add_mimas_no" placeholder="e.g. CUST-001 or TN-MMS-2026/001" required data-v="code" data-v-label="Customer Unique ID">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">Customer Master ID</div>
+                            <span class="text-danger error-text mimas_no_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">Customer Master ID</div>
-                        <span class="text-danger error-text mimas_no_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-semibold">MIMAS Number</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-id-badge text-primary"></i></span>
-                            <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_number" placeholder="e.g. TN-MMS-2026/0482" data-v="code" data-v-label="MIMAS Number">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="add_mimas_number">MIMAS Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-id-badge text-primary"></i></span>
+                                <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_number" id="add_mimas_number" placeholder="e.g. TN-MMS-2026/0482" data-v="code" data-v-label="MIMAS Number">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">State Mining Portal registration number</div>
+                            <span class="text-danger error-text mimas_number_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">State Mining Portal registration number</div>
-                        <span class="text-danger error-text mimas_number_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-semibold">MIMAS Status</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-info-circle text-primary"></i></span>
-                            <input type="text" class="form-control" name="mimas_status" placeholder="e.g. Active / Registered" data-v="text" data-v-label="MIMAS Status">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="add_mimas_status">MIMAS Status</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-info-circle text-primary"></i></span>
+                                <input type="text" class="form-control" name="mimas_status" id="add_mimas_status" placeholder="e.g. Active / Registered" data-v="text" data-v-label="MIMAS Status">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">Input status in State MIMAS portal</div>
+                            <span class="text-danger error-text mimas_status_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">Input status in State MIMAS portal</div>
-                        <span class="text-danger error-text mimas_status_error"></span>
                     </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="customer_name" placeholder="Full Name" required data-v="name" data-v-label="Customer name">
-                        <span class="text-danger error-text customer_name_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Company <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control" name="company_name" list="existing_companies" placeholder="Type or select existing company..." autocomplete="off" data-v="company" data-v-label="Company">
-                        <span class="text-danger error-text company_name_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Primary Mobile Number <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="mobile_num" placeholder="10-digit Mobile" required data-v="mobile" data-v-label="Primary mobile number">
-                        <span class="text-danger error-text mobile_num_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" class="form-control" name="email" placeholder="customer@example.com" data-v="email" data-v-label="Email">
-                        <span class="text-danger error-text email_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Secondary Contact Person Name <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control" name="secondary_contact_person" placeholder="e.g. Quarry Manager / Supervisor" data-v="text" data-v-label="Contact person name">
-                        <span class="text-danger error-text secondary_contact_person_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Secondary Mobile Number <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control" name="secondary_mobile_num" placeholder="10-digit Alternate Mobile" data-v="mobile" data-v-label="Secondary mobile number" data-v-different="mobile_num">
-                        <span class="text-danger error-text secondary_mobile_num_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">District <span class="text-danger">*</span></label>
-                        <select class="form-control" name="district_id" required data-v-label="District">
-                            <option value="">Select District</option>
-                            @foreach($districts as $d)
-                                <option value="{{ $d->id }}">{{ $d->name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="text-danger error-text district_id_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Status <span class="text-danger">*</span></label>
-                        <select class="form-control" name="status">
-                            <option value="1">Active</option>
-                            <option value="0">Under Validation / Inactive</option>
-                        </select>
-                        <span class="text-danger error-text status_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">PAN Number <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control text-uppercase" name="pan" placeholder="AAACS1234F" data-v="pan" data-v-label="PAN">
-                        <span class="text-danger error-text pan_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Aadhaar Number <span class="text-dark small">(Optional)</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-id-card text-primary"></i></span>
-                            <input type="text" class="form-control aadhaar-format" name="aadhaar_no" placeholder="9876-5432-1012" data-v="aadhaar" data-v-label="Aadhaar">
+                </section>
+                <section class="cust-form-section" aria-labelledby="addCustomerContact">
+                    <h6 id="addCustomerContact">Customer and contact</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_customer_name">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="customer_name" id="add_customer_name" placeholder="Full Name" required data-v="name" data-v-label="Customer name">
+                            <span class="text-danger error-text customer_name_error"></span>
                         </div>
-                        <span class="text-danger error-text aadhaar_no_error"></span>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_company_name">Company <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control" name="company_name" id="add_company_name" list="existing_companies" placeholder="Type or select existing company..." autocomplete="off" data-v="company" data-v-label="Company">
+                            <span class="text-danger error-text company_name_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_mobile_num">Primary Mobile Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="mobile_num" id="add_mobile_num" placeholder="10-digit Mobile" required data-v="mobile" data-v-label="Primary mobile number">
+                            <span class="text-danger error-text mobile_num_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_email">Email Address</label>
+                            <input type="email" class="form-control" name="email" id="add_email" placeholder="customer@example.com" data-v="email" data-v-label="Email">
+                            <span class="text-danger error-text email_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_secondary_contact_person">Secondary Contact Person Name <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control" name="secondary_contact_person" id="add_secondary_contact_person" placeholder="e.g. Quarry Manager / Supervisor" data-v="text" data-v-label="Contact person name">
+                            <span class="text-danger error-text secondary_contact_person_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_secondary_mobile_num">Secondary Mobile Number <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control" name="secondary_mobile_num" id="add_secondary_mobile_num" placeholder="10-digit Alternate Mobile" data-v="mobile" data-v-label="Secondary mobile number" data-v-different="mobile_num">
+                            <span class="text-danger error-text secondary_mobile_num_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_district_id">District <span class="text-danger">*</span></label>
+                            <select class="form-control" name="district_id" id="add_district_id" required data-v-label="District">
+                                <option value="">Select District</option>
+                                @foreach($districts as $d)
+                                    <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                @endforeach
+                            </select>
+                            <span class="text-danger error-text district_id_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_status">Status <span class="text-danger">*</span></label>
+                            <select class="form-control" name="status" id="add_status">
+                                <option value="1">Active</option>
+                                <option value="0">Under Validation / Inactive</option>
+                            </select>
+                            <span class="text-danger error-text status_error"></span>
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">GSTIN (15 Digits)</label>
-                        <input type="text" class="form-control text-uppercase" name="gstin" placeholder="33AAACS1234F1Z5" data-v="gstin" data-v-label="GSTIN">
-                        <span class="text-danger error-text gstin_error"></span>
+                </section>
+                <section class="cust-form-section" aria-labelledby="addCustomerBilling">
+                    <h6 id="addCustomerBilling">Tax IDs and business address</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_pan">PAN Number <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control text-uppercase" name="pan" id="add_pan" placeholder="AAACS1234F" data-v="pan" data-v-label="PAN">
+                            <span class="text-danger error-text pan_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_aadhaar_no">Aadhaar Number <span class="text-dark small">(Optional)</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-id-card text-primary"></i></span>
+                                <input type="text" class="form-control aadhaar-format" name="aadhaar_no" id="add_aadhaar_no" placeholder="9876-5432-1012" data-v="aadhaar" data-v-label="Aadhaar">
+                            </div>
+                            <span class="text-danger error-text aadhaar_no_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="add_gstin">GSTIN (15 Digits)</label>
+                            <input type="text" class="form-control text-uppercase" name="gstin" id="add_gstin" placeholder="33AAACS1234F1Z5" data-v="gstin" data-v-label="GSTIN">
+                            <span class="text-danger error-text gstin_error"></span>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label" for="add_address">Registered Office / Business Address</label>
+                            <textarea class="form-control" name="address" id="add_address" rows="3" placeholder="Street, Taluk, Village, Pincode..." data-v="address" data-v-label="Address"></textarea>
+                            <span class="text-danger error-text address_error"></span>
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-12">
-                        <label class="form-label">Registered Office / Business Address</label>
-                        <textarea class="form-control" name="address" rows="2" placeholder="Street, Taluk, Village, Pincode..." data-v="address" data-v-label="Address"></textarea>
-                        <span class="text-danger error-text address_error"></span>
-                    </div>
-                </div>
+                </section>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
                 <button type="submit" class="btn btn-primary">Save Customer</button>
             </div>
         </form>
@@ -1553,112 +1819,95 @@ body[data-theme-version="dark"] .btn-primary:hover {
 <!-- ========================================================================= -->
 <!-- MODAL: VIEW CUSTOMER PROFILE                                              -->
 <!-- ========================================================================= -->
-<div class="modal fade" id="viewCustomerModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade cust-dialog cust-form-dialog" id="viewCustomerModal" tabindex="-1" role="dialog" aria-labelledby="viewCustomerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title d-flex align-items-center gap-2">
-                    <i class="fa fa-id-card text-primary"></i>
+                <h5 class="modal-title" id="viewCustomerTitle">
+                    <i class="fa fa-id-card" aria-hidden="true"></i>
                     <span>Customer Profile Overview</span>
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body p-4">
-                <div class="row g-4">
-                    <div class="col-md-4 text-center border-end p-3">
-                        <span class="cust-avatar mx-auto mb-3" id="view_avatar_initials" style="width:72px;height:72px;border-radius:18px;font-size:1.6rem;">
-                            CU
-                        </span>
-                        <h5 class="fw-bold mb-1" id="view_company_title" style="color: var(--cust-text-primary);">-</h5>
-                        <p class="text-dark small mb-3" id="view_rep_subtitle">-</p>
-                        <div id="view_status_badge"></div>
+            <div class="modal-body">
+                <div class="cust-view-summary">
+                    <span class="cust-avatar" id="view_avatar_initials" aria-hidden="true">CU</span>
+                    <div class="cust-view-identity">
+                        <h6 class="fw-bold mb-1" id="view_company_title">-</h6>
+                        <p class="small mb-0" id="view_rep_subtitle">-</p>
                     </div>
-                    <div class="col-md-8">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Customer Master ID</small>
-                                    <span class="cust-badge-mimas fw-bold" id="view_mimas_no">-</span>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">MIMAS Number</small>
-                                    <div id="view_mimas_number" class="fw-bold font-monospace" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">MIMAS Status</small>
-                                    <div id="view_mimas_status" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Primary Contact</small>
-                                    <div id="view_rep" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Primary Mobile</small>
-                                    <div id="view_mobile" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Secondary Contact</small>
-                                    <div id="view_secondary_contact" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Secondary Mobile</small>
-                                    <div id="view_secondary_mobile" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Email Address</small>
-                                    <div id="view_email" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Home District</small>
-                                    <div id="view_district" class="fw-bold" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">PAN Number</small>
-                                    <div id="view_pan" class="fw-bold font-monospace" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Aadhaar Number</small>
-                                    <div id="view_aadhaar_no" class="fw-bold font-monospace" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">GSTIN</small>
-                                    <div id="view_gstin" class="fw-bold font-monospace" style="color: var(--cust-text-primary);">-</div>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-2 px-3 rounded-3" style="background: var(--cust-surface-subtle); border: 1px solid var(--cust-border);">
-                                    <small class="text-dark d-block" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">Registered Business Address</small>
-                                    <div id="view_address" class="fw-normal" style="color: var(--cust-text-primary); font-size: 0.85rem;">-</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="view_status_badge"></div>
                 </div>
+                <section class="cust-form-section" aria-labelledby="viewCustomerRegistration">
+                    <h6 id="viewCustomerRegistration">Registration</h6>
+                    <dl class="cust-view-details">
+                        <div>
+                            <dt>Customer Master ID</dt>
+                            <dd id="view_mimas_no" class="font-monospace">-</dd>
+                        </div>
+                        <div>
+                            <dt>MIMAS Number</dt>
+                            <dd id="view_mimas_number" class="font-monospace">-</dd>
+                        </div>
+                        <div>
+                            <dt>MIMAS Status</dt>
+                            <dd id="view_mimas_status">-</dd>
+                        </div>
+                    </dl>
+                </section>
+                <section class="cust-form-section" aria-labelledby="viewCustomerContact">
+                    <h6 id="viewCustomerContact">Customer and contact</h6>
+                    <dl class="cust-view-details">
+                        <div>
+                            <dt>Primary Contact</dt>
+                            <dd id="view_rep">-</dd>
+                        </div>
+                        <div>
+                            <dt>Primary Mobile</dt>
+                            <dd id="view_mobile">-</dd>
+                        </div>
+                        <div>
+                            <dt>Secondary Contact</dt>
+                            <dd id="view_secondary_contact">-</dd>
+                        </div>
+                        <div>
+                            <dt>Secondary Mobile</dt>
+                            <dd id="view_secondary_mobile">-</dd>
+                        </div>
+                        <div>
+                            <dt>Email Address</dt>
+                            <dd id="view_email">-</dd>
+                        </div>
+                        <div>
+                            <dt>Home District</dt>
+                            <dd id="view_district">-</dd>
+                        </div>
+                    </dl>
+                </section>
+                <section class="cust-form-section" aria-labelledby="viewCustomerBilling">
+                    <h6 id="viewCustomerBilling">Tax IDs and business address</h6>
+                    <dl class="cust-view-details">
+                        <div>
+                            <dt>PAN Number</dt>
+                            <dd id="view_pan" class="font-monospace">-</dd>
+                        </div>
+                        <div>
+                            <dt>Aadhaar Number</dt>
+                            <dd id="view_aadhaar_no" class="font-monospace">-</dd>
+                        </div>
+                        <div>
+                            <dt>GSTIN</dt>
+                            <dd id="view_gstin" class="font-monospace">-</dd>
+                        </div>
+                        <div class="cust-view-address">
+                            <dt>Registered Business Address</dt>
+                            <dd id="view_address">-</dd>
+                        </div>
+                    </dl>
+                </section>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -1667,119 +1916,132 @@ body[data-theme-version="dark"] .btn-primary:hover {
 <!-- ========================================================================= -->
 <!-- MODAL: EDIT CUSTOMER                                                      -->
 <!-- ========================================================================= -->
-<div class="modal fade" id="editCustomerModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade cust-dialog cust-form-dialog" id="editCustomerModal" tabindex="-1" role="dialog" aria-labelledby="editCustomerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form id="customeredit" class="modal-content" data-validate novalidate>
             @csrf
             <input type="hidden" name="id" id="edit_id">
             <div class="modal-header">
-                <h5 class="modal-title">Edit Customer Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title" id="editCustomerTitle"><i class="fa fa-user-pen" aria-hidden="true"></i> Edit Customer Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row">
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-bold">Customer Unique ID <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-fingerprint text-primary"></i></span>
-                            <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_no" id="edit_mimas_no" required data-v="code" data-v-label="Customer Unique ID">
+                <section class="cust-form-section" aria-labelledby="editCustomerRegistration">
+                    <h6 id="editCustomerRegistration">Registration</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold" for="edit_mimas_no">Customer Unique ID <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-fingerprint text-primary"></i></span>
+                                <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_no" id="edit_mimas_no" required data-v="code" data-v-label="Customer Unique ID">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">Customer Master ID</div>
+                            <span class="text-danger error-text edit_mimas_no_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">Customer Master ID</div>
-                        <span class="text-danger error-text edit_mimas_no_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-semibold">MIMAS Number</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-id-badge text-primary"></i></span>
-                            <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_number" id="edit_mimas_number" placeholder="e.g. TN-MMS-2026/0482" data-v="code" data-v-label="MIMAS Number">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="edit_mimas_number">MIMAS Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-id-badge text-primary"></i></span>
+                                <input type="text" class="form-control text-uppercase fw-semibold" name="mimas_number" id="edit_mimas_number" placeholder="e.g. TN-MMS-2026/0482" data-v="code" data-v-label="MIMAS Number">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">State Mining Portal registration number</div>
+                            <span class="text-danger error-text edit_mimas_number_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">State Mining Portal registration number</div>
-                        <span class="text-danger error-text edit_mimas_number_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-4">
-                        <label class="form-label fw-semibold">MIMAS Status</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-info-circle text-primary"></i></span>
-                            <input type="text" class="form-control" name="mimas_status" id="edit_mimas_status" placeholder="e.g. Active / Registered" data-v="text" data-v-label="MIMAS Status">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="edit_mimas_status">MIMAS Status</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-info-circle text-primary"></i></span>
+                                <input type="text" class="form-control" name="mimas_status" id="edit_mimas_status" placeholder="e.g. Active / Registered" data-v="text" data-v-label="MIMAS Status">
+                            </div>
+                            <div class="form-text text-muted" style="font-size:0.72rem;">Input status in State MIMAS portal</div>
+                            <span class="text-danger error-text edit_mimas_status_error"></span>
                         </div>
-                        <div class="form-text text-muted" style="font-size:0.72rem;">Input status in State MIMAS portal</div>
-                        <span class="text-danger error-text edit_mimas_status_error"></span>
                     </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="customer_name" id="edit_customer_name" required data-v="name" data-v-label="Customer name">
-                        <span class="text-danger error-text edit_customer_name_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Company <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control" name="company_name" id="edit_company_name" list="existing_companies" placeholder="Type or select existing company..." autocomplete="off" data-v="company" data-v-label="Company">
-                        <span class="text-danger error-text edit_company_name_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Primary Mobile Number <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="mobile_num" id="edit_mobile_num" required data-v="mobile" data-v-label="Primary mobile number">
-                        <span class="text-danger error-text edit_mobile_num_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" class="form-control" name="email" id="edit_email" data-v="email" data-v-label="Email">
-                        <span class="text-danger error-text edit_email_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Secondary Contact Person Name</label>
-                        <input type="text" class="form-control" name="secondary_contact_person" id="edit_secondary_contact_person" placeholder="e.g. Quarry Manager" data-v="text" data-v-label="Contact person name">
-                        <span class="text-danger error-text edit_secondary_contact_person_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Secondary Mobile Number</label>
-                        <input type="text" class="form-control" name="secondary_mobile_num" id="edit_secondary_mobile_num" placeholder="10-digit Alternate Mobile" data-v="mobile" data-v-label="Secondary mobile number" data-v-different="mobile_num">
-                        <span class="text-danger error-text edit_secondary_mobile_num_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">District <span class="text-danger">*</span></label>
-                        <select class="form-control" name="district_id" id="edit_district_id" required data-v-label="District">
-                            <option value="">Select District</option>
-                            @foreach($districts as $d)
-                                <option value="{{ $d->id }}">{{ $d->name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="text-danger error-text edit_district_id_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Status <span class="text-danger">*</span></label>
-                        <select class="form-control" name="status" id="edit_status">
-                            <option value="1">Active</option>
-                            <option value="0">Under Validation / Inactive</option>
-                        </select>
-                        <span class="text-danger error-text edit_status_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">PAN Number <span class="text-dark small">(Optional)</span></label>
-                        <input type="text" class="form-control text-uppercase" name="pan" id="edit_pan" data-v="pan" data-v-label="PAN">
-                        <span class="text-danger error-text edit_pan_error"></span>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">Aadhaar Number <span class="text-dark small">(Optional)</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa fa-id-card text-primary"></i></span>
-                            <input type="text" class="form-control aadhaar-format" name="aadhaar_no" id="edit_aadhaar_no" data-v="aadhaar" data-v-label="Aadhaar">
+                </section>
+                <section class="cust-form-section" aria-labelledby="editCustomerContact">
+                    <h6 id="editCustomerContact">Customer and contact</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_customer_name">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="customer_name" id="edit_customer_name" required data-v="name" data-v-label="Customer name">
+                            <span class="text-danger error-text edit_customer_name_error"></span>
                         </div>
-                        <span class="text-danger error-text edit_aadhaar_no_error"></span>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_company_name">Company <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control" name="company_name" id="edit_company_name" list="existing_companies" placeholder="Type or select existing company..." autocomplete="off" data-v="company" data-v-label="Company">
+                            <span class="text-danger error-text edit_company_name_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_mobile_num">Primary Mobile Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="mobile_num" id="edit_mobile_num" required data-v="mobile" data-v-label="Primary mobile number">
+                            <span class="text-danger error-text edit_mobile_num_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_email">Email Address</label>
+                            <input type="email" class="form-control" name="email" id="edit_email" data-v="email" data-v-label="Email">
+                            <span class="text-danger error-text edit_email_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_secondary_contact_person">Secondary Contact Person Name</label>
+                            <input type="text" class="form-control" name="secondary_contact_person" id="edit_secondary_contact_person" placeholder="e.g. Quarry Manager" data-v="text" data-v-label="Contact person name">
+                            <span class="text-danger error-text edit_secondary_contact_person_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_secondary_mobile_num">Secondary Mobile Number</label>
+                            <input type="text" class="form-control" name="secondary_mobile_num" id="edit_secondary_mobile_num" placeholder="10-digit Alternate Mobile" data-v="mobile" data-v-label="Secondary mobile number" data-v-different="mobile_num">
+                            <span class="text-danger error-text edit_secondary_mobile_num_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_district_id">District <span class="text-danger">*</span></label>
+                            <select class="form-control" name="district_id" id="edit_district_id" required data-v-label="District">
+                                <option value="">Select District</option>
+                                @foreach($districts as $d)
+                                    <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                @endforeach
+                            </select>
+                            <span class="text-danger error-text edit_district_id_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_status">Status <span class="text-danger">*</span></label>
+                            <select class="form-control" name="status" id="edit_status">
+                                <option value="1">Active</option>
+                                <option value="0">Under Validation / Inactive</option>
+                            </select>
+                            <span class="text-danger error-text edit_status_error"></span>
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label">GSTIN (15 Digits)</label>
-                        <input type="text" class="form-control text-uppercase" name="gstin" id="edit_gstin" data-v="gstin" data-v-label="GSTIN">
-                        <span class="text-danger error-text edit_gstin_error"></span>
+                </section>
+                <section class="cust-form-section" aria-labelledby="editCustomerBilling">
+                    <h6 id="editCustomerBilling">Tax IDs and business address</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_pan">PAN Number <span class="text-dark small">(Optional)</span></label>
+                            <input type="text" class="form-control text-uppercase" name="pan" id="edit_pan" data-v="pan" data-v-label="PAN">
+                            <span class="text-danger error-text edit_pan_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_aadhaar_no">Aadhaar Number <span class="text-dark small">(Optional)</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa fa-id-card text-primary"></i></span>
+                                <input type="text" class="form-control aadhaar-format" name="aadhaar_no" id="edit_aadhaar_no" data-v="aadhaar" data-v-label="Aadhaar">
+                            </div>
+                            <span class="text-danger error-text edit_aadhaar_no_error"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="edit_gstin">GSTIN (15 Digits)</label>
+                            <input type="text" class="form-control text-uppercase" name="gstin" id="edit_gstin" data-v="gstin" data-v-label="GSTIN">
+                            <span class="text-danger error-text edit_gstin_error"></span>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label" for="edit_address">Registered Office / Business Address</label>
+                            <textarea class="form-control" name="address" id="edit_address" rows="3" data-v="address" data-v-label="Address"></textarea>
+                            <span class="text-danger error-text edit_address_error"></span>
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-12">
-                        <label class="form-label">Registered Office / Business Address</label>
-                        <textarea class="form-control" name="address" id="edit_address" rows="2" data-v="address" data-v-label="Address"></textarea>
-                        <span class="text-danger error-text edit_address_error"></span>
-                    </div>
-                </div>
+                </section>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
                 <button type="submit" class="btn btn-primary">Update Customer</button>
             </div>
         </form>

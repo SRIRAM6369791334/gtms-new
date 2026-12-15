@@ -444,6 +444,7 @@
       .section, .signoff-section { page-break-inside: avoid; }
     }
   </style>
+@include('layouts.partials.portal_gloss')
 </head>
 <body data-theme="light">
 @php

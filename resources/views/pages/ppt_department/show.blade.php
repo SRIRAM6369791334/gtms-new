@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'PPT Application Dossier — ' . ($ppt->application_no ?? '—'))
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 @php
   $docs = $ppt->documents ?? collect();
@@ -857,7 +858,7 @@
   }
 </style>
 
-<div class="content-body default-height dossier-book-shell">
+<div class="content-body gtms-workspace default-height dossier-book-shell">
   <div class="container-fluid">
     <div class="content">
       {{-- Earlier pipeline stages: read-only view / download --}}

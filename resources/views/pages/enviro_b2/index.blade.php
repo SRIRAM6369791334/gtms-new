@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Environment Clearance B2 Applications')
 @section('main_content')
-<div class="content-body default-height"><div class="container-fluid">
+@include('layouts.partials.workspace_theme')
+<div class="content-body gtms-workspace default-height"><div class="container-fluid">
   <div class="row page-titles">
     <div class="col-lg-6">
       <ol class="breadcrumb">

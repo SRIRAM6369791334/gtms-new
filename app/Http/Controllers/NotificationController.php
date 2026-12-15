@@ -48,7 +48,7 @@ class NotificationController extends Controller
         }
 
         // Search keyword
-        if (!empty($search)) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('data->title', 'LIKE', "%{$search}%")
                   ->orWhere('data->message', 'LIKE', "%{$search}%")

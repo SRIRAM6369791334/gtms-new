@@ -37,7 +37,8 @@ class NabetInvoiceController extends Controller
 
         $query = NabetInvoice::with(['application', 'items'])->latest();
 
-        if ($search = trim((string) $request->input('q', ''))) {
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_no', 'like', "%{$search}%")
                   ->orWhere('bill_to_name', 'like', "%{$search}%")

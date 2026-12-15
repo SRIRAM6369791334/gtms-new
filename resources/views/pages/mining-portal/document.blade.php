@@ -658,9 +658,111 @@ body[data-theme-version="dark"] .doc-btn-upload:hover {
 body[data-theme-version="dark"] .doc-btn-view:hover {
     background: rgba(255, 255, 255, 0.08);
 }
+
+@media screen {
+    .mining-files-page {
+        --doc-inset: clamp(.85rem, 2vw, 1.35rem);
+        --doc-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --doc-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --doc-mint: #def5ee;
+        --doc-mint-ink: #0f6656;
+        --doc-lavender: #eae5ff;
+        --doc-lavender-ink: #4930a3;
+        --doc-focus: #7862cd;
+        --doc-text-muted: #64748b;
+    }
+    body[data-theme-version="dark"] .mining-files-page {
+        --doc-mint: #20443c;
+        --doc-mint-ink: #99f6e4;
+        --doc-lavender: #392d55;
+        --doc-lavender-ink: #ddd6fe;
+        --doc-focus: #b7a6ff;
+        --doc-text-muted: #a5b4cb;
+    }
+    .mining-files-page > .container-fluid { padding-inline: var(--doc-inset); }
+    .mining-files-page .doc-layout {
+        --bs-gutter-x: var(--doc-gap);
+        --bs-gutter-y: var(--doc-gap);
+    }
+    .mining-files-page .doc-layout > * { min-width: 0; }
+    .mining-files-page :is(.doc-header-bar, .doc-rail-header, .doc-panel-header, .gt-prev .gt-prev-head) {
+        background: var(--doc-wash), var(--doc-surface);
+    }
+    .mining-files-page :is(.doc-header-bar, .doc-checklist-panel, .doc-panel-header) { padding: var(--doc-inset); }
+    .mining-files-page :is(.doc-header-bar, .doc-panel-header, .doc-filter-bar) { gap: var(--doc-gap); }
+    .mining-files-page .doc-title { overflow-wrap: anywhere; }
+    .mining-files-page .doc-rail-header { border-radius: 8px 8px 0 0; }
+    .mining-files-page .doc-panel-header { border: 1px solid var(--doc-border); border-radius: 10px; }
+    .mining-files-page .doc-btn-workflow { background: linear-gradient(125deg, #17366b, #4930a3) !important; }
+    .mining-files-page .doc-rail-item { gap: .55rem; }
+    .mining-files-page .doc-rail-item > div { min-width: 0; }
+    .mining-files-page .doc-rail-badge { flex-shrink: 0; }
+    .mining-files-page :is(.doc-rail-item.active, .doc-filter-pill.active) {
+        background: var(--doc-lavender) !important;
+        color: var(--doc-lavender-ink) !important;
+        border-color: var(--doc-focus) !important;
+        box-shadow: none;
+    }
+    .mining-files-page .doc-rail-item.active .doc-rail-icon { color: var(--doc-lavender-ink) !important; }
+    .mining-files-page .doc-rail-item.active .doc-rail-badge {
+        background: var(--doc-surface) !important;
+        color: var(--doc-lavender-ink) !important;
+        border-color: var(--doc-border) !important;
+    }
+    .mining-files-page :is(.doc-search-input, .doc-filter-pill) { min-height: 38px; }
+    .mining-files-page #listFolderDocs { gap: .6rem !important; }
+    .mining-files-page .doc-card-item { padding: .75rem clamp(.75rem, 1.6vw, 1rem); gap: .65rem 1rem; }
+    .mining-files-page .doc-card-item:hover { border-color: var(--doc-focus); box-shadow: var(--doc-shadow-md); }
+    .mining-files-page .doc-card-main { flex: 1 1 260px; min-width: 0; }
+    .mining-files-page .doc-card-main > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+    .mining-files-page .doc-card-actions { max-width: 100%; flex-wrap: wrap; }
+    .mining-files-page .doc-card-actions :is(.btn, .doc-btn-upload) {
+        min-height: 34px;
+        min-width: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .3rem;
+    }
+    .mining-files-page .doc-card-actions .doc-btn-upload {
+        background: var(--doc-mint);
+        color: var(--doc-mint-ink) !important;
+        border-color: var(--doc-border);
+    }
+    .mining-files-page :is(a, button, select, input):focus-visible {
+        outline: 2px solid var(--doc-focus) !important;
+        outline-offset: 2px;
+    }
+    @media (max-width: 575.98px) {
+        .mining-files-page .doc-search-wrap { flex-basis: 100%; min-width: 0; }
+        .mining-files-page .doc-app-switcher-wrap { width: 100%; min-width: 0; }
+        .mining-files-page .doc-app-switcher-select { flex: 1 1 auto; min-width: 0; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .mining-files-page :is(.doc-card-item, button, .btn, .doc-btn-back, .doc-btn-outline-subtle, .doc-btn-workflow, .doc-btn-upload, .doc-btn-view, .doc-rail-item):not(.btn-close) {
+        position: relative;
+    }
+    .mining-files-page .doc-card-item::after,
+    .mining-files-page :is(button, .btn, .doc-btn-back, .doc-btn-outline-subtle, .doc-btn-workflow, .doc-btn-upload, .doc-btn-view, .doc-rail-item):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .mining-files-page .doc-card-item:hover:not(.row-dragover)::after,
+    .mining-files-page :is(button, .btn, .doc-btn-back, .doc-btn-outline-subtle, .doc-btn-workflow, .doc-btn-upload, .doc-btn-view, .doc-rail-item):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
-<div class="content-body default-height">
+<div class="content-body default-height mining-files-page">
     <div class="container-fluid">
         {{-- Earlier pipeline stages: read-only view / download --}}
         @include('partials.previous_stage_documents', ['record' => $application])
@@ -761,7 +863,7 @@ body[data-theme-version="dark"] .doc-btn-view:hover {
             </div>
 
             <!-- Main Layout: Folder Rail (Left) + Document Checklist (Right) -->
-            <div class="row g-3">
+            <div class="row doc-layout">
                 <!-- Left Folder Tab Rail -->
                 <div class="col-lg-3">
                     <div class="doc-panel p-2">
@@ -802,7 +904,7 @@ body[data-theme-version="dark"] .doc-btn-view:hover {
 
                 <!-- Right Document Checklist Panel -->
                 <div class="col-lg-9">
-                    <div class="doc-panel p-3 p-lg-4">
+                    <div class="doc-panel doc-checklist-panel">
                         @php
                             $uploadedInFolder = $documents->whereIn('status', ['uploaded', 'validated', 'approved'])->count();
                             $totalInFolder = count($documents);
@@ -888,7 +990,7 @@ body[data-theme-version="dark"] .doc-btn-view:hover {
                                          data-doc-file="{{ strtolower($doc->file_name ?? '') }}"
                                          data-filter-status="{{ $filterTag }}">
                                         
-                                        <div class="d-flex align-items-center gap-3 min-w-0">
+                                        <div class="d-flex align-items-center gap-2 doc-card-main">
                                             <div class="doc-icon-squircle" style="{{ $isZip ? 'background:#fef3c7; color:#d97706;' : '' }}">
                                                 @if($isZip)
                                                     <i class="bi bi-file-earmark-zip-fill text-warning"></i>
@@ -926,7 +1028,7 @@ body[data-theme-version="dark"] .doc-btn-view:hover {
                                             </div>
                                         </div>
 
-                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                        <div class="d-flex align-items-center gap-2 doc-card-actions">
                                             @if($dStatus === 'validated' || $dStatus === 'approved')
                                                 <span class="doc-status-badge badge-validated">
                                                     <i class="bi bi-check-circle-fill"></i> Validated

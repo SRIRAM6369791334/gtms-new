@@ -4,12 +4,13 @@
 @push('styles')
 <link href="/css/gtms-lease.css?v=3" rel="stylesheet">
 <link href="/css/nabet-ui.css?v=5" rel="stylesheet">
+@include('pages.nabet.partials.register-theme')
 @endpush
 
 @section('main_content')
-<div class="content-body default-height">
+<div class="content-body default-height nabet-register-shell">
   <div class="container-fluid">
-    <div id="gtms-nabet-directory" class="lz-page nabet-page" style="max-width: 100%;">
+    <div id="gtms-nabet-directory" class="lz-page nabet-page nabet-register-page" style="max-width: 100%;">
 
       {{-- 1. EXECUTIVE COCKPIT HEADER SUITE (Matches PPT & Lease Register Standard) --}}
       <div class="nabet-cockpit-header flex-md-nowrap">
@@ -39,7 +40,7 @@
       </div>
 
       {{-- 2. 4-BENTO KPI METRIC CARDS (Lease Register Accent Bar Parity) --}}
-      <div class="row g-3 mb-4">
+      <div class="row mb-4 nabet-register-kpis">
         <div class="col-sm-6 col-lg-3">
           <div class="nabet-kpi-card d-flex align-items-center justify-content-between" style="--kpi-accent:#0F1E4D;">
             <div>
@@ -95,7 +96,7 @@
             <button type="button" class="nabet-filter-chip" data-quick="NC Open"><i class="bi bi-exclamation-circle"></i> NC Open</button>
             <button type="button" class="nabet-filter-chip" data-quick="Accredited"><i class="bi bi-award"></i> Accredited ({{ $kpis['accredited'] ?? 0 }})</button>
           </div>
-          <div class="row g-2 align-items-center">
+          <div class="row align-items-center nabet-filter-row">
             <div class="col-md-4">
               <div class="input-group">
                 <span class="input-group-text bg-white"><i class="bi bi-search text-dark"></i></span>
@@ -146,7 +147,7 @@
           </table>
         </div>
 
-        <div class="px-3 py-2 bg-light border-top d-flex align-items-center justify-content-between flex-wrap gap-2 small text-dark">
+        <div class="nabet-register-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2 small text-dark">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <span id="dir_showing_count">Showing 4 NABET applications</span>
             <select class="form-select form-select-sm" id="dir_page_size" style="width:auto; font-size:0.76rem;">
@@ -200,8 +201,8 @@
             if (r.archived) return false;
             if (cat !== 'all' && r.catCode !== cat) return false;
             if (st !== 'all' && r.status !== st) return false;
-            if (q && !(r.id.toLowerCase().includes(q) || r.org.toLowerCase().includes(q) || r.ref.toLowerCase().includes(q) || r.city.toLowerCase().includes(q))) return false;
-            return true;
+            return !q || [r.id, r.appNo, r.commonId, r.org, r.ref, r.city]
+                .some(value => String(value ?? '').toLowerCase().includes(q));
         }).sort((a, b) => {
             const va = a[sortKey], vb = b[sortKey];
             if (typeof va === 'number') return (va - vb) * sortDir;
@@ -316,7 +317,12 @@
         });
     });
 
-    document.getElementById('dir_page_size')?.addEventListener('change', () => { currentPage = 1; render(); });
+    function renderFirstPage() {
+        currentPage = 1;
+        render();
+    }
+
+    document.getElementById('dir_page_size')?.addEventListener('change', renderFirstPage);
     document.getElementById('dir_pagination')?.addEventListener('click', e => {
         const a = e.target.closest('a[data-pg]');
         if (!a || a.closest('.disabled')) return;
@@ -348,6 +354,7 @@
                 title: `Archive ${appNo}?`,
                 text: 'This application will be soft-deleted from the active NABET register.',
                 showCancelButton: true,
+                customClass: { popup: 'nabet-register-confirm' },
                 confirmButtonColor: '#dc2626',
                 confirmButtonText: 'Yes, Archive'
             }).then(res => { if (res.isConfirmed) doArchive(); });
@@ -361,21 +368,25 @@
             document.querySelectorAll('.nabet-filter-chip').forEach(c => c.classList.remove('active'));
             chip.classList.add('active');
             const v = chip.dataset.quick;
-            document.getElementById('dir_filter_category').value = (v === 'EIA' || v === 'AEA') ? v : 'all';
-            document.getElementById('dir_filter_status').value = (v === 'NC Open' || v === 'Accredited') ? v : 'all';
-            render();
+            if (v === 'all' || v === 'EIA' || v === 'AEA') {
+                document.getElementById('dir_filter_category').value = v;
+            }
+            if (v === 'all' || v === 'NC Open' || v === 'Accredited') {
+                document.getElementById('dir_filter_status').value = v;
+            }
+            renderFirstPage();
         });
     });
 
-    document.getElementById('dir_search_input')?.addEventListener('input', render);
-    document.getElementById('dir_filter_category')?.addEventListener('change', render);
-    document.getElementById('dir_filter_status')?.addEventListener('change', render);
+    document.getElementById('dir_search_input')?.addEventListener('input', renderFirstPage);
+    document.getElementById('dir_filter_category')?.addEventListener('change', renderFirstPage);
+    document.getElementById('dir_filter_status')?.addEventListener('change', renderFirstPage);
     document.getElementById('btn_dir_reset_filters')?.addEventListener('click', () => {
         document.getElementById('dir_search_input').value = '';
         document.getElementById('dir_filter_category').value = 'all';
         document.getElementById('dir_filter_status').value = 'all';
         document.querySelectorAll('.nabet-filter-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
-        render();
+        renderFirstPage();
     });
 
     render();

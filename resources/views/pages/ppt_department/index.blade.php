@@ -1250,7 +1250,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 ppt-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="ppt-kpi-card dossier-kpi-card ppt-kpi-total">
           <div class="ppt-kpi-icon">
@@ -1703,6 +1703,111 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(15, 30, 77, 0.2);
   }
+
+  @media screen {
+    :is(.ppt-directory-container, #modalPptIndexUpdateStatus) {
+      --ppt-inset: clamp(.85rem, 2vw, 1.35rem);
+      --ppt-gap: clamp(.65rem, 1.5vw, 1.1rem);
+      --ppt-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+      --ppt-mint: #def5ee;
+      --ppt-mint-ink: #0f6656;
+      --ppt-lavender: #eae5ff;
+      --ppt-lavender-ink: #4930a3;
+      --ppt-focus: #7862cd;
+      --ppt-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.ppt-directory-container, #modalPptIndexUpdateStatus) {
+      --ppt-mint: #20443c;
+      --ppt-mint-ink: #99f6e4;
+      --ppt-lavender: #392d55;
+      --ppt-lavender-ink: #ddd6fe;
+      --ppt-focus: #b7a6ff;
+    }
+    .ppt-directory-container { padding-inline: var(--ppt-inset); }
+    .ppt-directory-container :is(.ppt-header-suite, .ppt-directory-header) { background: var(--ppt-wash), var(--ppt-surface); }
+    .ppt-directory-container :is(.ppt-header-suite, .ppt-directory-header, .ppt-toolbar, .ppt-dt-footer) { padding: var(--ppt-inset); gap: var(--ppt-gap); }
+    .ppt-directory-container .ppt-header-suite .ppt-brand-icon {
+      background: var(--ppt-lavender);
+      color: var(--ppt-lavender-ink);
+      box-shadow: var(--ppt-shadow-card);
+    }
+    .ppt-directory-container :is(.ppt-quick-tabs, .ppt-dt-paginate) { flex-wrap: wrap; }
+    .ppt-directory-container .ppt-kpi-grid { --bs-gutter-x: var(--ppt-gap); --bs-gutter-y: var(--ppt-gap); }
+    .ppt-directory-container .ppt-kpi-card {
+      padding: var(--ppt-inset);
+      background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--ppt-surface);
+    }
+    .ppt-directory-container .ppt-kpi-grid > :nth-child(even) .ppt-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--ppt-surface);
+    }
+    .ppt-directory-container .ppt-kpi-card:hover { border-color: var(--ppt-focus); }
+    .ppt-directory-container .ppt-header-suite .btn-ppt-primary,
+    #modalPptIndexUpdateStatus .btn-save-status { min-height: 42px; background: linear-gradient(125deg, #17366b, #4930a3); }
+    .ppt-directory-container .ppt-toolbar { align-items: center; background: var(--ppt-surface-subtle); }
+    .ppt-directory-container :is(.ppt-search-input, .ppt-filter-select, .btn-ppt-reset) {
+      min-height: 40px;
+      background-color: var(--ppt-surface);
+    }
+    .ppt-directory-container .btn-ppt-reset:hover { background: var(--ppt-mint); color: var(--ppt-mint-ink); }
+    .ppt-directory-container :is(.ppt-quick-tabs .ppt-tab-pill.active, .ppt-dt-paginate .paginate_button.current),
+    #modalPptIndexUpdateStatus .preset-status-btn.active-preset {
+      background: var(--ppt-lavender) !important;
+      color: var(--ppt-lavender-ink) !important;
+      border-color: var(--ppt-focus) !important;
+      box-shadow: none !important;
+    }
+    .ppt-directory-container .ppt-tab-pill.active .ppt-tab-count { background: var(--ppt-surface); color: var(--ppt-lavender-ink); }
+    .ppt-directory-container #pptTable thead th { background: var(--ppt-lavender) !important; color: var(--ppt-lavender-ink) !important; }
+    .ppt-directory-container #pptTable :is(th, td) { padding-block: .75rem !important; }
+    .ppt-directory-container #pptTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--ppt-focus); }
+    .ppt-directory-container .ppt-action-dock { gap: .35rem; }
+    :is(.ppt-directory-container, #modalPptIndexUpdateStatus) :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--ppt-focus);
+      outline-offset: 2px;
+    }
+    #modalPptIndexUpdateStatus :is(.modal-header, .modal-footer) {
+      background: var(--ppt-wash), var(--ppt-surface) !important;
+      border-color: var(--ppt-border) !important;
+      padding: var(--ppt-inset) !important;
+      gap: var(--ppt-gap);
+    }
+    #modalPptIndexUpdateStatus .modal-header::before { background: linear-gradient(90deg, #2dd4bf, #a78bfa); }
+    #modalPptIndexUpdateStatus .modal-body { padding: var(--ppt-inset) !important; }
+    #modalPptIndexUpdateStatus .modal-title { color: var(--ppt-text-primary) !important; }
+    #modalPptIndexUpdateStatus .status-icon-wrapper { background: var(--ppt-mint); color: var(--ppt-mint-ink); }
+    #modalPptIndexUpdateStatus .preset-status-btn.active-preset i { color: var(--ppt-lavender-ink) !important; }
+    #modalPptIndexUpdateStatus .modal-footer > *, #modalPptIndexUpdateStatus .modal-header .btn-close { margin: 0; }
+    #modalPptIndexUpdateStatus .modal-header .btn-close { flex-shrink: 0; }
+    #modalPptIndexUpdateStatus .input-group > * { min-height: 40px; }
+    #modalPptIndexUpdateStatus .form-control { background: var(--ppt-surface-subtle); color: var(--ppt-text-primary); }
+    body[data-theme-version="dark"] #modalPptIndexUpdateStatus .btn-close { filter: invert(1); }
+    @media (max-width: 575.98px) {
+      .ppt-directory-container .ppt-toolbar .ppt-search-wrap { flex-basis: 100%; min-width: 0; }
+      .ppt-directory-container .ppt-toolbar .ppt-filter-select { max-width: none; }
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    #modalPptIndexUpdateStatus .modal-header .btn-close,
+    :is(.ppt-directory-container, #modalPptIndexUpdateStatus) :is(button, .btn, .btn-ppt-dock, .btn-ppt-primary):not(.ppt-search-clear, .btn-close) {
+      position: relative;
+    }
+    .ppt-directory-container .ppt-kpi-card::after,
+    :is(.ppt-directory-container, #modalPptIndexUpdateStatus) :is(button, .btn, .btn-ppt-dock, .btn-ppt-primary):not(:disabled, .disabled, [aria-disabled="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+      opacity: .4;
+    }
+    .ppt-directory-container .ppt-kpi-card:hover::after,
+    :is(.ppt-directory-container, #modalPptIndexUpdateStatus) :is(button, .btn, .btn-ppt-dock, .btn-ppt-primary):is(:hover, :focus-visible)::before {
+      background-position: var(--hover-light-end);
+      animation: hover-light-enter var(--hover-light-motion);
+    }
+  }
 </style>
 
 <div class="modal fade" id="modalPptIndexUpdateStatus" tabindex="-1" aria-labelledby="modalPptIndexUpdateStatusLabel" aria-hidden="true">
@@ -2013,18 +2118,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      pptTable.search(query).draw();
+      pptTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#ppt_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#ppt_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('ppt-department.index'));
       return;
     }
-    pptTable.search('').draw();
+    pptTable.search('').draw('full-reset');
     $('#ppt_table_search').focus();
   });
 
@@ -2039,32 +2145,32 @@ $(document).ready(function() {
   // District Filter (Column 3: District & Location)
   $('#filter_district').on('change', function() {
     var val = $(this).val();
-    pptTable.column(3).search(val ? val : '', true, false).draw();
+    pptTable.column(3).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Mineral Filter (Column 4: Mineral)
   $('#filter_mineral').on('change', function() {
     var val = $(this).val();
-    pptTable.column(4).search(val ? val : '', true, false).draw();
+    pptTable.column(4).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Status Filter (Column 6: Status)
   $('#filter_status').on('change', function() {
     var val = $(this).val();
-    pptTable.column(6).search(val ? val : '', true, false).draw();
+    pptTable.column(6).search(val ? val : '', true, false).draw('full-reset');
     syncTabState(val);
   });
 
   // Payment Filter (Column 7: Payment)
   $('#filter_payment').on('change', function() {
     var val = $(this).val();
-    pptTable.column(7).search(val ? val : '', true, false).draw();
+    pptTable.column(7).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Page Length Select
   $('#ppt_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    pptTable.page.len(len).draw();
+    pptTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -2084,16 +2190,16 @@ $(document).ready(function() {
 
     if (filter === 'validation') {
       $('#filter_status').val('');
-      pptTable.column(6).search('Draft|Agenda Scheduled', true, false).draw();
+      pptTable.column(6).search('Draft|Agenda Scheduled', true, false).draw('full-reset');
     } else if (filter === 'approved') {
       $('#filter_status').val('Approved');
-      pptTable.column(6).search('Presented|Approved', true, false).draw();
+      pptTable.column(6).search('Presented|Approved', true, false).draw('full-reset');
     } else if (filter === 'archived') {
       $('#filter_status').val('Archived');
-      pptTable.column(6).search('Archived', true, false).draw();
+      pptTable.column(6).search('Archived', true, false).draw('full-reset');
     } else {
       $('#filter_status').val('');
-      pptTable.column(6).search('').draw();
+      pptTable.column(6).search('').draw('full-reset');
     }
   });
 
@@ -2114,6 +2220,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('ppt-department.index'));
       return;
@@ -2130,7 +2237,7 @@ $(document).ready(function() {
     $('.ppt-tab-pill').removeClass('active');
     $('.ppt-tab-pill[data-filter="all"]').addClass('active');
 
-    pptTable.search('').columns().search('').page.len(10).draw();
+    pptTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 

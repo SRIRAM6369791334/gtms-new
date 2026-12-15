@@ -723,6 +723,10 @@
       <span>{{ $receipt->customer->company_name ?: $receipt->customer->customer_name }}</span>
     @endslot
 
+      @if(isset($combined) && session()->has('tracking_invoice_coverage'))
+        <p role="status">{{ session('tracking_invoice_coverage') }}</p>
+      @endif
+
       <!-- ACTIONS -->
       <div class="action-links">
         @if(!$isCashPayment && !isset($combined) && auth()->user()?->can('receipt.edit'))

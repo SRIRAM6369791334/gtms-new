@@ -119,13 +119,12 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
         pointer-events: none;
-        transition: background-position var(--hover-light-motion);
         z-index: 1;
     }
     .quotation-summary-card:is(:hover, :focus-visible)::before { transform: scaleX(1); }
-    .quotation-summary-card:is(:hover, :focus-visible)::after { background-position: var(--hover-light-end); }
+    .quotation-summary-card:is(:hover, :focus-visible)::after { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
     .quotation-summary-card:focus-visible,
     .quotation-heading .btn:focus-visible,
     .status-tab-pill:focus-visible,
@@ -892,6 +891,7 @@
                     </button>
                     <div class="collapse d-md-block {{ request()->hasAny(['search', 'q', 'customer_id', 'date_from', 'date_to', 'start_date', 'end_date']) ? 'show' : '' }}" id="quotationFilterCollapse">
                         <form action="{{ route('accounts.quotations.index') }}" method="GET" class="quotation-filter-form mt-2 mt-md-0" role="search" aria-label="Filter quotations">
+                            <input type="hidden" name="page" value="1">
                             @if($valueSort)
                                 <input type="hidden" name="sort" value="value">
                             @endif

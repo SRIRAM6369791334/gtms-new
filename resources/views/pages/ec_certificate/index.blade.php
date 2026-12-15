@@ -1223,7 +1223,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 ec-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="ec-kpi-card dossier-kpi-card ec-kpi-total">
           <div class="ec-kpi-icon">
@@ -1688,6 +1688,115 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(15, 30, 77, 0.2);
   }
+
+  @media screen {
+    :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) {
+      --ec-inset: clamp(.85rem, 2vw, 1.35rem);
+      --ec-gap: clamp(.65rem, 1.5vw, 1.1rem);
+      --ec-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+      --ec-mint: #def5ee;
+      --ec-mint-ink: #0f6656;
+      --ec-lavender: #eae5ff;
+      --ec-lavender-ink: #4930a3;
+      --ec-focus: #7862cd;
+      --ec-row-hover: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) {
+      --ec-mint: #20443c;
+      --ec-mint-ink: #99f6e4;
+      --ec-lavender: #392d55;
+      --ec-lavender-ink: #ddd6fe;
+      --ec-focus: #b7a6ff;
+    }
+    .ec-directory-container { padding-inline: var(--ec-inset); }
+    .ec-directory-container :is(.ec-header-suite, .ec-directory-header) { background: var(--ec-wash), var(--ec-surface); }
+    .ec-directory-container :is(.ec-header-suite, .ec-directory-header, .ec-toolbar, .ec-dt-footer) { padding: var(--ec-inset); gap: var(--ec-gap); }
+    .ec-directory-container .ec-header-suite .ec-brand-icon {
+      background: var(--ec-lavender);
+      color: var(--ec-lavender-ink);
+      box-shadow: var(--ec-shadow-card);
+    }
+    .ec-directory-container :is(.ec-quick-tabs, .ec-dt-paginate) { flex-wrap: wrap; }
+    .ec-directory-container .ec-kpi-grid { --bs-gutter-x: var(--ec-gap); --bs-gutter-y: var(--ec-gap); }
+    .ec-directory-container .ec-kpi-card {
+      padding: var(--ec-inset);
+      background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--ec-surface);
+    }
+    .ec-directory-container .ec-kpi-grid > :nth-child(even) .ec-kpi-card {
+      background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--ec-surface);
+    }
+    .ec-directory-container .ec-kpi-card:hover { border-color: var(--ec-focus); }
+    .ec-directory-container .ec-header-suite .btn-ec-primary,
+    #modalCertIndexUpdateStatus .btn-save-status { min-height: 42px; background: linear-gradient(125deg, #17366b, #4930a3); }
+    .ec-directory-container .ec-toolbar { background: var(--ec-surface-subtle); }
+    .ec-directory-container :is(.ec-search-input, .ec-filter-select, .btn-ec-reset) {
+      min-height: 40px;
+      background-color: var(--ec-surface);
+    }
+    .ec-directory-container .btn-ec-reset:hover { background: var(--ec-mint); color: var(--ec-mint-ink); }
+    .ec-directory-container :is(.ec-quick-tabs .ec-tab-pill.active, .ec-dt-paginate .paginate_button.current),
+    #modalCertIndexUpdateStatus .preset-status-btn.active-preset {
+      background: var(--ec-lavender) !important;
+      color: var(--ec-lavender-ink) !important;
+      border-color: var(--ec-focus) !important;
+      box-shadow: none !important;
+    }
+    .ec-directory-container .ec-tab-pill.active .ec-tab-count { background: var(--ec-surface); color: var(--ec-lavender-ink); }
+    .ec-directory-container #ecTable thead th { background: var(--ec-lavender) !important; color: var(--ec-lavender-ink) !important; }
+    .ec-directory-container #ecTable :is(th, td) { padding-block: .75rem !important; }
+    .ec-directory-container #ecTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--ec-focus); }
+    .ec-directory-container .ec-action-dock { gap: .35rem; }
+    :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--ec-focus);
+      outline-offset: 2px;
+    }
+    #modalCertIndexUpdateStatus :is(.modal-header, .modal-footer) {
+      background: var(--ec-wash), var(--ec-surface) !important;
+      border-color: var(--ec-border) !important;
+      padding: var(--ec-inset) !important;
+      gap: var(--ec-gap);
+    }
+    #modalCertIndexUpdateStatus .modal-header::before { background: linear-gradient(90deg, #2dd4bf, #a78bfa); }
+    #modalCertIndexUpdateStatus .modal-body { padding: var(--ec-inset) !important; }
+    #modalCertIndexUpdateStatus .modal-title { color: var(--ec-text-primary) !important; }
+    #modalCertIndexUpdateStatus .status-icon-wrapper { background: var(--ec-mint); color: var(--ec-mint-ink); }
+    #modalCertIndexUpdateStatus .preset-status-btn.active-preset i { color: var(--ec-lavender-ink) !important; }
+    #modalCertIndexUpdateStatus .modal-footer > *, #modalCertIndexUpdateStatus .modal-header .btn-close { margin: 0; }
+    #modalCertIndexUpdateStatus .modal-header .btn-close { flex-shrink: 0; }
+    #modalCertIndexUpdateStatus .input-group > * { min-height: 40px; }
+    #modalCertIndexUpdateStatus .form-control { background: var(--ec-surface-subtle); color: var(--ec-text-primary); }
+    body[data-theme-version="dark"] #modalCertIndexUpdateStatus .btn-close { filter: invert(1); }
+    body .swal2-popup.gtms-gate-swal-compact {
+      background: var(--ec-wash), var(--ec-surface) !important;
+      color: var(--ec-text-primary) !important;
+    }
+    @media (max-width: 575.98px) {
+      .ec-directory-container .ec-toolbar .ec-search-wrap { flex-basis: 100%; min-width: 0; }
+      .ec-directory-container .ec-toolbar .ec-filter-select { max-width: none; }
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    #modalCertIndexUpdateStatus .modal-header .btn-close,
+    :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-ec-dock, .btn-ec-primary):not(.ec-search-clear, .btn-close) {
+      position: relative;
+    }
+    .ec-directory-container .ec-kpi-card::after,
+    :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-ec-dock, .btn-ec-primary):not(:disabled, .disabled, [aria-disabled="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+      opacity: .4;
+    }
+    .ec-directory-container .ec-kpi-card:hover::after,
+    :is(.ec-directory-container, #modalCertIndexUpdateStatus, .gtms-gate-swal-compact) :is(button, .btn, .btn-ec-dock, .btn-ec-primary):is(:hover, :focus-visible)::before {
+      background-position: var(--hover-light-end);
+      animation: hover-light-enter var(--hover-light-motion);
+    }
+  }
 </style>
 
 <div class="modal fade" id="modalCertIndexUpdateStatus" tabindex="-1" aria-labelledby="modalCertIndexUpdateStatusLabel" aria-hidden="true">
@@ -1990,18 +2099,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      ecTable.search(query).draw();
+      ecTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#ec_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#ec_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('ec-certificate.index'));
       return;
     }
-    ecTable.search('').draw();
+    ecTable.search('').draw('full-reset');
     $('#ec_table_search').focus();
   });
 
@@ -2016,27 +2126,27 @@ $(document).ready(function() {
   // District Filter (Column 3: Project & Location)
   $('#filter_district').on('change', function() {
     var val = $(this).val();
-    ecTable.column(3).search(val ? val : '', true, false).draw();
+    ecTable.column(3).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Communication Type Filter (Column 1: EC Reference No.)
   $('#filter_comm_type').on('change', function() {
     var val = $(this).val();
-    ecTable.column(1).search(val ? val : '', true, false).draw();
+    ecTable.column(1).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Status Filter (Column 7: Status)
   $('#filter_status').on('change', function() {
     var val = $(this).val();
-    ecTable.column(7).search(val ? val : '', true, false).draw();
+    ecTable.column(7).search(val ? val : '', true, false).draw('full-reset');
     syncTabState();
   });
 
   // Page Length Select
   $('#ec_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    ecTable.page.len(len).draw();
+    ecTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -2055,21 +2165,18 @@ $(document).ready(function() {
     $(this).addClass('active');
 
     if (filter === 'active') {
-      $('#filter_comm_type').val('');
       $('#filter_status').val('Active');
-      ecTable.column(1).search('').column(7).search('Active', true, false).draw();
+      ecTable.column(7).search('Active', true, false).draw('full-reset');
     } else if (filter === 'pdf') {
       $('#filter_comm_type').val('');
-      $('#filter_status').val('');
-      ecTable.column(1).search('PDF Ready', true, false).column(7).search('').draw();
+      ecTable.column(1).search('PDF Ready', true, false).draw('full-reset');
     } else if (filter === 'flagged') {
-      $('#filter_comm_type').val('');
       $('#filter_status').val('');
-      ecTable.column(1).search('').column(7).search('Expired|Revoked|Surrendered|Call Not Picked', true, false).draw();
+      ecTable.column(7).search('Expired|Revoked|Surrendered|Call Not Picked', true, false).draw('full-reset');
     } else {
       $('#filter_comm_type').val('');
       $('#filter_status').val('');
-      ecTable.column(1).search('').column(7).search('').draw();
+      ecTable.column(1).search('').column(7).search('').draw('full-reset');
     }
   });
 
@@ -2091,6 +2198,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('ec-certificate.index'));
       return;
@@ -2106,7 +2214,7 @@ $(document).ready(function() {
     $('.ec-tab-pill').removeClass('active');
     $('.ec-tab-pill[data-filter="all"]').addClass('active');
 
-    ecTable.search('').columns().search('').page.len(10).draw();
+    ecTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 

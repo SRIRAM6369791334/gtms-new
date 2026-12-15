@@ -1,9 +1,10 @@
 @extends('layouts.app')
 @section('title', $editProject ? 'Edit Environment Clearance Application' : 'New Environment Clearance Application')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 
-<div class="content-body default-height" id="gtms-eviron-create-page">
+<div class="content-body gtms-workspace default-height" id="gtms-eviron-create-page">
   <div class="container-fluid">
 
     {{-- Breadcrumb & Top Bar --}}

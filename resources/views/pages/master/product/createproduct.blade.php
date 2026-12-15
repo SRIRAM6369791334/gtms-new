@@ -1,5 +1,5 @@
  @can('product.create')
- <div class="modal fade bd-product-modal-lg" tabindex="-1" id="productModal" role="dialog" aria-hidden="true">
+ <div class="modal fade gtms-workspace-modal bd-product-modal-lg" tabindex="-1" id="productModal" role="dialog" aria-hidden="true">
      <div class="modal-dialog modal-lg">
          <div class="modal-content">
              <div class="modal-header">
@@ -85,7 +85,7 @@
 
 
  @can('product.edit')
- <div class="modal fade bd-editbranch-modal-lg" tabindex="-1" id="brancheeditModal" role="dialog" aria-hidden="true">
+ <div class="modal fade gtms-workspace-modal bd-editbranch-modal-lg" tabindex="-1" id="brancheeditModal" role="dialog" aria-hidden="true">
      <div class="modal-dialog modal-lg">
          <div class="modal-content">
              <div class="modal-header">

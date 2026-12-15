@@ -145,7 +145,7 @@
         inset: 0;
         border-radius: inherit;
         background:
-            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
+            var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
             radial-gradient(ellipse at top right, rgb(var(--receipt-card-tone) / .28), transparent 76%);
         opacity: 0;
         pointer-events: none;
@@ -159,8 +159,8 @@
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover { transform: translateY(-3px); }
-        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card::before { transition: opacity .2s ease, background-position var(--hover-light-motion); }
-        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover::before { background-position: var(--hover-light-end), center; }
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card::before { transition: opacity .2s ease; }
+        :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card:hover::before { --hover-light-from: var(--hover-light-start), center; background-position: var(--hover-light-end), center; animation: hover-light-enter var(--hover-light-motion); }
     }
     @media (prefers-reduced-motion: reduce) {
         :is(.receipt-detail-page, #changeReceiptBankModal) .receipt-light-card { transition: none; }

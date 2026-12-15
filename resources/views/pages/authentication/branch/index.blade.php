@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Departments & Regional Branches')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
 <style>
 /* =========================================================================
@@ -675,7 +676,7 @@ body[data-theme-version="dark"] .dataTables_paginate .paginate_button.current {
 }
 </style>
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
     <div class="container-fluid">
 
         <!-- Top Breadcrumb & Action Header Bar -->

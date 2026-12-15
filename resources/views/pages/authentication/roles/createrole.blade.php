@@ -333,7 +333,7 @@ body[data-theme-version="dark"] .btn-close-white {
      ADD ROLE MODAL
      ========================================================================== -->
 @can('roles.create')
-<div class="modal fade bd-example-modal-lg" id="roleModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade bd-example-modal-lg" id="roleModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form id="rolesadd" class="modal-content ro-modal-content">
             @csrf
@@ -454,7 +454,7 @@ body[data-theme-version="dark"] .btn-close-white {
      EDIT ROLE MODAL
      ========================================================================== -->
 @can('roles.edit')
-<div class="modal fade bd-edit-modal-lg" id="roleeditModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade bd-edit-modal-lg" id="roleeditModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form id="rolesedit" class="modal-content ro-modal-content">
             @csrf

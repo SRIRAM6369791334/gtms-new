@@ -1177,6 +1177,131 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
     border-color: var(--mpt-accent);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
+
+@media screen {
+    :is(.mpt-container, .mpt-timeline-modal) {
+        --mpt-inset: clamp(.85rem, 2vw, 1.35rem);
+        --mpt-gap: clamp(.65rem, 1.5vw, 1rem);
+        --mpt-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --mpt-mint: #def5ee;
+        --mpt-mint-ink: #0f6656;
+        --mpt-lavender: #eae5ff;
+        --mpt-lavender-ink: #4930a3;
+        --mpt-focus: #7862cd;
+        --mpt-row-hover: rgb(167 139 250 / .1);
+    }
+
+    body[data-theme-version="dark"] :is(.mpt-container, .mpt-timeline-modal) {
+        --mpt-mint: #20443c;
+        --mpt-mint-ink: #99f6e4;
+        --mpt-lavender: #392d55;
+        --mpt-lavender-ink: #ddd6fe;
+        --mpt-focus: #b7a6ff;
+    }
+
+    .mpt-container { padding-inline: var(--mpt-inset); }
+    .mpt-container :is(.mpt-header-suite, .mpt-card-header, .mpt-doc-panel-header) {
+        background: var(--mpt-wash), var(--mpt-surface);
+    }
+    .mpt-container :is(.mpt-header-top, .mpt-telemetry-strip, .mpt-card-header, .mpt-doc-panel-header, .mpt-vault-body) {
+        padding: var(--mpt-inset);
+    }
+    .mpt-container :is(.mpt-header-top, .mpt-card-header, .mpt-doc-panel-header) { gap: var(--mpt-gap); }
+    .mpt-container .mpt-brand-icon {
+        background: var(--mpt-lavender);
+        color: var(--mpt-lavender-ink);
+        box-shadow: var(--mpt-shadow-card);
+    }
+    .mpt-container :is(.mpt-kpi-card, .mpt-vault-card) {
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .15), transparent 65%), var(--mpt-surface);
+        padding: var(--mpt-inset);
+    }
+    .mpt-container .mpt-vault-card.is-unlinked {
+        background: var(--mpt-surface-subtle);
+    }
+    .mpt-container :is(.mpt-kpi-card, .mpt-vault-card, .mpt-step-card, .mpt-doc-panel):hover {
+        border-color: var(--mpt-focus);
+        box-shadow: var(--mpt-shadow-hover);
+    }
+    .mpt-container #vault { scroll-margin-block-start: 7rem; }
+    #documentsVaultCard .mpt-toolbar {
+        padding: var(--mpt-inset);
+        gap: var(--mpt-gap);
+        background: var(--mpt-surface-subtle);
+    }
+    #documentsVaultCard :is(.mpt-tab-pill.active, #docVisibilityToggle .btn.active) {
+        background: var(--mpt-lavender);
+        color: var(--mpt-lavender-ink) !important;
+        border-color: var(--mpt-focus);
+        box-shadow: none;
+    }
+    #documentsVaultCard .mpt-tab-pill.active .mpt-tab-count {
+        background: var(--mpt-surface);
+        color: var(--mpt-lavender-ink);
+    }
+    #documentsVaultCard .mpt-search-box { min-width: 0; }
+    #documentsVaultCard .mpt-search-input {
+        min-height: 40px;
+        background: var(--mpt-surface);
+    }
+    #documentsVaultCard .mpt-table th {
+        background: var(--mpt-lavender);
+        color: var(--mpt-lavender-ink);
+    }
+    #documentsVaultCard .mpt-table td { padding-block: .65rem; }
+    #documentsVaultCard .mpt-doc-panel:last-child { margin-bottom: 0; }
+    #documentsVaultCard .mpt-doc-actions .btn {
+        display: inline-grid;
+        place-items: center;
+        min-width: 36px;
+        min-height: 36px;
+        background: var(--mpt-surface);
+        color: var(--mpt-lavender-ink);
+        border-color: var(--mpt-border);
+    }
+    #documentsVaultCard .mpt-doc-actions .btn:hover { background: var(--mpt-lavender); }
+    #docPreviewLightboxModal :is(.modal-header, .modal-footer) {
+        background: var(--mpt-wash), var(--mpt-surface) !important;
+        border-color: var(--mpt-border) !important;
+        padding: var(--mpt-inset) !important;
+        gap: var(--mpt-gap);
+    }
+    #docPreviewLightboxModal .modal-title { color: var(--mpt-text-primary) !important; }
+    body[data-theme-version="dark"] #docPreviewLightboxModal .btn-close { filter: invert(1); }
+    :is(.mpt-container, .mpt-timeline-modal) :is(button, a, input):focus-visible {
+        outline: 2px solid var(--mpt-focus);
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 575.98px) {
+        #documentsVaultCard .mpt-doc-controls { width: 100%; }
+        #documentsVaultCard .mpt-search-box { flex-basis: 100%; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .mpt-container :is(.mpt-kpi-card, .mpt-vault-card, .mpt-step-card, .mpt-doc-panel),
+    :is(.mpt-container, .mpt-timeline-modal) :is(.btn, .btn-close, .btn-mpt-slate, .btn-mpt-primary, .btn-mpt-success, .btn-mpt-danger-outline, .mpt-tab-pill) {
+        position: relative;
+    }
+
+    .mpt-container :is(.mpt-kpi-card, .mpt-vault-card, .mpt-step-card, .mpt-doc-panel)::after,
+    :is(.mpt-container, .mpt-timeline-modal) :is(.btn, .btn-close, .btn-mpt-slate, .btn-mpt-primary, .btn-mpt-success, .btn-mpt-danger-outline, .mpt-tab-pill):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+
+    .mpt-container :is(.mpt-kpi-card, .mpt-vault-card, .mpt-step-card, .mpt-doc-panel):is(:hover, :focus-within)::after,
+    :is(.mpt-container, .mpt-timeline-modal) :is(.btn, .btn-close, .btn-mpt-slate, .btn-mpt-primary, .btn-mpt-success, .btn-mpt-danger-outline, .mpt-tab-pill):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 @php
@@ -1443,7 +1568,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                         <a href="{{ route('customer-tracking.show', $customer->slug ?? $customer->id) }}" target="_blank" class="btn-mpt-slate" title="Open Customer 360 Tracking Dossier">
                             <i class="bi bi-radar text-primary"></i> Customer 360 &nearr;
                         </a>
-                        <div class="dropdown d-inline-block">
+                        <div class="dropdown d-none">
                             <button type="button" class="btn-mpt-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Generate Invoices for this Project">
                                 <i class="bi bi-receipt"></i> Invoicing <i class="bi bi-chevron-down ms-1" style="font-size: 0.68rem;"></i>
                             </button>
@@ -2002,7 +2127,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                 </span>
             </div>
 
-            <div class="card-body p-4">
+            <div class="card-body mpt-vault-body">
                 <div class="row g-3">
                     @foreach($departments as $deptKey => $dept)
                         @php
@@ -2073,7 +2198,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
             $slotsCount     = $totalConfiguredSlots ?? 0;
         @endphp
         <div class="mpt-card mb-4" id="documentsVaultCard">
-            <div class="mpt-card-header">
+            <div class="mpt-card-header" id="vault">
                 <div>
                     <h5 class="mpt-card-title">
                         <i class="bi bi-folder2-open text-primary"></i>
@@ -2103,7 +2228,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                     @endforeach
                 </div>
 
-                <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-md-end flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-md-end flex-wrap mpt-doc-controls">
                     <div class="btn-group btn-group-sm" role="group" id="docVisibilityToggle">
                         <button type="button" class="btn btn-outline-primary active py-1 px-2.5" id="btnShowUploadedOnly" data-doc-view="uploaded" style="font-size: 0.78rem;">
                             <i class="bi bi-cloud-check me-1"></i> Uploaded ({{ $uploadedCount }})
@@ -2113,14 +2238,14 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                         </button>
                     </div>
 
-                    <div class="mpt-search-box" style="min-width: 250px;">
+                    <div class="mpt-search-box">
                         <i class="bi bi-search"></i>
                         <input type="search" id="docSearchInput" class="mpt-search-input" placeholder="Search by title, filename, category..." aria-label="Search documents">
                     </div>
                 </div>
             </div>
 
-            <div class="card-body p-4">
+            <div class="card-body mpt-vault-body">
                 <div id="noDocMatches" class="text-center py-5 d-none" style="color: var(--mpt-text-muted);">
                     <i class="bi bi-search fs-2 d-block mb-2 opacity-60"></i>
                     <p class="fw-bold mb-1" style="color: var(--mpt-text-primary);">No documents match your filter or search query</p>
@@ -2142,7 +2267,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                                 </span>
                             </div>
 
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
                                 <span class="badge {{ $dInfo['uploaded_count'] > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'mpt-badge-slate' }}" style="font-size: 0.74rem;">
                                     <span class="dept-uploaded-num">{{ $dInfo['uploaded_count'] }}</span> of {{ $dInfo['total_slots'] }} Uploaded
                                 </span>
@@ -2296,7 +2421,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
                                                                 $fileExists = $doc->file_exists ?? (!empty($doc->file_path) && @file_exists(public_path($doc->file_path)));
                                                             @endphp
                                                             @if($fileExists)
-                                                                <div class="d-inline-flex align-items-center gap-1">
+                                                                <div class="d-inline-flex align-items-center gap-2 mpt-doc-actions">
                                                                     @if($isImage)
                                                                         <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 btn-preview-image"
                                                                                 data-img-url="{{ $fileUrl }}"
@@ -2464,7 +2589,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
 </div>
 
 {{-- MODAL: FORWARD STAGE --}}
-<div class="modal fade" id="forwardStageModal" tabindex="-1" aria-labelledby="forwardStageModalLabel" aria-hidden="true">
+<div class="modal fade mpt-timeline-modal" id="forwardStageModal" tabindex="-1" aria-labelledby="forwardStageModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg mpt-modal-content">
             <form action="{{ route('master-pipeline.forward', $master->id) }}" method="POST">
@@ -2521,7 +2646,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
 </div>
 
 {{-- MODAL: RETURN FOR CORRECTION --}}
-<div class="modal fade" id="returnForCorrectionModal" tabindex="-1" aria-labelledby="returnForCorrectionModalLabel" aria-hidden="true">
+<div class="modal fade mpt-timeline-modal" id="returnForCorrectionModal" tabindex="-1" aria-labelledby="returnForCorrectionModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg mpt-modal-content">
             <form action="{{ route('master-pipeline.return', $master->id) }}" method="POST">
@@ -2622,7 +2747,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
 </div>
 
 {{-- MODAL: RESUBMIT FIX --}}
-<div class="modal fade" id="resubmitFixModal" tabindex="-1" aria-labelledby="resubmitFixModalLabel" aria-hidden="true">
+<div class="modal fade mpt-timeline-modal" id="resubmitFixModal" tabindex="-1" aria-labelledby="resubmitFixModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg mpt-modal-content">
             <form action="{{ route('master-pipeline.resubmit', $master->id) }}" method="POST">
@@ -2678,7 +2803,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
 </div>
 
 {{-- MODAL: DOCUMENT IMAGE PREVIEW LIGHTBOX --}}
-<div class="modal fade" id="docPreviewLightboxModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade mpt-timeline-modal" id="docPreviewLightboxModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content mpt-modal-content border-0 shadow-lg">
             <div class="modal-header">

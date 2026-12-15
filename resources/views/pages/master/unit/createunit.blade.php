@@ -1,5 +1,5 @@
 @can('unit.create')
-<div class="modal fade bd-example-modal-lg" id="unitModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade gtms-workspace-modal bd-example-modal-lg" id="unitModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
@@ -32,7 +32,7 @@
 
 {{-- edit --}}
 @can('unit.edit')
-<div class="modal fade bd-edit-modal-lg" id="uniteditModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade gtms-workspace-modal bd-edit-modal-lg" id="uniteditModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">

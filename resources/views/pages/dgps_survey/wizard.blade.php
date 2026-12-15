@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'DGPS Survey')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 @php
   // 6-step wizard (DB draft). Step 3 checklist comes from the document master (module "dgps").
@@ -17,7 +18,7 @@
   ];
 @endphp
 
-<div class="content-body default-height" id="gtms-dgps-wizard-page">
+<div class="content-body gtms-workspace default-height" id="gtms-dgps-wizard-page">
   <div class="container-fluid">
     <div class="wizard-wrap" style="max-width:1000px;">
 

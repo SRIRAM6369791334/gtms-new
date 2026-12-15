@@ -1,4 +1,5 @@
 @include('layouts.partials.hover_light')
+@include('layouts.partials.portal_gloss')
 <style>
     /* Floating Screen Action Bar */
     .no-print-bar {
@@ -15,7 +16,7 @@
       box-sizing: border-box;
       display: block;
       background:
-        var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat,
+        var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
         linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .18)), #fff;
       color: var(--portal-ink);
       border: 1px solid var(--portal-edge);
@@ -189,8 +190,8 @@
       .no-print-bar:hover { border-color: #b6afe7; box-shadow: 0 12px 28px -9px rgb(95 79 177 / .65); }
     }
     @media screen and (prefers-reduced-motion: no-preference) {
-      .no-print-bar { transition: border-color .2s ease, box-shadow .2s ease, background-position var(--hover-light-motion); }
-      .no-print-bar:hover { background-position: var(--hover-light-end), center; }
+      .no-print-bar { transition: border-color .2s ease, box-shadow .2s ease; }
+      .no-print-bar:hover { --hover-light-from: var(--hover-light-start), center; background-position: var(--hover-light-end), center; animation: hover-light-enter var(--hover-light-motion); }
       .no-print-bar :is(.action-btn, .doc-switch-btn) {
         position: relative;
         transition: translate .2s ease, background-color .2s ease, box-shadow .2s ease;
@@ -200,12 +201,11 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-size) no-repeat;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
         pointer-events: none;
-        transition: background-position var(--hover-light-motion);
       }
       .no-print-bar :is(.action-btn, .doc-switch-btn):is(:hover, :focus-visible) { translate: 0 -2px; }
-      .no-print-bar :is(.action-btn, .doc-switch-btn):is(:hover, :focus-visible)::before { background-position: var(--hover-light-end); }
+      .no-print-bar :is(.action-btn, .doc-switch-btn):is(:hover, :focus-visible)::before { background-position: var(--hover-light-end); animation: hover-light-enter var(--hover-light-motion); }
     }
     @media screen and (max-width: 575px) {
       .no-print-bar .bar-group { grid-template-columns: minmax(0, 1fr); }

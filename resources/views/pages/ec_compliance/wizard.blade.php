@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'EC Half-Yearly Compliance')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 @php
   // 8-step wizard (DB draft). Steps 2-5 are document checklists from the document master.
@@ -17,7 +18,7 @@
   ];
 @endphp
 
-<div class="content-body default-height" id="gtms-ecc-wizard-page">
+<div class="content-body gtms-workspace default-height" id="gtms-ecc-wizard-page">
   <div class="container-fluid">
     <div class="wizard-wrap" style="max-width:1000px;">
 

@@ -5,8 +5,9 @@
 @endpush
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 
-<div class="content-body default-height">
+<div class="content-body gtms-workspace default-height">
     <div class="container-fluid">
         <div id="gtms-mining-page" class="lz-page">
             <div class="wizard-wrap">
@@ -14,7 +15,7 @@
                 <!-- ========================================================== -->
                 <!-- EXECUTIVE COCKPIT HEADER                                    -->
                 <!-- ========================================================== -->
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 gtms-workspace-heading">
                     <div>
                         <div class="mining-eyebrow text-uppercase fw-bold mb-0.5 lz-eyebrow" style="font-size: 0.74rem; letter-spacing: 0.05em; color: var(--orange, #ea580c) !important;">
                             <i class="bi bi-signpost-split me-1"></i> Mining Portal &bull; Statutory Intake Wizard

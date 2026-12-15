@@ -1272,9 +1272,140 @@ table.pf-table thead th,
     min-width: 36px !important; height: 36px !important; padding: 0 12px !important; margin: 0 !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
+
+@media screen {
+    :is(.project-folders-page, #gtmsImageLightboxModal) {
+        --pf-inset: clamp(.85rem, 2vw, 1.35rem);
+        --pf-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --pf-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --pf-mint: #def5ee;
+        --pf-mint-ink: #0f6656;
+        --pf-lavender: #eae5ff;
+        --pf-lavender-ink: #4930a3;
+        --pf-focus: #7862cd;
+        --pf-hover-bg: rgb(167 139 250 / .12);
+    }
+    body[data-theme-version="dark"] :is(.project-folders-page, #gtmsImageLightboxModal) {
+        --pf-mint: #20443c;
+        --pf-mint-ink: #99f6e4;
+        --pf-lavender: #392d55;
+        --pf-lavender-ink: #ddd6fe;
+        --pf-focus: #b7a6ff;
+        --pf-text-muted: #a5b4cb;
+    }
+    .project-folders-page > .container-fluid { padding-inline: var(--pf-inset); }
+    .project-folders-page :is(.pf-header-bar, .pf-dossier-hero, .pf-doc-header) {
+        background: var(--pf-wash), var(--pf-surface);
+    }
+    .project-folders-page :is(.pf-header-bar, .pf-dossier-hero, .pf-doc-header, .pf-toolbar, .pf-footer-bar, .pf-team-panel) {
+        padding: var(--pf-inset);
+        gap: var(--pf-gap);
+    }
+    .project-folders-page .pf-kpi-grid { gap: var(--pf-gap); }
+    .project-folders-page .pf-kpi-card {
+        padding: var(--pf-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--pf-surface);
+    }
+    .project-folders-page .pf-kpi-card:nth-child(even) {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--pf-surface);
+    }
+    .project-folders-page :is(.pf-kpi-card, .pf-folder-card, .pf-doc-card):hover { border-color: var(--pf-focus); }
+    .project-folders-page :is(.pf-brand-squircle, .mai-head-icon) {
+        background: var(--pf-lavender);
+        color: var(--pf-lavender-ink);
+        box-shadow: var(--pf-shadow-sm);
+    }
+    .project-folders-page :is(.pf-btn-cta, .pf-btn-view-folders) {
+        justify-content: center;
+        background: linear-gradient(125deg, #17366b, #4930a3) !important;
+    }
+    .project-folders-page :is(.pf-toolbar, .pf-footer-bar) { background: var(--pf-surface-subtle); }
+    .project-folders-page :is(.pf-breadcrumb, .pf-dossier-tabs, #pf_table_pagination) { flex-wrap: wrap; }
+    .project-folders-page :is(.pf-tab-btn.active, .pf-dossier-tab-btn.active, .pf-folder-nav-pill.active, .btn-filter-all.active) {
+        background: var(--pf-lavender) !important;
+        color: var(--pf-lavender-ink) !important;
+        border-color: var(--pf-focus) !important;
+        box-shadow: none;
+    }
+    .project-folders-page :is(.pf-tab-btn.active .pf-tab-badge, .pf-folder-nav-pill.active .pf-folder-badge) {
+        background: var(--pf-surface) !important;
+        color: var(--pf-lavender-ink) !important;
+        border-color: var(--pf-border) !important;
+    }
+    .project-folders-page :is(.pf-search-input, .pf-select, .pf-btn-reset, .pf-doc-search .pf-input) {
+        min-height: 38px;
+        background-color: var(--pf-surface);
+        color: var(--pf-text-primary);
+        border-color: var(--pf-border);
+    }
+    .project-folders-page .pf-btn-reset:hover { background: var(--pf-mint); color: var(--pf-mint-ink); }
+    .project-folders-page .pf-doc-search { width: min(100%, 14rem); }
+    .project-folders-page .pf-doc-search .pf-input {
+        width: 100%;
+        border: 1px solid var(--pf-border);
+        border-radius: 8px;
+    }
+    .project-folders-page :is(.pf-table, .pf-doc-table) thead th {
+        --bs-table-bg: var(--pf-lavender);
+        --bs-table-color: var(--pf-lavender-ink);
+        background-color: var(--pf-lavender);
+        color: var(--pf-lavender-ink);
+    }
+    .project-folders-page :is(.pf-table, .pf-doc-table) :is(th, td) { padding-block: .72rem; }
+    .project-folders-page .pf-doc-table tbody tr:hover td { background-color: var(--pf-hover-bg); }
+    .project-folders-page .pf-doc-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .project-folders-page .pf-doc-actions > .btn { min-height: 34px; min-width: 34px; }
+    .project-folders-page :is(.mai-dossier, .mai-chapter) { padding: var(--pf-inset); border-color: var(--pf-border); }
+    .project-folders-page #miningAppInfo .mai-chapter { background: var(--pf-wash), var(--pf-surface); }
+    .project-folders-page .pf-dossier-tabs { background: var(--pf-surface-subtle); }
+    :is(.project-folders-page, #gtmsImageLightboxModal) :is(a, button, input, select):focus-visible {
+        outline: 2px solid var(--pf-focus);
+        outline-offset: 2px;
+    }
+    #gtmsImageLightboxModal .modal-header {
+        background: var(--pf-wash), var(--pf-surface) !important;
+        border-color: var(--pf-border) !important;
+        padding: var(--pf-inset) !important;
+        gap: var(--pf-gap);
+    }
+    #gtmsImageLightboxModal #lightboxTitle { color: var(--pf-text-primary) !important; }
+    #gtmsImageLightboxModal .modal-body { min-height: min(380px, 55vh); }
+    body[data-theme-version="dark"] #gtmsImageLightboxModal .btn-close { filter: invert(1); }
+
+    @media (max-width: 991.98px) {
+        .project-folders-page .pf-table { min-width: 750px; }
+    }
+    @media (max-width: 575.98px) {
+        .project-folders-page .pf-toolbar .pf-search-wrap { flex-basis: 100%; min-width: 0; }
+        .project-folders-page .pf-toolbar .pf-select { max-width: none; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .project-folders-page :is(.pf-kpi-card, .pf-folder-card, .pf-doc-card, .mai-cell),
+    :is(.project-folders-page, #gtmsImageLightboxModal) :is(button, .btn, .pf-btn-cta, .pf-btn-view-folders):not(.pf-search-clear) {
+        position: relative;
+    }
+    .project-folders-page :is(.pf-kpi-card, .pf-folder-card, .pf-doc-card, .mai-cell)::after,
+    :is(.project-folders-page, #gtmsImageLightboxModal) :is(button, .btn, .pf-btn-cta, .pf-btn-view-folders):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .project-folders-page .pf-doc-card::after { opacity: .18; }
+    .project-folders-page :is(.pf-kpi-card, .pf-folder-card, .pf-doc-card, .mai-cell):hover::after,
+    :is(.project-folders-page, #gtmsImageLightboxModal) :is(button, .btn, .pf-btn-cta, .pf-btn-view-folders):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
-<div class="content-body default-height">
+<div class="content-body default-height project-folders-page">
     <div class="container-fluid">
 
         @if(session('success'))
@@ -1905,7 +2036,7 @@ table.pf-table thead th,
 
                                 <!-- Folder Live Filter Bar -->
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <div class="position-relative" style="width: 220px;">
+                                    <div class="position-relative pf-doc-search">
                                         <input type="text" class="pf-input py-1 px-3 ps-4" style="font-size:0.78rem;" 
                                                placeholder="Search checklist items..." 
                                                onkeyup="filterPaneDocs(this, {{ $folder->id }})">
@@ -2026,7 +2157,7 @@ table.pf-table thead th,
                                                         @endif
                                                     </td>
                                                     <td class="text-end pe-3">
-                                                        <div class="d-inline-flex align-items-center gap-1">
+                                                        <div class="d-inline-flex align-items-center gap-1 pf-doc-actions">
                                                             @if(!$isDossierLocked)
                                                                 <!-- Direct Auto-Submit Upload Form -->
                                                                 <form method="POST" action="{{ route('mining.document.upload') }}" enctype="multipart/form-data" class="d-inline m-0 form-upload-auto">
@@ -2080,7 +2211,7 @@ table.pf-table thead th,
                 <div class="row g-3 mb-4">
                     <!-- Project Handling Team -->
                     <div class="col-lg-7">
-                        <div class="pf-panel p-3 h-100">
+                        <div class="pf-panel pf-team-panel h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                 <div>
                                     <div class="fw-bold text-navy small"><i class="fa fa-users text-primary me-2"></i>Project Handling Team</div>
@@ -2121,7 +2252,7 @@ table.pf-table thead th,
 
                     <!-- Payment & Billing Summary -->
                     <div class="col-lg-5">
-                        <div class="pf-panel p-3 h-100">
+                        <div class="pf-panel pf-team-panel h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                 <div>
                                     <div class="fw-bold text-navy small"><i class="fa fa-wallet text-success me-2"></i>Financial &amp; Billing Ledger</div>
@@ -2212,7 +2343,7 @@ table.pf-table thead th,
 <div class="modal fade" id="gtmsImageLightboxModal" tabindex="-1" aria-labelledby="gtmsImageLightboxModalLabel" aria-hidden="true" style="z-index: 1080;">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content shadow-lg border-0" style="border-radius: 14px; overflow: hidden;">
-            <div class="modal-header py-2 px-3 bg-light border-bottom d-flex align-items-center justify-content-between">
+            <div class="modal-header border-bottom d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-2 text-truncate me-2" style="min-width:0;">
                     <i class="fa fa-image text-primary"></i>
                     <span class="fw-bold text-dark small text-truncate" id="lightboxTitle">Image Preview</span>
@@ -2227,7 +2358,7 @@ table.pf-table thead th,
                     <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
             </div>
-            <div class="modal-body p-2 text-center bg-dark d-flex align-items-center justify-content-center" style="min-height: 380px; max-height: 80vh;">
+            <div class="modal-body p-2 text-center bg-dark d-flex align-items-center justify-content-center" style="max-height: 80vh;">
                 <img id="lightboxImage" src="" alt="Preview" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
             </div>
         </div>
@@ -2341,30 +2472,30 @@ $(document).ready(function() {
         // 4. Live Search Input Binding
         $('#folder_table_search').on('keyup', function() {
             const val = $(this).val();
-            table.search(val).draw();
+            table.search(val).draw('full-reset');
             $('#folder_search_clear').toggle(Boolean(val));
         });
 
         $('#folder_search_clear').on('click', function() {
             $('#folder_table_search').val('');
-            table.search('').draw();
+            table.search('').draw('full-reset');
             $(this).hide();
         });
 
         // 5. Multi-Filter Dropdown Handlers
         // Column indices:
-        // 0: #, 1: App No, 2: Client & Licensee, 3: Location & Mineral, 4: Folder Progress, 5: Stage & Status, 6: Action
+        // 0: #, 1: Application No & Nature of Work, 2: Client & Licensee, 3: Location, 4: Folder Progress, 5: Stage & Status, 6: Action
         $('#filter_district').on('change', function() {
-            table.column(3).search($(this).val()).draw();
+            table.column(3).search($(this).val()).draw('full-reset');
         });
 
         $('#filter_now').on('change', function() {
-            table.column(3).search($(this).val()).draw();
+            table.column(1).search($(this).val()).draw('full-reset');
         });
 
         $('#filter_status').on('change', function() {
             const status = $(this).val();
-            table.column(5).search(status).draw();
+            table.column(5).search(status).draw('full-reset');
             // Sync with tabs
             $('.pf-tab-btn').removeClass('active');
             $('.pf-tab-btn[data-filter="' + status + '"]').addClass('active');
@@ -2372,7 +2503,7 @@ $(document).ready(function() {
 
         // 6. Page Length Selector
         $('#filter_page_length').on('change', function() {
-            table.page.len(parseInt($(this).val())).draw();
+            table.page.len(parseInt($(this).val())).draw('full-reset');
         });
 
         // 7. Quick Status Tabs Synchronized Filtering
@@ -2382,7 +2513,7 @@ $(document).ready(function() {
             $(this).addClass('active');
 
             $('#filter_status').val(filter);
-            table.column(5).search(filter ? filter : '').draw();
+            table.column(5).search(filter ? filter : '').draw('full-reset');
         });
 
         // 8. Filter Reset Button
@@ -2397,7 +2528,7 @@ $(document).ready(function() {
             $('.pf-tab-btn').removeClass('active');
             $('.pf-tab-btn[data-filter=""]').addClass('active');
 
-            table.search('').columns().search('').page.len(10).draw();
+            table.search('').columns().search('').page.len(10).draw('full-reset');
         });
     @else
         // Case 2: Dossier Workspace Interactive Handlers

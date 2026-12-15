@@ -6,14 +6,19 @@ use App\Models\Customer;
 use App\Models\District;
 use App\Models\EcCertificate;
 use App\Models\EnvironmentProject;
+use App\Models\IssuedInvoice;
 use App\Models\LeaseApplication;
 use App\Models\MiningApplication;
 use App\Models\PptApplication;
 use App\Models\DgpsSurvey;
 use App\Models\DroneSurvey;
 use App\Models\EcCompliance;
+use App\Services\InvoiceNumbering;
+use App\Support\ReceiptGroup;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class CustomerTrackingController extends Controller
 {
@@ -28,11 +33,12 @@ class CustomerTrackingController extends Controller
         $dateFrom = $request->input('date_from');
         $dateTo = $request->input('date_to');
 
-        $isFiltered = !empty($query) || !empty($districtId) || !empty($appType) || !empty($dateFrom) || !empty($dateTo);
+        $hasSearch = $query !== '';
+        $isFiltered = $hasSearch || !empty($districtId) || !empty($appType) || !empty($dateFrom) || !empty($dateTo);
         $customer = null;
 
         // If a direct keyword lookup was submitted without conflicting multi-select filters, test for direct customer match
-        if (!empty($query) && empty($districtId) && empty($appType) && empty($dateFrom) && empty($dateTo)) {
+        if ($hasSearch && empty($districtId) && empty($appType) && empty($dateFrom) && empty($dateTo)) {
             $customer = $this->findCustomerByUniversalQuery($query);
         }
 
@@ -74,7 +80,7 @@ class CustomerTrackingController extends Controller
             ]);
 
         // 1. Text Query Filter (Customer Unique ID, Name, Aadhaar, PAN, All Phone Numbers, Quarry Name, App No)
-        if (!empty($query)) {
+        if ($hasSearch) {
             $cleanDigits = preg_replace('/[^0-9]/', '', $query);
             $cleanAlphanumeric = preg_replace('/[^a-zA-Z0-9]/', '', $query);
 
@@ -256,7 +262,7 @@ class CustomerTrackingController extends Controller
         $recentCustomers = $customersList;
 
         // If only 1 customer found in a filtered search, or user searched a specific ID, build dossier
-        if (!$customer && $isFiltered && $customersList->total() === 1 && !empty($query)) {
+        if (!$customer && $isFiltered && $customersList->total() === 1 && $hasSearch) {
             $customer = $customersList->items()[0];
         }
 
@@ -1528,6 +1534,7 @@ class CustomerTrackingController extends Controller
             'droneSurvey'        => $droneSurvey,
             'ecValidity'         => $ecValidity,
             'allDocuments'       => $allDocuments,
+            'accountsInvoices'   => request()->user()?->can('receipt.view') ? $this->accountsInvoices($customer) : collect(),
             'vaultStats'         => $vaultStats,
             'pendingRequirements'=> $pendingRequirements,
             'applicationChains'  => $allChains,
@@ -1546,6 +1553,51 @@ class CustomerTrackingController extends Controller
         ];
     }
 
+    private function accountsInvoices(Customer $customer): Collection
+    {
+        $receipts = $customer->paymentReceipts()
+            ->whereNotNull('application_id')
+            ->latest('transaction_date')
+            ->latest('id')
+            ->get(['id', 'receipt_number', 'transaction_date', 'application_type', 'application_id'])
+            ->filter(fn ($receipt) => $receipt->application_id > 0
+                && isset(ReceiptGroup::MODELS[strtolower(trim((string) $receipt->application_type))]));
+        if ($receipts->isEmpty()) {
+            return collect();
+        }
+
+        $issued = IssuedInvoice::where('source', 'receipt')
+            ->whereIn('receipt_id', $receipts->modelKeys())
+            ->whereIn('invoice_type', InvoiceNumbering::TYPES)
+            ->get(['receipt_id', 'invoice_type', 'invoice_no'])
+            ->groupBy('receipt_id');
+
+        return $receipts->filter(fn ($receipt) => $issued->has($receipt->id))
+            ->groupBy(function ($receipt) {
+                $type = strtolower(trim($receipt->application_type));
+                return ($type === 'ec' ? 'ec_certificate' : $type) . ':' . $receipt->application_id;
+            })
+            ->map(function ($applicationReceipts) use ($issued) {
+                $first = $applicationReceipts->first();
+                $type = strtolower(trim($first->application_type));
+
+                return [
+                    'application' => $first->application_reference,
+                    'label' => ReceiptGroup::LABELS[$type],
+                    'receipts' => $applicationReceipts->map(fn ($receipt) => [
+                        'reference' => $receipt->receipt_number,
+                        'date' => $receipt->transaction_date,
+                        'documents' => $issued->get($receipt->id)->mapWithKeys(fn ($invoice) => [$invoice->invoice_type => [
+                            'number' => $invoice->invoice_no,
+                            'url' => route('accounts.receipts.print', [
+                                'receipt' => $receipt->id, 'type' => $invoice->invoice_type,
+                            ]),
+                        ]]),
+                    ]),
+                ];
+            })->values();
+    }
+
     /**
      * Render the official consolidated Proforma Invoice
      */
@@ -1553,11 +1605,75 @@ class CustomerTrackingController extends Controller
     {
         $request = $request ?: request();
         $customerModel = $this->resolveCustomer($customer);
+        if ($accountsInvoice = $this->accountsCombinedInvoiceRedirect($customerModel, 'proforma', $request)) {
+            return $accountsInvoice;
+        }
+
         $invoiceData = $this->buildInvoiceData($customerModel, 'proforma', $request);
         if (empty($invoiceData['items'])) {
             return $this->noBillableItems($customerModel, $invoiceData);
         }
         return view('pages.customer_tracking.proforma_invoice', $invoiceData);
+    }
+
+    private function accountsCombinedInvoiceRedirect(Customer $customer, string $type, Request $request): ?RedirectResponse
+    {
+        if ($request->input('invoice_doc_type') !== $type || !$request->user()?->can('receipt.view')) {
+            return null;
+        }
+
+        $selection = $request->input('apps');
+        if (!is_array($selection) || count($selection) < 2 || array_filter($selection, 'is_string') !== $selection) {
+            return null;
+        }
+
+        $selected = collect($selection)->map(fn ($key) => trim($key))->filter()->unique();
+        $prefixes = [
+            'lease' => 'lease', 'mining' => 'mining', 'environment' => 'env',
+            'ec' => 'cert', 'ec_certificate' => 'cert', 'ec_compliance' => 'comp',
+            'ppt' => 'ppt', 'dgps' => 'dgps', 'drone' => 'drone',
+        ];
+        $receipts = $customer->paymentReceipts()->get(['id', 'application_type', 'application_id'])->keyBy('id');
+        $applicationKey = static function ($receipt) use ($prefixes): ?string {
+            $prefix = $prefixes[strtolower(trim((string) $receipt?->application_type))] ?? null;
+            return $prefix && $receipt->application_id ? $prefix . '_' . $receipt->application_id : null;
+        };
+        $includesAllReceiptApplications = $receipts->map($applicationKey)->filter()->diff($selected)->isEmpty();
+        $combined = IssuedInvoice::where('customer_id', $customer->id)->where('source', 'combined');
+        $printRecords = (clone $combined)->where('invoice_type', 'proforma');
+        // Accounts uses the Proforma record to open every format in the saved set.
+        if ($type === 'tax') {
+            $printRecords->whereIn('signature', $combined->where('invoice_type', 'tax')->select('signature'));
+        }
+
+        $matches = $printRecords->get()
+            ->map(function (IssuedInvoice $invoice) use ($receipts, $applicationKey, $selected, $includesAllReceiptApplications) {
+                $ids = collect($invoice->snapshot['receipt_ids'] ?? [])->unique();
+                $applications = $ids->map(fn ($id) => $applicationKey($receipts->get($id)))->unique();
+                if ($ids->count() < 2 || $applications->contains(null) || $applications->diff($selected)->isNotEmpty()) {
+                    return null;
+                }
+                if (!$includesAllReceiptApplications && $applications->count() !== $selected->count()) {
+                    return null;
+                }
+
+                return ['invoice' => $invoice, 'ids' => $ids->all(), 'covered' => $applications->count()];
+            })->filter()->sortByDesc('covered')->values();
+
+        $match = $matches->first();
+        if (!$match || $match['covered'] === ($matches->get(1)['covered'] ?? null) || !ReceiptGroup::sameGroup($match['ids'])) {
+            return null;
+        }
+
+        $response = redirect()->route('accounts.receipts.combined-invoice', [
+            'invoice' => $match['invoice']->id,
+            'type' => $type,
+        ]);
+        if ($match['covered'] < $selected->count()) {
+            $response->with('tracking_invoice_coverage', "This saved invoice covers {$match['covered']} of {$selected->count()} selected applications.");
+        }
+
+        return $response;
     }
 
     /** "Issue Invoice": save the number for this selection and amounts, then show the invoice. */
@@ -1595,6 +1711,10 @@ class CustomerTrackingController extends Controller
     {
         $request = $request ?: request();
         $customerModel = $this->resolveCustomer($customer);
+        if ($accountsInvoice = $this->accountsCombinedInvoiceRedirect($customerModel, 'tax', $request)) {
+            return $accountsInvoice;
+        }
+
         $invoiceData = $this->buildInvoiceData($customerModel, 'tax', $request);
         if (empty($invoiceData['items'])) {
             return $this->noBillableItems($customerModel, $invoiceData);

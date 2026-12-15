@@ -3,6 +3,7 @@
 @section('title', 'Notifications & Alerts • GTMS')
 
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <style>
     /* ==========================================================================
        GTMS NOTIFICATION CENTER — UI-UX-PRO-MAX ENTERPRISE SPECIFICATION
@@ -387,7 +388,7 @@
     }
 </style>
 
-<div class="content-body notif-container">
+<div class="content-body gtms-workspace notif-container">
     <div class="container-fluid">
         
         <!-- Header & Breadcrumb Row -->
@@ -548,19 +549,22 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 
                 <!-- Status Pills -->
+                @php
+                    $statusFilters = request()->except(['filter', 'page']);
+                @endphp
                 <ul class="nav nav-pills nav-pills-custom mb-0" id="notifStatusTabs">
                     <li class="nav-item">
-                        <a class="nav-link {{ $filter === 'all' ? 'active' : '' }}" href="{{ route('notifications.index', array_merge(request()->query(), ['filter' => 'all'])) }}">
+                        <a class="nav-link {{ $filter === 'all' ? 'active' : '' }}" href="{{ route('notifications.index', $statusFilters + ['filter' => 'all']) }}">
                             All Alerts <span class="badge-count">{{ $stats['total'] }}</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ $filter === 'unread' ? 'active' : '' }}" href="{{ route('notifications.index', array_merge(request()->query(), ['filter' => 'unread'])) }}">
+                        <a class="nav-link {{ $filter === 'unread' ? 'active' : '' }}" href="{{ route('notifications.index', $statusFilters + ['filter' => 'unread']) }}">
                             Unread <span class="badge-count" id="tabUnreadCount">{{ $stats['unread'] }}</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ $filter === 'read' ? 'active' : '' }}" href="{{ route('notifications.index', array_merge(request()->query(), ['filter' => 'read'])) }}">
+                        <a class="nav-link {{ $filter === 'read' ? 'active' : '' }}" href="{{ route('notifications.index', $statusFilters + ['filter' => 'read']) }}">
                             Read <span class="badge-count">{{ $stats['read'] }}</span>
                         </a>
                     </li>
@@ -568,6 +572,7 @@
 
                 <!-- Filter Controls: Category & Search -->
                 <form method="GET" action="{{ route('notifications.index') }}" class="d-flex align-items-center gap-2 flex-wrap" id="filterForm">
+                    <input type="hidden" name="page" value="1">
                     <input type="hidden" name="filter" value="{{ $filter }}">
 
                     <!-- Category Filter Dropdown -->
@@ -586,7 +591,7 @@
                         <input type="text" name="search" class="form-control form-control-sm" placeholder="Search alerts, IDs, clients..." value="{{ $search }}" onkeydown="if(event.key === 'Enter'){ document.getElementById('filterForm').submit(); }">
                     </div>
 
-                    @if(!empty($search) || $category !== 'all' || $filter !== 'all')
+                    @if($search !== '' || $category !== 'all' || $filter !== 'all')
                     <a href="{{ route('notifications.index') }}" class="btn btn-sm btn-outline-danger" title="Clear all filters" style="height: 38px; border-radius: 8px; display: inline-flex; align-items: center;">
                         <i class="bi bi-x-circle me-1"></i> Reset
                     </a>

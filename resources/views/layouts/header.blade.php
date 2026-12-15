@@ -348,22 +348,22 @@
     .header-search-wrap { --hd-tone: #0d9488; }                        /* search: teal */
 
     :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control) {
-        --hd-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .7), transparent);
         border-radius: 999px !important;
         background-color: color-mix(in srgb, var(--hd-tone) 6%, #fff) !important;
-        background-image: var(--hd-shine) !important;
-        background-size: 52% 100% !important;
+        background-image: var(--hover-light-gradient) !important;
+        background-size: var(--hover-light-width) 100% !important;
         background-repeat: no-repeat !important;
-        background-position: 300% center !important;
+        background-position: var(--hover-light-start) !important;
         border: 1px solid color-mix(in srgb, var(--hd-tone) 18%, #fff) !important;
         box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
-        transition: background-position .55s ease, background-color .18s ease, border-color .18s ease, color .18s ease,
+        transition: background-position var(--hd-sweep, 0s), background-color .18s ease, border-color .18s ease, color .18s ease,
                     box-shadow .22s ease, transform .22s cubic-bezier(.16, 1, .3, 1) !important;
     }
     .header-action-btn i { color: color-mix(in srgb, var(--hd-tone) 88%, #000) !important; }
     :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control):is(:hover, :focus-visible, [aria-expanded="true"]) {
         background-color: color-mix(in srgb, var(--hd-tone) 13%, #fff) !important;
-        background-position: -200% center !important;
+        --hd-sweep: var(--hover-light-motion);
+        background-position: var(--hover-light-end) !important;
         border-color: color-mix(in srgb, var(--hd-tone) 38%, #fff) !important;
         box-shadow: 0 7px 15px -5px color-mix(in srgb, var(--hd-tone) 42%, transparent) !important;
         transform: translateY(-2px) !important;
@@ -396,7 +396,6 @@
 
     /* dark theme */
     body[data-theme-version="dark"] :is(.header-action-btn, .user-profile-pill, .nav-header .nav-control) {
-        --hd-shine: linear-gradient(105deg, transparent, rgb(255 255 255 / .14), transparent);
         background-color: color-mix(in srgb, var(--hd-tone) 8%, transparent) !important;
         border-color: color-mix(in srgb, var(--hd-tone) 28%, transparent) !important;
         box-shadow: none !important;
@@ -423,17 +422,18 @@
         letter-spacing: 0.04em !important;
         margin-left: 0.75rem !important;
         line-height: 1 !important;
-        background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .85) 50%, transparent 60%) 220% center / 250% 100% no-repeat,
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
                     linear-gradient(120deg, #b71c1c 0%, #d32f2f 55%, #e53935 100%) !important;
         -webkit-background-clip: text !important;
         background-clip: text !important;
         -webkit-text-fill-color: transparent !important;
         color: #d32f2f !important;
         display: inline-block;
-        transition: background-position .6s ease, transform .22s cubic-bezier(.16, 1, .3, 1), filter .22s ease !important;
+        transition: background-position var(--brand-sweep, 0s), transform .22s cubic-bezier(.16, 1, .3, 1), filter .22s ease !important;
     }
     .nav-header .brand-logo:is(:hover, :focus-visible) .brand-text {
-        background-position: -120% center, 0 0 !important;
+        --brand-sweep: var(--hover-light-motion);
+        background-position: var(--hover-light-end), 0 0 !important;
         transform: translateY(-2px);
         filter: drop-shadow(0 5px 8px rgb(211 47 47 / .35));
     }
@@ -441,14 +441,14 @@
     .nav-header .brand-logo:is(:hover, :focus-visible) img { transform: translateY(-2px) scale(1.03); }
 
     body[data-theme-version="dark"] .nav-header .brand-logo .brand-text {
-        background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .9) 50%, transparent 60%) 220% center / 250% 100% no-repeat,
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat,
                     linear-gradient(120deg, #ef5350 0%, #f87171 55%, #fca5a5 100%) !important;
         -webkit-background-clip: text !important;
         background-clip: text !important;
         -webkit-text-fill-color: transparent !important;
     }
     body[data-theme-version="dark"] .nav-header .brand-logo:is(:hover, :focus-visible) .brand-text {
-        background-position: -120% center, 0 0 !important;
+        background-position: var(--hover-light-end), 0 0 !important;
         filter: drop-shadow(0 5px 10px rgb(248 113 113 / .4));
     }
     @media (prefers-reduced-motion: reduce) {

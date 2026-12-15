@@ -465,6 +465,7 @@
     }
   </style>
   @include('pages.accounts.partials.invoice_round_corners')
+@include('layouts.partials.portal_gloss')
 </head>
 <body>
 

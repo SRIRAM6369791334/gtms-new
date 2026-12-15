@@ -144,7 +144,7 @@ body[data-theme-version="dark"] .modal-header .btn-close {
 <!-- MODAL: ADD DEPARTMENT                                                    -->
 <!-- ========================================================================= -->
 @can('branch.create')
-<div class="modal fade" id="branchModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="branchModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form id="brancheadd" class="modal-content branch-modal-content">
             @csrf
@@ -241,7 +241,7 @@ body[data-theme-version="dark"] .modal-header .btn-close {
 <!-- MODAL: EDIT DEPARTMENT                                                    -->
 <!-- ========================================================================= -->
 @can('branch.edit')
-<div class="modal fade" id="brancheeditModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal gtms-workspace-modal fade" id="brancheeditModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form id="brancheedit" class="modal-content branch-modal-content">
             @csrf

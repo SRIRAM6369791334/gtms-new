@@ -32,7 +32,8 @@ class PptDepartmentController extends Controller
         $query = PptApplication::with(['customer', 'district', 'mineral', 'documents', 'environmentProject']);
 
         // Search filter
-        if ($search = $request->input('search')) {
+        if ($request->filled('search')) {
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('application_no', 'like', "%{$search}%")
                   ->orWhere('project_name', 'like', "%{$search}%")

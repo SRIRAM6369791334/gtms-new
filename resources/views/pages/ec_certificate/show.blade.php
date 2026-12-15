@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', $certificate->ec_ref_no . ' — EC Certificate')
 @section('main_content')
+@include('layouts.partials.workspace_theme')
 <link href="{{ asset('css/style1.css') }}" rel="stylesheet">
 
 <style>
@@ -126,7 +127,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
 }
 </style>
 
-<div class="content-body default-height" id="gtms-ec-cert-page">
+<div class="content-body gtms-workspace default-height" id="gtms-ec-cert-page">
   <div class="container-fluid">
     {{-- Earlier pipeline stages: read-only view / download --}}
     @include('partials.previous_stage_documents', ['record' => $certificate])

@@ -1060,6 +1060,98 @@ body[data-theme-version="dark"] .content-body .text-dark {
 body[data-theme-version="dark"] .content-body .text-secondary {
     color: var(--drone-text-secondary) !important;
 }
+
+@media screen {
+    .drone-directory-container {
+        --drone-inset: clamp(.85rem, 2vw, 1.35rem);
+        --drone-gap: clamp(.65rem, 1.5vw, 1.1rem);
+        --drone-wash: linear-gradient(125deg, rgb(45 212 191 / .13), rgb(167 139 250 / .16));
+        --drone-mint: #def5ee;
+        --drone-mint-ink: #0f6656;
+        --drone-lavender: #eae5ff;
+        --drone-lavender-ink: #4930a3;
+        --drone-focus: #7862cd;
+        --drone-row-hover: rgb(167 139 250 / .12);
+        padding-inline: var(--drone-inset);
+    }
+    body[data-theme-version="dark"] .drone-directory-container {
+        --drone-mint: #20443c;
+        --drone-mint-ink: #99f6e4;
+        --drone-lavender: #392d55;
+        --drone-lavender-ink: #ddd6fe;
+        --drone-focus: #b7a6ff;
+    }
+    .drone-directory-container :is(.drone-header-suite, .drone-directory-header) { background: var(--drone-wash), var(--drone-surface); }
+    .drone-directory-container :is(.drone-header-suite, .drone-directory-header, .drone-toolbar, .drone-dt-footer) {
+        padding: var(--drone-inset);
+        gap: var(--drone-gap);
+    }
+    .drone-directory-container .drone-header-suite .drone-brand-icon {
+        background: var(--drone-lavender);
+        color: var(--drone-lavender-ink);
+        box-shadow: var(--drone-shadow-card);
+    }
+    .drone-directory-container :is(.drone-quick-tabs, .drone-dt-paginate, .drone-heading) { flex-wrap: wrap; }
+    .drone-directory-container .drone-kpi-grid { --bs-gutter-x: var(--drone-gap); --bs-gutter-y: var(--drone-gap); }
+    .drone-directory-container .drone-kpi-card {
+        padding: var(--drone-inset);
+        background: radial-gradient(ellipse at top right, rgb(45 212 191 / .16), transparent 70%), var(--drone-surface);
+    }
+    .drone-directory-container .drone-kpi-grid > :nth-child(even) .drone-kpi-card {
+        background: radial-gradient(ellipse at top right, rgb(167 139 250 / .19), transparent 70%), var(--drone-surface);
+    }
+    .drone-directory-container .drone-kpi-card:hover { border-color: var(--drone-focus); }
+    .drone-directory-container .drone-header-suite .btn-drone-primary {
+        min-height: 42px;
+        background: linear-gradient(125deg, #17366b, #4930a3);
+    }
+    .drone-directory-container .drone-toolbar { align-items: center; background: var(--drone-surface-subtle); }
+    .drone-directory-container :is(.drone-search-input, .drone-filter-select, .btn-drone-reset) {
+        min-height: 40px;
+        background-color: var(--drone-surface);
+    }
+    .drone-directory-container .btn-drone-reset:hover { background: var(--drone-mint); color: var(--drone-mint-ink); }
+    .drone-directory-container :is(.drone-quick-tabs .drone-tab-pill.active, .drone-dt-paginate .paginate_button.current) {
+        background: var(--drone-lavender) !important;
+        color: var(--drone-lavender-ink) !important;
+        border-color: var(--drone-focus) !important;
+        box-shadow: none;
+    }
+    .drone-directory-container .drone-tab-pill.active .drone-tab-count { background: var(--drone-surface); color: var(--drone-lavender-ink); }
+    .drone-directory-container #droneTable thead th { background: var(--drone-lavender) !important; color: var(--drone-lavender-ink) !important; }
+    .drone-directory-container #droneTable :is(th, td) { padding-block: .75rem !important; }
+    .drone-directory-container #droneTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--drone-focus); }
+    .drone-directory-container .drone-action-dock { gap: .35rem; }
+    .drone-directory-container :is(a, button, input, select):focus-visible {
+        outline: 2px solid var(--drone-focus);
+        outline-offset: 2px;
+    }
+    @media (max-width: 575.98px) {
+        .drone-directory-container .drone-toolbar .drone-search-wrap { flex-basis: 100%; min-width: 0; }
+        .drone-directory-container .drone-toolbar .drone-filter-select { max-width: none; }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .drone-directory-container :is(button, .btn, .btn-drone-dock, .btn-drone-primary):not(.drone-search-clear, .btn-close) {
+        position: relative;
+    }
+    .drone-directory-container .drone-kpi-card::after,
+    .drone-directory-container :is(button, .btn, .btn-drone-dock, .btn-drone-primary):not(:disabled, .disabled, [aria-disabled="true"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--hover-light-gradient) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+        opacity: .4;
+    }
+    .drone-directory-container .drone-kpi-card:hover::after,
+    .drone-directory-container :is(button, .btn, .btn-drone-dock, .btn-drone-primary):is(:hover, :focus-visible)::before {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
+}
 </style>
 
 @php
@@ -1130,7 +1222,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
     @endif
 
     {{-- 2. 4 Bento KPI Metric Cards --}}
-    <div class="row g-3 mb-4">
+    <div class="row mb-4 drone-kpi-grid">
       <div class="col-xl-3 col-md-6">
         <div class="drone-kpi-card dossier-kpi-card drone-kpi-total">
           <div class="drone-kpi-icon">
@@ -1611,18 +1703,19 @@ $(document).ready(function() {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function() {
-      droneTable.search(query).draw();
+      droneTable.search(query).draw('full-reset');
     }, 150);
   });
 
   $('#drone_search_clear').on('click', function() {
+    clearTimeout(searchTimer);
     $('#drone_table_search').val('');
     $(this).hide();
     if (hasServerQuery) {
       window.location.href = @json(route('drone-survey.index'));
       return;
     }
-    droneTable.search('').draw();
+    droneTable.search('').draw('full-reset');
     $('#drone_table_search').focus();
   });
 
@@ -1637,32 +1730,32 @@ $(document).ready(function() {
   // Location Filter (Column 3: Location)
   $('#filter_location').on('change', function() {
     var val = $(this).val();
-    droneTable.column(3).search(val ? val : '', true, false).draw();
+    droneTable.column(3).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Survey Status Filter (Column 5: Survey Status)
   $('#filter_survey_status').on('change', function() {
     var val = $(this).val();
-    droneTable.column(5).search(val ? val : '', true, false).draw();
+    droneTable.column(5).search(val ? val : '', true, false).draw('full-reset');
     syncTabState(val);
   });
 
   // Deliverables Filter (Column 6: Deliverables)
   $('#filter_deliverables').on('change', function() {
     var val = $(this).val();
-    droneTable.column(6).search(val ? val : '', true, false).draw();
+    droneTable.column(6).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Payment Filter (Column 7: Payment)
   $('#filter_payment').on('change', function() {
     var val = $(this).val();
-    droneTable.column(7).search(val ? val : '', true, false).draw();
+    droneTable.column(7).search(val ? val : '', true, false).draw('full-reset');
   });
 
   // Page Length Select
   $('#drone_page_length').on('change', function() {
     var len = parseInt($(this).val(), 10);
-    droneTable.page.len(len).draw();
+    droneTable.page.len(len).draw('full-reset');
   });
 
   // ==========================================================================
@@ -1682,16 +1775,16 @@ $(document).ready(function() {
 
     if (filter === 'acquisition') {
       $('#filter_survey_status').val('');
-      droneTable.column(5).search('Scheduled|Flying|Data Acquisition|Processing|Data Processing', true, false).draw();
+      droneTable.column(5).search('Scheduled|Flying|Data Acquisition|Processing|Data Processing', true, false).draw('full-reset');
     } else if (filter === 'deliverables_ready') {
       $('#filter_survey_status').val('Deliverables Ready');
-      droneTable.column(5).search('Deliverables Ready', true, false).draw();
+      droneTable.column(5).search('Deliverables Ready', true, false).draw('full-reset');
     } else if (filter === 'completed') {
       $('#filter_survey_status').val('Completed');
-      droneTable.column(5).search('Completed|Gtms Uploaded', true, false).draw();
+      droneTable.column(5).search('Completed|Gtms Uploaded', true, false).draw('full-reset');
     } else {
       $('#filter_survey_status').val('');
-      droneTable.column(5).search('').draw();
+      droneTable.column(5).search('').draw('full-reset');
     }
   });
 
@@ -1712,6 +1805,7 @@ $(document).ready(function() {
   // 5. RESET ALL FILTERS
   // ==========================================================================
   $('#btn_reset_filters').on('click', function() {
+    clearTimeout(searchTimer);
     if (hasServerQuery) {
       window.location.href = @json(route('drone-survey.index'));
       return;
@@ -1728,7 +1822,7 @@ $(document).ready(function() {
     $('.drone-tab-pill').removeClass('active');
     $('.drone-tab-pill[data-filter="all"]').addClass('active');
 
-    droneTable.search('').columns().search('').page.len(10).draw();
+    droneTable.search('').columns().search('').page.len(10).draw('full-reset');
   });
 });
 </script>
