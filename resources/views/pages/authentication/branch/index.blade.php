@@ -109,19 +109,47 @@ body[data-theme-version="dark"] .btn-branch-primary {
 }
 
 /* Top Bento KPI Metric Cards */
-.branch-kpi-card {
-    background: var(--br-surface) !important;
-    border: 1px solid var(--br-border) !important;
+.branch-kpi-blue { --branch-tone: 37 99 235; }
+.branch-kpi-green { --branch-tone: 22 163 74; }
+.branch-kpi-amber { --branch-tone: 217 119 6; }
+.branch-kpi-purple { --branch-tone: 124 58 237; }
+
+.content-body.gtms-workspace .row > .col-xl-3 > .branch-kpi-card {
+    --workspace-card-light: linear-gradient(105deg, transparent, rgb(255 255 255 / .95), transparent);
+    --workspace-surface: rgb(255 255 255 / .62);
+    --workspace-line: rgb(var(--branch-tone) / .14);
+    --workspace-hover-line: rgb(var(--branch-tone) / .38);
+    --branch-tint: .13;
+    --workspace-card-tint: radial-gradient(120% 90% at 100% 0%, rgb(var(--branch-tone) / var(--branch-tint)), transparent 55%);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--workspace-line);
     border-radius: 16px;
     padding: 1.15rem 1.25rem;
     box-shadow: var(--br-shadow-sm);
     height: 100%;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
-.branch-kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--br-shadow-md);
-    border-color: rgba(59, 130, 246, 0.3) !important;
+body[data-theme-version="dark"] .content-body.gtms-workspace .branch-kpi-card {
+    --workspace-surface: rgb(32 34 44 / .62);
+    --branch-tint: .18;
+}
+.branch-kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, rgb(var(--branch-tone)), rgb(var(--branch-tone) / .25));
+    transform-origin: left;
+    transform: scaleX(.32);
+    pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .content-body.gtms-workspace .branch-kpi-card {
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .branch-kpi-card::before { transition: transform .55s ease; }
+    .branch-kpi-card:hover { transform: translateY(-2px); }
+    .branch-kpi-card:hover::before { transform: scaleX(1); }
 }
 .branch-kpi-label {
     font-size: 0.72rem;
@@ -153,48 +181,10 @@ body[data-theme-version="dark"] .btn-branch-primary {
     font-size: 1.25rem;
     flex-shrink: 0;
 }
-.branch-kpi-icon.icon-blue {
-    background: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #dbeafe;
-}
-body[data-theme-version="dark"] .branch-kpi-icon.icon-blue {
-    background: rgba(59, 130, 246, 0.16);
-    color: #60a5fa;
-    border-color: rgba(59, 130, 246, 0.3);
-}
-
-.branch-kpi-icon.icon-green {
-    background: #ecfdf5;
-    color: #059669;
-    border: 1px solid #a7f3d0;
-}
-body[data-theme-version="dark"] .branch-kpi-icon.icon-green {
-    background: rgba(16, 185, 129, 0.16);
-    color: #34d399;
-    border-color: rgba(16, 185, 129, 0.3);
-}
-
-.branch-kpi-icon.icon-amber {
-    background: #fffbeb;
-    color: #d97706;
-    border: 1px solid #fde68a;
-}
-body[data-theme-version="dark"] .branch-kpi-icon.icon-amber {
-    background: rgba(245, 158, 11, 0.16);
-    color: #fbbf24;
-    border-color: rgba(245, 158, 11, 0.3);
-}
-
-.branch-kpi-icon.icon-purple {
-    background: #f5f3ff;
-    color: #7c3aed;
-    border: 1px solid #ddd6fe;
-}
-body[data-theme-version="dark"] .branch-kpi-icon.icon-purple {
-    background: rgba(139, 92, 246, 0.16);
-    color: #a78bfa;
-    border-color: rgba(139, 92, 246, 0.3);
+.branch-kpi-card .branch-kpi-icon {
+    background: linear-gradient(135deg, rgb(var(--branch-tone)), rgb(var(--branch-tone) / .72));
+    color: #fff;
+    box-shadow: 0 10px 20px -8px rgb(var(--branch-tone) / .6);
 }
 
 /* Main Panel & Segmented Status Tabs */
@@ -704,49 +694,49 @@ body[data-theme-version="dark"] .dataTables_paginate .paginate_button.current {
         <!-- 4 Top Bento KPI Metric Cards -->
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-3">
-                <div class="branch-kpi-card d-flex align-items-center justify-content-between">
+                <div class="branch-kpi-card branch-kpi-blue d-flex align-items-center justify-content-between">
                     <div>
                         <div class="branch-kpi-label">Total Departments</div>
                         <div class="branch-kpi-value" id="kpi_total_branches">{{ $totalBranches }}</div>
                         <div class="branch-kpi-sub">Registered regional offices</div>
                     </div>
-                    <div class="branch-kpi-icon icon-blue">
+                    <div class="branch-kpi-icon">
                         <i class="fa fa-building"></i>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="branch-kpi-card d-flex align-items-center justify-content-between">
+                <div class="branch-kpi-card branch-kpi-green d-flex align-items-center justify-content-between">
                     <div>
                         <div class="branch-kpi-label">Active Offices</div>
                         <div class="branch-kpi-value text-success" id="kpi_active_branches">{{ $activeBranches }}</div>
                         <div class="branch-kpi-sub">Operational jurisdictions</div>
                     </div>
-                    <div class="branch-kpi-icon icon-green">
+                    <div class="branch-kpi-icon">
                         <i class="fa fa-circle-check"></i>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="branch-kpi-card d-flex align-items-center justify-content-between">
+                <div class="branch-kpi-card branch-kpi-amber d-flex align-items-center justify-content-between">
                     <div>
                         <div class="branch-kpi-label">Inactive / Closed</div>
                         <div class="branch-kpi-value text-amber" id="kpi_inactive_branches">{{ $inactiveBranches }}</div>
                         <div class="branch-kpi-sub">Decommissioned stations</div>
                     </div>
-                    <div class="branch-kpi-icon icon-amber">
+                    <div class="branch-kpi-icon">
                         <i class="fa fa-circle-pause"></i>
                     </div>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="branch-kpi-card d-flex align-items-center justify-content-between">
+                <div class="branch-kpi-card branch-kpi-purple d-flex align-items-center justify-content-between">
                     <div>
                         <div class="branch-kpi-label">Assigned Personnel</div>
                         <div class="branch-kpi-value text-purple" id="kpi_assigned_users">{{ $assignedUsersCount }}</div>
                         <div class="branch-kpi-sub">Active staff & officers</div>
                     </div>
-                    <div class="branch-kpi-icon icon-purple">
+                    <div class="branch-kpi-icon">
                         <i class="fa fa-user-shield"></i>
                     </div>
                 </div>

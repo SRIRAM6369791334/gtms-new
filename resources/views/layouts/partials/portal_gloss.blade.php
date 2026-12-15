@@ -64,6 +64,7 @@
     :is(.btn-navy, .btn-primary, .btn-auth-submit, .page-item.active .page-link,
         .paginate_button.current, .ct-page-btn.active, .btn-primary-action, .btn-action-primary,
         .btn-app-primary, .btn-branch-primary, .btn-comp-primary, .btn-dgps-primary,
+        .dash-table-cards .btn-table-action,
         .btn-dos-primary, .btn-drone-primary, .btn-ec-primary, .btn-env-primary,
         .btn-mining-primary, .btn-mp-primary, .btn-mpt-primary, .btn-ppt-primary,
         .btn-ro-primary, .usr-btn-primary, .lz-btn-primary, .filter-btn-submit,
