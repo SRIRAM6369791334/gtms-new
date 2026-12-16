@@ -24,6 +24,7 @@ class NabetDocument extends Model
         'category_key',
         'repository_folder_id',
         'nc_record_id',
+        'nabet_employee_id',
         'document_title',
         'file_name',
         'file_path',
@@ -51,5 +52,10 @@ class NabetDocument extends Model
     public function ncRecord(): BelongsTo
     {
         return $this->belongsTo(NabetNcRecord::class, 'nc_record_id');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(NabetEmployee::class, 'nabet_employee_id');
     }
 }

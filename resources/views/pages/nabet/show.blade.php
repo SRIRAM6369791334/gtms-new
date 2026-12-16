@@ -22,6 +22,7 @@
   $activeAssess = $application->selectedAssessment;
 
   $step4Cats = $dossierData['step4Categories'] ?? [];
+  $step4Employees = $dossierData['step4Employees'] ?? [];
   $appDocs = $application->documents->where('section', \App\Models\Nabet\NabetDocument::SECTION_APPLICATION)->values();
   $appDocCatsPopulated = collect($step4Cats)->filter(fn($c) => count($c['files']) > 0)->count();
   $repoCategories = $dossierData['repoCategories'] ?? [];
@@ -209,6 +210,123 @@
   }
   .btn-dossier-tool.active-primary .tool-label { color: #ffffff; }
   .btn-dossier-tool.active-primary:hover { background: #1e3a8a; border-color: #1e3a8a; color: #ffffff; }
+
+  /* Separated Employee Vault Cards in Chapter IV */
+  .dossier-emp-card {
+    background: var(--dossier-card-bg);
+    border: 1px solid var(--dossier-card-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 30, 77, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dossier-emp-card:hover {
+    border-color: var(--dossier-navy-border);
+    box-shadow: 0 6px 18px rgba(15, 30, 77, 0.08);
+  }
+  .dossier-emp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0.95rem 1.2rem;
+    background: linear-gradient(125deg, rgba(45, 212, 191, 0.11), rgba(167, 139, 250, 0.15));
+    border-bottom: 1px solid var(--dossier-table-border);
+  }
+  .dossier-emp-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    background: linear-gradient(135deg, #0f1e4d, #4f46e5);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .dossier-emp-card .doc-table thead th {
+    background: var(--dossier-table-th);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.7rem 1.15rem;
+  }
+  .dossier-emp-card .doc-table tbody td {
+    padding: 0.9rem 1.15rem;
+    vertical-align: top;
+  }
+  .dossier-emp-card .doc-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .dossier-file-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--dossier-table-stripe);
+    border: 1px solid var(--dossier-table-border);
+  }
+  .dossier-file-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+  .dossier-file-title {
+    font-weight: 600;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    color: var(--dossier-text-title);
+    overflow-wrap: anywhere;
+  }
+  .dossier-file-meta {
+    font-size: 0.72rem;
+    color: var(--dossier-text-muted);
+    line-height: 1.35;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+  .dossier-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .emp-filter-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .emp-filter-btn {
+    border: 1px solid var(--dossier-chip-border);
+    background: var(--dossier-chip-bg);
+    color: var(--dossier-chip-text);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .emp-filter-btn.active {
+    background: #0f1e4d;
+    border-color: #0f1e4d;
+    color: #ffffff;
+  }
+  body[data-theme-version="dark"] .emp-filter-btn.active {
+    background: #3b82f6;
+    border-color: #3b82f6;
+  }
 
   .dossier-meta-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.8rem; }
   .dossier-chip {
@@ -848,31 +966,37 @@
                 <span class="chapter-tag">Chapter IV</span>
                 <div>
                   <h5 class="panel-title">Application Documents &amp; Scrutiny Vault (7 Categories)</h5>
-                  <div class="panel-sub mb-0">{{ $appDocCatsPopulated }} of 7 categories populated &bull; {{ $appDocs->count() }} attached file(s)</div>
+                  <div class="panel-sub mb-0">
+                    @if(count($step4Employees))
+                      {{ count($step4Employees) }} Employee{{ count($step4Employees) === 1 ? '' : 's' }} &bull; {{ $appDocs->count() }} attached file(s)
+                    @else
+                      {{ $appDocCatsPopulated }} of 7 categories populated &bull; {{ $appDocs->count() }} attached file(s)
+                    @endif
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="doc-filter-pills">
-              <button type="button" class="doc-filter-btn active" data-doc-filter="all">All Categories (7)</button>
-              <button type="button" class="doc-filter-btn" data-doc-filter="uploaded">Populated ({{ $appDocCatsPopulated }})</button>
-              <button type="button" class="doc-filter-btn" data-doc-filter="pending">Missing ({{ 7 - $appDocCatsPopulated }})</button>
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <div class="doc-filter-pills mb-0">
+                <button type="button" class="doc-filter-btn active" data-doc-filter="all">All Categories {{ count($step4Employees) ? '' : '(7)' }}</button>
+                <button type="button" class="doc-filter-btn" data-doc-filter="uploaded">Populated {{ count($step4Employees) ? '' : '(' . $appDocCatsPopulated . ')' }}</button>
+                <button type="button" class="doc-filter-btn" data-doc-filter="pending">Missing {{ count($step4Employees) ? '' : '(' . (7 - $appDocCatsPopulated) . ')' }}</button>
+              </div>
+              @if(count($step4Employees))
+                <div class="emp-filter-pills mb-0" id="dossier_emp_filter_pills">
+                  <button type="button" class="emp-filter-btn active" data-emp-filter="all">All Employees ({{ count($step4Employees) }})</button>
+                  @foreach($step4Employees as $emp)
+                    <button type="button" class="emp-filter-btn" data-emp-filter="{{ $emp['id'] }}">
+                      <i class="bi bi-person-fill me-1"></i>{{ $emp['name'] }}
+                    </button>
+                  @endforeach
+                </div>
+              @endif
             </div>
 
-            <div class="table-responsive">
-              <table class="table doc-table mb-0 align-middle">
-                <thead>
-                  <tr>
-                    <th style="width:42px;">#</th>
-                    <th>Document Category &amp; Uploaded Attachments</th>
-                    <th>Status</th>
-                    <th class="text-end" style="min-width:170px;">Scrutiny Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="dossier_step4_tbody">
-                  {{-- Rendered cleanly by JS with live Verify / Flag (note) / Replace / Upload / ZIP Preview --}}
-                </tbody>
-              </table>
+            <div id="dossier_step4_container" class="d-flex flex-column gap-4">
+              {{-- Rendered cleanly by JS with separate cards per Employee --}}
             </div>
           </div>
 
@@ -1100,6 +1224,8 @@
     const printReportUrl = @json(route('nabet.print', ['id' => $application->id]));
 
     const appDocs = data.step4Categories || [];
+    const appEmployees = data.step4Employees || [];
+    const appUnassigned = data.step4UnassignedCategories || [];
     const ncThreads = data.ncThreads || [];
     const repoCats = data.repoCategories || [];
 
@@ -1266,17 +1392,38 @@
     }
 
     let docFilter = 'all';
-    function renderAppDocs() {
-        const tbody = document.getElementById('dossier_step4_tbody');
-        if (!tbody) return;
+    let empFilter = 'all';
+    const collapsedDossierEmps = {};
 
-        const filteredCats = appDocs.filter(c => {
+    function empInitials(name) {
+        const parts = String(name || 'EM').trim().split(/\s+/);
+        return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'EM';
+    }
+
+    function renderDocTableHTML(rowsHtml) {
+        return `
+          <div class="table-responsive">
+            <table class="table doc-table mb-0">
+              <thead>
+                <tr>
+                  <th style="width:58px;">#</th>
+                  <th>Document Category &amp; Uploaded Attachments</th>
+                  <th style="width:92px;">Status</th>
+                  <th class="text-end" style="width:120px;">Scrutiny</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>`;
+    }
+    function renderCategoryRows(cats, empId) {
+        const filteredCats = cats.filter(c => {
             if (docFilter === 'uploaded') return c.files.length > 0;
             if (docFilter === 'pending') return c.files.length === 0;
             return true;
         });
 
-        tbody.innerHTML = filteredCats.length ? filteredCats.map(c => {
+        return filteredCats.map(c => {
             const hasFiles = c.files.length > 0;
             const filesHtml = hasFiles ? c.files.map(f => {
                 const ext = (f.name || '').split('.').pop().toLowerCase();
@@ -1304,25 +1451,26 @@
                   </div>`;
 
                 return `
-                  <div class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom last-border-none">
-                    <div class="min-w-0">
-                      <div class="d-flex align-items-center gap-2">
-                        <i class="bi ${fileIconClass(f.name)} fs-6"></i>
-                        <span class="fw-semibold" style="color:var(--dossier-text-title);">${esc(f.title)}</span>
+                  <div class="dossier-file-row">
+                    <div class="dossier-file-main">
+                      <i class="bi ${fileIconClass(f.name)} fs-6 flex-shrink-0 mt-1"></i>
+                      <div class="min-w-0 flex-grow-1">
+                        <div class="dossier-file-title">${esc(f.title)}</div>
+                        <div class="dossier-file-meta"><i class="bi bi-paperclip me-1"></i>${esc(f.name)} &middot; ${esc(f.size)} &middot; ${esc(f.date)}</div>
+                        ${noteHtml}
                       </div>
-                      <div class="small text-muted ps-4" style="font-size:0.72rem;"><i class="bi bi-paperclip"></i> ${esc(f.name)} &middot; ${esc(f.size)} &middot; ${esc(f.date)}</div>
-                      ${noteHtml}
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <div class="dossier-file-actions">
                       ${scrutinyBadge(f.scrutiny_status)}
                       ${actionHtml}
                     </div>
                   </div>`;
-            }).join('') : `<div class="small text-warning-emphasis fst-italic"><i class="bi bi-dash-circle me-1"></i>Not uploaded yet ${canEdit ? (window.GTMS_DROP_HINT || '') : ''}</div>`;
+            }).join('') : `<div class="small text-warning-emphasis fst-italic py-1"><i class="bi bi-dash-circle me-1"></i>Not uploaded yet ${canEdit ? (window.GTMS_DROP_HINT || '') : ''}</div>`;
 
             const allVerified = hasFiles && c.files.every(f => f.scrutiny_status === 'verified');
+            const empAttr = empId ? `data-emp-id="${empId}"` : '';
             const catUploadBtn = (!hasFiles && canEdit)
-                ? `<button type="button" class="btn-action-icon btn-upload btn-dossier-quick-upload" data-file-drop-trigger data-section="application_doc" data-cat-key="${c.key}" data-bs-toggle="tooltip" title="Upload File to ${esc(c.title)}"><i class="bi bi-cloud-arrow-up"></i></button>`
+                ? `<button type="button" class="btn-action-icon btn-upload btn-dossier-quick-upload" data-file-drop-trigger data-section="application_doc" data-cat-key="${c.key}" ${empAttr} data-bs-toggle="tooltip" title="Upload File to ${esc(c.title)}"><i class="bi bi-cloud-arrow-up"></i></button>`
                 : (hasFiles
                     ? (allVerified
                         ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>`
@@ -1333,8 +1481,8 @@
               <tr>
                 <td class="fw-bold text-muted">${c.num}</td>
                 <td>
-                  <div class="fw-bold mb-1" style="color:var(--dossier-text-title);">${esc(c.title)}</div>
-                  <div class="d-flex flex-column gap-1">${filesHtml}</div>
+                  <div class="fw-bold mb-2" style="color:var(--dossier-text-title);">${esc(c.title)}</div>
+                  <div class="d-flex flex-column gap-2">${filesHtml}</div>
                 </td>
                 <td>
                   <span class="badge ${hasFiles ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border'}">
@@ -1343,11 +1491,105 @@
                 </td>
                 <td class="text-end">${catUploadBtn}</td>
               </tr>`;
-        }).join('') : `<tr><td colspan="4" class="text-center text-muted py-4">No categories match the current filter.</td></tr>`;
+        }).join('');
+    }
 
+    function renderAppDocs() {
+        const container = document.getElementById('dossier_step4_container');
+        if (!container) return;
+
+        let html = '';
+        if (appEmployees.length > 0) {
+            const visibleEmps = empFilter === 'all'
+                ? appEmployees
+                : appEmployees.filter(e => String(e.id) === String(empFilter));
+
+            visibleEmps.forEach((emp, idx) => {
+                const cats = emp.categories || [];
+                const rowsHtml = renderCategoryRows(cats, emp.id);
+                const filled = cats.filter(c => (c.files || []).length > 0).length;
+                const allFilesEmp = cats.flatMap(c => c.files || []);
+                const verifiedCnt = allFilesEmp.filter(f => f.scrutiny_status === 'verified').length;
+                const isCollapsed = Boolean(collapsedDossierEmps[emp.id]);
+                const origIdx = appEmployees.findIndex(e => String(e.id) === String(emp.id));
+
+                const statusPill = allFilesEmp.length === 0
+                    ? `<span class="badge bg-secondary-subtle text-secondary border rounded-pill">No files yet</span>`
+                    : (verifiedCnt >= allFilesEmp.length
+                        ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>All Verified</span>`
+                        : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill"><i class="bi bi-clock me-1"></i>${verifiedCnt}/${allFilesEmp.length} Verified</span>`);
+
+                html += `
+                  <div class="dossier-emp-card" data-dossier-emp="${emp.id}">
+                    <div class="dossier-emp-head">
+                      <div class="d-flex align-items-center gap-2 min-w-0">
+                        <div class="dossier-emp-avatar">${esc(empInitials(emp.name))}</div>
+                        <div class="min-w-0">
+                          <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-dark rounded-pill" style="font-size:0.7rem;">Employee ${origIdx + 1}</span>
+                            <span class="fw-bold text-truncate" style="color:var(--dossier-text-title); font-size:0.98rem;">${esc(emp.name)}</span>
+                            ${emp.designation ? `<span class="badge bg-light text-dark border fw-normal">${esc(emp.designation)}</span>` : ''}
+                          </div>
+                          <div class="small text-muted" style="font-size:0.75rem;">
+                            ${filled} of ${cats.length} categories populated &bull; ${allFilesEmp.length} attached file${allFilesEmp.length === 1 ? '' : 's'}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        ${statusPill}
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 btn-dossier-emp-toggle" data-emp-id="${emp.id}">
+                          <i class="bi ${isCollapsed ? 'bi-chevron-down' : 'bi-chevron-up'} me-1"></i>${isCollapsed ? 'Expand' : 'Collapse'}
+                        </button>
+                      </div>
+                    </div>
+                    <div class="${isCollapsed ? 'd-none' : ''}">
+                      ${rowsHtml ? renderDocTableHTML(rowsHtml) : '<div class="p-3 text-center text-muted small">No categories match the current filter for this employee.</div>'}
+                    </div>
+                  </div>`;
+            });
+
+            const unassignedPopulated = appUnassigned.filter(c => (c.files || []).length > 0);
+            if (empFilter === 'all' && unassignedPopulated.length > 0) {
+                const uRows = renderCategoryRows(unassignedPopulated, null);
+                if (uRows) {
+                    html += `
+                      <div class="dossier-emp-card">
+                        <div class="dossier-emp-head">
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-secondary rounded-pill"><i class="bi bi-archive me-1"></i>General</span>
+                            <span class="fw-bold" style="color:var(--dossier-text-title);">Earlier Uploads (Not Linked to an Employee)</span>
+                          </div>
+                        </div>
+                        ${renderDocTableHTML(uRows)}
+                      </div>`;
+                }
+            }
+        } else {
+            const rowsHtml = renderCategoryRows(appDocs, null);
+            html = `<div class="dossier-emp-card">${rowsHtml ? renderDocTableHTML(rowsHtml) : '<div class="p-4 text-center text-muted">No categories match the current filter.</div>'}</div>`;
+        }
+
+        container.innerHTML = html || `<div class="p-4 text-center text-muted border rounded-3">No documents match the current filter.</div>`;
         initTooltips();
     }
     renderAppDocs();
+
+    document.getElementById('dossier_emp_filter_pills')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-emp-filter]');
+        if (!btn) return;
+        document.querySelectorAll('[data-emp-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        empFilter = btn.dataset.empFilter;
+        renderAppDocs();
+    });
+
+    document.getElementById('dossier_step4_container')?.addEventListener('click', e => {
+        const tgl = e.target.closest('.btn-dossier-emp-toggle');
+        if (!tgl) return;
+        const eid = tgl.dataset.empId;
+        collapsedDossierEmps[eid] = !collapsedDossierEmps[eid];
+        renderAppDocs();
+    });
 
     document.querySelectorAll('[data-doc-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1358,6 +1600,15 @@
         });
     });
 
+    function updateAppDocFileEverywhere(fid, newDoc) {
+        const swapIn = list => (list || []).forEach(c => (c.files || []).forEach((f, idx) => {
+            if (String(f.id) === String(fid)) c.files[idx] = newDoc;
+        }));
+        swapIn(appDocs);
+        appEmployees.forEach(emp => swapIn(emp.categories));
+        swapIn(appUnassigned);
+    }
+
     // Quick In-Place Upload on Application Docs or Repo Folder
     let uploadTarget = null;
     document.addEventListener('click', e => {
@@ -1366,6 +1617,7 @@
         uploadTarget = {
             section: upBtn.dataset.section || 'application_doc',
             categoryKey: upBtn.dataset.catKey || null,
+            employeeId: upBtn.dataset.empId || null,
             repoFolderId: upBtn.dataset.repoFolderId || null,
         };
         document.getElementById('dossier_quick_upload_input')?.click();
@@ -1379,6 +1631,7 @@
         const fd = new FormData();
         fd.append('section', uploadTarget.section);
         if (uploadTarget.categoryKey) fd.append('category_key', uploadTarget.categoryKey);
+        if (uploadTarget.employeeId) fd.append('nabet_employee_id', uploadTarget.employeeId);
         if (uploadTarget.repoFolderId) fd.append('repository_folder_id', uploadTarget.repoFolderId);
         picked.forEach(f => fd.append('files[]', f));
 
@@ -1392,6 +1645,12 @@
             if (!r.ok || res.status !== 1) throw new Error(res.message || 'Upload failed.');
             if (uploadTarget.section === 'application_doc') {
                 appDocs.find(c => c.key === uploadTarget.categoryKey)?.files.push(...res.documents);
+                if (uploadTarget.employeeId) {
+                    const emp = appEmployees.find(x => String(x.id) === String(uploadTarget.employeeId));
+                    (emp?.categories || []).find(c => c.key === uploadTarget.categoryKey)?.files.push(...res.documents);
+                } else {
+                    appUnassigned.find(c => c.key === uploadTarget.categoryKey)?.files.push(...res.documents);
+                }
                 renderAppDocs();
             } else if (uploadTarget.section === 'repository') {
                 repoCats.forEach(cat => cat.folders.forEach(f => {
@@ -1421,7 +1680,7 @@
             body: fd
         }).then(r => r.json()).then(res => {
             if (res.status === 1 && res.document) {
-                appDocs.forEach(c => c.files.forEach((f, idx) => { if (String(f.id) === String(replaceTargetId)) c.files[idx] = res.document; }));
+                updateAppDocFileEverywhere(replaceTargetId, res.document);
                 renderAppDocs();
                 refreshVerifiedKpi();
                 if (window.toastr) window.toastr.success('Document replaced successfully.');
@@ -1470,7 +1729,7 @@
             body: JSON.stringify({ scrutiny_status: st, scrutiny_remarks: remarks || null })
         }).then(r => r.json()).then(res => {
             if (res.status === 1 && res.document) {
-                appDocs.forEach(c => c.files.forEach((f, idx) => { if (String(f.id) === String(fid)) c.files[idx] = res.document; }));
+                updateAppDocFileEverywhere(fid, res.document);
                 renderAppDocs();
                 refreshVerifiedKpi();
                 if (window.toastr) window.toastr.success(`Document marked as ${st}.`);
@@ -1582,7 +1841,7 @@
                   <button class="accordion-button ${open ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#d_${cat.id}" style="background:var(--dossier-table-th); color:var(--dossier-text-title);">
                     <span class="me-2 rounded-circle d-inline-block" style="width:10px;height:10px;background:${cat.color};"></span>
                     <span class="me-auto fw-bold">${esc(cat.title)}</span>
-                    <span class="badge bg-light text-dark border rounded-pill ms-2">${cat.folders.length} Folders</span>
+                    <span class="badge bg-light text-dark border rounded-pill ms-2" style="margin-right: 15px;">${cat.folders.length} Folders</span>
                   </button>
                 </h2>
                 <div id="d_${cat.id}" class="accordion-collapse collapse ${open ? 'show' : ''}">

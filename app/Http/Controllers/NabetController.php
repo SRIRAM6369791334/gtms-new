@@ -7,6 +7,7 @@ use App\Models\Nabet\NabetApplication;
 use App\Models\Nabet\NabetAssessmentRecord;
 use App\Models\Nabet\NabetBankAccount;
 use App\Models\Nabet\NabetDocument;
+use App\Models\Nabet\NabetEmployee;
 use App\Models\Nabet\NabetInvoice;
 use App\Models\Nabet\NabetNcRecord;
 use App\Models\Nabet\NabetRepositoryFolder;
@@ -125,7 +126,7 @@ class NabetController extends Controller
     public function wizard(?int $id = null)
     {
         $application = $id
-            ? NabetApplication::with(['assessmentRecords', 'ncRecords.ncDocuments', 'ncRecords.replyDocuments', 'documents'])->findOrFail($id)
+            ? NabetApplication::with(['assessmentRecords', 'employees', 'ncRecords.ncDocuments', 'ncRecords.replyDocuments', 'documents.employee'])->findOrFail($id)
             : null;
 
         $folders = NabetRepositoryFolder::where('is_active', true)
@@ -180,9 +181,11 @@ class NabetController extends Controller
         $application = NabetApplication::with([
             'assessmentRecords',
             'selectedAssessment',
+            'employees',
             'ncRecords.ncDocuments',
             'ncRecords.replyDocuments',
             'documents.repositoryFolder',
+            'documents.employee',
             'activityLogs.user',
         ])
             ->where('id', is_numeric($id) ? (int) $id : 0)
@@ -244,7 +247,7 @@ class NabetController extends Controller
             $this->logActivity($application, 'organization_saved', 'Organization Profile Updated', $application->organization_name);
         }
 
-        if ($step === 8) {
+        if ($step === 7) {
             $validated = $request->validate([
                 'applicable_amount' => 'nullable|numeric|min:0|max:999999999',
                 'paid_amount'       => 'nullable|numeric|min:0|max:999999999',
@@ -263,7 +266,7 @@ class NabetController extends Controller
             }
             $application->fill($validated);
             $application->paid_amount = $validated['paid_amount'] ?? 0;
-            $application->current_step = max($application->current_step, 9);
+            $application->current_step = max($application->current_step, 8);
             $this->logActivity($application, 'payment_updated', 'Payment Details Saved', "Status: {$application->payment_status}");
         }
 
@@ -293,7 +296,7 @@ class NabetController extends Controller
         $application->save();
 
         // Auto-generate a standalone NABET Invoice when submitting (Step 9) or updating payment on a submitted app
-        if (($step === 9 || ($step === 8 && $application->submitted_at)) && $application->invoices()->doesntExist()) {
+        if (($step === 9 || ($step === 7 && $application->submitted_at)) && $application->invoices()->doesntExist()) {
             $autoInvoice = $this->autoGenerateInvoiceForApplication($application);
         }
 
@@ -312,7 +315,7 @@ class NabetController extends Controller
     }
 
     /**
-     * Auto-generate a Standalone NABET Invoice from Step 8 payment ledger on Step 9 submission.
+     * Auto-generate a Standalone NABET Invoice from Step 7 payment ledger on Step 9 submission.
      */
     private function autoGenerateInvoiceForApplication(NabetApplication $application): ?NabetInvoice
     {
@@ -478,6 +481,76 @@ class NabetController extends Controller
     }
 
     /**
+     * Step 4: Add, rename, or remove an Employee (each gets 4.1–4.7 document slots)
+     */
+    public function storeEmployee(Request $request, NabetApplication $application): JsonResponse
+    {
+        $validated = $request->validate([
+            'employee_name' => 'required|string|max:150',
+            'designation'   => 'nullable|string|max:120',
+        ]);
+
+        $nextOrder = (int) $application->employees()->withTrashed()->max('sort_order') + 1;
+        $emp = $application->employees()->create([
+            'employee_name' => trim($validated['employee_name']),
+            'designation'   => !empty($validated['designation']) ? trim($validated['designation']) : null,
+            'sort_order'    => $nextOrder,
+            'created_by'    => Auth::id(),
+        ]);
+
+        $this->logActivity($application, 'employee_added', 'Employee Added (Step 4)', $emp->employee_name);
+
+        return response()->json([
+            'status'   => 1,
+            'employee' => $this->formatEmployee($emp, collect()),
+        ]);
+    }
+
+    public function updateEmployee(Request $request, NabetEmployee $employee): JsonResponse
+    {
+        $validated = $request->validate([
+            'employee_name' => 'required|string|max:150',
+            'designation'   => 'nullable|string|max:120',
+        ]);
+
+        $employee->update([
+            'employee_name' => trim($validated['employee_name']),
+            'designation'   => array_key_exists('designation', $validated) && trim((string) $validated['designation']) !== ''
+                ? trim((string) $validated['designation'])
+                : null,
+        ]);
+
+        $docs = $employee->documents()->where('section', NabetDocument::SECTION_APPLICATION)->get();
+        $this->logActivity($employee->application, 'employee_updated', 'Employee Updated (Step 4)', $employee->employee_name);
+
+        return response()->json([
+            'status'   => 1,
+            'employee' => $this->formatEmployee($employee->fresh(), $docs),
+        ]);
+    }
+
+    public function destroyEmployee(NabetEmployee $employee): JsonResponse
+    {
+        $app = $employee->application;
+        $name = $employee->employee_name;
+
+        $employee->documents()->get()->each(function (NabetDocument $doc) {
+            if ($doc->file_path && File::exists(public_path($doc->file_path))) {
+                File::delete(public_path($doc->file_path));
+            }
+            $doc->delete();
+        });
+
+        $employee->delete();
+
+        if ($app) {
+            $this->logActivity($app, 'employee_removed', 'Employee Removed (Step 4)', $name);
+        }
+
+        return response()->json(['status' => 1]);
+    }
+
+    /**
      * Steps 4, 5, 6, 7: Multi-Attachment Document Upload
      */
     public function uploadDocuments(Request $request, NabetApplication $application, ChunkedUploadService $chunkService): JsonResponse
@@ -487,12 +560,21 @@ class NabetController extends Controller
             'category_key'         => 'nullable|string|max:64',
             'repository_folder_id' => 'nullable|integer|exists:nabet_repository_folders,id',
             'nc_record_id'         => 'nullable|integer|exists:nabet_nc_records,id',
+            'nabet_employee_id'    => 'nullable|integer|exists:nabet_employees,id',
             'document_title'       => 'nullable|string|max:255',
             'files'                => 'required_without:upload_tokens|array|min:1',
             'files.*'              => 'file|max:52428800',
             'upload_tokens'        => 'required_without:files|array|min:1',
             'upload_tokens.*'      => 'string|max:120',
         ]);
+
+        $employeeId = $request->input('nabet_employee_id') ? (int) $request->input('nabet_employee_id') : null;
+        if ($employeeId !== null) {
+            $belongsToApp = $application->employees()->whereKey($employeeId)->exists();
+            if (!$belongsToApp) {
+                return response()->json(['status' => 0, 'message' => 'Selected employee does not belong to this application.'], 422);
+            }
+        }
 
         $section = $request->input('section');
         $saved = [];
@@ -522,6 +604,7 @@ class NabetController extends Controller
                 'category_key'         => $request->input('category_key'),
                 'repository_folder_id' => $request->input('repository_folder_id'),
                 'nc_record_id'         => $request->input('nc_record_id'),
+                'nabet_employee_id'    => $employeeId,
                 'document_title'       => $docTitle,
                 'file_name'            => $uploadedFile->getClientOriginalName(),
                 'file_path'            => $stored['path'],
@@ -562,6 +645,7 @@ class NabetController extends Controller
                 'category_key'         => $request->input('category_key'),
                 'repository_folder_id' => $request->input('repository_folder_id'),
                 'nc_record_id'         => $request->input('nc_record_id'),
+                'nabet_employee_id'    => $employeeId,
                 'document_title'       => $docTitle,
                 'file_name'            => $origName,
                 'file_path'            => $assembled['file_path'],
@@ -829,22 +913,19 @@ class NabetController extends Controller
     {
         $docs = $application ? $application->documents : collect();
 
-        $step4Categories = [];
-        foreach (NabetApplication::APPLICATION_DOC_CATEGORIES as $key => $meta) {
-            $catFiles = $docs
-                ->where('section', NabetDocument::SECTION_APPLICATION)
-                ->where('category_key', $key)
-                ->values()
-                ->map(fn ($d) => $this->formatDocument($d))
-                ->all();
-
-            $step4Categories[] = [
-                'key'   => $key,
-                'num'   => $meta['num'],
-                'title' => $meta['title'],
-                'files' => $catFiles,
-            ];
-        }
+        $appDocs = $docs->where('section', NabetDocument::SECTION_APPLICATION);
+        $step4Categories = $this->buildStep4Categories($appDocs);
+        $step4UnassignedCategories = $this->buildStep4Categories(
+            $appDocs->filter(fn ($d) => empty($d->nabet_employee_id))
+        );
+        $step4Employees = $application
+            ? $application->employees->map(function (NabetEmployee $emp) use ($appDocs) {
+                return $this->formatEmployee(
+                    $emp,
+                    $appDocs->where('nabet_employee_id', $emp->id)
+                );
+            })->values()->all()
+            : [];
 
         $groupedFolders = $folders->groupBy('category_code');
         $repoCategories = [];
@@ -919,10 +1000,12 @@ class NabetController extends Controller
                 'status'                    => $application->status,
                 'declaration_accepted'      => (bool) $application->declaration_accepted,
             ] : null,
-            'raRecords'        => $raRecords,
-            'saRecords'        => $saRecords,
-            'step4Categories'  => $step4Categories,
-            'ncThreads'        => $ncThreads,
+            'raRecords'                 => $raRecords,
+            'saRecords'                 => $saRecords,
+            'step4Categories'           => $step4Categories,
+            'step4Employees'            => $step4Employees,
+            'step4UnassignedCategories' => $step4UnassignedCategories,
+            'ncThreads'                 => $ncThreads,
             'repoCategories'   => $repoCategories,
             'step7ResultsFiles'=> $resultFiles,
             'endpoints'        => [
@@ -944,6 +1027,36 @@ class NabetController extends Controller
         ];
     }
 
+    private function buildStep4Categories($appDocs): array
+    {
+        $categories = [];
+        foreach (NabetApplication::APPLICATION_DOC_CATEGORIES as $key => $meta) {
+            $catFiles = $appDocs
+                ->where('category_key', $key)
+                ->values()
+                ->map(fn ($d) => $this->formatDocument($d))
+                ->all();
+
+            $categories[] = [
+                'key'   => $key,
+                'num'   => $meta['num'],
+                'title' => $meta['title'],
+                'files' => $catFiles,
+            ];
+        }
+        return $categories;
+    }
+
+    private function formatEmployee(NabetEmployee $emp, $appDocs): array
+    {
+        return [
+            'id'          => $emp->id,
+            'name'        => $emp->employee_name,
+            'designation' => $emp->designation ?: '',
+            'categories'  => $this->buildStep4Categories($appDocs),
+        ];
+    }
+
     private function formatDocument(NabetDocument $d): array
     {
         $bytes = (int) ($d->file_size ?? 0);
@@ -955,6 +1068,8 @@ class NabetController extends Controller
             'id'               => $d->id,
             'section'          => $d->section,
             'category_key'     => $d->category_key,
+            'employee_id'      => $d->nabet_employee_id,
+            'employee_name'    => $d->employee?->employee_name,
             'title'            => $d->document_title,
             'name'             => $d->file_name,
             'size'             => $size,

@@ -889,6 +889,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/assessments/{assessment}', [NabetController::class, 'destroyAssessment'])
             ->middleware('permission:nabet.edit|nabet.delete|nabet.manage')->name('assessments.destroy');
 
+        Route::post('/applications/{application}/employees', [NabetController::class, 'storeEmployee'])
+            ->middleware('permission:nabet.create|nabet.edit|nabet.manage')->name('employees.store');
+        Route::put('/employees/{employee}', [NabetController::class, 'updateEmployee'])
+            ->middleware('permission:nabet.edit|nabet.manage')->name('employees.update');
+        Route::delete('/employees/{employee}', [NabetController::class, 'destroyEmployee'])
+            ->middleware('permission:nabet.edit|nabet.delete|nabet.manage')->name('employees.destroy');
+
         Route::post('/applications/{application}/documents', [NabetController::class, 'uploadDocuments'])
             ->middleware('permission:nabet.create|nabet.edit|nabet.manage')->name('documents.upload');
         Route::post('/documents/{document}/replace', [NabetController::class, 'replaceDocument'])

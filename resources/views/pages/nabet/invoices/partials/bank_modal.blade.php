@@ -21,7 +21,7 @@
             </div>
             <div class="col-md-7">
               <label class="lz-label">Account Number <span class="text-danger">*</span></label>
-              <input type="text" id="nb_acc_no" inputmode="numeric" pattern="[0-9]{6,22}" minlength="6" maxlength="22" class="form-control lz-input font-monospace" placeholder="6-22 digits" required>
+              <input type="text" id="nb_acc_no" pattern="[A-Za-z0-9]{6,22}" minlength="6" maxlength="22" class="form-control lz-input font-monospace" placeholder="6-22 letters / digits" required>
             </div>
             <div class="col-md-5">
               <label class="lz-label">IFSC Code <span class="text-danger">*</span></label>
@@ -167,7 +167,7 @@
         const failBank = msg => { err.textContent = msg; err.classList.remove('d-none'); };
         if (bankName.length < 2) return failBank('Bank Name is required (minimum 2 characters).');
         if (accName.length < 2) return failBank('Account Holder Name is required.');
-        if (!/^[0-9]{6,22}$/.test(accNo)) return failBank('Account Number must contain 6 to 22 numeric digits.');
+        if (!/^[A-Za-z0-9]{6,22}$/.test(accNo)) return failBank('Account Number must contain 6 to 22 letters or digits.');
         if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) return failBank('IFSC Code must be 11 characters (e.g. SBIN0001234).');
 
         const payload = {

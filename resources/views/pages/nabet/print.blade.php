@@ -453,6 +453,8 @@
   $raList = $application->assessmentRecords->where('record_type', 'RA')->values();
   $saList = $application->assessmentRecords->where('record_type', 'SA')->values();
   $step4Categories = $dossierData['step4Categories'] ?? [];
+  $step4Employees = $dossierData['step4Employees'] ?? [];
+  $step4Unassigned = $dossierData['step4UnassignedCategories'] ?? [];
   $ncThreads = $dossierData['ncThreads'] ?? [];
   $repoCategories = $dossierData['repoCategories'] ?? [];
   $resultFiles = $dossierData['step7ResultsFiles'] ?? [];
@@ -679,37 +681,106 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($step4Categories as $cat)
-              @php $files = $cat['files'] ?? []; @endphp
-              <tr>
-                <td style="text-align:center; font-weight:700;">{{ $cat['num'] }}</td>
-                <td><strong>{{ $cat['title'] }}</strong></td>
-                <td>
-                  @if(count($files))
-                    @foreach($files as $f)
-                      @php $ext = strtolower(pathinfo($f['name'] ?? '', PATHINFO_EXTENSION)); @endphp
-                      <div style="margin-bottom:4px;">
-                        <span class="file-ext-chip file-ext-{{ $ext }}">{{ strtoupper($ext ?: 'FILE') }}</span>
-                        <a href="{{ $f['view_url'] }}" target="_blank" class="file-link">{{ $f['title'] }}</a>
-                        <span style="font-size:11px; color:var(--text-muted);">({{ $f['name'] }} &middot; {{ $f['size'] }})</span>
-                      </div>
-                    @endforeach
-                  @else
-                    <span style="color:var(--text-muted); font-style:italic; font-size:11px;"><i class="bi bi-dash-circle me-1"></i>Not Uploaded Yet</span>
-                  @endif
-                </td>
-                <td style="text-align:center;">
-                  @if(count($files))
-                    @foreach($files as $f)
-                      @php [$sbClass, $sbLabel] = $scrutinyBadge($f['scrutiny_status'] ?? 'pending'); @endphp
-                      <div style="margin-bottom:3px;"><span class="badge {{ $sbClass }}">{{ $sbLabel }}</span></div>
-                    @endforeach
-                  @else
-                    <span class="badge badge-pending">PENDING</span>
-                  @endif
-                </td>
-              </tr>
-            @endforeach
+            @if(count($step4Employees))
+              @foreach($step4Employees as $empIdx => $emp)
+                <tr>
+                  <td colspan="4" style="background:#f1f5f9; font-weight:700; padding:7px 10px;">
+                    Employee {{ $empIdx + 1 }}: {{ $emp['name'] }}@if(!empty($emp['designation'])) ({{ $emp['designation'] }})@endif
+                  </td>
+                </tr>
+                @foreach(($emp['categories'] ?? []) as $cat)
+                  @php $files = $cat['files'] ?? []; @endphp
+                  <tr>
+                    <td style="text-align:center; font-weight:700;">{{ $cat['num'] }}</td>
+                    <td><strong>{{ $cat['title'] }}</strong></td>
+                    <td>
+                      @if(count($files))
+                        @foreach($files as $f)
+                          @php $ext = strtolower(pathinfo($f['name'] ?? '', PATHINFO_EXTENSION)); @endphp
+                          <div style="margin-bottom:4px;">
+                            <span class="file-ext-chip file-ext-{{ $ext }}">{{ strtoupper($ext ?: 'FILE') }}</span>
+                            <a href="{{ $f['view_url'] }}" target="_blank" class="file-link">{{ $f['title'] }}</a>
+                            <span style="font-size:11px; color:var(--text-muted);">({{ $f['name'] }} &middot; {{ $f['size'] }})</span>
+                          </div>
+                        @endforeach
+                      @else
+                        <span style="color:var(--text-muted); font-style:italic; font-size:11px;"><i class="bi bi-dash-circle me-1"></i>Not Uploaded Yet</span>
+                      @endif
+                    </td>
+                    <td style="text-align:center;">
+                      @if(count($files))
+                        @foreach($files as $f)
+                          @php [$sbClass, $sbLabel] = $scrutinyBadge($f['scrutiny_status'] ?? 'pending'); @endphp
+                          <div style="margin-bottom:3px;"><span class="badge {{ $sbClass }}">{{ $sbLabel }}</span></div>
+                        @endforeach
+                      @else
+                        <span class="badge badge-pending">PENDING</span>
+                      @endif
+                    </td>
+                  </tr>
+                @endforeach
+              @endforeach
+              @php $unassignedPop = collect($step4Unassigned)->filter(fn($c) => count($c['files'] ?? []) > 0); @endphp
+              @if($unassignedPop->isNotEmpty())
+                <tr><td colspan="4" style="background:#f8fafc; font-weight:700; padding:7px 10px;">Earlier Uploads (Not Linked to an Employee)</td></tr>
+                @foreach($unassignedPop as $cat)
+                  @php $files = $cat['files'] ?? []; @endphp
+                  <tr>
+                    <td style="text-align:center; font-weight:700;">{{ $cat['num'] }}</td>
+                    <td><strong>{{ $cat['title'] }}</strong></td>
+                    <td>
+                      @foreach($files as $f)
+                        @php $ext = strtolower(pathinfo($f['name'] ?? '', PATHINFO_EXTENSION)); @endphp
+                        <div style="margin-bottom:4px;">
+                          <span class="file-ext-chip file-ext-{{ $ext }}">{{ strtoupper($ext ?: 'FILE') }}</span>
+                          <a href="{{ $f['view_url'] }}" target="_blank" class="file-link">{{ $f['title'] }}</a>
+                          <span style="font-size:11px; color:var(--text-muted);">({{ $f['name'] }} &middot; {{ $f['size'] }})</span>
+                        </div>
+                      @endforeach
+                    </td>
+                    <td style="text-align:center;">
+                      @foreach($files as $f)
+                        @php [$sbClass, $sbLabel] = $scrutinyBadge($f['scrutiny_status'] ?? 'pending'); @endphp
+                        <div style="margin-bottom:3px;"><span class="badge {{ $sbClass }}">{{ $sbLabel }}</span></div>
+                      @endforeach
+                    </td>
+                  </tr>
+                @endforeach
+              @endif
+            @else
+              @foreach($step4Categories as $cat)
+                @php $files = $cat['files'] ?? []; @endphp
+                <tr>
+                  <td style="text-align:center; font-weight:700;">{{ $cat['num'] }}</td>
+                  <td><strong>{{ $cat['title'] }}</strong></td>
+                  <td>
+                    @if(count($files))
+                      @foreach($files as $f)
+                        @php $ext = strtolower(pathinfo($f['name'] ?? '', PATHINFO_EXTENSION)); @endphp
+                        <div style="margin-bottom:4px;">
+                          <span class="file-ext-chip file-ext-{{ $ext }}">{{ strtoupper($ext ?: 'FILE') }}</span>
+                          @if(!empty($f['employee_name']))<span class="badge badge-slate" style="margin-right:3px;">{{ $f['employee_name'] }}</span>@endif
+                          <a href="{{ $f['view_url'] }}" target="_blank" class="file-link">{{ $f['title'] }}</a>
+                          <span style="font-size:11px; color:var(--text-muted);">({{ $f['name'] }} &middot; {{ $f['size'] }})</span>
+                        </div>
+                      @endforeach
+                    @else
+                      <span style="color:var(--text-muted); font-style:italic; font-size:11px;"><i class="bi bi-dash-circle me-1"></i>Not Uploaded Yet</span>
+                    @endif
+                  </td>
+                  <td style="text-align:center;">
+                    @if(count($files))
+                      @foreach($files as $f)
+                        @php [$sbClass, $sbLabel] = $scrutinyBadge($f['scrutiny_status'] ?? 'pending'); @endphp
+                        <div style="margin-bottom:3px;"><span class="badge {{ $sbClass }}">{{ $sbLabel }}</span></div>
+                      @endforeach
+                    @else
+                      <span class="badge badge-pending">PENDING</span>
+                    @endif
+                  </td>
+                </tr>
+              @endforeach
+            @endif
           </tbody>
         </table>
       </div>

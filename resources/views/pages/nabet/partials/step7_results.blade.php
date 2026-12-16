@@ -1,9 +1,9 @@
-{{-- STEP 7: RESULTS & CERTIFICATES --}}
-<div class="nabet-step-pane" id="nabet-step-7" data-step="7">
+{{-- STEP 8: RESULTS & CERTIFICATES --}}
+<div class="nabet-step-pane" id="nabet-step-8" data-step="8">
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-patch-check-fill"></i> Step 7 of 9 &bull; Results &amp; Certificates</div>
+        <div class="lz-eyebrow"><i class="bi bi-patch-check-fill"></i> Step 8 of 9 &bull; Results &amp; Certificates</div>
         <h4 class="lz-title mt-1">Results &amp; Accreditation Certificates</h4>
         <div class="lz-subtitle">Upload, organize, and retain final assessment results, accreditation certificates, and supplementary NABET order documents.</div>
       </div>
@@ -53,11 +53,11 @@
     </div>
 
     <div class="nabet-wizard-footer">
-      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="6">
+      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="7">
         <i class="bi bi-arrow-left me-1"></i> Previous
       </button>
-      <button type="button" class="btn btn-navy px-4 py-2 nabet-next-btn" data-next="8">
-        Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+      <button type="button" class="btn btn-navy px-4 py-2 nabet-next-btn" data-next="9">
+        Continue to Final Preview <i class="bi bi-arrow-right ms-1"></i>
       </button>
     </div>
   </div>

@@ -87,6 +87,11 @@ class NabetApplication extends Model
         return $this->hasMany(NabetNcRecord::class, 'nabet_application_id')->orderByDesc('id');
     }
 
+    public function employees(): HasMany
+    {
+        return $this->hasMany(NabetEmployee::class, 'nabet_application_id')->orderBy('sort_order')->orderBy('id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(NabetDocument::class, 'nabet_application_id');

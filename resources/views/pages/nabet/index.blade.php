@@ -60,8 +60,8 @@
         <div class="sp-step" data-step-target="4"><div class="circ">4</div><div class="sp-label">Documents</div></div>
         <div class="sp-step" data-step-target="5"><div class="circ">5</div><div class="sp-label">NC &amp; Replies</div></div>
         <div class="sp-step" data-step-target="6"><div class="circ">6</div><div class="sp-label">Repository</div></div>
-        <div class="sp-step" data-step-target="7"><div class="circ">7</div><div class="sp-label">Certificates</div></div>
-        <div class="sp-step" data-step-target="8"><div class="circ">8</div><div class="sp-label">Payment</div></div>
+        <div class="sp-step" data-step-target="7"><div class="circ">7</div><div class="sp-label">Payment</div></div>
+        <div class="sp-step" data-step-target="8"><div class="circ">8</div><div class="sp-label">Certificates</div></div>
         <div class="sp-step" data-step-target="9"><div class="circ">9</div><div class="sp-label">Preview</div></div>
       </div>
 
@@ -72,8 +72,8 @@
       @include('pages.nabet.partials.step4_documents')
       @include('pages.nabet.partials.step5_nc_replies')
       @include('pages.nabet.partials.step6_repository')
-      @include('pages.nabet.partials.step7_results')
       @include('pages.nabet.partials.step8_payment')
+      @include('pages.nabet.partials.step7_results')
       @include('pages.nabet.partials.step9_preview')
 
     </div>
@@ -86,5 +86,5 @@
 
 @push('scripts')
 <script>window.NABET_BOOTSTRAP = @json($bootstrap ?? null);</script>
-<script src="/js/nabet-ui.js?v=10"></script>
+<script src="/js/nabet-ui.js?v=12"></script>
 @endpush

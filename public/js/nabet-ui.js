@@ -21,6 +21,9 @@
         saRecords: Array.isArray(boot.saRecords) ? boot.saRecords : [],
         activeAssessTrack: 'RA',
         step4Categories: Array.isArray(boot.step4Categories) ? boot.step4Categories : [],
+        step4Employees: Array.isArray(boot.step4Employees) ? boot.step4Employees : [],
+        step4UnassignedCategories: Array.isArray(boot.step4UnassignedCategories) ? boot.step4UnassignedCategories : [],
+        collapsedEmployees: {},
         ncFilter: 'all',
         ncThreads: Array.isArray(boot.ncThreads) ? boot.ncThreads : [],
         repoCategories: Array.isArray(boot.repoCategories) ? boot.repoCategories : [],
@@ -278,7 +281,7 @@
                     state.selectedAssessmentId = pick.id;
                     renderAssessmentTables();
                 }
-            } else if (fromStep === 8) {
+            } else if (fromStep === 7) {
                 const appAmtEl = document.getElementById('nabet_applicable_amount');
                 const paidAmtEl = document.getElementById('nabet_paid_amount');
                 const appErr = document.getElementById('nabet_applicable_err');
@@ -318,7 +321,7 @@
                 const rawSt = (document.getElementById('nabet_pay_status_select')?.value || 'Pending').toLowerCase();
                 const res = await apiJson(saveStepUrl, 'POST', {
                     application_id: state.applicationId,
-                    step: 8,
+                    step: 7,
                     applicable_amount: appAmt,
                     paid_amount: paidAmt,
                     payment_mode: document.getElementById('nabet_pay_mode')?.value || null,
@@ -649,7 +652,7 @@
         `;
     }
 
-    async function uploadRealFiles({ section, categoryKey, repoFolderId, ncRecordId, title, files, bannerId }) {
+    async function uploadRealFiles({ section, categoryKey, repoFolderId, ncRecordId, employeeId, title, files, bannerId }) {
         const picked = validatePickedFiles(files, bannerId);
         if (!picked.length) return [];
         const appId = await ensureApplicationExists();
@@ -658,6 +661,7 @@
         if (categoryKey) fd.append('category_key', categoryKey);
         if (repoFolderId) fd.append('repository_folder_id', String(repoFolderId));
         if (ncRecordId) fd.append('nc_record_id', String(ncRecordId));
+        if (employeeId) fd.append('nabet_employee_id', String(employeeId));
         if (title) fd.append('document_title', title);
 
         const smallFiles = [];
@@ -679,20 +683,49 @@
     }
 
     /* ======================================================================
-       STEP 4: APPLICATION DOCUMENTS (7 CATEGORIES)
+       STEP 4: APPLICATION DOCUMENTS (MULTI-EMPLOYEE 4.1–4.7)
        ====================================================================== */
-    function renderStep4() {
-        const container = document.getElementById('step4_categories_container');
-        if (!container) return;
+    function rebuildStep4Summary() {
+        const map = {};
+        state.step4Categories.forEach(c => { map[c.key] = []; });
+        state.step4Employees.forEach(emp => {
+            (emp.categories || []).forEach(c => {
+                if (!map[c.key]) map[c.key] = [];
+                map[c.key].push(...(c.files || []));
+            });
+        });
+        state.step4UnassignedCategories.forEach(c => {
+            if (!map[c.key]) map[c.key] = [];
+            map[c.key].push(...(c.files || []));
+        });
+        state.step4Categories.forEach(c => { c.files = map[c.key] || []; });
+    }
 
-        let populated = 0;
-        container.innerHTML = state.step4Categories.map(cat => {
-            if (cat.files.length > 0) populated++;
-            const filesHTML = cat.files.length
-                ? cat.files.map(f => renderFileRowHTML(f, 'step4', cat.key)).join('')
+    function syncStep4DropzoneEmpSelect() {
+        const sel = document.getElementById('step4_dz_target_emp');
+        if (!sel) return;
+        const prev = sel.value;
+        if (!state.step4Employees.length) {
+            sel.innerHTML = '<option value="">-- Add an employee first --</option>';
+            return;
+        }
+        sel.innerHTML = state.step4Employees.map((emp, idx) =>
+            `<option value="${emp.id}">${idx + 1}. ${esc(emp.name)}${emp.designation ? ' (' + esc(emp.designation) + ')' : ''}</option>`
+        ).join('');
+        if (prev && state.step4Employees.some(e => String(e.id) === String(prev))) {
+            sel.value = prev;
+        }
+    }
+
+    function renderCategoryCardsHTML(categories, empId) {
+        const empAttr = empId ? `data-emp-id="${empId}"` : '';
+        return (categories || []).map(cat => {
+            const files = cat.files || [];
+            const filesHTML = files.length
+                ? files.map(f => renderFileRowHTML(f, 'step4', cat.key)).join('')
                 : `<div class="nabet-empty-state">
                      <span><i class="bi bi-cloud-upload me-2"></i>No documents uploaded yet for <strong>${esc(cat.title)}</strong>. ${window.GTMS_DROP_HINT || ''}</span>
-                     <button type="button" class="btn btn-sm btn-outline-primary btn-step4-quick-upload" data-key="${cat.key}">Upload First File</button>
+                     <button type="button" class="btn btn-sm btn-outline-primary btn-step4-quick-upload" data-key="${cat.key}" ${empAttr}>Upload First File</button>
                    </div>`;
 
             return `
@@ -702,40 +735,147 @@
                     <span class="nabet-doc-num">${cat.num}</span>
                     <div>
                       <div class="nabet-doc-cat-title">${esc(cat.title)}</div>
-                      <div class="small text-muted" style="font-size:0.73rem;">${cat.files.length} attachment${cat.files.length === 1 ? '' : 's'} uploaded</div>
+                      <div class="small text-muted" style="font-size:0.73rem;">${files.length} attachment${files.length === 1 ? '' : 's'} uploaded</div>
                     </div>
                   </div>
                   <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold btn-step4-add-doc" data-key="${cat.key}" data-title="${esc(cat.title)}">
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold btn-step4-add-doc" data-key="${cat.key}" data-title="${esc(cat.title)}" ${empAttr}>
                       <i class="bi bi-plus-circle me-1"></i>Add Document
                     </button>
-                    <button type="button" class="btn btn-sm btn-navy fw-semibold btn-step4-quick-upload" data-key="${cat.key}">
+                    <button type="button" class="btn btn-sm btn-navy fw-semibold btn-step4-quick-upload" data-key="${cat.key}" ${empAttr}>
                       <i class="bi bi-upload me-1"></i>Upload Document
                     </button>
-                    <input type="file" class="d-none step4-file-input" data-key="${cat.key}" multiple>
+                    <input type="file" class="d-none step4-file-input" data-key="${cat.key}" ${empAttr} multiple>
                   </div>
                 </div>
                 <div class="nabet-attachment-list">${filesHTML}</div>
               </div>
             `;
         }).join('');
+    }
 
-        const pct = state.step4Categories.length ? Math.round((populated / state.step4Categories.length) * 100) : 0;
-        document.getElementById('step4_progress_text').textContent = `${populated} / ${state.step4Categories.length} categories populated`;
-        document.getElementById('step4_progress_bar').style.width = pct + '%';
+    function renderStep4() {
+        const empWrap = document.getElementById('step4_employees_container');
+        const unWrap = document.getElementById('step4_unassigned_container');
+        if (!empWrap) return;
+
+        rebuildStep4Summary();
+        syncStep4DropzoneEmpSelect();
+
+        const empCount = state.step4Employees.length;
+        let totalSlots = 0;
+        let filledSlots = 0;
+
+        if (!empCount) {
+            empWrap.innerHTML = `
+              <div class="nabet-empty-state p-4 rounded-3 border" style="background:#f8fafc;">
+                <span><i class="bi bi-people text-primary me-2"></i>No employees added yet. Enter an employee name above and click <strong>+ Add Employee</strong> to create their 4.1 – 4.7 document checklist.</span>
+              </div>
+            `;
+        } else {
+            empWrap.innerHTML = state.step4Employees.map((emp, idx) => {
+                const cats = emp.categories || [];
+                const empFilled = cats.filter(c => (c.files || []).length > 0).length;
+                const empFiles = cats.reduce((s, c) => s + (c.files || []).length, 0);
+                totalSlots += cats.length;
+                filledSlots += empFilled;
+                const isCollapsed = Boolean(state.collapsedEmployees[emp.id]);
+
+                return `
+                  <div class="rounded-4 border overflow-hidden shadow-sm bg-white" data-emp-card="${emp.id}">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2.5 border-bottom"
+                         style="background: linear-gradient(125deg, rgba(45,212,191,.11), rgba(167,139,250,.15));">
+                      <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="badge bg-navy text-white rounded-pill px-2.5 py-1 fw-bold" style="background:#0F1E4D;">Employee ${idx + 1}</span>
+                        <div class="min-w-0">
+                          <div class="fw-bold text-dark text-truncate" style="font-size:0.98rem;">
+                            <i class="bi bi-person-badge me-1 text-primary"></i>${esc(emp.name)}
+                            ${emp.designation ? `<span class="badge bg-light text-dark border ms-1 fw-normal">${esc(emp.designation)}</span>` : ''}
+                          </div>
+                          <div class="small text-muted" style="font-size:0.74rem;">
+                            ${empFilled} / ${cats.length} categories populated &bull; ${empFiles} file${empFiles === 1 ? '' : 's'}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center gap-1 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-emp-toggle" data-emp-id="${emp.id}" title="${isCollapsed ? 'Expand' : 'Collapse'}">
+                          <i class="bi ${isCollapsed ? 'bi-chevron-down' : 'bi-chevron-up'} me-1"></i>${isCollapsed ? 'Show Categories' : 'Hide Categories'}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning btn-emp-edit" data-emp-id="${emp.id}" title="Edit Employee Name">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-emp-delete" data-emp-id="${emp.id}" title="Remove Employee">
+                          <i class="bi bi-trash3"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="p-3 ${isCollapsed ? 'd-none' : ''}">
+                      ${renderCategoryCardsHTML(cats, emp.id)}
+                    </div>
+                  </div>
+                `;
+            }).join('');
+        }
+
+        if (unWrap) {
+            const legacyCount = state.step4UnassignedCategories.reduce((s, c) => s + (c.files || []).length, 0);
+            if (legacyCount > 0) {
+                const populatedCats = state.step4UnassignedCategories.filter(c => (c.files || []).length > 0);
+                unWrap.innerHTML = `
+                  <div class="rounded-4 border overflow-hidden bg-white">
+                    <div class="px-3 py-2 border-bottom bg-light d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <div class="fw-bold text-dark small"><i class="bi bi-archive me-1 text-secondary"></i>Earlier Uploads (Not Linked to an Employee) &bull; ${legacyCount} file${legacyCount === 1 ? '' : 's'}</div>
+                      <span class="small text-muted">Existing attachments uploaded before multi-employee setup</span>
+                    </div>
+                    <div class="p-3">
+                      ${populatedCats.map(cat => `
+                        <div class="nabet-doc-cat-card">
+                          <div class="nabet-doc-cat-head">
+                            <div class="nabet-doc-cat-title-wrap">
+                              <span class="nabet-doc-num">${cat.num}</span>
+                              <div class="nabet-doc-cat-title">${esc(cat.title)}</div>
+                            </div>
+                          </div>
+                          <div class="nabet-attachment-list">${cat.files.map(f => renderFileRowHTML(f, 'step4', cat.key)).join('')}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+            } else {
+                unWrap.innerHTML = '';
+            }
+        }
+
+        const pct = totalSlots ? Math.round((filledSlots / totalSlots) * 100) : 0;
+        const progText = document.getElementById('step4_progress_text');
+        const progBar = document.getElementById('step4_progress_bar');
+        if (progText) {
+            progText.textContent = empCount
+                ? `${empCount} Employee${empCount === 1 ? '' : 's'} • ${filledSlots} / ${totalSlots} categories populated`
+                : '0 Employees • 0 categories populated';
+        }
+        if (progBar) progBar.style.width = pct + '%';
     }
 
     function bindStep4() {
-        const container = document.getElementById('step4_categories_container');
-        if (!container) return;
+        const step4Pane = document.getElementById('nabet-step-4');
+        const empWrap = document.getElementById('step4_employees_container');
+        if (!step4Pane || !empWrap) return;
 
-        async function pushStep4Files(catKey, rawFiles) {
-            const cat = state.step4Categories.find(c => c.key === catKey);
+        async function pushStep4Files(empId, catKey, rawFiles) {
+            const emp = state.step4Employees.find(e => String(e.id) === String(empId));
+            if (!emp) {
+                showBanner('step4_state_banner', 'error', 'Please add and select an employee first.');
+                return;
+            }
+            const cat = (emp.categories || []).find(c => c.key === catKey);
             if (!cat) return;
             try {
                 const uploaded = await uploadRealFiles({
                     section: 'application_doc',
                     categoryKey: catKey,
+                    employeeId: emp.id,
                     files: rawFiles,
                     bannerId: 'step4_state_banner'
                 });
@@ -746,34 +886,152 @@
             }
         }
 
-        container.addEventListener('click', e => {
-            const addBtn = e.target.closest('.btn-step4-add-doc');
-            if (addBtn) { openAddDocModal('step4', addBtn.dataset.key, addBtn.dataset.title); return; }
-            const upBtn = e.target.closest('.btn-step4-quick-upload');
-            if (upBtn) container.querySelector(`.step4-file-input[data-key="${upBtn.dataset.key}"]`)?.click();
+        async function handleAddEmployee() {
+            const nameInput = document.getElementById('step4_new_emp_name');
+            const roleInput = document.getElementById('step4_new_emp_role');
+            const btn = document.getElementById('btn_step4_add_employee');
+            const name = (nameInput?.value || '').trim();
+            const designation = (roleInput?.value || '').trim();
+
+            if (!name) {
+                showBanner('step4_state_banner', 'error', 'Please enter the Employee Name before clicking + Add Employee.');
+                nameInput?.focus();
+                return;
+            }
+
+            try {
+                if (btn) btn.disabled = true;
+                const appId = await ensureApplicationExists();
+                const res = await apiJson(`${baseApi}/applications/${appId}/employees`, 'POST', {
+                    employee_name: name,
+                    designation: designation || null
+                });
+                state.step4Employees.push(res.employee);
+                if (nameInput) nameInput.value = '';
+                if (roleInput) roleInput.value = '';
+                renderStep4();
+                const dzEmp = document.getElementById('step4_dz_target_emp');
+                if (dzEmp && res.employee?.id) dzEmp.value = String(res.employee.id);
+                showBanner('step4_state_banner', 'success', `Employee "${res.employee.name}" added with 4.1 – 4.7 document categories.`);
+            } catch (err) {
+                showBanner('step4_state_banner', 'error', err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        document.getElementById('btn_step4_add_employee')?.addEventListener('click', handleAddEmployee);
+        ['step4_new_emp_name', 'step4_new_emp_role'].forEach(id => {
+            document.getElementById(id)?.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); handleAddEmployee(); }
+            });
         });
 
-        container.addEventListener('change', e => {
+        step4Pane.addEventListener('click', async e => {
+            const toggleBtn = e.target.closest('.btn-emp-toggle');
+            if (toggleBtn) {
+                const eid = toggleBtn.dataset.empId;
+                state.collapsedEmployees[eid] = !state.collapsedEmployees[eid];
+                renderStep4();
+                return;
+            }
+
+            const editEmpBtn = e.target.closest('.btn-emp-edit');
+            if (editEmpBtn) {
+                const emp = state.step4Employees.find(x => String(x.id) === String(editEmpBtn.dataset.empId));
+                if (!emp) return;
+                const nextName = window.prompt('Edit Employee Name:', emp.name);
+                if (nextName === null || !nextName.trim()) return;
+                const nextRole = window.prompt('Edit Designation / Role (optional):', emp.designation || '');
+                try {
+                    const res = await apiJson(`${baseApi}/employees/${emp.id}`, 'PUT', {
+                        employee_name: nextName.trim(),
+                        designation: nextRole !== null ? nextRole.trim() : emp.designation
+                    });
+                    emp.name = res.employee.name;
+                    emp.designation = res.employee.designation;
+                    (emp.categories || []).forEach(c => (c.files || []).forEach(f => { f.employee_name = emp.name; }));
+                    renderStep4();
+                    notify('success', `Updated employee "${emp.name}".`);
+                } catch (err) {
+                    showBanner('step4_state_banner', 'error', err.message);
+                }
+                return;
+            }
+
+            const delEmpBtn = e.target.closest('.btn-emp-delete');
+            if (delEmpBtn) {
+                const emp = state.step4Employees.find(x => String(x.id) === String(delEmpBtn.dataset.empId));
+                if (!emp) return;
+                const fileCount = (emp.categories || []).reduce((s, c) => s + (c.files || []).length, 0);
+                const msg = fileCount > 0
+                    ? `Remove "${emp.name}" and delete their ${fileCount} uploaded document(s)?`
+                    : `Remove "${emp.name}"?`;
+                if (!window.confirm(msg)) return;
+                try {
+                    await apiJson(`${baseApi}/employees/${emp.id}`, 'DELETE');
+                    state.step4Employees = state.step4Employees.filter(x => String(x.id) !== String(emp.id));
+                    renderStep4();
+                    notify('warning', `Employee "${emp.name}" removed.`);
+                } catch (err) {
+                    showBanner('step4_state_banner', 'error', err.message);
+                }
+                return;
+            }
+
+            const addBtn = e.target.closest('.btn-step4-add-doc');
+            if (addBtn) {
+                const emp = state.step4Employees.find(x => String(x.id) === String(addBtn.dataset.empId));
+                const lbl = emp ? `${emp.name} — ${addBtn.dataset.title}` : addBtn.dataset.title;
+                openAddDocModal('step4', addBtn.dataset.key, lbl, addBtn.dataset.empId || '');
+                return;
+            }
+
+            const upBtn = e.target.closest('.btn-step4-quick-upload');
+            if (upBtn) {
+                const selector = upBtn.dataset.empId
+                    ? `.step4-file-input[data-key="${upBtn.dataset.key}"][data-emp-id="${upBtn.dataset.empId}"]`
+                    : `.step4-file-input[data-key="${upBtn.dataset.key}"]`;
+                empWrap.querySelector(selector)?.click();
+            }
+        });
+
+        empWrap.addEventListener('change', e => {
             const input = e.target.closest('.step4-file-input');
             if (!input || !input.files.length) return;
-            pushStep4Files(input.dataset.key, input.files);
+            pushStep4Files(input.dataset.empId, input.dataset.key, input.files);
             input.value = '';
         });
 
         const dz4 = document.getElementById('step4_dropzone');
         const dz4Input = document.getElementById('step4_dz_input');
-        document.getElementById('btn_step4_dz_browse')?.addEventListener('click', () => dz4Input?.click());
-        dz4?.addEventListener('click', () => dz4Input?.click());
+        const getDzEmp = () => document.getElementById('step4_dz_target_emp')?.value || '';
+        document.getElementById('btn_step4_dz_browse')?.addEventListener('click', () => {
+            if (!getDzEmp()) {
+                showBanner('step4_state_banner', 'error', 'Please add/select an employee first.');
+                document.getElementById('step4_new_emp_name')?.focus();
+                return;
+            }
+            dz4Input?.click();
+        });
+        dz4?.addEventListener('click', () => {
+            if (!getDzEmp()) {
+                showBanner('step4_state_banner', 'error', 'Please add/select an employee first.');
+                document.getElementById('step4_new_emp_name')?.focus();
+                return;
+            }
+            dz4Input?.click();
+        });
         dz4Input?.addEventListener('change', () => {
             if (!dz4Input.files.length) return;
-            pushStep4Files(document.getElementById('step4_dz_target_cat')?.value || 'resume_ih', dz4Input.files);
+            pushStep4Files(getDzEmp(), document.getElementById('step4_dz_target_cat')?.value || 'resume_ih', dz4Input.files);
             dz4Input.value = '';
         });
         if (dz4) {
             ['dragenter', 'dragover'].forEach(ev => dz4.addEventListener(ev, e => { e.preventDefault(); dz4.classList.add('drag-over'); }));
             ['dragleave', 'drop'].forEach(ev => dz4.addEventListener(ev, e => { e.preventDefault(); dz4.classList.remove('drag-over'); }));
             dz4.addEventListener('drop', e => {
-                if (e.dataTransfer?.files?.length) pushStep4Files(document.getElementById('step4_dz_target_cat')?.value || 'resume_ih', e.dataTransfer.files);
+                if (e.dataTransfer?.files?.length) pushStep4Files(getDzEmp(), document.getElementById('step4_dz_target_cat')?.value || 'resume_ih', e.dataTransfer.files);
             });
         }
         renderStep4();
@@ -1300,15 +1558,30 @@
             }
         }
 
+        const step4Body = state.step4Employees.length
+            ? `<div class="d-flex flex-column gap-2 small">${state.step4Employees.map(emp => {
+                const cats = emp.categories || [];
+                const filled = cats.filter(c => (c.files || []).length > 0).length;
+                const totalF = cats.reduce((s, c) => s + (c.files || []).length, 0);
+                return `<div class="p-2 rounded-2 border">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong><i class="bi bi-person-badge me-1 text-primary"></i>${esc(emp.name)}</strong>
+                    <span class="badge ${filled ? 'bg-success' : 'bg-secondary'} rounded-pill">${filled}/${cats.length} cats (${totalF} files)</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-1">${cats.map(c => `<span class="badge ${(c.files || []).length ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border'}">${c.num}: ${(c.files || []).length}</span>`).join('')}</div>
+                </div>`;
+              }).join('')}</div>`
+            : `<div class="row g-2 small">${state.step4Categories.map(c => `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${c.num}</strong> ${esc(c.title)}</span><span class="badge ${c.files.length ? 'bg-success' : 'bg-secondary'} rounded-pill">${c.files.length}</span></div></div>`).join('')}</div>`;
+
         const sections = [
             { step: 1, icon: 'bi-award-fill', title: '1. Category Selection', body: `<strong>Selected Scheme:</strong> ${esc(state.selectedCategory)} <span class="badge bg-primary-subtle text-primary border ms-2">${esc(state.selectedCategoryCode)}</span>` },
             { step: 2, icon: 'bi-building-fill-gear', title: '2. Organization Details', body: `<div class="row g-2 mb-2 small"><div class="col-md-5"><strong>${esc(orgName)}</strong></div><div class="col-md-4 font-monospace">${esc(orgReg)}</div><div class="col-md-3">${esc(orgCity)}</div></div><div class="p-3 rounded-3 border bg-light small">${orgHtml}</div>` },
             { step: 3, icon: 'bi-clipboard2-pulse-fill', title: '3. Assessment Process (RA & SA)', body: `<div class="small"><strong>RA (${state.raRecords.length}):</strong> ${state.raRecords.map(r => `<span class="badge bg-primary-subtle text-primary border me-1">${esc(r.label)}</span>`).join('') || 'None'} &nbsp;|&nbsp; <strong>SA (${state.saRecords.length}):</strong> ${state.saRecords.map(r => `<span class="badge bg-success-subtle text-success border me-1">${esc(r.label)}</span>`).join('') || 'None'} &nbsp;|&nbsp; <strong>Active:</strong> <span class="badge bg-dark">${esc(activeAssessText)}</span></div>` },
-            { step: 4, icon: 'bi-folder-symlink-fill', title: '4. Application Documents (7 Categories)', body: `<div class="row g-2 small">${state.step4Categories.map(c => `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${c.num}</strong> ${esc(c.title)}</span><span class="badge ${c.files.length ? 'bg-success' : 'bg-secondary'} rounded-pill">${c.files.length}</span></div></div>`).join('')}</div>` },
+            { step: 4, icon: 'bi-folder-symlink-fill', title: `4. Application Documents (${state.step4Employees.length} Employee${state.step4Employees.length === 1 ? '' : 's'})`, body: step4Body },
             { step: 5, icon: 'bi-exclamation-diamond-fill', title: '5. NC & NC Replies', body: state.ncThreads.length ? `<div class="d-flex flex-column gap-2 small">${state.ncThreads.map(t => `<div class="d-flex justify-content-between p-2 rounded-2 border"><span><span class="badge bg-dark me-1">${esc(t.code)}</span>${esc(t.title)}</span><span class="badge bg-secondary">${esc(t.status)}</span></div>`).join('')}</div>` : '<span class="text-muted small">No NC records added.</span>' },
             { step: 6, icon: 'bi-archive-fill', title: '6. Organizational Document Repository (50 Folders)', body: `<div class="row g-2 small">${state.repoCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0); return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
-            { step: 7, icon: 'bi-patch-check-fill', title: '7. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' },
-            { step: 8, icon: 'bi-cash-coin', title: '8. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` }
+            { step: 7, icon: 'bi-cash-coin', title: '7. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` },
+            { step: 8, icon: 'bi-patch-check-fill', title: '8. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' }
         ];
 
         const wrap = document.getElementById('step9_preview_sections');
@@ -1328,9 +1601,11 @@
     /* ======================================================================
        SHARED MODALS & LIVE DOCUMENT ACTIONS
        ====================================================================== */
-    function openAddDocModal(ctx, key, targetLabel) {
+    function openAddDocModal(ctx, key, targetLabel, employeeId = '') {
         document.getElementById('nabet_add_doc_context').value = ctx;
         document.getElementById('nabet_add_doc_key').value = key;
+        const empEl = document.getElementById('nabet_add_doc_employee_id');
+        if (empEl) empEl.value = employeeId || '';
         document.getElementById('nabet_add_doc_target_label').textContent = targetLabel;
         document.getElementById('nabet_add_doc_title').value = '';
         document.getElementById('nabet_add_doc_files').value = '';
@@ -1404,6 +1679,7 @@
             e.preventDefault();
             const ctx = document.getElementById('nabet_add_doc_context').value;
             const key = document.getElementById('nabet_add_doc_key').value;
+            const empId = document.getElementById('nabet_add_doc_employee_id')?.value || '';
             const title = document.getElementById('nabet_add_doc_title').value.trim();
             const files = document.getElementById('nabet_add_doc_files').files;
             const errEl = document.getElementById('nabet_add_doc_error');
@@ -1414,8 +1690,13 @@
 
             try {
                 if (ctx === 'step4') {
-                    const uploaded = await uploadRealFiles({ section: 'application_doc', categoryKey: key, title, files, bannerId: 'step4_state_banner' });
-                    state.step4Categories.find(c => c.key === key)?.files.push(...uploaded);
+                    const uploaded = await uploadRealFiles({ section: 'application_doc', categoryKey: key, employeeId: empId || null, title, files, bannerId: 'step4_state_banner' });
+                    if (empId) {
+                        const emp = state.step4Employees.find(x => String(x.id) === String(empId));
+                        (emp?.categories || []).find(c => c.key === key)?.files.push(...uploaded);
+                    } else {
+                        state.step4UnassignedCategories.find(c => c.key === key)?.files.push(...uploaded);
+                    }
                     renderStep4();
                 } else if (ctx === 'nc_doc' || ctx === 'nc_reply') {
                     const uploaded = await uploadRealFiles({ section: ctx, ncRecordId: key, title, files, bannerId: 'step5_state_banner' });
@@ -1469,7 +1750,11 @@
                     try {
                         const res = await apiForm(`${baseApi}/documents/${fileId}/replace`, fd);
                         const swap = list => { const i = list.findIndex(x => String(x.id) === String(fileId)); if (i >= 0) list[i] = res.document; };
-                        if (ctx === 'step4') { swap(state.step4Categories.find(c => c.key === key)?.files || []); renderStep4(); }
+                        if (ctx === 'step4') {
+                            state.step4Employees.forEach(emp => swap((emp.categories || []).find(c => c.key === key)?.files || []));
+                            swap(state.step4UnassignedCategories.find(c => c.key === key)?.files || []);
+                            renderStep4();
+                        }
                         else if (ctx === 'nc_doc' || ctx === 'nc_reply') { const t = state.ncThreads.find(x => String(x.id) === String(key)); if (t) swap(ctx === 'nc_doc' ? t.ncFiles : t.replyFiles); renderStep5(); }
                         else if (ctx === 'repo') { const f = findRepoFolder(key); if (f) swap(f.folder.files); renderRepoFolderModalList(); renderStep6(document.getElementById('repo_folder_search')?.value || ''); }
                         else if (ctx === 'step7') { swap(state.step7ResultsFiles); renderStep7(); }
@@ -1485,7 +1770,15 @@
                 const { ctx, key, fileId } = rmBtn.dataset;
                 try {
                     await apiJson(`${baseApi}/documents/${fileId}`, 'DELETE');
-                    if (ctx === 'step4') { const c = state.step4Categories.find(x => x.key === key); if (c) c.files = c.files.filter(f => String(f.id) !== String(fileId)); renderStep4(); }
+                    if (ctx === 'step4') {
+                        state.step4Employees.forEach(emp => {
+                            const c = (emp.categories || []).find(x => x.key === key);
+                            if (c) c.files = c.files.filter(f => String(f.id) !== String(fileId));
+                        });
+                        const uc = state.step4UnassignedCategories.find(x => x.key === key);
+                        if (uc) uc.files = uc.files.filter(f => String(f.id) !== String(fileId));
+                        renderStep4();
+                    }
                     else if (ctx === 'nc_doc' || ctx === 'nc_reply') { const t = state.ncThreads.find(x => String(x.id) === String(key)); if (t) { if (ctx === 'nc_doc') t.ncFiles = t.ncFiles.filter(f => String(f.id) !== String(fileId)); else t.replyFiles = t.replyFiles.filter(f => String(f.id) !== String(fileId)); } renderStep5(); }
                     else if (ctx === 'repo') { const f = findRepoFolder(key); if (f) f.folder.files = f.folder.files.filter(x => String(x.id) !== String(fileId)); renderRepoFolderModalList(); renderStep6(document.getElementById('repo_folder_search')?.value || ''); }
                     else if (ctx === 'step7') { state.step7ResultsFiles = state.step7ResultsFiles.filter(f => String(f.id) !== String(fileId)); renderStep7(); }

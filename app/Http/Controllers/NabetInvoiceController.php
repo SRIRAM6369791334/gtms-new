@@ -589,14 +589,14 @@ class NabetInvoiceController extends Controller
             'account_number' => [
                 'required',
                 'string',
-                'regex:/^[0-9]{6,22}$/',
+                'regex:/^[A-Za-z0-9]{6,22}$/',
                 Rule::unique('nabet_bank_accounts', 'account_number')->ignore($ignoreId),
             ],
             'ifsc_code'      => ['required', 'string', 'size:11', 'regex:/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/'],
             'branch_name'    => 'nullable|string|max:150',
             'is_default'     => 'nullable|boolean',
         ], [
-            'account_number.regex'  => 'Account Number must contain 6 to 22 numeric digits.',
+            'account_number.regex'  => 'Account Number must contain 6 to 22 letters or digits.',
             'account_number.unique' => 'This Account Number already exists in NABET Bank Accounts.',
             'ifsc_code.size'        => 'IFSC Code must be exactly 11 characters (e.g. SBIN0001234).',
             'ifsc_code.regex'       => 'IFSC Code format must match 4 letters, 0, and 6 alphanumeric chars (e.g. SBIN0001234).',

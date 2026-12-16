@@ -21,6 +21,7 @@
         <div class="modal-body p-4">
           <input type="hidden" id="nabet_add_doc_context" value="">
           <input type="hidden" id="nabet_add_doc_key" value="">
+          <input type="hidden" id="nabet_add_doc_employee_id" value="">
 
           <div class="mb-3">
             <label class="lz-label" for="nabet_add_doc_title">Document Name / Title <span class="text-danger">*</span></label>
