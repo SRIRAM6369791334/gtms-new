@@ -1145,6 +1145,20 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 
         <div class="col-md-3 col-sm-6">
           <div class="data-cell">
+            <div class="data-cell-label"><i class="fa fa-envelope-open text-muted me-1"></i> Parivesh Portal Email</div>
+            <div class="data-cell-value">
+              @php $envPariveshEmail = $project->parivesh_email ?: $project->customer?->parivesh_email; @endphp
+              <span class="data-value-text text-truncate" style="max-width: 180px;" title="{{ $envPariveshEmail ?: 'Not Configured' }}">{{ $envPariveshEmail ?: 'Not Configured' }}</span>
+              @if($envPariveshEmail)
+                <button type="button" class="btn-copy-chip btn-copy-val" data-copy-text="{{ $envPariveshEmail }}" title="Copy Parivesh Portal Email"><i class="fa fa-copy"></i></button>
+              @endif
+            </div>
+            <div class="data-cell-sub">Parivesh Login Email</div>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+          <div class="data-cell">
             <div class="data-cell-label"><i class="fa fa-key text-muted me-1"></i> Parivesh Password</div>
             <div class="data-cell-value">
               @php $hasParivesh = !empty($project->parivesh_password) || !empty($project->customer?->parivesh_password); @endphp
@@ -2132,6 +2146,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
             <label class="form-label fw-semibold small" for="ed_go_number">G.O. / Proceedings No.</label>
             <input type="text" class="form-control font-monospace" name="go_number" id="ed_go_number" value="{{ $project->go_number }}" maxlength="100">
             <div class="invalid-feedback" data-err="go_number"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="ed_pe_mail">Parivesh Portal Email</label>
+            <input type="email" class="form-control" name="parivesh_email" id="ed_pe_mail" value="{{ $project->parivesh_email ?: $project->customer?->parivesh_email }}" maxlength="255" placeholder="e.g. parivesh@example.com">
+            <div class="invalid-feedback" data-err="parivesh_email"></div>
           </div>
           <div class="col-md-6">
             <label class="form-label fw-semibold small" for="ed_pp">Parivesh Password</label>

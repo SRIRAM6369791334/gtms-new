@@ -25,6 +25,7 @@ class PptApplication extends Model
         'taluk_village',
         'mineral_id',
         'other_mineral_name',
+        'parivesh_email',
         'parivesh_password',
         'email_password',
         'status',

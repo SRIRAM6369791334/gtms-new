@@ -46,6 +46,7 @@ class EnvironmentProject extends Model
         'contact_phone',
         'secondary_phone',
         'contact_email',
+        'parivesh_email',
         'parivesh_password',
         'email_password',
         'public_hearing_date',
@@ -144,6 +145,7 @@ class EnvironmentProject extends Model
         'B2' => [
             'Report' => [
                 'Request for Terms of Reference (ToR)',
+                'Executive Summary',
                 'Checklist for Category B1 Appraisal',
             ],
             // B2 Signed Reports shows only the signed-reports checklist (FIELD_ORDER below)

@@ -115,7 +115,7 @@ body[data-theme-version="dark"] .btn-branch-primary {
 .branch-kpi-purple { --branch-tone: 124 58 237; }
 
 .content-body.gtms-workspace .row > .col-xl-3 > .branch-kpi-card {
-    --workspace-card-light: linear-gradient(105deg, transparent, rgb(255 255 255 / .95), transparent);
+    --workspace-card-light: linear-gradient(105deg, transparent 8%, rgb(255 255 255 / 1) 38%, rgb(var(--branch-tone) / .24) 50%, rgb(255 255 255 / 1) 62%, transparent 92%);
     --workspace-surface: rgb(255 255 255 / .62);
     --workspace-line: rgb(var(--branch-tone) / .14);
     --workspace-hover-line: rgb(var(--branch-tone) / .38);
@@ -130,6 +130,7 @@ body[data-theme-version="dark"] .btn-branch-primary {
     height: 100%;
 }
 body[data-theme-version="dark"] .content-body.gtms-workspace .branch-kpi-card {
+    --workspace-card-light: linear-gradient(105deg, transparent 8%, rgb(255 255 255 / .36) 40%, rgb(var(--branch-tone) / .26) 50%, rgb(255 255 255 / .36) 60%, transparent 92%);
     --workspace-surface: rgb(32 34 44 / .62);
     --branch-tint: .18;
 }
@@ -148,8 +149,25 @@ body[data-theme-version="dark"] .content-body.gtms-workspace .branch-kpi-card {
         transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
     .branch-kpi-card::before { transition: transform .55s ease; }
+    .branch-kpi-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 2;
+        --hover-light-from: var(--hover-light-start);
+        background: linear-gradient(105deg, transparent 10%, rgb(255 255 255 / .75) 42%, rgb(255 255 255 / .98) 50%, rgb(255 255 255 / .75) 58%, transparent 90%) var(--hover-light-start) / var(--hover-light-width) 100% no-repeat;
+    }
+    body[data-theme-version="dark"] .branch-kpi-card::after {
+        background-image: linear-gradient(105deg, transparent 10%, rgb(255 255 255 / .24) 42%, rgb(255 255 255 / .46) 50%, rgb(255 255 255 / .24) 58%, transparent 90%);
+    }
     .branch-kpi-card:hover { transform: translateY(-2px); }
     .branch-kpi-card:hover::before { transform: scaleX(1); }
+    .branch-kpi-card:is(:hover, :focus-within)::after {
+        background-position: var(--hover-light-end);
+        animation: hover-light-enter var(--hover-light-motion);
+    }
 }
 .branch-kpi-label {
     font-size: 0.72rem;

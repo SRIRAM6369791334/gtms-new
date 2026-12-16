@@ -2108,84 +2108,7 @@ body > .modal {
    STEP 1 (LEASE APPLICATION PARITY DESIGN SYSTEM)
    ========================================================================== */
 
-/* LOOKUP CARD - LIGHT */
-#gtms-mining-page .s1-lookup-card {
-    background: #f0f7ff;
-    border: 1.5px solid #bfdbfe;
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 20px;
-    transition: all 0.2s ease;
-}
-
-#gtms-mining-page .s1-lookup-label {
-    font-size: 0.88rem;
-    color: #1e40af;
-    line-height: 1.2;
-}
-
-#gtms-mining-page .s1-lookup-badge {
-    background-color: #0F1E4D;
-    color: #ffffff;
-    font-size: 0.70rem;
-    padding: 4px 8px;
-    border-radius: 9999px;
-    font-weight: 600;
-}
-
-#gtms-mining-page .s1-lookup-desc {
-    color: #475569;
-    font-size: 0.80rem;
-    line-height: 1.45;
-}
-
-#gtms-mining-page .s1-lookup-input-group .s1-lookup-addon {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
-    background-color: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-right: none !important;
-    border-radius: 8px 0 0 8px;
-    color: #64748b;
-}
-
-#gtms-mining-page .s1-lookup-input-group .s1-lookup-field {
-    height: 42px;
-    border: 1.5px solid #cbd5e1;
-    border-left: none !important;
-    border-right: none !important;
-    border-radius: 0;
-    font-size: 0.88rem;
-    padding: 8px 12px;
-    background-color: #ffffff;
-    color: #0f172a;
-}
-
-#gtms-mining-page .s1-lookup-input-group .s1-btn-fetch {
-    background-color: #0F1E4D;
-    border-color: #0F1E4D;
-    color: #ffffff;
-    font-size: 0.84rem;
-    height: 42px;
-    border-radius: 0 8px 8px 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 18px;
-    font-weight: 700;
-    transition: all 0.2s ease;
-}
-
-#gtms-mining-page .s1-lookup-input-group .s1-btn-fetch:hover {
-    background-color: #081233;
-    border-color: #081233;
-    color: #ffffff;
-}
+/* LOOKUP CARD - LIGHT (styled by workspace_theme.blade.php) */
 
 /* SECTION PANELS - LIGHT */
 
@@ -6033,31 +5956,7 @@ body[data-theme-version="dark"] #gtms-mining-page .s7-tip-box {
     color: #bfdbfe;
 }
 
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-card {
-    background: #181c26 !important;
-    border-color: #2a3d66 !important;
-}
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-label {
-    color: #93c5fd !important;
-}
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-desc {
-    color: #94a3b8 !important;
-}
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-input-group .s1-lookup-addon {
-    background: #161717 !important;
-    border-color: #374151 !important;
-    color: #94a3b8 !important;
-}
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-input-group .s1-lookup-field {
-    background: #161717 !important;
-    border-color: #374151 !important;
-    color: #f1f5f9 !important;
-}
-body[data-theme-version="dark"] #gtms-mining-page .s1-lookup-input-group .s1-btn-fetch {
-    background: #2563eb !important;
-    border-color: #2563eb !important;
-    color: #ffffff !important;
-}
+/* LOOKUP CARD - DARK (styled by workspace_theme.blade.php) */
 
 /* NOTICE CARD - DARK */
 

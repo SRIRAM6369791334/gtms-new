@@ -76,10 +76,13 @@
             <div class="wc-sub">Find the registered client, then confirm the project and contact details.</div>
 
             <div class="s1-lookup-card mb-3 p-3">
-              <label class="s1-lookup-label fw-bold mb-2 d-block" for="mimas_search_input"><i class="fa fa-fingerprint me-1"></i> Customer Unique ID Lookup</label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="fa fa-search"></i></span>
-                <input type="text" id="mimas_search_input" class="form-control text-uppercase fw-bold" list="mimas_datalist" autocomplete="off"
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <label class="s1-lookup-label fw-bold mb-0" for="mimas_search_input"><i class="fa fa-fingerprint me-1"></i> Customer Unique ID Lookup</label>
+                <span class="badge s1-lookup-badge"><i class="fa fa-bolt me-1"></i> Instant Autofill</span>
+              </div>
+              <div class="input-group s1-lookup-input-group">
+                <span class="input-group-text s1-lookup-addon"><i class="fa fa-search"></i></span>
+                <input type="text" id="mimas_search_input" class="form-control text-uppercase fw-bold s1-lookup-field" list="mimas_datalist" autocomplete="off"
                        placeholder="Type Customer Unique ID, client or company name">
                 <button class="btn s1-btn-fetch px-3 fw-bold" type="button" id="btn_lookup_mimas"><i class="fa fa-sync-alt me-1"></i> Fetch Details</button>
               </div>
@@ -133,6 +136,13 @@
                 <input class="form-control {{ $err('secondary_phone') ? 'is-invalid' : '' }}" name="secondary_phone" id="field_ppt_secondary_mobile" inputmode="numeric" maxlength="10"
                        data-v="mobile" data-v-different="primary_phone" placeholder="Optional" value="{{ $val('secondary_phone', $app?->rep_secondary_mobile ?: $app?->customer?->secondary_mobile_num) }}">
                 @if($err('secondary_phone'))<div class="invalid-feedback d-block">{{ $err('secondary_phone') }}</div>@endif
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold text-navy" for="field_ppt_parivesh_email"><i class="fa fa-envelope-open me-1 text-muted"></i> Parivesh Portal Email</label>
+                <input type="email" class="form-control {{ $err('parivesh_email') ? 'is-invalid' : '' }}" name="parivesh_email" id="field_ppt_parivesh_email"
+                       data-v="email" data-v-label="Parivesh Portal Email" placeholder="e.g. parivesh@example.com"
+                       value="{{ $val('parivesh_email', $app?->parivesh_email ?: $app?->customer?->parivesh_email) }}">
+                @if($err('parivesh_email'))<div class="invalid-feedback d-block">{{ $err('parivesh_email') }}</div>@endif
               </div>
               <div class="col-md-6">
                 <label class="form-label fw-bold text-navy" for="field_ppt_parivesh_password"><i class="fa fa-key me-1 text-muted"></i> Parivesh Portal Password</label>
@@ -592,6 +602,19 @@
               </div>
               <div class="p-3">
                 <div class="row g-3">
+                  <div class="col-md-12">
+                    <div class="rv-tile">
+                      <div class="text-uppercase text-muted fw-bold mb-1" style="font-size:11px;"><i class="fa fa-envelope-open text-info me-1"></i> Parivesh Portal Email</div>
+                      @if($app->parivesh_email)
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                          <span class="fw-bold">{{ $app->parivesh_email }}</span>
+                          <button class="btn btn-sm btn-outline-secondary btn-copy-text" type="button" data-value="{{ $app->parivesh_email }}" title="Copy Parivesh Email"><i class="fa fa-copy"></i></button>
+                        </div>
+                      @else
+                        <span class="text-muted small fst-italic">Not provided</span>
+                      @endif
+                    </div>
+                  </div>
                   <div class="col-md-6">
                     <div class="rv-tile">
                       <div class="text-uppercase text-muted fw-bold mb-1" style="font-size:11px;"><i class="fa fa-key text-warning me-1"></i> Parivesh Portal Password</div>
@@ -1168,9 +1191,11 @@ body[data-theme-version="dark"] #gtms-ppt-wizard-page .ppt-review .badge.bg-ligh
       const set = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) el.value = v; };
       set('field_ppt_mobile', c.mobile_num);
       set('field_ppt_secondary_mobile', c.secondary_mobile_num);
+      set('field_ppt_parivesh_email', c.parivesh_email);
       set('field_ppt_project_name', c.company_name ? c.company_name + ' Quarry' : '');
       if (window.GTMS && GTMS.credentials) {
         GTMS.credentials('customer', c.id).then((cred) => {
+          set('field_ppt_parivesh_email', cred.parivesh_email);
           set('field_ppt_parivesh_password', cred.parivesh_password);
           set('field_ppt_email_password', cred.email_password);
         }).catch(() => {});

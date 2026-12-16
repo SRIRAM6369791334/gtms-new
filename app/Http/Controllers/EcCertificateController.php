@@ -126,7 +126,7 @@ class EcCertificateController extends Controller
     /** Projects that can receive a certificate: approved, without an issued certificate. */
     private function eligibleProjects(?EcCertificate $cert)
     {
-        return EnvironmentProject::with(['customer:id,customer_name,company_name,mimas_no,parivesh_password,email_password', 'district:id,name'])
+        return EnvironmentProject::with(['customer:id,customer_name,company_name,mimas_no,parivesh_email,parivesh_password,email_password', 'district:id,name'])
             ->where('project_code', 'not like', 'ENV-DRAFT-%')
             ->where(function ($q) use ($cert) {
                 $q->where('status', 'approved')->orWhere('b1_stage', 'completed');
@@ -136,7 +136,7 @@ class EcCertificateController extends Controller
                 if ($cert) $q->where('id', '!=', $cert->id);
             })
             ->orderBy('project_code')
-            ->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'category', 'sub_category', 'status', 'contact_phone', 'contact_email', 'parivesh_password', 'email_password']);
+            ->get(['id', 'project_code', 'project_name', 'customer_id', 'district_id', 'category', 'sub_category', 'status', 'contact_phone', 'contact_email', 'parivesh_email', 'parivesh_password', 'email_password']);
     }
 
     /**
@@ -178,6 +178,7 @@ class EcCertificateController extends Controller
                 'ec_ref_no'              => ['required', 'string', 'max:100',
                     \Illuminate\Validation\Rule::unique('ec_certificates', 'ec_ref_no')->ignore($cert?->id)->whereNull('deleted_at')],
                 'parivesh_app_no'        => 'nullable|string|max:100',
+                'parivesh_email'         => 'nullable|email|max:255',
                 'parivesh_password'      => 'nullable|string|max:255',
                 'email_password'         => 'nullable|string|max:255',
                 'applicant_name'         => 'required|string|max:255',
@@ -239,6 +240,7 @@ class EcCertificateController extends Controller
                     'lease_application_id'   => $project->lease_application_id,
                     'ec_ref_no'              => trim($data['ec_ref_no']),
                     'parivesh_app_no'        => ($data['parivesh_app_no'] ?? '') !== '' ? trim($data['parivesh_app_no']) : null,
+                    'parivesh_email'         => ($data['parivesh_email'] ?? '') !== '' ? trim($data['parivesh_email']) : null,
                     'parivesh_password'      => $data['parivesh_password'] ?? null,
                     'email_password'         => $data['email_password'] ?? null,
                     'applicant_name'         => trim($data['applicant_name']),

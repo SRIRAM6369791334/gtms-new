@@ -37,7 +37,7 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
 
         {{-- CUSTOMER UNIQUE ID LOOKUP CARD --}}
         <div class="s1-lookup-card mb-3.5 p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <label class="s1-lookup-label fw-bold mb-0" for="mimas_search_input">
               <i class="fa fa-fingerprint me-1.5"></i> Customer Unique ID Lookup
             </label>

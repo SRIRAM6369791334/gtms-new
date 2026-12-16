@@ -27,6 +27,7 @@ class Customer extends Model
         'mobile_num',
         'secondary_mobile_num',
         'email',
+        'parivesh_email',
         'parivesh_password',
         'email_password',
         'district_id',

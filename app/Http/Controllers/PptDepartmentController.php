@@ -301,6 +301,7 @@ class PptDepartmentController extends Controller
                 'project_name'      => 'required|string|max:255',
                 'primary_phone'     => ['required', $this->mobileRule],
                 'secondary_phone'   => ['nullable', $this->mobileRule, 'different:primary_phone'],
+                'parivesh_email'    => 'nullable|email|max:255',
                 'parivesh_password' => 'nullable|string|max:255',
                 'email_password'    => 'nullable|string|max:255',
             ],
@@ -370,6 +371,7 @@ class PptDepartmentController extends Controller
                     'project_name'         => trim($data['project_name']),
                     'rep_mobile'           => $data['primary_phone'],
                     'rep_secondary_mobile' => $data['secondary_phone'] ?? null,
+                    'parivesh_email'       => ($data['parivesh_email'] ?? '') !== '' ? trim($data['parivesh_email']) : null,
                     'parivesh_password'    => $data['parivesh_password'] ?? null,
                     'email_password'       => $data['email_password'] ?? null,
                 ];

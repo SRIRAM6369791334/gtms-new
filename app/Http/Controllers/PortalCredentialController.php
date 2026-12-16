@@ -34,7 +34,7 @@ class PortalCredentialController extends Controller
         abort_unless($request->user() && $request->user()->canAny($permissions), 403);
 
         $record = $class::findOrFail($id);
-        [$parivesh, $email] = $this->resolve($type, $record);
+        [$parivesh, $email, $pariveshEmail] = $this->resolve($type, $record);
 
         if ($parivesh || $email) {
             try {
@@ -55,6 +55,7 @@ class PortalCredentialController extends Controller
 
         return response()->json([
             'status'            => 1,
+            'parivesh_email'    => $pariveshEmail ?: '',
             'parivesh_password' => $parivesh ?: '',
             'email_password'    => $email ?: '',
         ])->header('Cache-Control', 'no-store');
@@ -68,6 +69,7 @@ class PortalCredentialController extends Controller
     {
         $parivesh = $record->parivesh_password ?? null;
         $email = $record->email_password ?? null;
+        $pariveshEmail = $record->parivesh_email ?? null;
 
         $fallbacks = [];
         if ($type === 'ec_certificate' || $type === 'ppt') {
@@ -83,8 +85,9 @@ class PortalCredentialController extends Controller
             }
             $parivesh = $parivesh ?: ($source->parivesh_password ?? null);
             $email = $email ?: ($source->email_password ?? null);
+            $pariveshEmail = $pariveshEmail ?: ($source->parivesh_email ?? null);
         }
 
-        return [$parivesh, $email];
+        return [$parivesh, $email, $pariveshEmail];
     }
 }

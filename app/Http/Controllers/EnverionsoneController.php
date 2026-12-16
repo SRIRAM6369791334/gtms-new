@@ -159,6 +159,7 @@ class EnverionsoneController extends Controller
                 'contact_phone'            => $draft->contact_phone,
                 'secondary_phone'          => $draft->secondary_phone,
                 'contact_email'            => $draft->contact_email,
+                'parivesh_email'           => $draft->parivesh_email ?? $cust?->parivesh_email,
                 'mimas_no'                 => $cust?->mimas_no,
                 'pan'                      => $editProject ? $cust?->pan : null,
                 'gstin'                    => $editProject ? $cust?->gstin : null,
@@ -230,6 +231,7 @@ class EnverionsoneController extends Controller
             'contact_phone'            => ['required', 'regex:/^[6-9][0-9]{9}$/'],
             'secondary_phone'          => ['nullable', 'regex:/^[6-9][0-9]{9}$/', 'different:contact_phone'],
             'contact_email'            => 'nullable|email|max:255',
+            'parivesh_email'           => 'nullable|email|max:255',
             'parivesh_password'        => 'nullable|string|max:255',
             'email_password'           => 'nullable|string|max:255',
             'mimas_no'                 => 'nullable|string|max:50',
@@ -318,10 +320,11 @@ class EnverionsoneController extends Controller
             // Resolve or link customer
             $customerId = $this->resolveCustomerId($validated);
 
-            if ($customerId && (!empty($validated['parivesh_password']) || !empty($validated['email_password']))) {
+            if ($customerId && (!empty($validated['parivesh_email']) || !empty($validated['parivesh_password']) || !empty($validated['email_password']))) {
                 $syncCust = Customer::find($customerId);
                 if ($syncCust) {
                     $custUpdate = [];
+                    if (!empty($validated['parivesh_email'])) $custUpdate['parivesh_email'] = $validated['parivesh_email'];
                     if (!empty($validated['parivesh_password'])) $custUpdate['parivesh_password'] = $validated['parivesh_password'];
                     if (!empty($validated['email_password'])) $custUpdate['email_password'] = $validated['email_password'];
                     $syncCust->update($custUpdate);
@@ -364,6 +367,7 @@ class EnverionsoneController extends Controller
                 'contact_phone'            => $validated['contact_phone'],
                 'secondary_phone'          => $validated['secondary_phone'] ?? null,
                 'contact_email'            => $validated['contact_email'] ?? null,
+                'parivesh_email'           => $validated['parivesh_email'] ?? null,
                 'parivesh_password'        => $validated['parivesh_password'] ?? null,
                 'email_password'           => $validated['email_password'] ?? null,
                 'product_value'            => $pv,
@@ -1004,7 +1008,7 @@ class EnverionsoneController extends Controller
             'project_name', 'district_id', 'location', 'taluk', 'village', 'survey_numbers',
             'area_extent_ha', 'mineral_id', 'other_mineral_name', 'lease_tenure_value',
             'lease_tenure_unit', 'approved_mining_plan_no', 'go_number',
-            'contact_name', 'contact_phone', 'secondary_contact_person', 'secondary_phone', 'contact_email',
+            'contact_name', 'contact_phone', 'secondary_contact_person', 'secondary_phone', 'contact_email', 'parivesh_email',
         ];
         $changed = array_keys(array_diff_assoc(
             array_map('strval', array_intersect_key($data, array_flip($trackedFields))),
@@ -1020,6 +1024,9 @@ class EnverionsoneController extends Controller
             $project->customer->update($taxFields);
         }
         $project->update(array_diff_key($data, $taxFields));
+        if (!empty($data['parivesh_email']) && $project->customer) {
+            $project->customer->update(['parivesh_email' => $data['parivesh_email']]);
+        }
         ActivityLog::create([
             'loggable_type' => EnvironmentProject::class,
             'loggable_id'   => $project->id,
@@ -1065,6 +1072,7 @@ class EnverionsoneController extends Controller
             'secondary_contact_person' => 'nullable|string|max:255',
             'secondary_phone'          => ['nullable', 'regex:/^[6-9][0-9]{9}$/', 'different:contact_phone'],
             'contact_email'            => 'nullable|email|max:255',
+            'parivesh_email'           => 'nullable|email|max:255',
             'parivesh_password'        => 'nullable|string|max:255',
             'email_password'           => 'nullable|string|max:255',
         ], [
@@ -1183,6 +1191,9 @@ class EnverionsoneController extends Controller
             'company_name' => $applicant['company_name'],
             'mimas_no' => $applicant['mimas_no'],
         ] + array_intersect_key($data, array_flip(['pan', 'gstin']));
+        if (!empty($data['parivesh_email'])) {
+            $customerData['parivesh_email'] = $data['parivesh_email'];
+        }
         if ($customer) {
             $customer->fill($customerData);
             if ($customer->isDirty()) {
@@ -1468,6 +1479,7 @@ class EnverionsoneController extends Controller
                 'taluk_village'          => trim(implode(', ', array_filter([$project->village_name, $project->taluk_name]))) ?: ($project->location ?? 'Quarry Site'),
                 'mineral_id'             => $project->mineral_id ?? $project->miningApplication?->mineral_id ?? $project->leaseApplication?->mineral_id,
                 'other_mineral_name'     => $project->other_mineral_name ?? $project->miningApplication?->other_mineral_name ?? $project->leaseApplication?->other_mineral_name,
+                'parivesh_email'         => $project->parivesh_email ?? $project->customer?->parivesh_email,
                 'parivesh_password'      => $project->parivesh_password ?? $project->customer?->parivesh_password,
                 'email_password'         => $project->email_password ?? $project->customer?->email_password,
                 'status'                 => 'agenda_scheduled',
@@ -1559,6 +1571,7 @@ class EnverionsoneController extends Controller
                 'taluk_village'          => trim(implode(', ', array_filter([$project->village_name, $project->taluk_name]))) ?: ($project->location ?? 'Quarry Site'),
                 'mineral_id'             => $project->mineral_id ?? $project->miningApplication?->mineral_id ?? $project->leaseApplication?->mineral_id,
                 'other_mineral_name'     => $project->other_mineral_name ?? $project->miningApplication?->other_mineral_name ?? $project->leaseApplication?->other_mineral_name,
+                'parivesh_email'         => $project->parivesh_email ?? $project->customer?->parivesh_email,
                 'parivesh_password'      => $project->parivesh_password ?? $project->customer?->parivesh_password,
                 'email_password'         => $project->email_password ?? $project->customer?->email_password,
                 'status'                 => 'agenda_scheduled',
@@ -1658,6 +1671,7 @@ class EnverionsoneController extends Controller
                 'taluk_village'          => trim(implode(', ', array_filter([$project->village_name, $project->taluk_name]))) ?: ($project->location ?? 'Quarry Site'),
                 'mineral_id'             => $project->mineral_id ?? $project->miningApplication?->mineral_id ?? $project->leaseApplication?->mineral_id,
                 'other_mineral_name'     => $project->other_mineral_name ?? $project->miningApplication?->other_mineral_name ?? $project->leaseApplication?->other_mineral_name,
+                'parivesh_email'         => $project->parivesh_email ?? $project->customer?->parivesh_email,
                 'parivesh_password'      => $project->parivesh_password ?? $project->customer?->parivesh_password,
                 'email_password'         => $project->email_password ?? $project->customer?->email_password,
                 'status'                 => 'agenda_scheduled',
@@ -1780,6 +1794,7 @@ class EnverionsoneController extends Controller
                     'secondary_mobile_num'     => $validated['secondary_phone'] ?? null,
                     'secondary_contact_person' => $validated['secondary_contact_person'] ?? null,
                     'email'                    => $validated['contact_email'] ?? null,
+                    'parivesh_email'           => $validated['parivesh_email'] ?? null,
                     'parivesh_password'        => $validated['parivesh_password'] ?? null,
                     'email_password'           => $validated['email_password'] ?? null,
                     'mimas_no'                 => $validated['mimas_no'] ?? null,
@@ -1852,6 +1867,7 @@ class EnverionsoneController extends Controller
             'contact_phone'            => ['nullable', 'regex:/^[6-9][0-9]{9}$/'],
             'secondary_phone'          => ['nullable', 'regex:/^[6-9][0-9]{9}$/', 'different:contact_phone'],
             'contact_email'            => 'nullable|email|max:255',
+            'parivesh_email'           => 'nullable|email|max:255',
             'parivesh_password'        => 'nullable|string|max:255',
             'email_password'           => 'nullable|string|max:255',
             'mimas_no'                 => 'nullable|string|max:50',
@@ -1892,7 +1908,7 @@ class EnverionsoneController extends Controller
                 'area_extent_ha', 'mineral_id', 'other_mineral_name', 'lease_tenure_value',
                 'lease_tenure_unit', 'approved_mining_plan_no', 'go_number',
                 'contact_name', 'secondary_contact_person',
-                'contact_phone', 'secondary_phone', 'contact_email', 'parivesh_password', 'email_password',
+                'contact_phone', 'secondary_phone', 'contact_email', 'parivesh_email', 'parivesh_password', 'email_password',
             ] as $k) {
                 if ($request->has($k)) {
                     $attrs[$k] = ($data[$k] ?? null) === '' ? null : ($data[$k] ?? null);

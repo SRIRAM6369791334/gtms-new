@@ -90,9 +90,15 @@
             @endif
             @include('partials.customer-mode', ['customers' => $customers])
             <div class="dg-lookup p-3 rounded-3 mb-3">
-              <label class="form-label fw-bold mb-1" for="dg_cust_search"><i class="fa fa-fingerprint me-1"></i> Customer Unique ID <span class="text-danger">*</span></label>
-              <input type="text" id="dg_cust_search" class="form-control text-uppercase fw-bold {{ $err('customer_id') ? 'is-invalid' : '' }}" list="dg_cust_list" autocomplete="off"
-                     placeholder="Type the MIMAS / customer ID" value="{{ $selCust?->mimas_no }}">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <label class="s1-lookup-label fw-bold mb-0" for="dg_cust_search"><i class="fa fa-fingerprint me-1"></i> Customer Unique ID <span class="text-danger">*</span></label>
+                <span class="badge s1-lookup-badge"><i class="fa fa-bolt me-1"></i> Instant Autofill</span>
+              </div>
+              <div class="input-group s1-lookup-input-group">
+                <span class="input-group-text s1-lookup-addon"><i class="fa fa-search"></i></span>
+                <input type="text" id="dg_cust_search" class="form-control text-uppercase fw-bold s1-lookup-field {{ $err('customer_id') ? 'is-invalid' : '' }}" list="dg_cust_list" autocomplete="off"
+                       placeholder="Type the MIMAS / customer ID" value="{{ $selCust?->mimas_no }}">
+              </div>
               <datalist id="dg_cust_list">
                 @foreach($customers as $c)
                   @if($c->mimas_no)<option value="{{ $c->mimas_no }}">{{ $c->company_name ?: $c->customer_name }}</option>@endif
@@ -455,9 +461,7 @@
 
 <style>
 #gtms-drone-wizard-page .dg-chip { font-size:.78rem; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:999px; padding:3px 10px; }
-#gtms-drone-wizard-page .dg-lookup { background:#f8fafc; border:1px solid #e2e8f0; }
 #gtms-drone-wizard-page .dg-kpi { background:#f8fafc; }
-body[data-theme-version="dark"] #gtms-drone-wizard-page .dg-lookup,
 body[data-theme-version="dark"] #gtms-drone-wizard-page .dg-kpi { background:#0f172a; border-color:#334155 !important; }
 </style>
 

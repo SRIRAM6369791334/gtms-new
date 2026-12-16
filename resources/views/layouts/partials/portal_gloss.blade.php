@@ -185,7 +185,7 @@
         .pr-panel, .pr-content-panel, .pp-parcel-card, .workflow-action-card,
         .data-tile, .rv-tile, .ecs-tile, .opt-tile, .bento-card, .lz-card, .rv-card,
         .s1-main-card, .s2-main-card, .s3-main-card, .s4-main-card, .s5-main-card,
-        .s6-main-card, .s7-main-card, .s8-main-card, .s1-lookup-card, .s1-section-card,
+        .s6-main-card, .s7-main-card, .s8-main-card, .s1-lookup-card, .ecc-lookup, .dg-lookup, .s1-section-card,
         .s1-notice-card, .s2-notice-card, .s3-notice-card, .s4-notice-card, .s5-notice-card,
         .s3-tile, .s6-banner-card, .s6-table-card, .s8-banner-card, .s8-section-panel,
         .s8-data-tile, .s8-declaration-card, .s8-folder-card, .s8-ledger-card,

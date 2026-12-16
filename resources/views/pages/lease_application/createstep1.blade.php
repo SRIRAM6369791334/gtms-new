@@ -462,73 +462,88 @@
 /* MAIN CARD */
 
 /* LOOKUP CARD - LIGHT */
+  /* Keep the portal palette local to the lease lookup. */
   #gtms-step1-page .s1-lookup-card {
-    background: #f0f7ff;
-    border: 1.5px solid #bfdbfe;
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 22px;
-    transition: all 0.2s ease;
+    --lookup-accent: #554191;
+    --lookup-mint: #ddf7ef;
+    --lookup-ink: #10675d;
+    background: var(--portal-wash), var(--portal-surface) !important;
+    border-color: var(--portal-line) !important;
   }
 
   #gtms-step1-page .s1-lookup-label {
-    font-size: 0.88rem;
-    color: #1e40af;
-    line-height: 1.2;
+    color: var(--lookup-accent) !important;
   }
 
   #gtms-step1-page .s1-lookup-badge {
-    background-color: #2563eb;
-    color: #ffffff;
-    font-size: 0.70rem;
-    padding: 3px 7px;
-    border-radius: 5px;
-    font-weight: 600;
+    background: var(--lookup-mint) !important;
+    color: var(--lookup-ink) !important;
+    border: 1px solid rgb(13 148 136 / .25);
+    border-radius: 999px !important;
+    padding: .32rem .65rem !important;
   }
 
   #gtms-step1-page .s1-lookup-desc {
-    color: #475569;
-    font-size: 0.80rem;
-    line-height: 1.45;
+    line-height: 1.5;
+  }
+
+  #gtms-step1-page .s1-lookup-input-group {
+    align-items: stretch;
+    --lz-ring: 0 0 0 3px rgb(114 84 191 / .16);
+  }
+
+  #gtms-step1-page .s1-lookup-input-group > :is(.s1-lookup-addon, .s1-lookup-field, .s1-btn-fetch) {
+    height: auto;
+    min-height: 44px;
   }
 
   #gtms-step1-page .s1-lookup-input-group .s1-lookup-addon {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
+    background: var(--lookup-mint) !important;
+    color: var(--lookup-ink);
   }
 
-  #gtms-step1-page .s1-lookup-input-group .s1-lookup-field {
-    height: 42px;
-    border-left: none;
-    border-right: none;
+  #gtms-step1-page .s1-lookup-addon i {
+    color: var(--lookup-ink) !important;
+  }
+
+  #gtms-step1-page .s1-lookup-field {
+    min-width: 0;
+    border-inline: none;
     border-radius: 0;
-    font-size: 0.88rem;
-    padding: 8px 12px;
+    font-size: .88rem;
+    box-shadow: none;
+  }
+
+  #gtms-step1-page .s1-lookup-input-group:focus-within :is(.s1-lookup-addon, .s1-lookup-field) {
+    border-color: #8972ce !important;
   }
 
   #gtms-step1-page .s1-lookup-input-group .s1-btn-fetch {
-    background-color: #0F1E4D;
-    border-color: #0F1E4D;
-    color: #ffffff;
-    font-size: 0.84rem;
-    height: 40px;
-    border-radius: 0 8px 8px 0;
+    background: var(--portal-fill) !important;
+    border-color: transparent !important;
+    border-radius: 0 10px 10px 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 18px;
-    transition: all 0.2s ease;
+    gap: .35rem;
+    white-space: nowrap;
   }
 
   #gtms-step1-page .s1-btn-fetch:hover {
-    background-color: #081233;
-    border-color: #081233;
-    color: #ffffff;
+    box-shadow: var(--portal-shadow) !important;
+  }
+
+  @media (max-width: 575px) {
+    #gtms-step1-page .s1-lookup-input-group { flex-wrap: wrap; row-gap: .625rem; }
+    #gtms-step1-page .s1-lookup-input-group .s1-lookup-field {
+      border-right: 1px solid var(--portal-line);
+      border-radius: 0 10px 10px 0;
+    }
+    #gtms-step1-page .s1-lookup-input-group .s1-btn-fetch {
+      width: 100%;
+      margin: 0;
+      border-radius: 10px;
+    }
   }
 
   /* SECTION PANELS - LIGHT */
@@ -764,39 +779,13 @@
 
 /* LOOKUP CARD - DARK */
   body[data-theme-version="dark"] #gtms-step1-page .s1-lookup-card {
-    background: #181c26 !important;
-    border-color: #2a3d66 !important;
-  }
-
-  body[data-theme-version="dark"] #gtms-step1-page .s1-lookup-label {
-    color: #93c5fd !important;
+    --lookup-accent: #ddd6fe;
+    --lookup-mint: #163c3c;
+    --lookup-ink: #99f6e4;
   }
 
   body[data-theme-version="dark"] #gtms-step1-page .s1-lookup-desc {
-    color: #94a3b8 !important;
-  }
-
-  body[data-theme-version="dark"] #gtms-step1-page .s1-lookup-input-group .s1-lookup-addon {
-    background-color: #161717 !important;
-    border-color: #374151 !important;
-    color: #93c5fd !important;
-  }
-
-  body[data-theme-version="dark"] #gtms-step1-page .s1-lookup-input-group .s1-lookup-field {
-    background-color: #161717 !important;
-    border-color: #374151 !important;
-    color: #f8fafc !important;
-  }
-
-  body[data-theme-version="dark"] #gtms-step1-page .s1-btn-fetch {
-    background-color: #2563eb !important;
-    border-color: #2563eb !important;
-    color: #ffffff !important;
-  }
-
-  body[data-theme-version="dark"] #gtms-step1-page .s1-btn-fetch:hover {
-    background-color: #1d4ed8 !important;
-    border-color: #1d4ed8 !important;
+    color: #cbd5e1 !important;
   }
 
   /* SECTION PANELS - DARK */

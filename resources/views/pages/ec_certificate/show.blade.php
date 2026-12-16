@@ -161,6 +161,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
       $certSizeLabel = $certSize >= 1048576 ? round($certSize / 1048576, 2) . ' MB' : round($certSize / 1024, 1) . ' KB';
       $linkedDgps = $certificate->dgpsSurvey ?: $proj?->dgpsSurvey;
       $complianceUrl = route('ec-compliance.step', ['step' => 1, 'new' => 1, 'ec_id' => $certificate->id]);
+      $cPariveshEmail = $certificate->parivesh_email ?: ($proj?->parivesh_email ?: ($proj?->customer?->parivesh_email ?? null));
       $cParivesh = $certificate->parivesh_password ?: ($proj?->parivesh_password ?? null);
       $cEmail = $certificate->email_password ?: ($proj?->email_password ?? null);
       $dash = '—';
@@ -390,9 +391,18 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
             @if($certificate->status_notes)
               <div class="ecs-note mt-2 small"><i class="fa fa-comment-dots text-warning me-1"></i>{{ $certificate->status_notes }}</div>
             @endif
-            @if($cParivesh || $cEmail)
+            @if($cPariveshEmail || $cParivesh || $cEmail)
               <div class="mt-3 pt-3 border-top">
                 <div class="ecs-k mb-2">Portal Credentials</div>
+                @if($cPariveshEmail)
+                  <div class="ecs-cred">
+                    <span class="text-muted small"><i class="fa fa-envelope-open me-1"></i> Parivesh Email</span>
+                    <span class="d-flex align-items-center gap-1 min-w-0">
+                      <code class="fw-bold text-truncate" style="max-width: 150px;" title="{{ $cPariveshEmail }}">{{ $cPariveshEmail }}</code>
+                      <button type="button" class="btn btn-sm btn-outline-secondary ecs-ic-btn" data-cred-action="copy" data-cred-type="ec_certificate" data-cred-id="{{ $certificate->id }}" data-cred-field="parivesh_email" title="Copy" aria-label="Copy Parivesh email"><i class="fa fa-copy"></i></button>
+                    </span>
+                  </div>
+                @endif
                 @if($cParivesh)
                   <div class="ecs-cred">
                     <span class="text-muted small"><i class="fa fa-key me-1"></i> Parivesh</span>

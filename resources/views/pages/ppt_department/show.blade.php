@@ -1403,6 +1403,27 @@
             </div>
           </div>
 
+          {{-- Parivesh Portal Email --}}
+          <div class="col-md-3 col-sm-6">
+            <div class="data-cell">
+              <div class="data-cell-label">Parivesh Portal Email</div>
+              <div class="data-cell-value">
+                @php $pptPariveshEmail = $ppt->parivesh_email ?: ($ppt->environmentProject?->parivesh_email ?: $ppt->customer?->parivesh_email); @endphp
+                @if(!empty($pptPariveshEmail))
+                  <span class="text-truncate" style="max-width: 170px;" title="{{ $pptPariveshEmail }}">{{ $pptPariveshEmail }}</span>
+                  <span class="cred-tools-wrapper">
+                    <button type="button" class="btn-cred-tool btn-copy-val" data-copy-text="{{ $pptPariveshEmail }}" data-copy-label="Parivesh Portal Email" title="Copy Parivesh Email">
+                      <i class="bi bi-clipboard"></i>
+                    </button>
+                  </span>
+                @else
+                  <span class="text-muted fw-normal">Not Provided</span>
+                @endif
+              </div>
+              <div class="data-cell-sub">MoEFCC Parivesh Login Email</div>
+            </div>
+          </div>
+
           {{-- Parivesh Portal Password --}}
           <div class="col-md-3 col-sm-6">
             <div class="data-cell">

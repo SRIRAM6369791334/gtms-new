@@ -273,6 +273,138 @@
             outline-offset: 2px;
         }
 
+        /* Shared portal-themed customer lookup card across all workspace wizards */
+        .content-body.gtms-workspace :is(.s1-lookup-card, .ecc-lookup, .dg-lookup) {
+            --lookup-accent: #554191;
+            --lookup-mint: #ddf7ef;
+            --lookup-ink: #10675d;
+            background: var(--portal-wash), var(--portal-surface) !important;
+            border: 1px solid var(--portal-line) !important;
+            border-radius: 12px !important;
+            padding: 16px 18px !important;
+            transition: all 0.2s ease;
+        }
+
+        body[data-theme-version="dark"] .content-body.gtms-workspace :is(.s1-lookup-card, .ecc-lookup, .dg-lookup) {
+            --lookup-accent: #ddd6fe;
+            --lookup-mint: #163c3c;
+            --lookup-ink: #99f6e4;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-label {
+            color: var(--lookup-accent) !important;
+            font-size: .88rem !important;
+            line-height: 1.2 !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-badge {
+            background: var(--lookup-mint) !important;
+            color: var(--lookup-ink) !important;
+            border: 1px solid rgb(13 148 136 / .25);
+            border-radius: 999px !important;
+            padding: .32rem .65rem !important;
+            font-size: .72rem !important;
+            font-weight: 600 !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-desc {
+            font-size: .8rem !important;
+            line-height: 1.5 !important;
+        }
+
+        body[data-theme-version="dark"] .content-body.gtms-workspace .s1-lookup-desc {
+            color: #cbd5e1 !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group {
+            align-items: stretch;
+            flex-wrap: nowrap;
+            --lz-ring: 0 0 0 3px rgb(114 84 191 / .16);
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group > :is(.s1-lookup-addon, .s1-lookup-field, .s1-btn-fetch) {
+            height: auto;
+            min-height: 44px;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-addon {
+            width: 44px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--lookup-mint) !important;
+            color: var(--lookup-ink) !important;
+            border: 1px solid var(--portal-line);
+            border-right: none !important;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-addon i {
+            color: var(--lookup-ink) !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-field {
+            min-width: 0;
+            border-color: var(--portal-line);
+            border-left: none !important;
+            font-size: .88rem;
+            box-shadow: none !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-field:not(:last-child) {
+            border-right: none !important;
+            border-radius: 0;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-field:last-child {
+            border-radius: 0 10px 10px 0;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group:focus-within :is(.s1-lookup-addon, .s1-lookup-field),
+        body[data-theme-version="dark"] .content-body.gtms-workspace .s1-lookup-input-group:focus-within :is(.s1-lookup-addon, .s1-lookup-field) {
+            border-color: #8972ce !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group:focus-within .s1-lookup-addon,
+        body[data-theme-version="dark"] .content-body.gtms-workspace .s1-lookup-input-group:focus-within .s1-lookup-addon {
+            background: var(--lookup-mint) !important;
+        }
+
+        .content-body.gtms-workspace .s1-lookup-input-group .s1-btn-fetch {
+            background: var(--portal-fill) !important;
+            border-color: transparent !important;
+            color: #ffffff !important;
+            border-radius: 0 10px 10px 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem;
+            white-space: nowrap;
+        }
+
+        .content-body.gtms-workspace .s1-btn-fetch:hover {
+            box-shadow: var(--portal-shadow) !important;
+        }
+
+        @media (max-width: 575px) {
+            .content-body.gtms-workspace .s1-lookup-input-group {
+                flex-wrap: wrap;
+                row-gap: .625rem;
+            }
+
+            .content-body.gtms-workspace .s1-lookup-input-group .s1-lookup-field:not(:last-child) {
+                border-right: 1px solid var(--portal-line) !important;
+                border-radius: 0 10px 10px 0;
+            }
+
+            .content-body.gtms-workspace .s1-lookup-input-group .s1-btn-fetch {
+                width: 100%;
+                margin: 0;
+                border-radius: 10px;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             :is(.content-body.gtms-workspace, .gtms-workspace-modal) {
                 --hover-light-motion: 0s;

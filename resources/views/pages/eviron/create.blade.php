@@ -205,7 +205,7 @@
         @else
         {{-- CUSTOMER UNIQUE ID LOOKUP CARD --}}
         <div class="s1-lookup-card mb-4">
-          <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <label class="s1-lookup-label mb-0" for="mimas_search_input">
               <i class="fa fa-fingerprint me-1.5"></i> Customer Unique ID Lookup
             </label>
@@ -213,9 +213,9 @@
           </div>
           <p class="s1-lookup-desc mb-3">Enter or select the applicant's Customer Unique ID (e.g. MIMAS number or Customer ID). The system will automatically retrieve and populate all registered profile information.</p>
           
-          <div class="input-group">
-            <span class="input-group-text bg-white border-0"><i class="fa fa-search text-primary"></i></span>
-            <input type="text" id="mimas_search_input" class="form-control text-uppercase fw-bold" 
+          <div class="input-group s1-lookup-input-group">
+            <span class="input-group-text s1-lookup-addon"><i class="fa fa-search"></i></span>
+            <input type="text" id="mimas_search_input" class="form-control text-uppercase fw-bold s1-lookup-field" 
                    placeholder="Type or select Customer Unique ID (e.g. TN-MMS-SLM-001)" list="mimas_datalist" autocomplete="off">
             <button class="btn s1-btn-fetch px-3 fw-bold" type="button" id="btn_lookup_mimas">
               <i class="fa fa-sync-alt me-1"></i> Fetch Details
@@ -396,6 +396,15 @@
               <input type="text" class="form-control text-uppercase" name="gstin" id="env_gstin" maxlength="15" value="{{ $pf['gstin'] ?? '' }}">
             </div>
           @endif
+
+          {{-- Parivesh Portal Email --}}
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="field_parivesh_email">
+              <i class="fa fa-envelope-open me-1 text-muted"></i> Parivesh Portal Email
+            </label>
+            <input type="email" class="form-control auto-filled-field" name="parivesh_email" id="field_parivesh_email" value="{{ old('parivesh_email', $pf['parivesh_email'] ?? '') }}" data-v="email" data-v-label="Parivesh Portal Email" placeholder="e.g. parivesh@example.com">
+            <div class="form-text small text-muted">Registered email ID used for Parivesh portal login</div>
+          </div>
 
           {{-- Parivesh Portal Password --}}
           <div class="col-md-6">
@@ -1115,12 +1124,15 @@ document.addEventListener('DOMContentLoaded', function() {
     if (document.getElementById('contact_phone')) document.getElementById('contact_phone').value = c.mobile_num || '';
     if (document.getElementById('secondary_phone')) document.getElementById('secondary_phone').value = c.secondary_mobile_num || '';
     if (document.getElementById('contact_email')) document.getElementById('contact_email').value = c.email || '';
+    if (document.getElementById('field_parivesh_email') && c.parivesh_email) document.getElementById('field_parivesh_email').value = c.parivesh_email;
     if (document.getElementById('mimas_no')) document.getElementById('mimas_no').value = c.mimas_no || c.mimas_number || '';
     // Saved portal passwords are fetched for this one customer only
     if (c.id && window.GTMS && GTMS.credentials) {
       GTMS.credentials('customer', c.id).then(function (cred) {
+        var fpe = document.getElementById('field_parivesh_email');
         var fp = document.getElementById('field_parivesh_password');
         var fe = document.getElementById('field_email_password');
+        if (fpe && !fpe.value && cred.parivesh_email) fpe.value = cred.parivesh_email;
         if (fp && cred.parivesh_password) fp.value = cred.parivesh_password;
         if (fe && cred.email_password) fe.value = cred.email_password;
       }).catch(function () {});

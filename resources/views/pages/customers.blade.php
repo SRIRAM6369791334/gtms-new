@@ -1731,7 +1731,7 @@ body[data-theme-version="dark"] .customers-directory .dock-delete:not(:hover) { 
                     <div class="row">
                         <div class="col-md-6">
                             <label class="form-label" for="add_customer_name">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="customer_name" id="add_customer_name" placeholder="Full Name" required data-v="name" data-v-label="Customer name">
+                            <input type="text" class="form-control" name="customer_name" id="add_customer_name" placeholder="Full Name" required data-v="free_name" data-v-label="Customer name">
                             <span class="text-danger error-text customer_name_error"></span>
                         </div>
                         <div class="col-md-6">
@@ -1963,7 +1963,7 @@ body[data-theme-version="dark"] .customers-directory .dock-delete:not(:hover) { 
                     <div class="row">
                         <div class="col-md-6">
                             <label class="form-label" for="edit_customer_name">Customer / Representative Name (Primary) <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="customer_name" id="edit_customer_name" required data-v="name" data-v-label="Customer name">
+                            <input type="text" class="form-control" name="customer_name" id="edit_customer_name" required data-v="free_name" data-v-label="Customer name">
                             <span class="text-danger error-text edit_customer_name_error"></span>
                         </div>
                         <div class="col-md-6">

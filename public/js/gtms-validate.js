@@ -79,6 +79,12 @@
             test: function (v) { return /^[A-Za-z][A-Za-z .'\-]*[A-Za-z.]$/.test(v.trim()) && v.trim().length >= 2; },
             msg: function () { return 'Enter a valid name (letters only, at least 2 characters).'; }
         },
+        free_name: {
+            label: 'Name',
+            max: 100,
+            test: function (v) { return v.trim().length >= 2; },
+            msg: function () { return 'Enter at least 2 characters.'; }
+        },
         company: {
             label: 'Company',
             max: 150,

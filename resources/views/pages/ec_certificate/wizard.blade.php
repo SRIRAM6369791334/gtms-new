@@ -69,6 +69,7 @@
                   <option value="">-- Select project --</option>
                   @foreach($projects as $p)
                     <option value="{{ $p->id }}" data-applicant="{{ $p->customer?->company_name ?: $p->customer?->customer_name }}"
+                      data-pemail="{{ $p->parivesh_email ?: $p->customer?->parivesh_email }}"
                       data-pp="{{ $p->parivesh_password ?: $p->customer?->parivesh_password }}" data-ep="{{ $p->email_password ?: $p->customer?->email_password }}"
                       {{ (string) $val('environment_project_id', $preselect) === (string) $p->id ? 'selected' : '' }}>
                       {{ $p->project_code }} · {{ $p->project_name }} · {{ $p->customer?->company_name ?: $p->customer?->customer_name }}{{ $p->district ? ' · ' . $p->district->name : '' }} ({{ $p->category }}{{ $p->sub_category ? '/' . $p->sub_category : '' }})
@@ -116,6 +117,11 @@
               <div class="col-md-4">
                 <label class="form-label fw-bold text-navy">Expiry Date</label>
                 <input class="form-control bg-light" id="ec_expiry" readonly value="{{ $cert?->expiry_date?->format('d M Y') }}" placeholder="Calculated">
+              </div>
+              <div class="col-md-12">
+                <label class="form-label fw-bold text-navy" for="ec_pemail"><i class="fa fa-envelope-open me-1 text-muted"></i> Parivesh Portal Email</label>
+                <input type="email" class="form-control" name="parivesh_email" id="ec_pemail" data-v="email" data-v-label="Parivesh Portal Email" placeholder="e.g. parivesh@example.com" value="{{ $val('parivesh_email', $cert?->parivesh_email ?: ($cert?->environmentProject?->parivesh_email ?: $cert?->environmentProject?->customer?->parivesh_email)) }}">
+                @if($err('parivesh_email'))<div class="invalid-feedback d-block">{{ $err('parivesh_email') }}</div>@endif
               </div>
               <div class="col-md-6">
                 <label class="form-label fw-bold text-navy" for="ec_pp"><i class="fa fa-key me-1 text-muted"></i> Parivesh Portal Password</label>
@@ -309,6 +315,7 @@
                   <dl class="row small mb-0">
                     <dt class="col-5 text-muted fw-normal">EC Ref No.</dt><dd class="col-7 font-monospace fw-bold">{{ $cert->ec_ref_no }}</dd>
                     <dt class="col-5 text-muted fw-normal">Parivesh No.</dt><dd class="col-7 font-monospace">{{ $cert->parivesh_app_no ?: '—' }}</dd>
+                    <dt class="col-5 text-muted fw-normal">Parivesh Email</dt><dd class="col-7">{{ $cert->parivesh_email ?: '—' }}</dd>
                     <dt class="col-5 text-muted fw-normal">Type</dt><dd class="col-7">{{ $cert->communication_type }}</dd>
                     <dt class="col-5 text-muted fw-normal">Issued / Valid</dt><dd class="col-7">{{ $cert->issue_date?->format('d M Y') }} · {{ $cert->validity_years }} yrs (till {{ $cert->expiry_date?->format('d M Y') }})</dd>
                     <dt class="col-5 text-muted fw-normal">File</dt><dd class="col-7">{!! $hasFile ? '<a href="' . e(asset($cert->certificate_file)) . '" target="_blank" rel="noopener">' . e(basename($cert->certificate_file)) . '</a>' : '<span class="text-danger">Not uploaded — required</span>' !!}</dd>
@@ -392,8 +399,8 @@ body[data-theme-version="dark"] #gtms-ec-wizard-page .ec-file-box { background:#
     const a = document.getElementById('ec_applicant');
     const v = opt?.dataset.applicant || '';
     if (a && !a.value.trim() && v) a.value = v;
-    // Parivesh / email passwords already saved on the EC project (or the client)
-    [['ec_pp', 'pp'], ['ec_ep', 'ep']].forEach(([id, key]) => {
+    // Parivesh / email credentials already saved on the EC project (or the client)
+    [['ec_pemail', 'pemail'], ['ec_pp', 'pp'], ['ec_ep', 'ep']].forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (el && !el.value && opt?.dataset[key]) el.value = opt.dataset[key];
     });

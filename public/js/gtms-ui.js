@@ -75,7 +75,7 @@
     ------------------------------------------------------------------ */
     var credCache = {};
     window.GTMS.credentials = function (type, id) {
-        if (!type || !id) return Promise.resolve({ parivesh_password: '', email_password: '' });
+        if (!type || !id) return Promise.resolve({ parivesh_email: '', parivesh_password: '', email_password: '' });
         var key = type + ':' + id;
         if (credCache[key]) return credCache[key];
         var meta = document.querySelector('meta[name="csrf-token"]');
@@ -91,6 +91,7 @@
             return res.json();
         }).then(function (data) {
             return {
+                parivesh_email: data.parivesh_email || '',
                 parivesh_password: data.parivesh_password || '',
                 email_password: data.email_password || ''
             };

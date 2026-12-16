@@ -1961,6 +1961,7 @@ class MiningController extends Controller
                 'contact_phone'            => $cust?->mobile_num,
                 'secondary_phone'          => $cust?->secondary_mobile_num,
                 'contact_email'            => $cust?->email,
+                'parivesh_email'           => $cust?->parivesh_email,
                 'parivesh_password'        => $cust?->parivesh_password,
                 'email_password'           => $cust?->email_password,
                 'product_value'            => 0,

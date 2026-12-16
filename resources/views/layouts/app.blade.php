@@ -680,8 +680,8 @@
         }
     @endphp
     <script>window.GTMS_FLASH = @json($gtmsFlash);</script>
-    <script src="/js/gtms-ui.js?v=4"></script>
-    <script src="/js/gtms-validate.js?v=11"></script>
+    <script src="/js/gtms-ui.js?v=5"></script>
+    <script src="/js/gtms-validate.js?v=12"></script>
     <script src="/js/gtms-paid-percent.js?v=1"></script>
 
  @yield('scripts')
