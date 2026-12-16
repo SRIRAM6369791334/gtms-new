@@ -89,7 +89,7 @@ class TempBill extends Model
     }
 
     /**
-     * Next sequential Temp Bill number, e.g. GTMS/2026-27/TB-001.
+     * Next sequential Temp Bill number, e.g. GTMS/2026-27/TB-0001.
      */
     public static function nextBillNumber(): string
     {
@@ -104,6 +104,6 @@ class TempBill extends Model
             $next = ((int) $m[1]) + 1;
         }
 
-        return $prefix . str_pad((string) $next, 3, '0', STR_PAD_LEFT);
+        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 }

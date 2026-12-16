@@ -100,6 +100,6 @@ class TempTaxInvoice extends Model
             $next = ((int) $m[1]) + 1;
         }
 
-        return $prefix . str_pad((string) $next, 3, '0', STR_PAD_LEFT);
+        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 }

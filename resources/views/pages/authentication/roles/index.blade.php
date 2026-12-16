@@ -963,6 +963,7 @@ body[data-theme-version="dark"] .role-avatar-squircle {
 
                                         <!-- Column 3: Actions -->
                                         <td class="text-end">
+                                            @if($role->name !== 'Super Admin')
                                             <div class="role-action-dock">
                                                 @can('roles.edit')
                                                 @if(($isSuperAdmin ?? false) || !$isCore)
@@ -990,6 +991,7 @@ body[data-theme-version="dark"] .role-avatar-squircle {
                                                 @endif
                                                 @endcan
                                             </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
