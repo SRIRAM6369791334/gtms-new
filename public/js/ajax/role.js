@@ -229,52 +229,70 @@ $(document).ready(function() {
         });
     });
 
-    // Edit Role Button Click -> fetch role permissions
+    const editModal = $('#roleeditModal');
+    const editForm = $('#rolesedit');
+    const updateButton = editForm.find('button[type="submit"]');
+    let pendingEdit = null;
+    let loadedRole = null;
+
+    function resetEdit() {
+        loadedRole = null;
+        updateButton.prop('disabled', true);
+        $('#role_id').val('');
+    }
+
+    function showLoadError() {
+        resetEdit();
+        toastr.error('Could not load role permissions. Please try again.');
+    }
+
+    editModal.on('hidden.bs.modal', resetEdit);
     $(document).on('click', '.editBtn', function () {
-        var id = $(this).data('id');
-        var name = $(this).data('name');
+        const id = String($(this).data('id'));
+        resetEdit();
+        if (pendingEdit) pendingEdit.abort();
 
-        $('#role_id').val(id);
-        $('#role_name').val(name);
-        $('.perm-edit-checkbox').prop('checked', false);
-        $('.module-check-all-edit').prop('checked', false);
-        $('.perm-modal-filter-edit').val('').trigger('input');
-
-        // Fetch assigned permissions
-        $.ajax({
+        pendingEdit = $.ajax({
             url: 'roles/' + id + '/permissions',
             type: 'GET',
             dataType: 'json',
-            success: function(response) {
-                if (response.status === 1) {
-                    var assignedPerms = response.permissions;
-                    $('.perm-edit-checkbox').each(function() {
-                        if (assignedPerms.includes($(this).val())) {
-                            $(this).prop('checked', true);
-                        }
-                    });
-
-                    // Check if all checkboxes in a module are selected
-                    $('.module-check-all-edit').each(function() {
-                        var target = $(this).data('target');
-                        var total = $('.' + target).length;
-                        var checked = $('.' + target + ':checked').length;
-                        if (total > 0 && total === checked) {
-                            $(this).prop('checked', true);
-                        }
-                    });
-                }
-                $('#roleeditModal').modal('show');
-            },
-            error: function() {
-                $('#roleeditModal').modal('show');
+            cache: false,
+            timeout: 15000
+        }).done(function (response) {
+            if (!response || response.status !== 1 || !response.role ||
+                String(response.role.id) !== id || typeof response.role.name !== 'string' ||
+                !Array.isArray(response.permissions) ||
+                !response.permissions.every(p => typeof p === 'string')) {
+                showLoadError();
+                return;
             }
+
+            const assigned = new Set(response.permissions);
+            $('#role_id').val(id);
+            $('#role_name').val(response.role.name);
+            editForm.find('.error-text').text('');
+            $('.perm-modal-filter-edit').val('').trigger('input');
+            $('.perm-edit-checkbox').each(function () {
+                this.checked = assigned.has(this.value);
+            });
+            $('.module-check-all-edit').each(function () {
+                const items = editForm.find('.' + $(this).data('target'));
+                this.checked = items.length > 0 && items.filter(':checked').length === items.length;
+            });
+
+            loadedRole = id;
+            updateButton.prop('disabled', false);
+            editModal.modal('show');
+        }).fail(function (_, status) {
+            if (status !== 'abort') showLoadError();
+        }).always(function () {
+            pendingEdit = null;
         });
     });
 
-    // Update Role Submit
-    $('#rolesedit').submit(function (e) {
+    editForm.submit(function (e) {
         e.preventDefault();
+        if (!loadedRole || $('#role_id').val() !== loadedRole) return;
         var form = $(this);
         form.find('.error-text').text('');
 

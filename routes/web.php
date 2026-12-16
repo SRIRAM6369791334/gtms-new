@@ -61,15 +61,17 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Notifications Management Routes (ui-ux-pro-max standard)
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
-    Route::post('/notifications/{id}/mark-as-unread', [NotificationController::class, 'markAsUnread'])->name('notifications.mark-as-unread');
-    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
-    // clear-all must be registered before {id}, or {id} captures "clear-all".
-    Route::delete('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clear-all');
-    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
-    Route::post('/notifications/seed-demo', [NotificationController::class, 'seedDemo'])->name('notifications.seed-demo');
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->middleware('permission:notification.view|notification.manage')->name('notifications.index');
+    Route::middleware('permission:notification.manage')->group(function () {
+        Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
+        Route::post('/notifications/{id}/mark-as-unread', [NotificationController::class, 'markAsUnread'])->name('notifications.mark-as-unread');
+        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
+        // Match clear-all before the dynamic notification ID.
+        Route::delete('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clear-all');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+        Route::post('/notifications/seed-demo', [NotificationController::class, 'seedDemo'])->name('notifications.seed-demo');
+    });
 
     Route::get('/dashboard', function () {
         // Active applications (not draft, not approved)
@@ -384,7 +386,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/eviron/{id}/draft-documents', [EnverionsoneController::class, 'draftDocuments'])->whereNumber('id')->name('eviron.draft-documents');
 
         // Create Wizard — Step 1: Category Selection, Step 2: Project Details
-        Route::get('/eviron/create', [EnverionsoneController::class, 'create'])->name('eviron.create');
+        Route::middleware('permission:environment.create|environment.b2.create')->group(function () {
+            Route::get('/eviron/create', [EnverionsoneController::class, 'create'])->name('eviron.create');
+            Route::post('/eviron', [EnverionsoneController::class, 'store'])->name('eviron.store');
+            Route::post('/eviron/autosave', [EnverionsoneController::class, 'autosave'])->name('eviron.autosave');
+        });
         Route::get('/eviron/api/customer-lookup/{mimas_no}', [CustomerDirectoryController::class, 'lookupByMimas'])->where('mimas_no', '.*')->name('eviron.customer-lookup');
 
         // Backward-compatible routes (still accessible, now redirect to show page)
@@ -393,7 +399,10 @@ Route::middleware('auth')->group(function () {
 
         // B2 workflow — list & detail (kept for backward compat)
         Route::get('/environment-b2', [EnvironmentalB2Controller::class, 'index'])->name('environment-b2.index');
-        Route::get('/environment-b2/step/{step}', [EnvironmentalB2Controller::class, 'wizard'])->whereNumber('step')->name('environment-b2.step');
+        Route::middleware('permission:environment.b2.create')->group(function () {
+            Route::get('/environment-b2/step/{step}', [EnvironmentalB2Controller::class, 'wizard'])->whereNumber('step')->name('environment-b2.step');
+            Route::post('/environment-b2', [EnvironmentalB2Controller::class, 'store'])->name('environment-b2.store');
+        });
         Route::get('/environment-b2/{project}', [EnvironmentalB2Controller::class, 'show'])->name('environment-b2.show');
 
         // Document download (shared between B1 & B2)
@@ -401,14 +410,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/eviron/documents/{document}/download', [EnverionsoneController::class, 'downloadDocument'])->name('eviron.documents.download');
     });
 
-    Route::middleware('permission:environment.b2.create')->group(function () {
-        // Unified create (handles B1-SC1, B1-SC2, B2)
-        Route::post('/eviron', [EnverionsoneController::class, 'store'])->name('eviron.store');
-        Route::post('/eviron/autosave', [EnverionsoneController::class, 'autosave'])->name('eviron.autosave');
-
-        // B2 legacy store
-        Route::post('/environment-b2', [EnvironmentalB2Controller::class, 'store'])->name('environment-b2.store');
-    });
 
     Route::middleware('permission:environment.b2.upload|environment.create|environment.edit|environment.b2.create')->group(function () {
         // Revision loop: revised EC project moves back to PPT

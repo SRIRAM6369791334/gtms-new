@@ -2256,15 +2256,17 @@ table.pr-table thead th,
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($linkedEnv)
+                        @can('environment.view')
                         @if(!$linkedEnv->is_intake_draft)
                             <a href="{{ route('eviron.show', $linkedEnv->id) }}" class="btn btn-outline-success btn-sm px-3 d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-tree"></i> Open EC Project ({{ $linkedEnv->project_code }})
                             </a>
-                        @else
+                        @elseif(auth()->user()->canAny(['environment.create', 'environment.b2.create']))
                             <a href="{{ route('eviron.create', ['resume' => $linkedEnv->id]) }}" class="btn btn-warning btn-sm px-3 d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-play-fill"></i> Resume EC Draft ({{ $linkedEnv->project_code }})
                             </a>
                         @endif
+                        @endcan
                     @elseif($application->canMoveToEnvironment())
                         @can('mining.edit')
                             <button type="button" class="btn {{ $envReady ? 'btn-navy text-white' : 'btn-outline-secondary' }} btn-sm px-3 btn-trigger-move-env d-inline-flex align-items-center gap-1"

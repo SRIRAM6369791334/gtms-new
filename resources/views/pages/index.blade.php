@@ -1615,11 +1615,13 @@
                     <span>Drone Survey</span>
                 </a>
                 @endcan
-                @can('environment.b2.create')
+                @can('environment.view')
+                @canany(['environment.create', 'environment.b2.create'])
                 <a href="{{ route('eviron.create') }}" class="quick-action-pill pill-env">
                     <i class="bi bi-tree-fill text-success"></i>
                     <span>Env Clearance</span>
                 </a>
+                @endcanany
                 @endcan
                 @can('ec_compliance.create')
                 <a href="{{ route('ec-compliance.step', ['step' => 1]) }}" class="quick-action-pill pill-ec">

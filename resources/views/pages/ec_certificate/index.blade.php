@@ -1188,12 +1188,12 @@ body[data-theme-version="dark"] .content-body .text-secondary {
         </div>
       </div>
       <div>
-        @canany(['ec_certificate.create', 'environment.create'])
+        @can('ec_certificate.create')
         <a href="{{ route('ec-certificate.step', ['step' => 1, 'new' => 1]) }}" class="btn-ec-primary">
           <i class="fa fa-plus"></i>
           <span>Issue EC Certificate</span>
         </a>
-        @endcanany
+        @endcan
       </div>
     </div>
 
@@ -1974,7 +1974,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 
 @section('scripts')
 @php
-  $canIssueEc = auth()->user()?->canAny(['ec_certificate.create', 'environment.create']) ?? false;
+  $canIssueEc = auth()->user()?->can('ec_certificate.create') ?? false;
   $emptyTableHtml = '<div class="text-center py-5"><div class="mb-3"><span class="d-inline-flex align-items-center justify-content-center" style="width:64px;height:64px;border-radius:50%;background:var(--ec-surface-subtle);border:1px solid var(--ec-border);"><i class="fa fa-certificate fa-2x text-muted opacity-50"></i></span></div><h5 class="fw-bold mb-1" style="color:var(--ec-text-primary);">No EC Certificates Recorded Yet</h5><p class="small mb-3" style="color:var(--ec-text-muted);">Issue the first certificate using the step-by-step wizard.</p>';
   if ($canIssueEc) {
       $emptyTableHtml .= '<a href="' . e(route('ec-certificate.step', 1)) . '" class="btn-ec-primary"><i class="fa fa-plus"></i><span>Issue EC Certificate</span></a>';

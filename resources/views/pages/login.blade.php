@@ -456,6 +456,9 @@
         </div>
       @endif
 
+      @if (session('no_module_access'))
+        <div class="alert alert-warning" role="alert">No module access assigned. Contact your administrator.</div>
+      @endif
       @if ($errors->any())
         <div class="alert alert-danger py-2 px-3 mb-3 border-0 rounded-3 shadow-sm" style="font-size: 0.84rem; background: #fef2f2; color: #991b1b;" role="alert">
           <ul class="mb-0 ps-3">

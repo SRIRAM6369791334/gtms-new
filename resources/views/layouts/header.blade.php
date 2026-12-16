@@ -501,7 +501,7 @@
                         </a>
                     </li>
 
-                    <!-- Notifications Dropdown (ui-ux-pro-max standard) -->
+                    @canany(['notification.view', 'notification.manage'])
                     @php
                         $headerUser = Auth::user();
                         $headerUnreadCount = $headerUser ? $headerUser->unreadNotifications()->count() : 0;
@@ -614,6 +614,8 @@
                             </div>
                         </div>
                     </li>
+
+                    @endcanany
 
                     <!-- User Profile Dropdown -->
                     <li class="nav-item dropdown header-profile ms-1">

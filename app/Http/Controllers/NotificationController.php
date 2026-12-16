@@ -20,7 +20,7 @@ class NotificationController extends Controller
         $user = auth()->user();
 
         // Demo notifications are seeded only outside production (never auto-created for real users).
-        if ($user && !app()->environment('production') && $user->notifications()->count() === 0) {
+        if ($user?->can('notification.manage') && !app()->environment('production') && $user->notifications()->count() === 0) {
             $this->seedDefaultNotifications($user);
         }
 

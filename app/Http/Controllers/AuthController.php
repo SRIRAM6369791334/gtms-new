@@ -9,11 +9,41 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
+    // Sidebar order, followed by standalone forms for create-only accounts.
+    private const LANDINGS = [
+        'dashboard', 'branch.index', 'roles.index', 'user.index', 'customers.index',
+        'application.index', 'miningplan.index', 'eviron.index', 'ec-certificate.index',
+        'ec-compliance.index', 'ppt-department.index', 'nabet.directory', 'nabet.invoices.index',
+        'dgps-survey.index', 'drone-survey.index', 'accounts.quotations.index',
+        'accounts.payments.create', 'accounts.receipts.proforma', 'notifications.index',
+        'step1', 'newapplication', 'ec-certificate.step', 'ec-compliance.step',
+        'ppt-department.step', 'dgps-survey.step', 'drone-survey.step', 'nabet.index',
+        'nabet.invoices.create', 'accounts.temp-proforma.create',
+    ];
+
+    public static function landingUrl(Request $request): string
+    {
+        $user = $request->user();
+        $routes = app('router')->getRoutes();
+        foreach (self::LANDINGS as $name) {
+            $route = $routes->getByName($name);
+            // Match the same permission groups as the route, including OR grants.
+            $checks = collect($route->middleware())->filter(fn ($m) => str_starts_with($m, 'permission:'));
+            if ($checks->isNotEmpty() && $checks->every(fn ($m) => $user->canAny(explode('|', substr($m, 11))))) {
+                return route($name, str_ends_with($name, '.step') ? ['step' => 1] : []);
+            }
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $request->session()->flash('no_module_access', true);
+
+        return route('login');
+    }
+
     public function showLogin()
     {
-        if (Auth::check()) {
-            return redirect()->intended('/dashboard');
-        }
         return view('pages.login');
     }
 
@@ -47,7 +77,12 @@ class AuthController extends Controller
 
         if (Auth::attempt(['email' => $user->email, 'password' => $credentials['password']], $remember)) {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+            if ($request->user()->can('dashboard.view')) {
+                return redirect()->intended(route('dashboard'));
+            }
+
+            $request->session()->forget('url.intended');
+            return redirect(self::landingUrl($request));
         }
 
         return back()->withErrors([

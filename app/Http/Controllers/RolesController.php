@@ -9,6 +9,40 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RolesController extends Controller
 {
+    private const HIDDEN_MODULES = ['unit', 'product', 'category'];
+
+    // No separate application deletion, management or category-view actions exist
+    // for these keys. Preserve legacy assignments without offering inactive switches.
+    private const INACTIVE_PERMISSIONS = [
+        'application.delete', 'mining.delete', 'environment.delete',
+        'environment.b1.view', 'environment.b2.view',
+        'ec_certificate.delete', 'ec_certificate.manage',
+        'ec_compliance.delete', 'ec_compliance.manage',
+        'ppt.delete', 'ppt.manage', 'dgps.delete', 'dgps.manage',
+        'drone.delete', 'drone.manage',
+    ];
+
+    private static function isHiddenPermission(string $name): bool
+    {
+        return in_array(explode('.', $name, 2)[0], self::HIDDEN_MODULES, true)
+            || in_array($name, self::INACTIVE_PERMISSIONS, true);
+    }
+
+    private static function editablePermissions(array $names): array
+    {
+        return array_values(array_filter($names, fn ($name) => !self::isHiddenPermission($name)));
+    }
+
+    private static function visiblePermissionsFor(\App\Models\User $user): \Illuminate\Support\Collection
+    {
+        $permissions = $user->hasRole(['Admin', 'Super Admin'])
+            ? Permission::where('guard_name', 'web')->get()
+            : $user->getAllPermissions()->where('guard_name', 'web');
+
+        return $permissions->reject(fn ($permission) => self::isHiddenPermission($permission->name))
+            ->sortBy('name')->values();
+    }
+
     public function index()
     {
         $currentUser = auth()->user();
@@ -16,7 +50,6 @@ class RolesController extends Controller
 
         if ($isSuperAdmin) {
             $roles = Role::with('permissions')->withCount('users')->orderBy('id', 'asc')->get();
-            $allPermissions = Permission::orderBy('name')->get();
         } else {
             // Non-superadmin: ONLY see roles created by this user!
             $roles = Role::with('permissions')
@@ -24,10 +57,6 @@ class RolesController extends Controller
                 ->where('created_by', $currentUser ? $currentUser->id : 0)
                 ->orderBy('id', 'asc')
                 ->get();
-
-            // Non-superadmin: only show permissions possessed by the current user
-            $userPerms = $currentUser ? $currentUser->getAllPermissions()->pluck('name')->toArray() : [];
-            $allPermissions = Permission::whereIn('name', $userPerms)->orderBy('name')->get();
         }
 
         // Group permissions by prefix/module (e.g. 'users.create' => 'users')
@@ -45,9 +74,6 @@ class RolesController extends Controller
             'ppt' => 'PPT Department',
             'dgps' => 'DGPS Survey',
             'drone' => 'Drone Survey',
-            'category' => 'Categories',
-            'product' => 'Products',
-            'unit' => 'Units',
             'account' => 'Accounts & Financials',
             'temp_bill' => 'Temp Bills (Temp PI / TI / Bill)',
             'receipt' => 'Receipts & Invoices',
@@ -55,16 +81,13 @@ class RolesController extends Controller
             'nabet' => 'NABET Accreditation & Invoices',
         ];
 
-        $groupedPermissions = [];
-        foreach ($allPermissions as $perm) {
-            $parts = explode('.', $perm->name);
-            $moduleKey = $parts[0] ?? 'other';
-            $groupedPermissions[$moduleKey][] = $perm;
-        }
+        $catalog = self::visiblePermissionsFor($currentUser);
+        $groupedPermissions = $catalog->groupBy(fn ($perm) => explode('.', $perm->name, 2)[0]);
 
         // Live KPI Metrics
         $totalRoles = $roles->count();
-        $totalPermissions = $allPermissions->count();
+        $visiblePermissions = $catalog->pluck('name')->all();
+        $totalPermissions = count($visiblePermissions);
         $systemRolesCount = $roles->filter(fn($r) => in_array($r->name, ['Admin', 'Super Admin']))->count();
         $customRolesCount = $totalRoles - $systemRolesCount;
         $totalAssignedUsers = $roles->sum('users_count');
@@ -75,6 +98,7 @@ class RolesController extends Controller
             'modules',
             'totalRoles',
             'totalPermissions',
+            'visiblePermissions',
             'systemRolesCount',
             'customRolesCount',
             'totalAssignedUsers',
@@ -122,7 +146,7 @@ class RolesController extends Controller
         ]);
 
         if ($request->filled('permissions')) {
-            $role->syncPermissions($request->permissions);
+            $role->syncPermissions(self::editablePermissions($request->permissions));
         }
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
@@ -158,8 +182,9 @@ class RolesController extends Controller
 
         return response()->json([
             'status' => 1,
-            'role' => $role,
-            'permissions' => $role->permissions->pluck('name')->toArray(),
+            'role' => $role->only(['id', 'name']),
+            'permissions' => $role->permissions->pluck('name')
+                ->intersect(self::visiblePermissionsFor($currentUser)->pluck('name'))->values()->all(),
         ]);
     }
 
@@ -236,11 +261,9 @@ class RolesController extends Controller
         $role->name = $request->name;
         $role->save();
 
-        if ($request->has('permissions')) {
-            $role->syncPermissions($request->permissions ?? []);
-        } else {
-            $role->syncPermissions([]);
-        }
+        // Keep every grant outside this editor's visible scope.
+        $hidden = $role->permissions->pluck('name')->diff(self::visiblePermissionsFor($currentUser)->pluck('name'));
+        $role->syncPermissions($hidden->merge(self::editablePermissions($request->permissions ?? []))->values()->all());
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         $role->load('permissions');

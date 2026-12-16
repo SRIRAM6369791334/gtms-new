@@ -802,9 +802,9 @@ body[data-theme-version="dark"] .role-avatar-squircle {
                     <i class="fa fa-key"></i>
                 </div>
                 <div class="ro-kpi-info">
-                    <div class="ro-kpi-label">Permission Catalog</div>
+                    <div class="ro-kpi-label">Visible Permissions</div>
                     <div class="ro-kpi-value">{{ $totalPermissions }}</div>
-                    <div class="ro-kpi-subtext">18 statutory modules secured</div>
+                    <div class="ro-kpi-subtext">{{ count($groupedPermissions) }} visible modules</div>
                 </div>
             </div>
         </div>
@@ -882,10 +882,10 @@ body[data-theme-version="dark"] .role-avatar-squircle {
                                 @foreach ($roles as $role)
                                     @php
                                         $isCore = in_array($role->name, ['Admin', 'Super Admin']);
-                                        $permCount = $role->permissions->count();
+                                        $permNames = $role->permissions->pluck('name')->intersect($visiblePermissions);
+                                        $permCount = $permNames->count();
                                         $pct = $totalPermissions > 0 ? round(($permCount / $totalPermissions) * 100) : 0;
-                                        $permNames = $role->permissions->pluck('name');
-                                        $roleModules = $permNames->map(fn($p) => explode('.', $p)[0])->unique()->take(3);
+                                        $roleModules = $permNames->map(fn($p) => explode('.', $p)[0])->unique();
                                     @endphp
                                     <tr id="row{{ $role->id }}" data-tier="{{ $isCore ? 'system' : 'custom' }}">
                                         <!-- Column 0: Index -->
@@ -947,15 +947,15 @@ body[data-theme-version="dark"] .role-avatar-squircle {
                                                         </div>
                                                     </div>
                                                     <div class="role-module-chips-wrap">
-                                                        @foreach($roleModules as $m)
+                                                        @foreach($roleModules->take(3) as $m)
                                                             <span class="role-module-micro-chip">{{ $modules[$m] ?? ucfirst($m) }}</span>
                                                         @endforeach
-                                                        @if($permNames->map(fn($p) => explode('.', $p)[0])->unique()->count() > 3)
-                                                            <span class="role-module-more-chip">+{{ $permNames->map(fn($p) => explode('.', $p)[0])->unique()->count() - 3 }} more</span>
+                                                        @if($roleModules->count() > 3)
+                                                            <span class="role-module-more-chip">+{{ $roleModules->count() - 3 }} more</span>
                                                         @endif
                                                     </div>
                                                     <small class="text-dark d-block mt-1">
-                                                        {{ Str::limit($role->permissions->pluck('name')->implode(', '), 60, '...') }}
+                                                        {{ Str::limit($permNames->implode(', '), 60, '...') }}
                                                     </small>
                                                 @endif
                                             </div>
@@ -1010,5 +1010,5 @@ body[data-theme-version="dark"] .role-avatar-squircle {
 @endsection
 
 @section('scripts')
-<script src="{{ asset('js/ajax/role.js') }}"></script>
+<script src="{{ asset('js/ajax/role.js') }}?v={{ filemtime(public_path('js/ajax/role.js')) }}"></script>
 @endsection

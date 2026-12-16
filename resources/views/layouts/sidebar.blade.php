@@ -548,7 +548,8 @@
                     <span class="nav-text">Home</span>
                 </a>
             </li>
-            <!-- @endcan
+            @endcan
+            {{--
             <li class="{{ request()->routeIs('notifications.*') ? 'mm-active' : '' }}">
                 <a href="{{ route('notifications.index') }}" aria-expanded="false" class="{{ request()->routeIs('notifications.*') ? 'mm-active' : '' }}">
                     <i class="fas fa-bell"></i>
@@ -560,7 +561,7 @@
                         <span class="badge badge-xs badge-danger ms-auto" style="font-size: 0.65rem; padding: 2px 7px; border-radius: 9999px; background-color: #ef4444;">{{ $sideUnread }}</span>
                     @endif
                 </a>
-            </li> -->
+            </li> --}}
 
             <li data-tone="pipeline" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}" style="display: none;">
                 <a href="{{ route('master-pipeline.index') }}" aria-expanded="false" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}">

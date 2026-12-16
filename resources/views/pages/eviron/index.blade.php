@@ -1697,6 +1697,7 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
               <td class="text-end" style="min-width: 130px; white-space: nowrap;">
                 <div class="env-action-dock">
                   @if($proj->is_intake_draft)
+                  @canany(['environment.create', 'environment.b2.create'])
                   <a href="{{ route('eviron.create', ['resume' => $proj->id]) }}"
                      class="btn-env-resume"
                      data-bs-toggle="tooltip"
@@ -1706,6 +1707,7 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
                     <i class="fa fa-play" style="font-size:8px;"></i>
                     <span>Resume</span>
                   </a>
+                  @endcanany
                   @else
                   <a href="{{ route('eviron.show', $proj->id) }}"
                      class="btn-env-dock btn-dock-folders"

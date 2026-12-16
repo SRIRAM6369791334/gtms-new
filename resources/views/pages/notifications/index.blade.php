@@ -414,6 +414,7 @@
                     <li class="breadcrumb-item active text-primary fw-bold">Notifications</li>
                 </ol>
 
+                @can('notification.manage')
                 <!-- Mark All Read Action -->
                 @if($stats['unread'] > 0)
                 <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" id="btnMarkAllRead" style="height: 36px; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
@@ -447,6 +448,7 @@
                                 </button>
                             </form>
                         </li>
+                        @unless(app()->environment('production'))
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="POST" action="{{ route('notifications.seed-demo') }}">
@@ -456,8 +458,10 @@
                                 </button>
                             </form>
                         </li>
+                        @endunless
                     </ul>
                 </div>
+                @endcan
             </div>
         </div>
 
@@ -601,6 +605,7 @@
             </div>
         </div>
 
+        @can('notification.manage')
         <!-- Bulk Selection Action Bar (Shown when checkboxes are selected) -->
         <div class="bulk-selection-bar" id="bulkActionBar">
             <div class="d-flex align-items-center gap-2">
@@ -618,6 +623,7 @@
             </div>
         </div>
 
+        @endcan
         <!-- Notification List Section -->
         <div class="notif-card-group" id="notifListContainer">
             @forelse($notifications as $notif)
@@ -630,11 +636,13 @@
                 @endphp
                 <div class="notif-row {{ $isUnread ? 'is-unread' : '' }}" id="notif-row-{{ $notif->id }}" data-id="{{ $notif->id }}" data-unread="{{ $isUnread ? 'true' : 'false' }}">
                     
+                    @can('notification.manage')
                     <!-- Selection Checkbox -->
                     <div class="form-check pt-1" style="margin-right: -4px;">
                         <input class="form-check-input notif-select-checkbox" type="checkbox" value="{{ $notif->id }}" style="cursor: pointer; width: 17px; height: 17px;">
                     </div>
 
+                    @endcan
                     <!-- Category Icon Badge -->
                     <div class="notif-avatar" style="background-color: {{ $style['bg'] }}; color: {{ $style['text'] }}; border: 1px solid {{ $style['border'] }};">
                         <i class="bi {{ $notif->icon }}"></i>
@@ -695,6 +703,7 @@
                         </a>
                         @endif
 
+                        @can('notification.manage')
                         <!-- Toggle Read / Unread Status -->
                         <button type="button" class="btn-action-icon btn-toggle-read" data-id="{{ $notif->id }}" data-status="{{ $isUnread ? 'unread' : 'read' }}" title="{{ $isUnread ? 'Mark as Read' : 'Mark as Unread' }}">
                             <i class="bi {{ $isUnread ? 'bi-check-lg' : 'bi-envelope' }}"></i>
@@ -704,6 +713,7 @@
                         <button type="button" class="btn-action-icon btn-action-delete btn-delete-notif" data-id="{{ $notif->id }}" title="Delete notification">
                             <i class="bi bi-trash3"></i>
                         </button>
+                        @endcan
                     </div>
 
                 </div>
@@ -727,12 +737,14 @@
                                 <i class="bi bi-arrow-counterclockwise me-1"></i> Clear Filters
                             </a>
                         @endif
+                        @if(!app()->environment('production') && auth()->user()->can('notification.manage'))
                         <form method="POST" action="{{ route('notifications.seed-demo') }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-secondary" style="font-weight: 700; border-radius: 8px;">
                                 <i class="bi bi-magic me-1"></i> Load Demo Alerts
                             </button>
                         </form>
+                        @endif
                     </div>
                 </div>
             @endforelse

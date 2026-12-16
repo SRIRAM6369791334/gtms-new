@@ -563,7 +563,7 @@ body[data-theme-version="dark"] .btn-close-white {
             </div>
             <div class="modal-footer ro-modal-footer">
                 <button type="button" class="ro-btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-ro-primary">
+                <button type="submit" class="btn btn-ro-primary" disabled>
                     <i class="fa fa-save"></i> Update Security Role
                 </button>
             </div>
