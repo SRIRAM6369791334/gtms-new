@@ -9,7 +9,11 @@ class NabetRepositoryFolder extends Model
 {
     protected $table = 'nabet_repository_folders';
 
+    public const GROUP_REPOSITORY = 'repository';
+    public const GROUP_INVOICE_DOC = 'invoice_doc';
+
     protected $fillable = [
+        'group_key',
         'serial_no',
         'category_code',
         'category_name',

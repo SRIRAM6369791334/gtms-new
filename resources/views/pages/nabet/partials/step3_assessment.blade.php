@@ -3,7 +3,7 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-clipboard2-pulse-fill"></i> Step 3 of 9 &bull; Assessment Process</div>
+        <div class="lz-eyebrow"><i class="bi bi-clipboard2-pulse-fill"></i> Step 3 of 10 &bull; Assessment Process</div>
         <h4 class="lz-title mt-1">Assessment Process &mdash; RA or SA Records</h4>
         <div class="lz-subtitle">Select either Re-Accreditation (RA) or Surveillance Assessment (SA), add the serial record(s), and mark the active record to continue.</div>
       </div>

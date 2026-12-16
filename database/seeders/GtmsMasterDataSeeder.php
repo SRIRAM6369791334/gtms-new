@@ -184,7 +184,7 @@ class GtmsMasterDataSeeder extends Seeder
                 'Terms of Reference',
             ],
             'dgps' => ['Field Data', 'Raw GPS Data', 'GTM Report', 'AutoCAD Maps'],
-            'drone' => ['Flight Logs', 'Orthomosaic Maps', 'Contour DXF', '3D Mesh', 'Volume Report'],
+            'drone' => ['Flight Logs', 'Orthomosaic Maps', 'DSM & DTM', '3D Mesh', 'Volume Report'],
         ];
 
         foreach ($foldersByModule as $modCode => $folderList) {

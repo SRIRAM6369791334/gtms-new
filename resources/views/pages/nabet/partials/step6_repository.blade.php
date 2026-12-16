@@ -3,7 +3,7 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-archive-fill"></i> Step 6 of 9 &bull; Organizational Document Repository</div>
+        <div class="lz-eyebrow"><i class="bi bi-archive-fill"></i> Step 6 of 10 &bull; Organizational Document Repository</div>
         <h4 class="lz-title mt-1">Organizational Document Repository (50 Folders)</h4>
         <div class="lz-subtitle">Browse all 5 NABET organizational categories and 50 controlled GTMS-F folders. Click any folder to upload, add, view, download, or manage multiple attachments.</div>
       </div>

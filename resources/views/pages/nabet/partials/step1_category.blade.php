@@ -3,9 +3,9 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-award-fill"></i> Step 1 of 9 &bull; Accreditation Category</div>
+        <div class="lz-eyebrow"><i class="bi bi-award-fill"></i> Step 1 of 10 &bull; Accreditation Category</div>
         <h4 class="lz-title mt-1">Select NABET Application Category</h4>
-        <div class="lz-subtitle">Choose the applicable accreditation scheme. Your selected category will remain pinned across all nine steps of the workflow.</div>
+        <div class="lz-subtitle">Choose the applicable accreditation scheme. Your selected category will remain pinned across all ten steps of the workflow.</div>
       </div>
       <span class="lz-time"><i class="bi bi-clock-history me-1"></i>Est. ~1 min</span>
     </div>

@@ -295,7 +295,7 @@
                   <div class="table-action-group">
                     <a href="${showUrl}" class="btn-action-icon btn-action-view" title="View Full NABET Dossier"><i class="bi bi-eye"></i></a>
                     <a href="${r.invoiceUrl || r.createInvoiceUrl}" class="btn-action-icon" style="background:#ecfdf5; border-color:#a7f3d0; color:#047857;" title="${r.invoiceNo ? 'View / Print Invoice ' + r.invoiceNo : 'Generate Invoice'}"><i class="bi bi-receipt"></i></a>
-                    <a href="${editUrl}?step=${isDraft ? (r.currentStep || 1) : 1}" class="btn-action-icon btn-action-edit" title="${isDraft ? 'Resume Draft in Wizard' : 'Edit in 9-Step Wizard'}"><i class="bi ${isDraft ? 'bi-play-fill' : 'bi-pencil'}"></i></a>
+                    <a href="${editUrl}?step=${isDraft ? (r.currentStep || 1) : 1}" class="btn-action-icon btn-action-edit" title="${isDraft ? 'Resume Draft in Wizard' : 'Edit in 10-Step Wizard'}"><i class="bi ${isDraft ? 'bi-play-fill' : 'bi-pencil'}"></i></a>
                     <a href="${editUrl}?step=6" class="btn-action-icon" style="background:#eef2ff; border-color:#c7d2fe; color:#4338ca;" title="Open 50-Folder Repository"><i class="bi bi-folder2-open"></i></a>
                     <a href="${showUrl}/print" target="_blank" class="btn-action-icon" style="background:#f1f5f9; border-color:#cbd5e1; color:#334155;" title="Print Dossier"><i class="bi bi-printer"></i></a>
                     <button type="button" class="btn-action-icon btn-dir-archive" data-app-id="${r.id}" data-app-no="${r.appNo || r.id}" style="background:#fef2f2; border-color:#fecaca; color:#dc2626;" title="Archive Application"><i class="bi bi-trash3"></i></button>

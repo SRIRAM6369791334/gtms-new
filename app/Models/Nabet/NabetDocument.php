@@ -16,6 +16,7 @@ class NabetDocument extends Model
     public const SECTION_NC_DOC = 'nc_doc';
     public const SECTION_NC_REPLY = 'nc_reply';
     public const SECTION_REPOSITORY = 'repository';
+    public const SECTION_INVOICE_DOC = 'invoice_doc';
     public const SECTION_RESULT = 'result_certificate';
 
     protected $fillable = [

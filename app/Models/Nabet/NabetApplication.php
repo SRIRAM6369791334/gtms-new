@@ -107,6 +107,11 @@ class NabetApplication extends Model
         return $this->hasMany(NabetDocument::class, 'nabet_application_id')->where('section', NabetDocument::SECTION_REPOSITORY);
     }
 
+    public function invoiceDocDocuments(): HasMany
+    {
+        return $this->hasMany(NabetDocument::class, 'nabet_application_id')->where('section', NabetDocument::SECTION_INVOICE_DOC);
+    }
+
     public function resultCertificates(): HasMany
     {
         return $this->hasMany(NabetDocument::class, 'nabet_application_id')->where('section', NabetDocument::SECTION_RESULT);

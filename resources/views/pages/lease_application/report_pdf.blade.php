@@ -696,7 +696,7 @@
           $officialAddress = $application->customer?->address ?? ($application->taluk ?? 'Registered Address Not Specified');
         @endphp
         <div class="grid-item span-3">
-          <div class="label">Official Registered Business Address</div>
+          <div class="label">Official Taluk & Revenue Village</div>
           <div class="value">{{ $officialAddress }}</div>
           <div class="value-sub">District: {{ $application->district->name ?? 'N/A' }} ({{ $application->district->state ?? 'Tamil Nadu' }})</div>
         </div>

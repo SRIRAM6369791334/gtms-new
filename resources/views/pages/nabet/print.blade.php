@@ -457,6 +457,7 @@
   $step4Unassigned = $dossierData['step4UnassignedCategories'] ?? [];
   $ncThreads = $dossierData['ncThreads'] ?? [];
   $repoCategories = $dossierData['repoCategories'] ?? [];
+  $invoiceDocCategories = $dossierData['invoiceDocCategories'] ?? [];
   $resultFiles = $dossierData['step7ResultsFiles'] ?? [];
 
   $appDocFilesCount = collect($step4Categories)->sum(fn($c) => count($c['files']));
@@ -465,6 +466,8 @@
 
   $repoPopulated = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
   $repoFilesCount = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])));
+  $invPopulated = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
+  $invFilesCount = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])) + count($c['extraFiles'] ?? []));
   $repoPct = round(($repoPopulated / 50) * 100);
 
   $ncOpen = $application->ncRecords->where('status', 'open')->count();
@@ -874,11 +877,63 @@
       </div>
     </div>
 
-    <!-- 6. RESULTS / CERTIFICATES & STANDALONE FINANCIAL LEDGER -->
+    <!-- 6. EIA & AEA INVOICE DOCUMENTS (STEP 7) -->
     <div class="section">
       <div class="section-title-wrap">
         <div class="section-title">
-          <i class="bi bi-cash-stack text-success"></i> 6. Results, Certificates &amp; Financial Ledger
+          <i class="bi bi-receipt-cutoff text-primary"></i> 6. EIA &amp; AEA Invoice Documents
+        </div>
+        <div class="section-subtitle">({{ $invPopulated }} of 8 Folders Populated &middot; {{ $invFilesCount }} File(s) Stored)</div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%;">Invoice Category</th>
+              <th style="width: 14%; text-align:center;">Folders Done</th>
+              <th style="width: 58%;">Invoice Document Items &amp; Uploaded Attachments</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($invoiceDocCategories as $cat)
+              @php
+                $popFolders = collect($cat['folders'])->filter(fn($f) => count($f['files']) > 0);
+                $extraInvFiles = collect($cat['extraFiles'] ?? []);
+              @endphp
+              <tr>
+                <td><strong>{{ $cat['title'] }}</strong></td>
+                <td style="text-align:center;"><span class="badge {{ $popFolders->count() || $extraInvFiles->count() ? 'badge-approved' : 'badge-pending' }}">{{ $popFolders->count() }} / {{ count($cat['folders']) }}</span></td>
+                <td>
+                  @if($popFolders->count() || $extraInvFiles->count())
+                    @foreach($popFolders as $pf)
+                      <div style="margin-bottom:4px;">
+                        <strong class="font-mono" style="color:var(--tn-navy);">{{ $pf['code'] }}</strong> ({{ $pf['name'] }}):
+                        {{ collect($pf['files'])->pluck('name')->implode(', ') }}
+                      </div>
+                    @endforeach
+                    @if($extraInvFiles->count())
+                      <div style="margin-bottom:4px;">
+                        <strong style="color:var(--tn-navy);">Additional Documents:</strong>
+                        {{ $extraInvFiles->map(fn($f) => $f['title'] . ' (' . $f['name'] . ')')->implode(', ') }}
+                      </div>
+                    @endif
+                  @else
+                    <span style="color:var(--text-muted); font-style:italic; font-size:11px;">No attachments uploaded in this category yet</span>
+                  @endif
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 7. RESULTS / CERTIFICATES & STANDALONE FINANCIAL LEDGER -->
+    <div class="section">
+      <div class="section-title-wrap">
+        <div class="section-title">
+          <i class="bi bi-cash-stack text-success"></i> 7. Results, Certificates &amp; Financial Ledger
         </div>
         <div class="section-subtitle">Accreditation Certificates, Fee Summary &amp; Standalone NABET Invoices</div>
       </div>

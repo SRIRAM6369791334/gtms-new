@@ -1,11 +1,11 @@
-{{-- STEP 9: FINAL PREVIEW (ALL 8 PREVIOUS STEPS — FOLLOWING GTMS LEASE STEP 8 PATTERN) --}}
-<div class="nabet-step-pane" id="nabet-step-9" data-step="9">
+{{-- STEP 10: FINAL PREVIEW (ALL 9 PREVIOUS STEPS — FOLLOWING GTMS LEASE STEP 8 PATTERN) --}}
+<div class="nabet-step-pane" id="nabet-step-10" data-step="10">
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-clipboard2-check-fill"></i> Step 9 of 9 &bull; Final Preview &amp; Submission</div>
+        <div class="lz-eyebrow"><i class="bi bi-clipboard2-check-fill"></i> Step 10 of 10 &bull; Final Preview &amp; Submission</div>
         <h4 class="lz-title mt-1">Application Final Preview</h4>
-        <div class="lz-subtitle">Review all details captured across Steps 1 to 8. Use the Edit buttons to jump directly to any step before final submission.</div>
+        <div class="lz-subtitle">Review all details captured across Steps 1 to 9. Use the Edit buttons to jump directly to any step before final submission.</div>
       </div>
       <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-semibold">
         <i class="bi bi-shield-check me-1"></i>Pre-Submission Review
@@ -20,7 +20,7 @@
         </div>
         <div>
           <div class="fw-bold" style="font-size:0.96rem;">NABET Accreditation Dossier &mdash; Pre-Submission Verification</div>
-          <div class="small" style="color:rgba(255,255,255,0.78);">All 8 prior stages assembled. Inspect each section below or click any Edit button to adjust before final submission.</div>
+          <div class="small" style="color:rgba(255,255,255,0.78);">All 9 prior stages assembled. Inspect each section below or click any Edit button to adjust before final submission.</div>
         </div>
       </div>
       <span class="badge bg-success text-white rounded-pill px-3 py-2 fw-semibold">
@@ -66,7 +66,7 @@
       <div id="step9_missing_text"></div>
     </div>
 
-    {{-- Structured Preview Panels for Steps 1–8 (Rendered Dynamically by nabet-ui.js) --}}
+    {{-- Structured Preview Panels for Steps 1–9 (Rendered Dynamically by nabet-ui.js) --}}
     <div id="step9_preview_sections"></div>
 
     {{-- Pre-Submission Declaration (Lease Step 8 Parity) --}}
@@ -80,7 +80,7 @@
     </div>
 
     <div class="nabet-wizard-footer">
-      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="8">
+      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="9">
         <i class="bi bi-arrow-left me-1"></i> Previous
       </button>
       <button type="button" class="btn btn-success px-4 py-2 fw-bold shadow-sm" id="btn_nabet_final_submit" disabled>

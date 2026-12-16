@@ -27,6 +27,9 @@
   $appDocCatsPopulated = collect($step4Cats)->filter(fn($c) => count($c['files']) > 0)->count();
   $repoCategories = $dossierData['repoCategories'] ?? [];
   $repoFoldersPopulated = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
+  $invoiceDocCategories = $dossierData['invoiceDocCategories'] ?? [];
+  $invFoldersPopulated = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
+  $invFilesCount = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])) + count($c['extraFiles'] ?? []));
   $resultDocs = $application->documents->where('section', \App\Models\Nabet\NabetDocument::SECTION_RESULT)->values();
 
   $allFiles = $application->documents;
@@ -613,7 +616,7 @@
             @endcan
 
             @can('nabet.edit')
-              <a href="{{ route('nabet.index', ['id' => $application->id]) }}?step=1" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Edit Application in 9-Step Wizard">
+              <a href="{{ route('nabet.index', ['id' => $application->id]) }}?step=1" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Edit Application in 10-Step Wizard">
                 <i class="bi bi-pencil-square text-primary"></i>
                 <span class="tool-label">Edit</span>
               </a>
@@ -1036,6 +1039,22 @@
 
             <div class="accordion" id="dossierRepoAccordion"></div>
           </div>
+
+          <!-- CHAPTER VII: EIA & AEA INVOICE DOCUMENTS (STEP 7) -->
+          <div class="card-panel" id="chapter-7">
+            <div class="chapter-header">
+              <div class="chapter-title-group">
+                <span class="chapter-tag">Chapter VII</span>
+                <div>
+                  <h5 class="panel-title">EIA &amp; AEA Invoice Documents</h5>
+                  <div class="panel-sub mb-0">Application Fees, Desktop Assessment Fee, Office Assessment Fee, Other &amp; Additional Documents</div>
+                </div>
+              </div>
+              <span class="dossier-chip">{{ $invFoldersPopulated }} / 8 Folders &bull; {{ $invFilesCount }} File(s)</span>
+            </div>
+
+            <div class="accordion" id="dossierInvoiceDocsAccordion"></div>
+          </div>
         </div>
 
         <!-- RIGHT 4 COLS SIDEBAR: VAULT SUMMARY, CERTIFICATES, AUDIT TIMELINE -->
@@ -1228,6 +1247,7 @@
     const appUnassigned = data.step4UnassignedCategories || [];
     const ncThreads = data.ncThreads || [];
     const repoCats = data.repoCategories || [];
+    const invDocCats = data.invoiceDocCategories || [];
 
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -1658,6 +1678,11 @@
                 }));
                 renderRepoCards();
                 renderRepo(document.getElementById('dossier_repo_search')?.value || '');
+            } else if (uploadTarget.section === 'invoice_doc') {
+                invDocCats.forEach(cat => cat.folders.forEach(f => {
+                    if (String(f.id) === String(uploadTarget.repoFolderId)) f.files.push(...res.documents);
+                }));
+                renderDossierInvoiceDocs();
             }
             refreshVerifiedKpi();
             if (window.toastr) window.toastr.success(`${res.documents.length} file(s) uploaded.`);
@@ -1911,6 +1936,107 @@
     document.getElementById('dossier_repo_search')?.addEventListener('input', e => renderRepo(e.target.value));
     renderRepoCards();
     renderRepo('');
+
+    // Chapter VII: EIA & AEA Invoice Documents
+    function renderDossierInvoiceDocs() {
+        const acc = document.getElementById('dossierInvoiceDocsAccordion');
+        if (!acc) return;
+        acc.innerHTML = invDocCats.map((cat) => {
+            const extraFiles = cat.extraFiles || [];
+            const extraHtml = extraFiles.length
+                ? `<div class="mt-3 pt-2 border-top" style="border-color:var(--dossier-table-border) !important;">
+                     <div class="small fw-bold mb-2" style="color:var(--dossier-text-title);">Additional Uploaded Documents (${extraFiles.length})</div>
+                     ${extraFiles.map(f => {
+                         const isZip = /\.(zip|rar|7z|tar|gz)$/i.test(f.name || '');
+                         return `<div class="d-flex justify-content-between align-items-center p-2 border rounded mb-1" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
+                           <div class="min-w-0 me-2">
+                             <div class="fw-bold small"><i class="bi ${fileIconClass(f.name)} me-1"></i>${esc(f.title)}</div>
+                             <div class="small text-muted" style="font-size:0.72rem;">${esc(f.name)} &bull; ${esc(f.size)}</div>
+                           </div>
+                           <div class="d-flex gap-1 flex-shrink-0">
+                             <a href="${esc(f.view_url)}" target="_blank" class="btn-action-icon btn-view btn-doc-view" data-is-zip="${isZip ? '1' : '0'}" data-file-path="${esc(f.download_url)}" data-file-name="${esc(f.name)}" data-doc-name="${esc(f.title)}"><i class="bi bi-eye"></i></a>
+                             <a href="${esc(f.download_url)}" class="btn-action-icon"><i class="bi bi-download"></i></a>
+                           </div>
+                         </div>`;
+                     }).join('')}
+                   </div>`
+                : '';
+
+            return `
+              <div class="accordion-item" style="background:var(--dossier-card-bg); border-color:var(--dossier-card-border);">
+                <h2 class="accordion-header">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#dinv_${cat.id}" style="background:var(--dossier-table-th); color:var(--dossier-text-title);">
+                    <span class="me-2 rounded-circle d-inline-block" style="width:10px;height:10px;background:${cat.color};"></span>
+                    <span class="me-auto fw-bold">${esc(cat.title)}</span>
+                    <span class="badge bg-light text-dark border rounded-pill ms-2" style="margin-right: 15px;">${cat.folders.length} Folders</span>
+                  </button>
+                </h2>
+                <div id="dinv_${cat.id}" class="accordion-collapse collapse show">
+                  <div class="accordion-body">
+                    <div class="nabet-folder-grid">
+                      ${cat.folders.map((f, fIdx) => `
+                        <div class="nabet-folder-tile ${f.files.length ? 'has-files' : ''}" role="button" data-inv-f-uid="${f.uid}">
+                          <div class="nabet-folder-ico"><i class="bi ${f.files.length ? 'bi-folder-check' : 'bi-folder2'}"></i></div>
+                          <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center gap-1">
+                              <span class="nabet-folder-code">${fIdx + 1}. ${esc(f.code)}</span>
+                              <span class="badge ${f.files.length ? 'bg-success text-white' : 'bg-light text-dark border'} rounded-pill" style="font-size:0.68rem;">${f.files.length}</span>
+                            </div>
+                            <div class="nabet-folder-name">${esc(f.name)}</div>
+                          </div>
+                        </div>`).join('')}
+                    </div>
+                    ${extraHtml}
+                  </div>
+                </div>
+              </div>`;
+        }).join('');
+    }
+
+    document.getElementById('dossierInvoiceDocsAccordion')?.addEventListener('click', e => {
+        const tile = e.target.closest('.nabet-folder-tile');
+        if (!tile) return;
+        let foundCat = null, foundFolder = null;
+        for (const c of invDocCats) {
+            const f = c.folders.find(x => x.uid === tile.dataset.invFUid);
+            if (f) { foundCat = c; foundFolder = f; break; }
+        }
+        if (!foundFolder) return;
+        document.getElementById('modal_folder_code').textContent = `${foundFolder.serial} • ${foundFolder.code}`;
+        document.getElementById('modal_folder_category').textContent = foundCat.title;
+        document.getElementById('modal_folder_name').textContent = foundFolder.name;
+        document.getElementById('modal_folder_footer_count').textContent = `${foundFolder.files.length} file${foundFolder.files.length === 1 ? '' : 's'} in folder`;
+
+        document.getElementById('btn_folder_add_doc')?.classList.add('d-none');
+        document.getElementById('btn_folder_upload_doc')?.classList.add('d-none');
+        document.getElementById('folder_modal_dropzone')?.classList.add('d-none');
+
+        const uploadBtnHtml = canEdit
+            ? `<button type="button" class="btn btn-sm btn-outline-primary btn-dossier-quick-upload" data-file-drop-trigger data-section="invoice_doc" data-repo-folder-id="${foundFolder.id}"><i class="bi bi-cloud-arrow-up me-1"></i>Upload File</button>`
+            : '';
+
+        document.getElementById('folder_modal_attachments_list').innerHTML = (foundFolder.files.length
+            ? foundFolder.files.map(f => {
+                const isZip = /\.(zip|rar|7z|tar|gz)$/i.test(f.name || '');
+                return `
+                  <div class="d-flex justify-content-between align-items-center p-2 border rounded mb-2" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
+                    <div class="min-w-0 me-2">
+                      <div class="fw-bold small"><i class="bi ${fileIconClass(f.name)} me-1"></i>${esc(f.title)}</div>
+                      <div class="small text-muted" style="font-size:0.72rem;">${esc(f.name)} &bull; ${esc(f.size)}</div>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                      <a href="${esc(f.view_url)}" target="_blank" class="btn-action-icon btn-view btn-doc-view" data-is-zip="${isZip ? '1' : '0'}" data-file-path="${esc(f.download_url)}" data-file-name="${esc(f.name)}" data-doc-name="${esc(f.title)}"><i class="bi bi-eye"></i></a>
+                      <a href="${esc(f.download_url)}" class="btn-action-icon"><i class="bi bi-download"></i></a>
+                    </div>
+                  </div>`;
+            }).join('')
+            : `<div class="p-3 text-center text-muted small border rounded">No attachments uploaded in <strong>${esc(foundFolder.code)}</strong> yet.</div>`)
+            + (uploadBtnHtml ? `<div class="mt-2 text-end">${uploadBtnHtml}</div>` : '');
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('nabetFolderModal')).show();
+    });
+
+    renderDossierInvoiceDocs();
 })();
 </script>
 @endpush

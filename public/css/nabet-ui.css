@@ -134,9 +134,9 @@ body[data-theme-version="dark"] .nabet-ui-badge {
     color: #ffffff;
 }
 
-/* 9-Step Progress Stepper Enhancements */
+/* 10-Step Progress Stepper Enhancements */
 .nabet-stepper.step-progress {
-    padding: 16px 10px 14px;
+    padding: 16px 8px 14px;
     gap: 2px;
 }
 .nabet-stepper .sp-step {
@@ -144,12 +144,12 @@ body[data-theme-version="dark"] .nabet-ui-badge {
     user-select: none;
 }
 .nabet-stepper .sp-step .circ {
-    width: 32px;
-    height: 32px;
-    font-size: 0.78rem;
+    width: 30px;
+    height: 30px;
+    font-size: 0.74rem;
 }
 .nabet-stepper .sp-step .sp-label {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     max-width: 100%;
 }
 .nabet-stepper .sp-step:hover .circ {
@@ -1117,6 +1117,9 @@ body[data-theme-version="dark"] .nabet-chapter-tag {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 16px;
+}
+.nabet-info-cat-grid.nabet-info-cat-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 1199.98px) {
     .nabet-info-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

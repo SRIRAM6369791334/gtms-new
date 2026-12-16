@@ -3,7 +3,7 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-exclamation-diamond-fill"></i> Step 5 of 9 &bull; Non-Conformities</div>
+        <div class="lz-eyebrow"><i class="bi bi-exclamation-diamond-fill"></i> Step 5 of 10 &bull; Non-Conformities</div>
         <h4 class="lz-title mt-1">NC &amp; NC Replies Management</h4>
         <div class="lz-subtitle">Record Non-Conformity (NC) documents, upload corresponding NC Replies with multiple attachments, and track resolution status.</div>
       </div>

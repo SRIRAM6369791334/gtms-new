@@ -121,7 +121,7 @@ class NabetController extends Controller
     }
 
     /**
-     * 9-Step NABET Application Wizard (/nabet-infographic/{id?})
+     * 10-Step NABET Application Wizard (/nabet-infographic/{id?})
      */
     public function wizard(?int $id = null)
     {
@@ -129,11 +129,14 @@ class NabetController extends Controller
             ? NabetApplication::with(['assessmentRecords', 'employees', 'ncRecords.ncDocuments', 'ncRecords.replyDocuments', 'documents.employee'])->findOrFail($id)
             : null;
 
-        $folders = NabetRepositoryFolder::where('is_active', true)
+        $allFolders = NabetRepositoryFolder::where('is_active', true)
             ->orderBy('sort_order')
             ->get();
 
-        $bootstrap = $this->buildWizardBootstrap($application, $folders);
+        $folders = $allFolders->where('group_key', '!=', NabetRepositoryFolder::GROUP_INVOICE_DOC)->values();
+        $invoiceFolders = $allFolders->where('group_key', NabetRepositoryFolder::GROUP_INVOICE_DOC)->values();
+
+        $bootstrap = $this->buildWizardBootstrap($application, $folders, $invoiceFolders);
 
         return view('pages.nabet.index', [
             'application' => $application,
@@ -192,11 +195,14 @@ class NabetController extends Controller
             ->orWhere('application_no', $id)
             ->firstOrFail();
 
-        $folders = NabetRepositoryFolder::where('is_active', true)
+        $allFolders = NabetRepositoryFolder::where('is_active', true)
             ->orderBy('sort_order')
             ->get();
 
-        $dossierData = $this->buildWizardBootstrap($application, $folders);
+        $folders = $allFolders->where('group_key', '!=', NabetRepositoryFolder::GROUP_INVOICE_DOC)->values();
+        $invoiceFolders = $allFolders->where('group_key', NabetRepositoryFolder::GROUP_INVOICE_DOC)->values();
+
+        $dossierData = $this->buildWizardBootstrap($application, $folders, $invoiceFolders);
 
         return [$application, $folders, $dossierData];
     }
@@ -247,7 +253,7 @@ class NabetController extends Controller
             $this->logActivity($application, 'organization_saved', 'Organization Profile Updated', $application->organization_name);
         }
 
-        if ($step === 7) {
+        if ($step === 8) {
             $validated = $request->validate([
                 'applicable_amount' => 'nullable|numeric|min:0|max:999999999',
                 'paid_amount'       => 'nullable|numeric|min:0|max:999999999',
@@ -266,13 +272,13 @@ class NabetController extends Controller
             }
             $application->fill($validated);
             $application->paid_amount = $validated['paid_amount'] ?? 0;
-            $application->current_step = max($application->current_step, 8);
+            $application->current_step = max($application->current_step, 9);
             $this->logActivity($application, 'payment_updated', 'Payment Details Saved', "Status: {$application->payment_status}");
         }
 
         $autoInvoice = null;
 
-        if ($step === 9) {
+        if ($step === 10) {
             $request->validate([
                 'declaration_accepted' => 'accepted',
             ]);
@@ -285,7 +291,7 @@ class NabetController extends Controller
             }
             $application->declaration_accepted = true;
             $application->submitted_at = $application->submitted_at ?: now();
-            $application->current_step = 9;
+            $application->current_step = 10;
             $hasOpenNc = $application->ncRecords()->where('status', 'open')->exists();
             $hasCert = $application->resultCertificates()->exists();
             $application->status = $hasCert ? 'accredited' : ($hasOpenNc ? 'nc_open' : 'under_assessment');
@@ -295,8 +301,8 @@ class NabetController extends Controller
         $application->updated_by = $userId;
         $application->save();
 
-        // Auto-generate a standalone NABET Invoice when submitting (Step 9) or updating payment on a submitted app
-        if (($step === 9 || ($step === 7 && $application->submitted_at)) && $application->invoices()->doesntExist()) {
+        // Auto-generate a standalone NABET Invoice when submitting (Step 10) or updating payment on a submitted app (Step 8)
+        if (($step === 10 || ($step === 8 && $application->submitted_at)) && $application->invoices()->doesntExist()) {
             $autoInvoice = $this->autoGenerateInvoiceForApplication($application);
         }
 
@@ -556,7 +562,7 @@ class NabetController extends Controller
     public function uploadDocuments(Request $request, NabetApplication $application, ChunkedUploadService $chunkService): JsonResponse
     {
         $request->validate([
-            'section'              => 'required|in:application_doc,nc_doc,nc_reply,repository,result_certificate',
+            'section'              => 'required|in:application_doc,nc_doc,nc_reply,repository,invoice_doc,result_certificate',
             'category_key'         => 'nullable|string|max:64',
             'repository_folder_id' => 'nullable|integer|exists:nabet_repository_folders,id',
             'nc_record_id'         => 'nullable|integer|exists:nabet_nc_records,id',
@@ -909,7 +915,7 @@ class NabetController extends Controller
         ];
     }
 
-    private function buildWizardBootstrap(?NabetApplication $application, $folders): array
+    private function buildWizardBootstrap(?NabetApplication $application, $folders, $invoiceFolders = null): array
     {
         $docs = $application ? $application->documents : collect();
 
@@ -927,38 +933,8 @@ class NabetController extends Controller
             })->values()->all()
             : [];
 
-        $groupedFolders = $folders->groupBy('category_code');
-        $repoCategories = [];
-        foreach (['A', 'B', 'C', 'D', 'E'] as $catCode) {
-            $catList = $groupedFolders->get($catCode, collect());
-            if ($catList->isEmpty()) {
-                continue;
-            }
-            $first = $catList->first();
-            $repoCategories[] = [
-                'id'      => 'cat' . $catCode,
-                'code'    => $catCode,
-                'title'   => $first->category_name,
-                'color'   => $first->category_color,
-                'folders' => $catList->map(function (NabetRepositoryFolder $f) use ($docs) {
-                    $fDocs = $docs
-                        ->where('section', NabetDocument::SECTION_REPOSITORY)
-                        ->where('repository_folder_id', $f->id)
-                        ->values()
-                        ->map(fn ($d) => $this->formatDocument($d))
-                        ->all();
-
-                    return [
-                        'uid'    => (string) $f->id,
-                        'id'     => $f->id,
-                        'serial' => str_pad((string) $f->serial_no, 2, '0', STR_PAD_LEFT),
-                        'code'   => $f->folder_code,
-                        'name'   => $f->folder_name,
-                        'files'  => $fDocs,
-                    ];
-                })->values()->all(),
-            ];
-        }
+        $repoCategories = $this->buildGroupedFolders($folders, $docs, NabetDocument::SECTION_REPOSITORY, ['A', 'B', 'C', 'D', 'E'], 'cat');
+        $invoiceDocCategories = $this->buildGroupedFolders($invoiceFolders ?? collect(), $docs, NabetDocument::SECTION_INVOICE_DOC, ['A', 'B'], 'invCat', true);
 
         $raRecords = $application
             ? $application->assessmentRecords->where('record_type', 'RA')->values()->map(fn ($r) => $this->formatAssessment($r))->all()
@@ -1006,14 +982,66 @@ class NabetController extends Controller
             'step4Employees'            => $step4Employees,
             'step4UnassignedCategories' => $step4UnassignedCategories,
             'ncThreads'                 => $ncThreads,
-            'repoCategories'   => $repoCategories,
-            'step7ResultsFiles'=> $resultFiles,
+            'repoCategories'            => $repoCategories,
+            'invoiceDocCategories'      => $invoiceDocCategories,
+            'step7ResultsFiles'         => $resultFiles,
             'endpoints'        => [
                 'saveStep'  => route('nabet.api.save-step'),
                 'baseApi'   => url('/nabet/api'),
                 'directory' => route('nabet.directory'),
             ],
         ];
+    }
+
+    private function buildGroupedFolders($folders, $docs, string $section, array $categoryCodes, string $idPrefix, bool $withExtraFiles = false): array
+    {
+        $grouped = $folders->groupBy('category_code');
+        $categories = [];
+
+        foreach ($categoryCodes as $catCode) {
+            $catList = $grouped->get($catCode, collect());
+            if ($catList->isEmpty()) {
+                continue;
+            }
+            $first = $catList->first();
+            $item = [
+                'id'      => $idPrefix . $catCode,
+                'code'    => $catCode,
+                'title'   => $first->category_name,
+                'color'   => $first->category_color,
+                'folders' => $catList->map(function (NabetRepositoryFolder $f) use ($docs, $section) {
+                    $fDocs = $docs
+                        ->where('section', $section)
+                        ->where('repository_folder_id', $f->id)
+                        ->values()
+                        ->map(fn ($d) => $this->formatDocument($d))
+                        ->all();
+
+                    return [
+                        'uid'    => (string) $f->id,
+                        'id'     => $f->id,
+                        'serial' => str_pad((string) $f->serial_no, 2, '0', STR_PAD_LEFT),
+                        'code'   => $f->folder_code,
+                        'name'   => $f->folder_name,
+                        'files'  => $fDocs,
+                    ];
+                })->values()->all(),
+            ];
+
+            if ($withExtraFiles) {
+                $item['extraFiles'] = $docs
+                    ->where('section', $section)
+                    ->whereNull('repository_folder_id')
+                    ->where('category_key', $catCode)
+                    ->values()
+                    ->map(fn ($d) => $this->formatDocument($d))
+                    ->all();
+            }
+
+            $categories[] = $item;
+        }
+
+        return $categories;
     }
 
     private function formatAssessment(NabetAssessmentRecord $r): array

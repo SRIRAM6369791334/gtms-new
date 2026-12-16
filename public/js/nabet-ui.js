@@ -27,6 +27,7 @@
         ncFilter: 'all',
         ncThreads: Array.isArray(boot.ncThreads) ? boot.ncThreads : [],
         repoCategories: Array.isArray(boot.repoCategories) ? boot.repoCategories : [],
+        invoiceDocCategories: Array.isArray(boot.invoiceDocCategories) ? boot.invoiceDocCategories : [],
         activeRepoFolderUid: null,
         step7ResultsFiles: Array.isArray(boot.step7ResultsFiles) ? boot.step7ResultsFiles : []
     };
@@ -169,7 +170,11 @@
     function findRepoFolder(uid) {
         for (const cat of state.repoCategories) {
             const found = cat.folders.find(f => String(f.uid) === String(uid));
-            if (found) return { cat, folder: found };
+            if (found) return { cat, folder: found, group: 'repo' };
+        }
+        for (const cat of state.invoiceDocCategories) {
+            const found = cat.folders.find(f => String(f.uid) === String(uid));
+            if (found) return { cat, folder: found, group: 'invoice_doc' };
         }
         return null;
     }
@@ -178,7 +183,7 @@
        NAVIGATION & STEPPER
        ====================================================================== */
     function goToStep(stepNum) {
-        const target = Math.min(9, Math.max(1, parseInt(stepNum, 10) || 1));
+        const target = Math.min(10, Math.max(1, parseInt(stepNum, 10) || 1));
         state.currentStep = target;
 
         document.querySelectorAll('.nabet-step-pane').forEach(p => {
@@ -201,9 +206,9 @@
         });
 
         const stripStep = document.getElementById('strip_step_indicator');
-        if (stripStep) stripStep.innerHTML = `<i class="bi bi-signpost-split"></i> Step ${target} of 9`;
+        if (stripStep) stripStep.innerHTML = `<i class="bi bi-signpost-split"></i> Step ${target} of 10`;
 
-        if (target === 9) renderStep9Preview();
+        if (target === 10) renderStep9Preview();
 
         try {
             const url = new URL(window.location.href);
@@ -281,7 +286,7 @@
                     state.selectedAssessmentId = pick.id;
                     renderAssessmentTables();
                 }
-            } else if (fromStep === 7) {
+            } else if (fromStep === 8) {
                 const appAmtEl = document.getElementById('nabet_applicable_amount');
                 const paidAmtEl = document.getElementById('nabet_paid_amount');
                 const appErr = document.getElementById('nabet_applicable_err');
@@ -321,7 +326,7 @@
                 const rawSt = (document.getElementById('nabet_pay_status_select')?.value || 'Pending').toLowerCase();
                 const res = await apiJson(saveStepUrl, 'POST', {
                     application_id: state.applicationId,
-                    step: 7,
+                    step: 8,
                     applicable_amount: appAmt,
                     paid_amount: paidAmt,
                     payment_mode: document.getElementById('nabet_pay_mode')?.value || null,
@@ -1347,22 +1352,24 @@
         document.getElementById('btn_folder_upload_doc')?.addEventListener('click', () => document.getElementById('folder_modal_file_input')?.click());
         document.getElementById('btn_folder_add_doc')?.addEventListener('click', () => {
             const found = findRepoFolder(state.activeRepoFolderUid);
-            if (found) openAddDocModal('repo', found.folder.uid, `${found.folder.code} – ${found.folder.name}`);
+            if (found) openAddDocModal(found.group === 'invoice_doc' ? 'invoice_repo' : 'repo', found.folder.uid, `${found.folder.code} – ${found.folder.name}`);
         });
 
         async function pushFolderFiles(rawFiles) {
             const found = findRepoFolder(state.activeRepoFolderUid);
             if (!found) return;
+            const isInv = found.group === 'invoice_doc';
             try {
                 const uploaded = await uploadRealFiles({
-                    section: 'repository',
+                    section: isInv ? 'invoice_doc' : 'repository',
                     repoFolderId: found.folder.id,
                     files: rawFiles,
                     bannerId: 'folder_modal_state_banner'
                 });
                 found.folder.files.push(...uploaded);
                 renderRepoFolderModalList();
-                renderStep6(document.getElementById('repo_folder_search')?.value || '');
+                if (isInv) renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                else renderStep6(document.getElementById('repo_folder_search')?.value || '');
             } catch (err) {
                 showBanner('folder_modal_state_banner', 'error', err.message);
             }
@@ -1382,6 +1389,138 @@
         }
 
         renderStep6('');
+    }
+
+    /* ======================================================================
+       STEP 7: INVOICE DOCUMENTS REPOSITORY (CLONED FROM STEP 6: A. EIA & B. AEA)
+       ====================================================================== */
+    let activeStep7InvCat = 'all';
+
+    function renderStep7InvCatCards() {
+        const grid = document.getElementById('step7_info_cat_cards');
+        if (!grid) return;
+        grid.innerHTML = state.invoiceDocCategories.map(cat => {
+            const populated = cat.folders.filter(f => f.files.length > 0).length;
+            const folderFiles = cat.folders.reduce((s, f) => s + f.files.length, 0);
+            const extraFiles = (cat.extraFiles || []).length;
+            const totalFiles = folderFiles + extraFiles;
+            const isAct = activeStep7InvCat === cat.id;
+            return `
+              <button type="button" class="nabet-info-cat-card ${isAct ? 'active' : ''}" data-s7inv-cat="${cat.id}">
+                <div class="nabet-info-cat-bar" style="background:${cat.color};">
+                  <span>Category ${esc(cat.code)}</span>
+                  <span>${cat.folders.length} Folders</span>
+                </div>
+                <div class="nabet-info-cat-body">
+                  <div class="fw-bold text-dark" style="font-size:0.84rem; line-height:1.25;">${esc(cat.title)}</div>
+                  <div class="small text-muted mt-1" style="font-size:0.72rem;">${populated} / ${cat.folders.length} populated &bull; ${totalFiles} file${totalFiles === 1 ? '' : 's'}</div>
+                </div>
+              </button>
+            `;
+        }).join('');
+    }
+
+    function renderStep7InvoiceDocs(query) {
+        const acc = document.getElementById('nabetInvoiceDocsAccordion');
+        if (!acc) return;
+        const q = (query || '').trim().toLowerCase();
+        renderStep7InvCatCards();
+
+        let populatedTotal = 0;
+        state.invoiceDocCategories.forEach(c => c.folders.forEach(f => { if (f.files.length) populatedTotal++; }));
+        const cntEl = document.getElementById('inv_doc_populated_count');
+        if (cntEl) cntEl.textContent = String(populatedTotal);
+
+        const catsToShow = activeStep7InvCat === 'all'
+            ? state.invoiceDocCategories
+            : state.invoiceDocCategories.filter(c => c.id === activeStep7InvCat);
+
+        acc.innerHTML = catsToShow.map((cat) => {
+            const visibleFolders = q
+                ? cat.folders.filter(f => f.code.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) || f.serial.includes(q))
+                : cat.folders;
+            const extraFiles = (cat.extraFiles || []).filter(f => !q || (f.title || '').toLowerCase().includes(q) || (f.name || '').toLowerCase().includes(q));
+            const isOpen = true;
+            const catFileCount = cat.folders.reduce((sum, f) => sum + f.files.length, 0) + (cat.extraFiles || []).length;
+
+            const tilesHTML = visibleFolders.length
+                ? `<div class="nabet-folder-grid">
+                    ${visibleFolders.map((f, fIdx) => `
+                      <button type="button" class="nabet-folder-tile ${f.files.length ? 'has-files' : ''}" data-folder-uid="${f.uid}">
+                        <div class="nabet-folder-ico"><i class="bi ${f.files.length ? 'bi-folder-check' : 'bi-folder2'}"></i></div>
+                        <div class="min-w-0 flex-grow-1">
+                          <div class="d-flex align-items-center justify-content-between gap-1">
+                            <span class="nabet-folder-code">${fIdx + 1}. ${esc(f.code)}</span>
+                            <span class="badge ${f.files.length ? 'bg-success text-white' : 'bg-light text-dark border'} rounded-pill" style="font-size:0.68rem;">${f.files.length}</span>
+                          </div>
+                          <div class="nabet-folder-name">${esc(f.name)}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                   </div>`
+                : `<div class="text-muted small py-2">No matching invoice document categories.</div>`;
+
+            const extraHTML = extraFiles.length
+                ? `<div class="mt-3 pt-3 border-top">
+                     <div class="small fw-bold text-dark mb-2"><i class="bi bi-file-earmark-plus text-primary me-1"></i>Additional Documents in ${esc(cat.title)} (${extraFiles.length})</div>
+                     <div class="nabet-attachment-list">${extraFiles.map(f => renderFileRowHTML(f, 'invoice_cat', cat.code)).join('')}</div>
+                   </div>`
+                : '';
+
+            return `
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="heading_${cat.id}">
+                  <button class="accordion-button ${isOpen ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_${cat.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                    <span class="nabet-cat-dot" style="background:${cat.color};"></span>
+                    <span class="me-auto">${esc(cat.title)}</span>
+                    <span class="badge bg-light text-dark border rounded-pill me-2">${cat.folders.length} Documents</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">${catFileCount} File${catFileCount === 1 ? '' : 's'}</span>
+                  </button>
+                </h2>
+                <div id="collapse_${cat.id}" class="accordion-collapse collapse ${isOpen ? 'show' : ''}">
+                  <div class="accordion-body">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                      <span class="small text-muted">Click any item (1 – 4) to upload or manage files, or add another document directly under <strong>${esc(cat.title)}</strong>.</span>
+                      <button type="button" class="btn btn-sm btn-outline-primary fw-semibold btn-s7-cat-add-doc" data-cat-code="${esc(cat.code)}" data-cat-title="${esc(cat.title)}">
+                        <i class="bi bi-plus-circle me-1"></i>Add Document
+                      </button>
+                    </div>
+                    ${tilesHTML}
+                    ${extraHTML}
+                  </div>
+                </div>
+              </div>
+            `;
+        }).join('');
+    }
+
+    function bindStep7InvoiceDocs() {
+        document.getElementById('step7_info_cat_cards')?.addEventListener('click', e => {
+            const card = e.target.closest('.nabet-info-cat-card');
+            if (!card) return;
+            activeStep7InvCat = (activeStep7InvCat === card.dataset.s7invCat) ? 'all' : card.dataset.s7invCat;
+            renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+        });
+
+        document.getElementById('nabetInvoiceDocsAccordion')?.addEventListener('click', e => {
+            const addBtn = e.target.closest('.btn-s7-cat-add-doc');
+            if (addBtn) {
+                openAddDocModal('invoice_cat', addBtn.dataset.catCode, addBtn.dataset.catTitle);
+                return;
+            }
+            const tile = e.target.closest('.nabet-folder-tile');
+            if (tile) openRepoFolderModal(tile.dataset.folderUid);
+        });
+
+        document.getElementById('inv_doc_folder_search')?.addEventListener('input', e => renderStep7InvoiceDocs(e.target.value));
+        document.getElementById('btn_inv_doc_expand_all')?.addEventListener('click', () => {
+            document.querySelectorAll('#nabetInvoiceDocsAccordion .accordion-collapse').forEach(el => bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).show());
+        });
+        document.getElementById('btn_inv_doc_collapse_all')?.addEventListener('click', () => {
+            document.querySelectorAll('#nabetInvoiceDocsAccordion .accordion-collapse').forEach(el => bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).hide());
+        });
+
+        renderStep7InvoiceDocs('');
     }
 
     /* ======================================================================
@@ -1521,7 +1660,15 @@
             if (f.files.length) repoFoldersUsed++;
             repoFilesTotal += f.files.length;
         }));
-        const totalDocs = step4Count + repoFilesTotal + state.step7ResultsFiles.length;
+        let invFoldersUsed = 0, invFilesTotal = 0;
+        state.invoiceDocCategories.forEach(c => {
+            c.folders.forEach(f => {
+                if (f.files.length) invFoldersUsed++;
+                invFilesTotal += f.files.length;
+            });
+            invFilesTotal += (c.extraFiles || []).length;
+        });
+        const totalDocs = step4Count + repoFilesTotal + invFilesTotal + state.step7ResultsFiles.length;
 
         const rawAppAmt = document.getElementById('nabet_applicable_amount')?.value.trim() ?? '';
         const payApplicable = rawAppAmt !== '' ? '₹ ' + Number(rawAppAmt).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '— (TBD)';
@@ -1536,7 +1683,7 @@
         document.getElementById('prev_kpi_assess').textContent = `RA: ${state.raRecords.length} • SA: ${state.saRecords.length}`;
         document.getElementById('prev_kpi_active_assess').textContent = `Active: ${activeAssessText}`;
         document.getElementById('prev_kpi_docs').textContent = `${totalDocs} Files Attached`;
-        document.getElementById('prev_kpi_repo_folders').textContent = `${repoFoldersUsed} / 50 Repo Folders`;
+        document.getElementById('prev_kpi_repo_folders').textContent = `${repoFoldersUsed} / 50 Repo • ${invFoldersUsed} / 8 Inv`;
         document.getElementById('prev_kpi_payment').textContent = `${payStatus} (${payPaid})`;
         document.getElementById('prev_kpi_nc').textContent = `${state.ncThreads.length} NC Threads`;
 
@@ -1580,8 +1727,9 @@
             { step: 4, icon: 'bi-folder-symlink-fill', title: `4. Application Documents (${state.step4Employees.length} Employee${state.step4Employees.length === 1 ? '' : 's'})`, body: step4Body },
             { step: 5, icon: 'bi-exclamation-diamond-fill', title: '5. NC & NC Replies', body: state.ncThreads.length ? `<div class="d-flex flex-column gap-2 small">${state.ncThreads.map(t => `<div class="d-flex justify-content-between p-2 rounded-2 border"><span><span class="badge bg-dark me-1">${esc(t.code)}</span>${esc(t.title)}</span><span class="badge bg-secondary">${esc(t.status)}</span></div>`).join('')}</div>` : '<span class="text-muted small">No NC records added.</span>' },
             { step: 6, icon: 'bi-archive-fill', title: '6. Organizational Document Repository (50 Folders)', body: `<div class="row g-2 small">${state.repoCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0); return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
-            { step: 7, icon: 'bi-cash-coin', title: '7. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` },
-            { step: 8, icon: 'bi-patch-check-fill', title: '8. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' }
+            { step: 7, icon: 'bi-receipt-cutoff', title: '7. EIA & AEA Invoice Documents', body: `<div class="row g-2 small">${state.invoiceDocCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0) + (cat.extraFiles || []).length; return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
+            { step: 8, icon: 'bi-cash-coin', title: '8. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` },
+            { step: 9, icon: 'bi-patch-check-fill', title: '9. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' }
         ];
 
         const wrap = document.getElementById('step9_preview_sections');
@@ -1648,7 +1796,7 @@
                 const appId = await ensureApplicationExists();
                 const res = await apiJson(saveStepUrl, 'POST', {
                     application_id: appId,
-                    step: 9,
+                    step: 10,
                     declaration_accepted: true
                 });
                 if (window.Swal) {
@@ -1658,16 +1806,9 @@
                         title: 'Application Submitted!',
                         text: `NABET Application ${res.application_no} has been saved successfully.${invText}`,
                         confirmButtonColor: '#0F1E4D',
-                        confirmButtonText: 'Open Application Dossier',
-                        showDenyButton: Boolean(res.invoice_url),
-                        denyButtonColor: '#059669',
-                        denyButtonText: res.invoice_no ? `Open Invoice (${res.invoice_no})` : 'Open Auto Invoice'
-                    }).then((result) => {
-                        if (result.isDenied && res.invoice_url) {
-                            window.location.href = res.invoice_url;
-                        } else {
-                            window.location.href = res.show_url;
-                        }
+                        confirmButtonText: 'Open Application Dossier'
+                    }).then(() => {
+                        window.location.href = res.show_url;
                     });
                 } else {
                     window.location.href = res.show_url;
@@ -1706,13 +1847,35 @@
                         else { t.replyFiles.push(...uploaded); if (t.status_key === 'open') { t.status_key = 'reply_submitted'; t.status = 'Reply Submitted'; } }
                     }
                     renderStep5();
-                } else if (ctx === 'repo') {
+                } else if (ctx === 'repo' || ctx === 'invoice_repo') {
                     const found = findRepoFolder(key);
                     if (found) {
-                        const uploaded = await uploadRealFiles({ section: 'repository', repoFolderId: found.folder.id, title, files, bannerId: 'folder_modal_state_banner' });
+                        const isInv = found.group === 'invoice_doc';
+                        const uploaded = await uploadRealFiles({
+                            section: isInv ? 'invoice_doc' : 'repository',
+                            repoFolderId: found.folder.id,
+                            title,
+                            files,
+                            bannerId: 'folder_modal_state_banner'
+                        });
                         found.folder.files.push(...uploaded);
                         renderRepoFolderModalList();
-                        renderStep6(document.getElementById('repo_folder_search')?.value || '');
+                        if (isInv) renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                        else renderStep6(document.getElementById('repo_folder_search')?.value || '');
+                    }
+                } else if (ctx === 'invoice_cat') {
+                    const cat = state.invoiceDocCategories.find(c => c.code === key);
+                    if (cat) {
+                        const uploaded = await uploadRealFiles({
+                            section: 'invoice_doc',
+                            categoryKey: key,
+                            title,
+                            files,
+                            bannerId: 'step7_inv_state_banner'
+                        });
+                        cat.extraFiles = cat.extraFiles || [];
+                        cat.extraFiles.push(...uploaded);
+                        renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
                     }
                 } else if (ctx === 'step7') {
                     const uploaded = await uploadRealFiles({ section: 'result_certificate', title, files, bannerId: 'step7_state_banner' });
@@ -1756,7 +1919,18 @@
                             renderStep4();
                         }
                         else if (ctx === 'nc_doc' || ctx === 'nc_reply') { const t = state.ncThreads.find(x => String(x.id) === String(key)); if (t) swap(ctx === 'nc_doc' ? t.ncFiles : t.replyFiles); renderStep5(); }
-                        else if (ctx === 'repo') { const f = findRepoFolder(key); if (f) swap(f.folder.files); renderRepoFolderModalList(); renderStep6(document.getElementById('repo_folder_search')?.value || ''); }
+                        else if (ctx === 'repo' || ctx === 'invoice_repo') {
+                            const f = findRepoFolder(key);
+                            if (f) swap(f.folder.files);
+                            renderRepoFolderModalList();
+                            if (f?.group === 'invoice_doc') renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                            else renderStep6(document.getElementById('repo_folder_search')?.value || '');
+                        }
+                        else if (ctx === 'invoice_cat') {
+                            const cat = state.invoiceDocCategories.find(c => c.code === key);
+                            if (cat) swap(cat.extraFiles || []);
+                            renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                        }
                         else if (ctx === 'step7') { swap(state.step7ResultsFiles); renderStep7(); }
                         notify('success', `Replaced with "${res.document.name}".`);
                     } catch (err) { notify('error', err.message); }
@@ -1780,7 +1954,18 @@
                         renderStep4();
                     }
                     else if (ctx === 'nc_doc' || ctx === 'nc_reply') { const t = state.ncThreads.find(x => String(x.id) === String(key)); if (t) { if (ctx === 'nc_doc') t.ncFiles = t.ncFiles.filter(f => String(f.id) !== String(fileId)); else t.replyFiles = t.replyFiles.filter(f => String(f.id) !== String(fileId)); } renderStep5(); }
-                    else if (ctx === 'repo') { const f = findRepoFolder(key); if (f) f.folder.files = f.folder.files.filter(x => String(x.id) !== String(fileId)); renderRepoFolderModalList(); renderStep6(document.getElementById('repo_folder_search')?.value || ''); }
+                    else if (ctx === 'repo' || ctx === 'invoice_repo') {
+                        const f = findRepoFolder(key);
+                        if (f) f.folder.files = f.folder.files.filter(x => String(x.id) !== String(fileId));
+                        renderRepoFolderModalList();
+                        if (f?.group === 'invoice_doc') renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                        else renderStep6(document.getElementById('repo_folder_search')?.value || '');
+                    }
+                    else if (ctx === 'invoice_cat') {
+                        const cat = state.invoiceDocCategories.find(c => c.code === key);
+                        if (cat) cat.extraFiles = (cat.extraFiles || []).filter(x => String(x.id) !== String(fileId));
+                        renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+                    }
                     else if (ctx === 'step7') { state.step7ResultsFiles = state.step7ResultsFiles.filter(f => String(f.id) !== String(fileId)); renderStep7(); }
                     notify('warning', 'Attachment deleted.');
                 } catch (err) { notify('error', err.message); }
@@ -1798,12 +1983,13 @@
         bindStep4();
         bindStep5();
         bindStep6();
+        bindStep7InvoiceDocs();
         bindStep7();
         bindStep8();
         bindSharedEvents();
 
         const params = new URLSearchParams(window.location.search);
         const initialStep = parseInt(params.get('step'), 10);
-        if (initialStep >= 1 && initialStep <= 9) goToStep(initialStep);
+        if (initialStep >= 1 && initialStep <= 10) goToStep(initialStep);
     });
 })();

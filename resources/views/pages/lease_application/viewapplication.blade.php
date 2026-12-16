@@ -1620,7 +1620,7 @@
               <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-2">
                   <i class="bi bi-geo-alt-fill text-danger"></i>
-                  <span class="text-dark small"><strong>Registered Official Address:</strong></span>
+                  <span class="text-dark small"><strong>Taluk & Revenue Village</strong></span>
                   <span class="data-value-text fw-medium small">{{ $registeredAddress }}</span>
                 </div>
                 <button type="button" class="btn-copy-chip btn-copy-val" data-copy-text="{{ $registeredAddress }}" data-copy-label="Address" data-bs-toggle="tooltip" data-bs-placement="left" title="Copy Address"><i class="bi bi-clipboard"></i></button>

@@ -30,7 +30,7 @@ return new class extends Migration
         'Orthomosaic Maps' => [2, [
             'High-Resolution Orthomosaic Map (GeoTIFF / JPG)' => 1,
         ]],
-        'Contour DXF' => [3, [
+        'DSM & DTM' => [3, [
             'Digital Surface Model (DSM) / Digital Terrain Model (DTM)' => 1,
         ]],
         '3D Mesh' => [4, [

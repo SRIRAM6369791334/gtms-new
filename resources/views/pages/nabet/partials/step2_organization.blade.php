@@ -3,7 +3,7 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-building-fill-gear"></i> Step 2 of 9 &bull; Organization Profile</div>
+        <div class="lz-eyebrow"><i class="bi bi-building-fill-gear"></i> Step 2 of 10 &bull; Organization Profile</div>
         <h4 class="lz-title mt-1">Organization Details</h4>
         <div class="lz-subtitle">Enter comprehensive organization profile, accreditation scope, address, and contact details using the rich-text editor below.</div>
       </div>

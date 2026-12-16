@@ -3,7 +3,7 @@
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-folder-symlink-fill"></i> Step 4 of 9 &bull; Application Documents</div>
+        <div class="lz-eyebrow"><i class="bi bi-folder-symlink-fill"></i> Step 4 of 10 &bull; Application Documents</div>
         <h4 class="lz-title mt-1">Application &amp; Document Submission</h4>
         <div class="lz-subtitle">Add multiple employees and upload attachments across the 7 NABET document categories (4.1 – 4.7) for each employee.</div>
       </div>

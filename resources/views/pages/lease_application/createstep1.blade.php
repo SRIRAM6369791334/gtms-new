@@ -398,7 +398,7 @@
 
               <div class="col-12">
                 <label class="form-label s1-label lz-label" for="field_address">
-                  Registered Business Address&nbsp;<span class="s1-opt-tag lz-opt">(Official Postal Address)</span>
+                  Taluk & Revenue Village&nbsp;<span class="s1-opt-tag lz-opt">(Official Postal Address)</span>
                 </label>
                 <textarea class="form-control s1-input s1-textarea auto-filled-field lz-input lz-textarea" id="field_address" name="address" rows="3" placeholder="Street, Taluk, Village, Pincode..." data-v="address" data-v-label="Address"></textarea>
               </div>

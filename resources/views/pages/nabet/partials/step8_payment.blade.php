@@ -1,9 +1,9 @@
-{{-- STEP 7: PAYMENT (DB-BACKED NABET LEDGER — FOLLOWING GTMS LEASE STEP 7 PATTERN) --}}
-<div class="nabet-step-pane" id="nabet-step-7" data-step="7">
+{{-- STEP 8: PAYMENT (DB-BACKED NABET LEDGER — FOLLOWING GTMS LEASE STEP 7 PATTERN) --}}
+<div class="nabet-step-pane" id="nabet-step-8" data-step="8">
   <div class="card wizard-card lz-card">
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
-        <div class="lz-eyebrow"><i class="bi bi-cash-coin"></i> Step 7 of 9 &bull; Payment Summary</div>
+        <div class="lz-eyebrow"><i class="bi bi-cash-coin"></i> Step 8 of 10 &bull; Payment Summary</div>
         <h4 class="lz-title mt-1">Payment &amp; Transaction Summary</h4>
         <div class="lz-subtitle">Enter applicable accreditation fee, amount paid, settlement status, and transaction reference details.</div>
       </div>
@@ -116,10 +116,10 @@
     </div>
 
     <div class="nabet-wizard-footer">
-      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="6">
+      <button type="button" class="btn btn-outline-secondary px-4 py-2 nabet-prev-btn" data-prev="7">
         <i class="bi bi-arrow-left me-1"></i> Previous
       </button>
-      <button type="button" class="btn btn-navy px-4 py-2 nabet-next-btn" data-next="8">
+      <button type="button" class="btn btn-navy px-4 py-2 nabet-next-btn" data-next="9">
         Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
       </button>
     </div>

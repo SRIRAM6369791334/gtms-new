@@ -85,7 +85,7 @@ class NabetRepositoryFolderSeeder extends Seeder
 
         foreach ($folders as [$serial, $catCode, $folderCode, $folderName]) {
             NabetRepositoryFolder::updateOrCreate(
-                ['serial_no' => $serial],
+                ['group_key' => NabetRepositoryFolder::GROUP_REPOSITORY, 'serial_no' => $serial],
                 [
                     'category_code'  => $catCode,
                     'category_name'  => $categories[$catCode]['name'],
