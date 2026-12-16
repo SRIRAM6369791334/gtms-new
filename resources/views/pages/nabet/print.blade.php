@@ -457,7 +457,11 @@
   $step4Unassigned = $dossierData['step4UnassignedCategories'] ?? [];
   $ncThreads = $dossierData['ncThreads'] ?? [];
   $repoCategories = $dossierData['repoCategories'] ?? [];
-  $invoiceDocCategories = $dossierData['invoiceDocCategories'] ?? [];
+  $targetInvCatCode = strtoupper((string) ($application->category_code ?: 'EIA')) === 'AEA' ? 'B' : 'A';
+  $invoiceDocCategories = collect($dossierData['invoiceDocCategories'] ?? [])
+      ->filter(fn($c) => ($c['code'] ?? '') === $targetInvCatCode)
+      ->values()
+      ->all();
   $resultFiles = $dossierData['step7ResultsFiles'] ?? [];
 
   $appDocFilesCount = collect($step4Categories)->sum(fn($c) => count($c['files']));
@@ -466,6 +470,7 @@
 
   $repoPopulated = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
   $repoFilesCount = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])));
+  $invFoldersTotal = collect($invoiceDocCategories)->sum(fn($c) => count($c['folders']));
   $invPopulated = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
   $invFilesCount = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])) + count($c['extraFiles'] ?? []));
   $repoPct = round(($repoPopulated / 50) * 100);
@@ -877,13 +882,13 @@
       </div>
     </div>
 
-    <!-- 6. EIA & AEA INVOICE DOCUMENTS (STEP 7) -->
+    <!-- 6. INVOICE DOCUMENTS (STEP 7 — MATCHED TO STEP 1 CATEGORY) -->
     <div class="section">
       <div class="section-title-wrap">
         <div class="section-title">
-          <i class="bi bi-receipt-cutoff text-primary"></i> 6. EIA &amp; AEA Invoice Documents
+          <i class="bi bi-receipt-cutoff text-primary"></i> 6. Invoice Documents ({{ $targetInvCatCode === 'B' ? 'AEA Invoice' : 'EIA Invoice' }})
         </div>
-        <div class="section-subtitle">({{ $invPopulated }} of 8 Folders Populated &middot; {{ $invFilesCount }} File(s) Stored)</div>
+        <div class="section-subtitle">({{ $invPopulated }} of {{ $invFoldersTotal ?: 4 }} Folders Populated &middot; {{ $invFilesCount }} File(s) Stored)</div>
       </div>
 
       <div class="table-responsive">

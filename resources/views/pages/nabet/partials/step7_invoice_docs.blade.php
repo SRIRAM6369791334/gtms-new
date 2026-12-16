@@ -4,12 +4,12 @@
     <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
       <div>
         <div class="lz-eyebrow"><i class="bi bi-receipt-cutoff"></i> Step 7 of 10 &bull; Invoice Documents</div>
-        <h4 class="lz-title mt-1">EIA &amp; AEA Invoice Documents</h4>
-        <div class="lz-subtitle">Upload and manage fee receipts and invoice documents across A. EIA Invoice and B. AEA Invoice (Application, Desktop Assessment, Office Assessment &amp; Other), or add custom documents under each heading.</div>
+        <h4 class="lz-title mt-1">Invoice Documents (<span class="js-selected-category-text">EIA</span>)</h4>
+        <div class="lz-subtitle">Upload and manage fee receipts and invoice documents for your selected Step 1 category (Application, Desktop Assessment, Office Assessment &amp; Other), or add custom documents.</div>
       </div>
       <div class="d-flex align-items-center gap-2">
         <span class="badge bg-primary text-white rounded-pill px-3 py-2 fw-semibold">
-          <i class="bi bi-folder2-open me-1"></i><span id="inv_doc_populated_count">0</span> / 8 Folders With Files
+          <i class="bi bi-folder2-open me-1"></i><span id="inv_doc_populated_count">0</span> / <span id="inv_doc_total_count">4</span> Folders With Files
         </span>
       </div>
     </div>

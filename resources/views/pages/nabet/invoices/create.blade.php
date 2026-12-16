@@ -4,15 +4,16 @@
 
 @push('styles')
 <link href="/css/gtms-lease.css?v=3" rel="stylesheet">
-<link href="/css/nabet-ui.css?v=5" rel="stylesheet">
+<link href="/css/nabet-ui.css?v=6" rel="stylesheet">
 @endpush
 
 @section('main_content')
 @include('layouts.partials.workspace_theme')
 <div class="content-body gtms-workspace default-height">
   <div class="container-fluid">
-    <div id="gtms-nabet-invoice-create" class="lz-page nabet-page" style="max-width: 1100px;">
+    <div id="gtms-nabet-invoice-wizard" class="lz-page nabet-page">
 
+      {{-- Top Breadcrumb & Module Title Bar --}}
       <div class="nabet-top-bar">
         <div>
           <ul class="nabet-breadcrumb">
@@ -22,485 +23,557 @@
             <li><i class="bi bi-chevron-right" style="font-size:0.65rem;"></i></li>
             <li><a href="{{ route('nabet.invoices.index') }}">Invoices</a></li>
             <li><i class="bi bi-chevron-right" style="font-size:0.65rem;"></i></li>
-            <li class="fw-semibold text-dark">{{ $isEdit ? 'Edit ' . $invoice->invoice_no : 'Create Invoice' }}</li>
+            <li class="fw-semibold text-dark">{{ $isEdit ? 'Edit ' . $invoice->invoice_no : '4-Step Invoice Wizard' }}</li>
           </ul>
-          <h4 class="fw-bold text-dark mb-0 mt-1">{{ $isEdit ? 'Edit Standalone NABET Invoice (' . $invoice->invoice_no . ')' : 'Create Standalone NABET Invoice' }}</h4>
+          <h4 class="fw-bold text-dark mb-0 mt-1">{{ $isEdit ? 'Edit NABET Invoice (' . $invoice->invoice_no . ')' : 'Create NABET Invoice' }}</h4>
         </div>
-        <a href="{{ $isEdit ? route('nabet.invoices.show', $invoice->id) : route('nabet.invoices.index') }}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">
-          <i class="bi bi-arrow-left me-1"></i>{{ $isEdit ? 'Back to Invoice' : 'Back to Invoices' }}
-        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end ms-auto">
+          <a href="{{ $isEdit ? route('nabet.invoices.show', $invoice->id) : route('nabet.invoices.index') }}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>{{ $isEdit ? 'Back to Invoice' : 'Invoices Register' }}
+          </a>
+          <span class="nabet-ui-badge" id="inv_wiz_no_badge"><i class="bi bi-receipt-cutoff"></i> {{ $isEdit ? $invoice->invoice_no : $nextInvoiceNo }}</span>
+        </div>
       </div>
 
-      @if($errors->any())
-        <div class="alert alert-danger py-2 px-3 small mb-3">
-          <strong>Please fix the following errors:</strong>
-          <ul class="mb-0 ps-3 mt-1">
-            @foreach($errors->all() as $err)
-              <li>{{ $err }}</li>
-            @endforeach
-          </ul>
+      {{-- Persistent Selected Category Strip --}}
+      <div class="nabet-category-strip">
+        <div class="nabet-cat-strip-left">
+          <div class="nabet-cat-strip-icon"><i class="bi bi-receipt-cutoff"></i></div>
+          <div class="min-w-0">
+            <div class="nabet-cat-strip-eyebrow">Active Invoice Category</div>
+            <div class="nabet-cat-strip-name text-truncate" id="inv_strip_selected_category">Annual Invoice</div>
+          </div>
         </div>
-      @endif
+        <div class="nabet-cat-strip-right">
+          <span class="nabet-step-pill" id="inv_strip_step_indicator"><i class="bi bi-signpost-split"></i> Step 1 of 4</span>
+          <button type="button" class="nabet-change-cat-btn" id="btn_inv_jump_step1">
+            <i class="bi bi-arrow-left-right me-1"></i>Change Category
+          </button>
+        </div>
+      </div>
 
-      <form method="POST" action="{{ $isEdit ? route('nabet.invoices.update', $invoice->id) : route('nabet.invoices.store') }}" id="nabet_invoice_form">
-        @csrf
-        @if($isEdit)
-          @method('PUT')
-        @endif
+      {{-- 4-Step Progress Indicator --}}
+      <div class="step-progress nabet-stepper" id="nabet_inv_stepper" role="tablist" aria-label="NABET Invoice 4-step workflow">
+        <div class="sp-step active" data-step-target="1"><div class="circ">1</div><div class="sp-label">Category</div></div>
+        <div class="sp-step" data-step-target="2"><div class="circ">2</div><div class="sp-label">Documents</div></div>
+        <div class="sp-step" data-step-target="3"><div class="circ">3</div><div class="sp-label">Payment</div></div>
+        <div class="sp-step" data-step-target="4"><div class="circ">4</div><div class="sp-label">Preview</div></div>
+      </div>
 
+      {{-- =================================================================
+           STEP 1: CATEGORY SELECTION (ANNUAL / TRAINING PROGRAM / OTHER)
+           ================================================================= --}}
+      <div class="nabet-step-pane active" id="inv-step-1" data-step="1">
         <div class="card wizard-card lz-card">
-          <div class="lz-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
             <div>
-              <div class="lz-eyebrow"><i class="bi bi-receipt-cutoff"></i> Standalone NABET Billing</div>
-              <h5 class="lz-title mt-1 mb-0">Invoice Header &amp; Client Details</h5>
+              <div class="lz-eyebrow"><i class="bi bi-tags-fill"></i> Step 1 of 4 &bull; Invoice Category</div>
+              <h4 class="lz-title mt-1">Select NABET Invoice Category</h4>
+              <div class="lz-subtitle">Choose Annual Invoice, Training Program Invoice, or Other, and optionally attach client or reference details before uploading documents.</div>
             </div>
-            <span class="badge bg-dark font-monospace px-3 py-2" id="preview_inv_no">{{ $nextInvoiceNo }}</span>
+            <span class="lz-time"><i class="bi bi-clock-history me-1"></i>Step 1 / 4</span>
           </div>
 
           <div class="row g-3 mb-4">
-            @php
-              $selAppId = old('nabet_application_id', $invoice?->nabet_application_id ?? $selectedApplication?->id);
-              $selAppTotal = $selectedApplication ? round(max((float)($selectedApplication->applicable_amount ?? 0), (float)($selectedApplication->paid_amount ?? 0)), 2) : 0;
-              $selAppPaid = $selectedApplication ? round((float)($selectedApplication->paid_amount ?? 0), 2) : 0;
-              $selType  = old('invoice_type', $invoice?->invoice_type ?? ($selAppPaid > 0 ? 'tax_invoice' : 'tax_invoice'));
-              $selDate  = old('invoice_date', $invoice?->invoice_date?->format('Y-m-d') ?? $selectedApplication?->transaction_date?->format('Y-m-d') ?? date('Y-m-d'));
-              $selDue   = old('due_date', $invoice?->due_date?->format('Y-m-d') ?? date('Y-m-d', strtotime('+15 days')));
-            @endphp
-            <div class="col-md-6">
-              <label class="lz-label" for="inv_app_id">NABET Application <span class="text-danger">*</span></label>
-              <select name="nabet_application_id" id="inv_app_id" class="form-select" required>
-                <option value="">— Select NABET Application —</option>
-                @foreach($applications as $app)
-                  <option value="{{ $app->id }}"
-                          data-org="{{ $app->organization_name }}"
-                          data-city="{{ $app->headquarters_location }}"
-                          data-category="{{ $app->category_name ?: 'QCI–NABET Accreditation Consultancy' }}"
-                          data-app-no="{{ $app->application_no }}"
-                          data-app-amount="{{ (float) ($app->applicable_amount ?? 0) }}"
-                          data-paid-amount="{{ (float) ($app->paid_amount ?? 0) }}"
-                          data-pay-mode="{{ $app->payment_mode ?? '' }}"
-                          data-txn-ref="{{ $app->transaction_ref ?? '' }}"
-                          {{ (string)$selAppId === (string)$app->id ? 'selected' : '' }}>
-                    {{ $app->application_no }} — {{ $app->organization_name ?: 'Untitled Organization' }} ({{ $app->category_code }})
-                  </option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="lz-label" for="inv_type">Invoice Type <span class="text-danger">*</span></label>
-              <select name="invoice_type" id="inv_type" class="form-select" required>
-                <option value="tax_invoice" {{ $selType === 'tax_invoice' ? 'selected' : '' }}>Tax Invoice</option>
-                <option value="proforma_invoice" {{ $selType === 'proforma_invoice' ? 'selected' : '' }}>Proforma Invoice</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="lz-label" for="inv_date">Invoice Date <span class="text-danger">*</span></label>
-              <input type="date" name="invoice_date" id="inv_date" class="form-control lz-input" value="{{ $selDate }}" required>
-            </div>
-
-            <div class="col-md-5">
-              <label class="lz-label" for="bill_to_name">Bill To Organization Name <span class="text-danger">*</span></label>
-              <input type="text" name="bill_to_name" id="bill_to_name" maxlength="255" class="form-control lz-input @error('bill_to_name') is-invalid @enderror" value="{{ old('bill_to_name', $invoice?->bill_to_name ?? $selectedApplication?->organization_name) }}" placeholder="Organization Name" required>
-            </div>
             <div class="col-md-4">
-              <label class="lz-label" for="bill_to_gstin">Client GSTIN (Optional)</label>
-              <input type="text" name="bill_to_gstin" id="bill_to_gstin" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}[1-9A-Za-z]{1}Z[0-9A-Za-z]{1}" class="form-control lz-input font-monospace text-uppercase @error('bill_to_gstin') is-invalid @enderror" value="{{ old('bill_to_gstin', $invoice?->bill_to_gstin) }}" placeholder="e.g. 33AAQFG5164R1ZN">
+              <div class="nabet-cat-card selected" tabindex="0" role="button" data-category-code="annual">
+                <div class="nabet-cat-check"><i class="bi bi-check-lg"></i></div>
+                <div class="nabet-cat-icon" style="background:rgba(37,99,235,0.1); color:#1d4ed8;">
+                  <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+                <div class="nabet-cat-title">Annual Invoice</div>
+                <div class="nabet-cat-desc">Annual QCI–NABET accreditation renewal, maintenance &amp; statutory fee invoices.</div>
+                <div class="nabet-cat-meta">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Category 1</span>
+                  <span class="badge bg-light text-dark border">Annual Fee</span>
+                </div>
+              </div>
             </div>
-            <div class="col-md-3">
-              <label class="lz-label" for="inv_due_date">Due Date</label>
-              <input type="date" name="due_date" id="inv_due_date" class="form-control lz-input @error('due_date') is-invalid @enderror" value="{{ $selDue }}">
+
+            <div class="col-md-4">
+              <div class="nabet-cat-card" tabindex="0" role="button" data-category-code="training_program">
+                <div class="nabet-cat-check"><i class="bi bi-check-lg"></i></div>
+                <div class="nabet-cat-icon" style="background:rgba(124,58,237,0.1); color:#6d28d9;">
+                  <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="nabet-cat-title">Training Program Invoice</div>
+                <div class="nabet-cat-desc">Training workshops, capacity building programs, seminar &amp; course billing records.</div>
+                <div class="nabet-cat-meta">
+                  <span class="badge bg-light text-dark border">Category 2</span>
+                  <span class="badge bg-light text-dark border">Training</span>
+                </div>
+              </div>
             </div>
-            <div class="col-12">
-              <label class="lz-label" for="bill_to_address">Billing Address</label>
-              <textarea name="bill_to_address" id="bill_to_address" maxlength="1000" rows="2" class="form-control lz-input @error('bill_to_address') is-invalid @enderror" placeholder="Registered office / billing address">{{ old('bill_to_address', $invoice?->bill_to_address ?? $selectedApplication?->headquarters_location) }}</textarea>
+
+            <div class="col-md-4">
+              <div class="nabet-cat-card" tabindex="0" role="button" data-category-code="other">
+                <div class="nabet-cat-check"><i class="bi bi-check-lg"></i></div>
+                <div class="nabet-cat-icon" style="background:rgba(5,150,105,0.1); color:#047857;">
+                  <i class="bi bi-receipt-cutoff"></i>
+                </div>
+                <div class="nabet-cat-title">Other</div>
+                <div class="nabet-cat-desc">Miscellaneous assessments, re-inspection charges &amp; general NABET invoice entries.</div>
+                <div class="nabet-cat-meta">
+                  <span class="badge bg-light text-dark border">Category 3</span>
+                  <span class="badge bg-light text-dark border">Custom / Misc</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {{-- STANDALONE NABET REMITTANCE BANK ACCOUNT SELECTOR --}}
-          @php $defaultBankId = old('nabet_bank_account_id', $invoice?->nabet_bank_account_id ?? ($bankAccounts->first()?->id ?? null)); @endphp
-          <div class="p-3 rounded-3 border mb-4" style="background:#f8fafc; border-color:#cbd5e1 !important;">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <div class="fw-bold text-dark small d-flex align-items-center gap-2">
-                <i class="bi bi-bank2 text-primary fs-6"></i>
-                <span>Official NABET Remittance Bank Account (Printed on A4 Invoice)</span>
-              </div>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetManageBanksModal">
-                  <i class="bi bi-sliders me-1"></i>Manage Accounts
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetAddBankModal">
-                  <i class="bi bi-plus-circle me-1"></i>Add Bank Account
-                </button>
-              </div>
-            </div>
-            <div class="row g-2" id="nabetBankCardsGrid">
-              @forelse($bankAccounts as $acc)
-                @php $sel = ((string)$defaultBankId === (string)$acc->id); @endphp
-                <div class="col-md-6">
-                  <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-white w-100 mb-0 nabet-bank-card {{ $sel ? 'border-primary bg-primary-subtle' : '' }}" style="cursor:pointer;">
-                    <input type="radio" name="nabet_bank_account_id" value="{{ $acc->id }}" class="form-check-input mt-1" {{ $sel ? 'checked' : '' }}>
-                    <div class="flex-grow-1 small">
-                      <div class="d-flex justify-content-between align-items-center">
-                        <strong class="text-dark">{{ $acc->bank_name }}</strong>
-                        @if($acc->is_default)<span class="badge bg-primary-subtle text-primary border">Default</span>@endif
-                      </div>
-                      <div class="text-muted">{{ $acc->account_name }}</div>
-                      <div class="font-monospace fw-bold text-dark mt-1">A/C: {{ $acc->account_number }} &bull; <span class="text-primary">IFSC: {{ $acc->ifsc_code }}</span></div>
-                      @if($acc->branch_name)<div class="text-muted" style="font-size:0.72rem;">Branch: {{ $acc->branch_name }}</div>@endif
-                      <div class="text-end mt-2"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 nabet-card-del" data-id="{{ $acc->id }}" data-label="{{ $acc->bank_name }} - {{ $acc->account_number }}" style="font-size:0.72rem;"><i class="bi bi-trash3 me-1"></i>Delete</button></div>
-                    </div>
-                  </label>
-                </div>
-              @empty
-                <div class="col-12" id="nabetEmptyBankNotice">
-                  <div class="alert alert-warning py-2 px-3 mb-0 small">
-                    <i class="bi bi-info-circle me-1"></i>No NABET bank accounts added yet. Click <strong>Add Bank Account</strong> above to add one.
-                  </div>
-                </div>
-              @endforelse
+          <div class="nabet-selection-banner mb-4">
+            <i class="bi bi-check-circle-fill text-primary fs-5"></i>
+            <div class="flex-grow-1">
+              <div class="small text-dark fw-semibold">Currently Selected Invoice Category</div>
+              <div class="fw-bold text-dark" id="inv_step1_selected_display">Annual Invoice</div>
             </div>
           </div>
 
-          {{-- LINE ITEMS TABLE --}}
-          @php
-            $prefillBasePrice = ($selAppTotal ?? 0) > 0 ? round($selAppTotal / 1.18, 2) : 25000;
-            $prefillDesc = $selectedApplication
-              ? (($selectedApplication->category_name ?: 'QCI–NABET Accreditation Consultancy') . ' (' . $selectedApplication->application_no . ')')
-              : 'QCI–NABET Accreditation Consultancy & Documentation Fee';
-            $formItems = old('items')
-              ? collect(old('items'))->map(fn($it) => (object)$it)
-              : (($isEdit && $invoice->items->count())
-                  ? $invoice->items
-                  : collect([(object)['description' => $prefillDesc, 'sac_code' => '998349', 'quantity' => 1, 'unit_price' => $prefillBasePrice]]));
-          @endphp
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-list-check text-primary me-1"></i>Invoice Line Items</h6>
-            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btn_add_inv_row">
-              <i class="bi bi-plus-circle me-1"></i>Add Line Item
+          {{-- Optional Header & Client Details --}}
+          <div class="p-3 rounded-3 border" style="background: var(--lz-surface-2);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+              <span class="fw-bold text-dark small"><i class="bi bi-building text-primary me-1"></i>Invoice Reference &amp; Client Details (Optional)</span>
+              <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetManageBanksModal"><i class="bi bi-sliders me-1"></i>Bank Accounts</button>
+                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetAddBankModal"><i class="bi bi-plus-circle me-1"></i>Add Bank</button>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_title">Invoice Title / Subject</label>
+                <input type="text" id="inv_wiz_title" maxlength="255" class="form-control lz-input" placeholder="e.g. Annual Fee 2026-27 or Workshop">
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_bill_to_name">Organization / Party Name</label>
+                <input type="text" id="inv_wiz_bill_to_name" maxlength="255" class="form-control lz-input" placeholder="Defaults to category name if empty">
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_date">Invoice Date</label>
+                <input type="date" id="inv_wiz_date" class="form-control lz-input" value="{{ date('Y-m-d') }}">
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_app_id">Link NABET Application (Optional)</label>
+                <select id="inv_wiz_app_id" class="form-select lz-input">
+                  <option value="">— Standalone / Not Linked —</option>
+                  @foreach($applications as $app)
+                    <option value="{{ $app->id }}"
+                            data-org="{{ $app->organization_name }}"
+                            data-city="{{ $app->headquarters_location }}"
+                            data-category="{{ $app->category_name ?: 'NABET Application' }}"
+                            data-app-no="{{ $app->application_no }}">
+                      {{ $app->application_no }} — {{ $app->organization_name ?: 'Untitled' }} ({{ $app->category_code }})
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_gstin">Client GSTIN (Optional)</label>
+                <input type="text" id="inv_wiz_gstin" maxlength="15" class="form-control lz-input font-monospace text-uppercase" placeholder="e.g. 33AAQFG5164R1ZN">
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_wiz_bank_id">Remittance Bank Account</label>
+                <select id="inv_wiz_bank_id" class="form-select lz-input">
+                  <option value="">— Default / Optional —</option>
+                  @foreach($bankAccounts as $acc)
+                    <option value="{{ $acc->id }}" {{ $acc->is_default ? 'selected' : '' }}>
+                      {{ $acc->bank_name }} — {{ $acc->account_number }}{{ $acc->is_default ? ' (Default)' : '' }}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="lz-label" for="inv_wiz_address">Billing Address (Optional)</label>
+                <input type="text" id="inv_wiz_address" maxlength="1000" class="form-control lz-input" placeholder="Registered office / billing address">
+              </div>
+            </div>
+          </div>
+
+          <div class="nabet-wizard-footer">
+            <a href="{{ route('nabet.invoices.index') }}" class="btn btn-outline-secondary px-4 py-2">
+              <i class="bi bi-arrow-left me-1"></i> Back to Register
+            </a>
+            <button type="button" class="btn btn-navy px-4 py-2 inv-next-btn" data-next="2">
+              Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
             </button>
           </div>
+        </div>
+      </div>
 
-          <div class="table-responsive border rounded-3 mb-4">
-            <table class="table table-sm align-middle mb-0" id="inv_items_table">
-              <thead class="bg-light">
-                <tr>
-                  <th style="width:45%;">Service / Fee Description <span class="text-danger">*</span></th>
-                  <th style="width:14%;">SAC Code</th>
-                  <th style="width:12%;">Qty</th>
-                  <th style="width:15%;">Unit Price (₹)</th>
-                  <th style="width:14%;" class="text-end">Amount (₹)</th>
-                  <th style="width:40px;"></th>
-                </tr>
-              </thead>
-              <tbody id="inv_items_tbody">
-                @foreach($formItems as $idx => $item)
-                  @php $lineAmt = (float)($item->quantity ?? 1) * (float)($item->unit_price ?? 0); @endphp
-                  <tr class="inv-item-row">
-                    <td><input type="text" name="items[{{ $idx }}][description]" class="form-control form-control-sm" value="{{ $item->description ?? '' }}" required></td>
-                    <td><input type="text" name="items[{{ $idx }}][sac_code]" class="form-control form-control-sm font-monospace" value="{{ $item->sac_code ?? '998349' }}"></td>
-                    <td><input type="number" name="items[{{ $idx }}][quantity]" class="form-control form-control-sm inv-qty" value="{{ (float)($item->quantity ?? 1) }}" min="0.01" step="0.01" required></td>
-                    <td><input type="number" name="items[{{ $idx }}][unit_price]" class="form-control form-control-sm inv-price" value="{{ (float)($item->unit_price ?? 0) }}" min="0" step="0.01" required></td>
-                    <td class="text-end fw-bold inv-line-total pe-2">{{ inr($lineAmt) }}</td>
-                    <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 btn-rm-inv-row"><i class="bi bi-x"></i></button></td>
-                  </tr>
-                @endforeach
-              </tbody>
-            </table>
+      {{-- =================================================================
+           STEP 2: MULTIPLE DOCUMENT UPLOAD (+ ADD DOCUMENT OPTION)
+           ================================================================= --}}
+      <div class="nabet-step-pane" id="inv-step-2" data-step="2">
+        <div class="card wizard-card lz-card">
+          <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="lz-eyebrow"><i class="bi bi-folder-symlink-fill"></i> Step 2 of 4 &bull; Invoice Documents</div>
+              <h4 class="lz-title mt-1">Upload Invoice &amp; Supporting Documents</h4>
+              <div class="lz-subtitle">Attach multiple invoice copies, schedules, attendance sheets, or fee documents using Add Document or direct upload.</div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fw-semibold">
+              <i class="bi bi-tags me-1"></i><span class="js-inv-selected-cat-text">Annual Invoice</span>
+            </span>
           </div>
 
-          {{-- TAX, PAYMENT & LIVE TOTALS --}}
-          @php
-            $selGst = (float) old('gst_rate', $invoice ? (float)$invoice->gst_rate : 18);
-            $selInter = (bool) old('is_interstate', $invoice?->is_interstate ?? false);
-            $selPaid = (float) old('paid_amount', $invoice ? (float)$invoice->paid_amount : ($selAppPaid ?? 0));
-            $selMode = old('payment_mode', $invoice?->payment_mode ?? $selectedApplication?->payment_mode ?? 'Online Portal / NEFT / RTGS');
-            $selRef = old('transaction_ref', $invoice?->transaction_ref ?? $selectedApplication?->transaction_ref);
-          @endphp
-          <div class="row g-4">
-            <div class="col-md-6">
-              <div class="p-3 rounded-3 border bg-light h-100">
-                <div class="fw-bold text-dark small mb-3"><i class="bi bi-wallet2 text-primary me-1"></i>Tax &amp; Payment Details</div>
-                <div class="row g-3">
-                  <div class="col-sm-6">
-                    <label class="lz-label">GST Rate (%)</label>
-                    <select name="gst_rate" id="inv_gst_rate" class="form-select">
-                      @foreach([0 => '0% (Exempt)', 5 => '5%', 12 => '12%', 18 => '18% (Standard)', 28 => '28%'] as $gVal => $gLbl)
-                        <option value="{{ $gVal }}" {{ (int)$selGst === $gVal ? 'selected' : '' }}>{{ $gLbl }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                  <div class="col-sm-6 d-flex align-items-end">
-                    <div class="form-check mb-2">
-                      <input class="form-check-input" type="checkbox" name="is_interstate" id="inv_interstate" value="1" {{ $selInter ? 'checked' : '' }}>
-                      <label class="form-check-label small fw-semibold" for="inv_interstate">Interstate (IGST)</label>
-                    </div>
-                  </div>
-                  <div class="col-sm-6">
-                    <label class="lz-label">{{ $isEdit ? 'Paid Amount (₹)' : 'Initial Paid Amount (₹)' }}</label>
-                    <input type="number" name="paid_amount" id="inv_paid_amount" class="form-control lz-input" value="{{ $selPaid }}" min="0" step="0.01">
-                  </div>
-                  <div class="col-sm-6">
-                    <label class="lz-label">Payment Mode</label>
-                    <select name="payment_mode" class="form-select">
-                      @foreach(['Online Portal / NEFT / RTGS' => 'NEFT / RTGS / Online', 'UPI / Corporate Transfer' => 'UPI / Bank Transfer', 'Cheque / DD' => 'Cheque / DD'] as $pmVal => $pmLbl)
-                        <option value="{{ $pmVal }}" {{ $selMode === $pmVal ? 'selected' : '' }}>{{ $pmLbl }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                  <div class="col-12">
-                    <label class="lz-label">Transaction / UTR Reference</label>
-                    <input type="text" name="transaction_ref" class="form-control lz-input font-monospace" value="{{ $selRef }}" placeholder="Optional UTR / receipt ref">
-                  </div>
-                  <div class="col-12">
-                    <label class="lz-label">Remarks / Terms</label>
-                    <textarea name="notes" rows="2" class="form-control lz-input" placeholder="Payment terms or bank notes">{{ old('notes', $invoice?->notes) }}</textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="nabet-state-banner" id="inv_step2_state_banner">
+            <i class="bi bi-info-circle-fill fs-5"></i>
+            <span class="nabet-state-msg"></span>
+          </div>
 
-            <div class="col-md-6">
-              <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between">
+          <div class="nabet-dropzone" id="inv_step2_dropzone" onclick="document.getElementById('inv_step2_file_input').click()">
+            <i class="bi bi-cloud-arrow-up-fill text-primary" style="font-size:2rem;"></i>
+            <div class="fw-bold text-dark mt-1">Drag &amp; drop multiple invoice documents here, or click to browse</div>
+            <div class="small text-dark">Supports PDF, DOC/DOCX, XLS/XLSX, Images, ZIP (Max 50 GB per file)</div>
+          </div>
+
+          <div class="nabet-doc-cat-card">
+            <div class="nabet-doc-cat-head">
+              <div class="nabet-doc-cat-title-wrap">
+                <span class="nabet-doc-num" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;"><i class="bi bi-file-earmark-text-fill"></i></span>
                 <div>
-                  <div class="fw-bold text-dark small mb-3"><i class="bi bi-calculator text-primary me-1"></i>Live Invoice Summary</div>
-                  <div class="d-flex justify-content-between py-2 border-bottom small">
-                    <span class="text-muted">Subtotal</span>
-                    <strong id="sum_subtotal">₹ 25,000.00</strong>
-                  </div>
-                  <div id="row_cgst" class="d-flex justify-content-between py-2 border-bottom small">
-                    <span class="text-muted">CGST (<span id="lbl_half_gst">9</span>%)</span>
-                    <strong id="sum_cgst">₹ 2,250.00</strong>
-                  </div>
-                  <div id="row_sgst" class="d-flex justify-content-between py-2 border-bottom small">
-                    <span class="text-muted">SGST (<span id="lbl_half_gst2">9</span>%)</span>
-                    <strong id="sum_sgst">₹ 2,250.00</strong>
-                  </div>
-                  <div id="row_igst" class="d-flex justify-content-between py-2 border-bottom small d-none">
-                    <span class="text-muted">IGST (<span id="lbl_full_gst">18</span>%)</span>
-                    <strong id="sum_igst">₹ 0.00</strong>
-                  </div>
-                  <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span class="fw-bold text-dark">Grand Total</span>
-                    <strong class="fs-5 text-primary" id="sum_grand">₹ 29,500.00</strong>
-                  </div>
-                  <div class="d-flex justify-content-between py-2 small">
-                    <span class="text-muted">Balance Due</span>
-                    <strong class="text-danger" id="sum_balance">₹ 29,500.00</strong>
-                  </div>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-3">
-                  <a href="{{ $isEdit ? route('nabet.invoices.show', $invoice->id) : route('nabet.invoices.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
-                  <button type="submit" class="btn btn-navy px-4"><i class="bi bi-check2-circle me-1"></i>{{ $isEdit ? 'Update Invoice' : 'Generate Invoice' }}</button>
+                  <div class="nabet-doc-cat-title">Invoice Attachments Repository</div>
+                  <div class="small text-dark" style="font-size:0.74rem;">Add multiple titled documents or upload batch attachments</div>
                 </div>
               </div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-light text-dark border rounded-pill px-2 py-1" id="inv_step2_doc_count_badge">0 Files</span>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btn_inv_step2_add_doc">
+                  <i class="bi bi-plus-circle me-1"></i>Add Document
+                </button>
+                <button type="button" class="btn btn-sm btn-navy fw-semibold" id="btn_inv_step2_upload_doc">
+                  <i class="bi bi-cloud-arrow-up me-1"></i>Upload Document
+                </button>
+                <input type="file" id="inv_step2_file_input" class="d-none" multiple>
+              </div>
             </div>
+
+            <div class="nabet-attachment-list" id="inv_step2_documents_list"></div>
+          </div>
+
+          <div class="nabet-wizard-footer">
+            <button type="button" class="btn btn-outline-secondary px-4 py-2 inv-prev-btn" data-prev="1">
+              <i class="bi bi-arrow-left me-1"></i> Previous
+            </button>
+            <button type="button" class="btn btn-navy px-4 py-2 inv-next-btn" data-next="3">
+              Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+            </button>
           </div>
         </div>
-      </form>
+      </div>
+
+      {{-- =================================================================
+           STEP 3: PAYMENT SUMMARY (NABET FEE LEDGER STANDARD)
+           ================================================================= --}}
+      <div class="nabet-step-pane" id="inv-step-3" data-step="3">
+        <div class="card wizard-card lz-card">
+          <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="lz-eyebrow"><i class="bi bi-cash-coin"></i> Step 3 of 4 &bull; Payment Summary</div>
+              <h4 class="lz-title mt-1">Payment &amp; Transaction Summary</h4>
+              <div class="lz-subtitle">Enter applicable accreditation fee, amount paid, settlement status, and transaction reference details.</div>
+            </div>
+            <span class="lz-time"><i class="bi bi-journal-text me-1"></i>Fee Ledger</span>
+          </div>
+
+          {{-- Status Banner --}}
+          <div class="nabet-pay-banner">
+            <div class="d-flex align-items-center gap-3">
+              <div class="p-3 rounded-3 bg-primary-subtle text-primary fs-4 d-inline-flex align-items-center justify-content-center">
+                <i class="bi bi-credit-card-2-front-fill"></i>
+              </div>
+              <div>
+                <div class="fw-bold text-dark">NABET Accreditation Fee Ledger</div>
+                <div class="small text-dark" id="inv_pay_balance_disp">Enter Applicable Amount &amp; Paid Amount below to track balance.</div>
+              </div>
+            </div>
+            <span class="gtms-status-pill" id="inv_pay_status_pill" style="background:#fffbeb; color:#d97706; border:1px solid #fde68a; padding:6px 14px; border-radius:999px; font-weight:700; font-size:0.78rem;">
+              <i class="bi bi-clock-history me-1"></i>Pending Payment
+            </span>
+          </div>
+
+          {{-- 3 KPI Summary Cards --}}
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="nabet-pay-kpi">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-bold text-uppercase text-dark">Applicable Amount</span>
+                  <i class="bi bi-receipt-cutoff text-primary fs-5"></i>
+                </div>
+                <div class="nabet-pay-kpi-val text-primary" id="inv_disp_applicable">&mdash; (TBD)</div>
+                <div class="small text-dark">As per applicable NABET scheme fee</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="nabet-pay-kpi">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-bold text-uppercase text-dark">Amount Paid</span>
+                  <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                </div>
+                <div class="nabet-pay-kpi-val text-success" id="inv_disp_paid">₹ 0.00</div>
+                <div class="small text-dark">Confirmed transaction credit</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="nabet-pay-kpi">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-bold text-uppercase text-dark">Payment Status</span>
+                  <i class="bi bi-shield-check text-warning fs-5"></i>
+                </div>
+                <div class="nabet-pay-kpi-val text-warning" style="font-size:1.2rem;" id="inv_disp_status_text">Pending</div>
+                <div class="small text-dark" id="inv_disp_status_sub">Awaiting payment confirmation</div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Invoice Line Items & Manual GST Configuration --}}
+          <div class="lz-section p-3 rounded-3 border mb-3" style="background: #f8fafc; border-color:#cbd5e1 !important;">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-2 border-bottom">
+              <span class="fw-bold text-dark"><i class="bi bi-list-check text-primary me-2"></i>Invoice Line Items &amp; GST Details (Manual Entry)</span>
+              <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btn_inv_add_item_row">
+                <i class="bi bi-plus-circle me-1"></i>Add Line Item
+              </button>
+            </div>
+
+            <div class="table-responsive border rounded-3 bg-white mb-3">
+              <table class="table table-sm align-middle mb-0" id="inv_wiz_items_table">
+                <thead class="bg-light">
+                  <tr>
+                    <th style="width:44%;">Service / Description <span class="text-danger">*</span></th>
+                    <th style="width:14%;">SAC Code</th>
+                    <th style="width:11%;">Qty</th>
+                    <th style="width:15%;">Unit Price (₹)</th>
+                    <th style="width:12%;" class="text-end">Amount (₹)</th>
+                    <th style="width:40px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="inv_wiz_items_tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="row g-3 align-items-center">
+              <div class="col-md-3">
+                <label class="lz-label" for="inv_wiz_gst_rate">GST Rate (%)</label>
+                <select class="form-select lz-input" id="inv_wiz_gst_rate">
+                  <option value="0" selected>0% (No GST / Exempt)</option>
+                  <option value="5">5%</option>
+                  <option value="12">12%</option>
+                  <option value="18">18% (Standard)</option>
+                  <option value="28">28%</option>
+                </select>
+              </div>
+              <div class="col-md-3 d-flex align-items-end pt-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="inv_wiz_interstate" value="1">
+                  <label class="form-check-label small fw-semibold" for="inv_wiz_interstate">Interstate (IGST)</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-2 rounded-2 border bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                  <span>Subtotal: <strong id="inv_tax_subtotal">₹ 0.00</strong></span>
+                  <span id="inv_tax_cgst_wrap">CGST (<span id="inv_tax_half_rate">0</span>%): <strong id="inv_tax_cgst">₹ 0.00</strong></span>
+                  <span id="inv_tax_sgst_wrap">SGST (<span id="inv_tax_half_rate2">0</span>%): <strong id="inv_tax_sgst">₹ 0.00</strong></span>
+                  <span id="inv_tax_igst_wrap" class="d-none">IGST (<span id="inv_tax_full_rate">0</span>%): <strong id="inv_tax_igst">₹ 0.00</strong></span>
+                  <span class="text-primary">Grand Total: <strong id="inv_tax_grand">₹ 0.00</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Payment Details & Transaction Information Form --}}
+          <div class="lz-section p-3 rounded-3 border mb-3" style="background: var(--lz-surface-2);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+              <span class="fw-bold text-dark"><i class="bi bi-wallet2 text-primary me-2"></i>Payment Details &amp; Transaction Information</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Saved with Invoice</span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_applicable_amount">Applicable Amount (₹)</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light fw-bold">₹</span>
+                  <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end" id="inv_applicable_amount" placeholder="0.00">
+                </div>
+                <div class="invalid-feedback d-block d-none" id="inv_applicable_err"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_paid_amount">Amount Paid (₹)</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light fw-bold text-success">₹</span>
+                  <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end" id="inv_paid_amount" placeholder="0.00">
+                </div>
+                <div class="invalid-feedback d-block d-none" id="inv_paid_err"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_pay_status_select">Payment Status</label>
+                <select class="form-select lz-input" id="inv_pay_status_select">
+                  <option value="Pending" selected>Pending Payment</option>
+                  <option value="Partial">Part Payment Recorded</option>
+                  <option value="Paid">Payment Completed</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_pay_mode">Payment Mode</label>
+                <select class="form-select lz-input" id="inv_pay_mode">
+                  <option value="Online Portal / NEFT / RTGS" selected>Online Portal / NEFT / RTGS</option>
+                  <option value="Bank Challan / DD">Bank Challan / DD</option>
+                  <option value="UPI / Corporate Transfer">UPI / Corporate Transfer</option>
+                  <option value="Cheque / DD">Cheque / DD</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_pay_date">Transaction Date</label>
+                <input type="date" class="form-control lz-input" id="inv_pay_date">
+              </div>
+              <div class="col-md-4">
+                <label class="lz-label" for="inv_pay_txn_ref">Transaction / UTR Reference Number</label>
+                <input type="text" class="form-control lz-input font-monospace" id="inv_pay_txn_ref" maxlength="120" placeholder="Enter transaction / UTR reference">
+              </div>
+              <div class="col-12">
+                <label class="lz-label" for="inv_pay_remarks">Payment Remarks</label>
+                <input type="text" class="form-control lz-input" id="inv_pay_remarks" maxlength="1500" placeholder="Optional billing notes or receipt reference">
+              </div>
+            </div>
+          </div>
+
+          <div class="nabet-wizard-footer">
+            <button type="button" class="btn btn-outline-secondary px-4 py-2 inv-prev-btn" data-prev="2">
+              <i class="bi bi-arrow-left me-1"></i> Previous
+            </button>
+            <button type="button" class="btn btn-navy px-4 py-2 inv-next-btn" data-next="4">
+              Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {{-- =================================================================
+           STEP 4: FINAL PREVIEW & SUBMIT
+           ================================================================= --}}
+      <div class="nabet-step-pane" id="inv-step-4" data-step="4">
+        <div class="card wizard-card lz-card">
+          <div class="lz-head d-flex align-items-start justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="lz-eyebrow"><i class="bi bi-clipboard2-check-fill"></i> Step 4 of 4 &bull; Final Preview &amp; Submission</div>
+              <h4 class="lz-title mt-1">NABET Invoice Final Preview</h4>
+              <div class="lz-subtitle">Review Invoice Category, uploaded documents, and payment summary across Steps 1 to 3 before submitting.</div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-semibold">
+              <i class="bi bi-shield-check me-1"></i>Pre-Submission Review
+            </span>
+          </div>
+
+          <div class="nabet-readiness-banner">
+            <div class="d-flex align-items-center gap-3">
+              <div class="p-2 rounded-3" style="background:rgba(255,255,255,0.16); font-size:1.4rem;">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+              <div>
+                <div class="fw-bold" style="font-size:0.96rem;">NABET Invoice Ledger &mdash; Pre-Submission Verification</div>
+                <div class="small" style="color:rgba(255,255,255,0.78);">All 3 prior steps assembled. Inspect each section below or click Edit to adjust before saving.</div>
+              </div>
+            </div>
+            <span class="badge bg-success text-white rounded-pill px-3 py-2 fw-semibold">
+              <i class="bi bi-shield-lock-fill me-1"></i>Ready to Submit
+            </span>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="p-3 rounded-3 border h-100" style="background: var(--lz-surface-2);">
+                <div class="small text-dark text-uppercase fw-bold" style="font-size:0.68rem;">Invoice Category</div>
+                <div class="fw-bold text-primary mt-1 text-truncate" id="inv_prev_kpi_cat">Annual Invoice</div>
+                <div class="small text-dark mt-1 text-truncate" id="inv_prev_kpi_title">—</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="p-3 rounded-3 border h-100" style="background: var(--lz-surface-2);">
+                <div class="small text-dark text-uppercase fw-bold" style="font-size:0.68rem;">Invoice Reference</div>
+                <div class="fw-bold text-dark font-monospace mt-1" id="inv_prev_kpi_no">{{ $nextInvoiceNo }}</div>
+                <div class="small text-dark mt-1">Standalone NABET Invoice</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="p-3 rounded-3 border h-100" style="background: var(--lz-surface-2);">
+                <div class="small text-dark text-uppercase fw-bold" style="font-size:0.68rem;">Attached Documents</div>
+                <div class="fw-bold text-success mt-1" id="inv_prev_kpi_docs">0 Files</div>
+                <div class="small text-dark mt-1">Multi-Attachment Vault</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="p-3 rounded-3 border h-100" style="background: var(--lz-surface-2);">
+                <div class="small text-dark text-uppercase fw-bold" style="font-size:0.68rem;">Payment Status</div>
+                <div class="fw-bold text-warning mt-1" id="inv_prev_kpi_pay">Pending (₹ 0.00)</div>
+                <div class="small text-dark mt-1" id="inv_prev_kpi_app">Applicable: — (TBD)</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="inv_step4_preview_sections"></div>
+
+          <div class="nabet-declaration-box">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="inv_declaration_check">
+              <label class="form-check-label small fw-semibold text-dark" for="inv_declaration_check">
+                I confirm that the selected invoice category, attached documents, and fee payment transaction details have been verified for accuracy prior to submission.
+              </label>
+            </div>
+          </div>
+
+          <div class="nabet-wizard-footer">
+            <button type="button" class="btn btn-outline-secondary px-4 py-2 inv-prev-btn" data-prev="3">
+              <i class="bi bi-arrow-left me-1"></i> Previous
+            </button>
+            <button type="button" class="btn btn-success px-4 py-2 fw-bold shadow-sm" id="btn_inv_final_submit" disabled>
+              <i class="bi bi-check2-circle me-1"></i> Final Submit Invoice
+            </button>
+          </div>
+        </div>
+      </div>
 
     </div>
   </div>
 </div>
+
+{{-- Add Invoice Document Modal --}}
+<div class="modal gtms-workspace-modal fade" id="nabetInvAddDocModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+      <div class="modal-header nabet-modal-header border-0">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-file-earmark-plus-fill fs-5"></i>
+          <div>
+            <h5 class="modal-title fw-bold text-white mb-0" style="font-size: 1.05rem;">Add Invoice Document</h5>
+            <small class="text-white-50">Attach titled document(s) to this invoice</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="nabet_inv_add_doc_form">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="lz-label" for="nabet_inv_add_doc_title">Document Name / Title <span class="text-danger">*</span></label>
+            <input type="text" class="form-control lz-input" id="nabet_inv_add_doc_title" maxlength="255" placeholder="e.g. Training Program Invoice, Receipt Copy" required>
+          </div>
+          <div class="mb-3">
+            <label class="lz-label" for="nabet_inv_add_doc_files">Select File(s) <span class="text-danger">*</span></label>
+            <input type="file" class="form-control lz-input" id="nabet_inv_add_doc_files" multiple required>
+            <div class="lz-hint mt-1"><i class="bi bi-info-circle me-1"></i>Allowed: PDF, Office Docs, Images, ZIP (Max 50 GB via Chunked Upload).</div>
+          </div>
+          <div class="alert alert-danger py-2 px-3 small d-none mb-0" id="nabet_inv_add_doc_error"></div>
+        </div>
+        <div class="modal-footer bg-light border-top">
+          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-navy btn-sm px-4"><i class="bi bi-cloud-arrow-up me-1"></i>Attach Document</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 @include('pages.nabet.invoices.partials.bank_modal')
 @endsection
 
 @push('scripts')
-<script>
-window.addEventListener('nabet:banks-updated', function (ev) {
-    const grid = document.getElementById('nabetBankCardsGrid');
-    if (!grid) return;
-    const accounts = ev.detail?.accounts || [];
-    const currentChecked = document.querySelector('input[name="nabet_bank_account_id"]:checked')?.value;
-    const chosenId = ev.detail?.preferredId || currentChecked || accounts[0]?.id || null;
-    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-    if (!accounts.length) {
-        grid.innerHTML = `<div class="col-12" id="nabetEmptyBankNotice"><div class="alert alert-warning py-2 px-3 mb-0 small"><i class="bi bi-info-circle me-1"></i>No NABET bank accounts added yet. Click <strong>Add Bank Account</strong> above to add one.</div></div>`;
-        return;
-    }
-
-    grid.innerHTML = accounts.map(acc => {
-        const sel = String(chosenId) === String(acc.id);
-        return `<div class="col-md-6">
-          <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-white w-100 mb-0 nabet-bank-card ${sel ? 'border-primary bg-primary-subtle' : ''}" style="cursor:pointer;">
-            <input type="radio" name="nabet_bank_account_id" value="${acc.id}" class="form-check-input mt-1" ${sel ? 'checked' : ''}>
-            <div class="flex-grow-1 small">
-              <div class="d-flex justify-content-between align-items-center">
-                <strong class="text-dark">${esc(acc.bank_name)}</strong>
-                ${acc.is_default ? '<span class="badge bg-primary-subtle text-primary border">Default</span>' : ''}
-              </div>
-              <div class="text-muted">${esc(acc.account_name)}</div>
-              <div class="font-monospace fw-bold text-dark mt-1">A/C: ${esc(acc.account_number)} &bull; <span class="text-primary">IFSC: ${esc(acc.ifsc_code)}</span></div>
-              ${acc.branch_name ? `<div class="text-muted" style="font-size:0.72rem;">Branch: ${esc(acc.branch_name)}</div>` : ''}
-              <div class="text-end mt-2"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 nabet-card-del" data-id="${acc.id}" data-label="${esc(acc.bank_name)} - ${esc(acc.account_number)}" style="font-size:0.72rem;"><i class="bi bi-trash3 me-1"></i>Delete</button></div>
-            </div>
-          </label>
-        </div>`;
-    }).join('');
-});
-
-// Delete a bank account straight from its card
-document.getElementById('nabetBankCardsGrid')?.addEventListener('click', async function (e) {
-    const btn = e.target.closest('.nabet-card-del');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (!confirm('Delete bank account "' + btn.dataset.label + '"?\n\nIt will no longer be shown for new invoices. Invoices that already use it are not changed.')) return;
-    btn.disabled = true;
-    const res = await fetch(@json(url('/nabet/invoices/bank-accounts')) + '/' + btn.dataset.id, {
-        method: 'DELETE',
-        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.status) {
-        btn.disabled = false;
-        alert(data.message || 'Could not delete the bank account.');
-        return;
-    }
-    if (window.nabetReloadBanks) await window.nabetReloadBanks();
-    else btn.closest('.col-md-6')?.remove();
-});
-
-document.getElementById('nabetBankCardsGrid')?.addEventListener('change', function(e) {
-    if (!e.target.matches('input[name="nabet_bank_account_id"]')) return;
-    document.querySelectorAll('#nabetBankCardsGrid .nabet-bank-card').forEach(el => el.classList.remove('border-primary', 'bg-primary-subtle'));
-    e.target.closest('.nabet-bank-card')?.classList.add('border-primary', 'bg-primary-subtle');
-});
-</script>
-<script>
-(function () {
-    let rowIdx = {{ $formItems->count() }};
-    const fmt = n => '₹ ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    function recalc() {
-        let sub = 0;
-        document.querySelectorAll('#inv_items_tbody .inv-item-row').forEach(tr => {
-            const q = parseFloat(tr.querySelector('.inv-qty').value) || 0;
-            const p = parseFloat(tr.querySelector('.inv-price').value) || 0;
-            const lt = q * p;
-            sub += lt;
-            tr.querySelector('.inv-line-total').textContent = lt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        });
-        const rate = parseFloat(document.getElementById('inv_gst_rate').value) || 0;
-        const inter = document.getElementById('inv_interstate').checked;
-        const tax = (sub * rate) / 100;
-        const grand = sub + tax;
-        const paid = Math.min(grand, parseFloat(document.getElementById('inv_paid_amount').value) || 0);
-        const bal = Math.max(0, grand - paid);
-
-        document.getElementById('sum_subtotal').textContent = fmt(sub);
-        document.getElementById('lbl_half_gst').textContent = (rate / 2);
-        document.getElementById('lbl_half_gst2').textContent = (rate / 2);
-        document.getElementById('lbl_full_gst').textContent = rate;
-        document.getElementById('row_cgst').classList.toggle('d-none', inter);
-        document.getElementById('row_sgst').classList.toggle('d-none', inter);
-        document.getElementById('row_igst').classList.toggle('d-none', !inter);
-        document.getElementById('sum_cgst').textContent = fmt(tax / 2);
-        document.getElementById('sum_sgst').textContent = fmt(tax / 2);
-        document.getElementById('sum_igst').textContent = fmt(tax);
-        document.getElementById('sum_grand').textContent = fmt(grand);
-        document.getElementById('sum_balance').textContent = fmt(bal);
-    }
-
-    document.getElementById('inv_app_id')?.addEventListener('change', function () {
-        const opt = this.options[this.selectedIndex];
-        if (opt?.dataset.org) document.getElementById('bill_to_name').value = opt.dataset.org;
-        if (opt?.dataset.city) document.getElementById('bill_to_address').value = opt.dataset.city;
-        const appTotal = Math.max(parseFloat(opt?.dataset.appAmount || 0) || 0, parseFloat(opt?.dataset.paidAmount || 0) || 0);
-        if (appTotal > 0) {
-            const gst = parseFloat(document.getElementById('inv_gst_rate')?.value || 18) || 0;
-            const firstPrice = document.querySelector('#inv_items_tbody .inv-price');
-            const firstDesc = document.querySelector('#inv_items_tbody input[name*="[description]"]');
-            if (firstPrice) firstPrice.value = (appTotal / (1 + (gst / 100))).toFixed(2);
-            if (firstDesc && opt?.dataset.category) {
-                firstDesc.value = `${opt.dataset.category} (${opt.dataset.appNo || ''})`;
-            }
-            const paidEl = document.getElementById('inv_paid_amount');
-            if (paidEl) paidEl.value = (parseFloat(opt?.dataset.paidAmount || 0) || 0).toFixed(2);
-            const refEl = document.querySelector('input[name="transaction_ref"]');
-            if (refEl && opt?.dataset.txnRef) refEl.value = opt.dataset.txnRef;
-            recalc();
-        }
-    });
-
-    document.getElementById('btn_add_inv_row')?.addEventListener('click', () => {
-        const tr = document.createElement('tr');
-        tr.className = 'inv-item-row';
-        tr.innerHTML = `
-          <td><input type="text" name="items[${rowIdx}][description]" class="form-control form-control-sm" placeholder="Service description" required></td>
-          <td><input type="text" name="items[${rowIdx}][sac_code]" class="form-control form-control-sm font-monospace" value="998349"></td>
-          <td><input type="number" name="items[${rowIdx}][quantity]" class="form-control form-control-sm inv-qty" value="1" min="0.01" step="0.01" required></td>
-          <td><input type="number" name="items[${rowIdx}][unit_price]" class="form-control form-control-sm inv-price" value="0" min="0" step="0.01" required></td>
-          <td class="text-end fw-bold inv-line-total pe-2">0.00</td>
-          <td><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 btn-rm-inv-row"><i class="bi bi-x"></i></button></td>`;
-        document.getElementById('inv_items_tbody').appendChild(tr);
-        rowIdx++;
-        recalc();
-    });
-
-    document.getElementById('inv_items_tbody')?.addEventListener('input', recalc);
-    document.getElementById('inv_items_tbody')?.addEventListener('click', e => {
-        const btn = e.target.closest('.btn-rm-inv-row');
-        if (!btn) return;
-        if (document.querySelectorAll('#inv_items_tbody .inv-item-row').length > 1) {
-            btn.closest('tr').remove();
-            recalc();
-        }
-    });
-    ['inv_gst_rate', 'inv_interstate', 'inv_paid_amount'].forEach(id => {
-        document.getElementById(id)?.addEventListener('change', recalc);
-        document.getElementById(id)?.addEventListener('input', recalc);
-    });
-    document.getElementById('bill_to_gstin')?.addEventListener('input', function () {
-        this.value = this.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
-        this.classList.remove('is-invalid');
-    });
-    document.getElementById('nabet_invoice_form')?.addEventListener('submit', function (e) {
-        const errors = [];
-        const invDate = document.getElementById('inv_date')?.value || '';
-        const dueDate = document.getElementById('inv_due_date')?.value || '';
-        const gstinEl = document.getElementById('bill_to_gstin');
-        const gstin = (gstinEl?.value || '').trim().toUpperCase();
-        const billToEl = document.getElementById('bill_to_name');
-
-        if (!document.getElementById('inv_app_id')?.value) errors.push('Please select a NABET Application.');
-        if (!billToEl?.value.trim()) errors.push('Bill To Organization Name is required.');
-        if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
-            gstinEl?.classList.add('is-invalid');
-            errors.push('Client GSTIN must be a valid 15-character format (e.g. 33AAQFG5164R1ZN).');
-        }
-        if (invDate && dueDate && dueDate < invDate) {
-            document.getElementById('inv_due_date')?.classList.add('is-invalid');
-            errors.push('Due Date cannot be earlier than Invoice Date.');
-        }
-
-        let sub = 0;
-        const rows = document.querySelectorAll('#inv_items_tbody .inv-item-row');
-        if (!rows.length) errors.push('At least one invoice line item is required.');
-        rows.forEach((tr, i) => {
-            const desc = tr.querySelector('input[name*="[description]"]')?.value.trim();
-            const qty = parseFloat(tr.querySelector('.inv-qty')?.value) || 0;
-            const price = parseFloat(tr.querySelector('.inv-price')?.value);
-            if (!desc) errors.push(`Line item #${i + 1}: Description is required.`);
-            if (qty <= 0) errors.push(`Line item #${i + 1}: Quantity must be greater than 0.`);
-            if (isNaN(price) || price < 0) errors.push(`Line item #${i + 1}: Unit Price must be 0 or greater.`);
-            sub += qty * (isNaN(price) ? 0 : price);
-        });
-        const rate = parseFloat(document.getElementById('inv_gst_rate')?.value) || 0;
-        const grand = sub + (sub * rate) / 100;
-        const paid = parseFloat(document.getElementById('inv_paid_amount')?.value) || 0;
-        if (paid < 0 || paid > grand + 0.01) {
-            errors.push(`Paid Amount (₹${paid.toFixed(2)}) cannot exceed Grand Total (₹${grand.toFixed(2)}).`);
-        }
-
-        if (errors.length) {
-            e.preventDefault();
-            if (window.toastr) window.toastr.error(errors[0]);
-            else alert(errors.join('\n'));
-        }
-    });
-    recalc();
-})();
-</script>
+<script>window.NABET_INVOICE_BOOTSTRAP = @json($bootstrap ?? null);</script>
+<script src="/js/nabet-invoice-wizard.js?v=5"></script>
 @endpush

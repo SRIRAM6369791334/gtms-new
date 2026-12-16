@@ -98,11 +98,20 @@
           <input type="hidden" name="page" value="1">
           <input type="hidden" name="per_page" id="nabet_inv_per_page_hidden" value="{{ $perPage ?? 10 }}">
           <div class="row align-items-center nabet-filter-row">
-            <div class="col-md-5">
+            <div class="col-md-4">
               <div class="input-group">
                 <span class="input-group-text bg-white"><i class="bi bi-search text-dark"></i></span>
-                <input type="text" name="q" class="form-control lz-input" value="{{ request('q') }}" placeholder="Search Invoice No, App No, Organization, GSTIN...">
+                <input type="text" name="q" class="form-control lz-input" value="{{ request('q') }}" placeholder="Search Invoice No, Title, Organization...">
               </div>
+            </div>
+            <div class="col-md-2">
+              <select name="category" class="form-select" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                <option value="annual" {{ request('category') === 'annual' ? 'selected' : '' }}>Annual Invoice</option>
+                <option value="training_program" {{ request('category') === 'training_program' ? 'selected' : '' }}>Training Program</option>
+                <option value="other" {{ request('category') === 'other' ? 'selected' : '' }}>Other</option>
+                <option value="standard" {{ request('category') === 'standard' ? 'selected' : '' }}>Application Billing</option>
+              </select>
             </div>
             <div class="col-md-2">
               <select name="type" class="form-select" onchange="this.form.submit()">
@@ -119,7 +128,7 @@
                 <option value="unpaid" {{ request('status') === 'unpaid' ? 'selected' : '' }}>Unpaid</option>
               </select>
             </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="col-md-2 d-flex gap-2">
               <button type="submit" class="btn btn-navy btn-sm flex-grow-1 py-2 fw-semibold"><i class="bi bi-funnel me-1"></i>Filter</button>
               <a href="{{ route('nabet.invoices.index') }}" class="btn btn-outline-secondary btn-sm py-2 px-3 fw-semibold"><i class="bi bi-arrow-counterclockwise"></i></a>
             </div>
@@ -145,25 +154,36 @@
                 <tr>
                   <td>
                     <a href="{{ route('nabet.invoices.show', $inv->id) }}" class="fw-bold text-primary font-monospace text-decoration-none">{{ $inv->invoice_no }}</a>
+                    @if($inv->invoice_category)
+                      <div class="mt-1"><span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size:0.68rem;">{{ $inv->category_label }}</span></div>
+                    @endif
                   </td>
                   <td>
                     @if($inv->application)
                       <a href="{{ route('nabet.show', $inv->application->id) }}" class="badge bg-light text-dark border font-monospace text-decoration-none">{{ $inv->application->application_no }}</a>
                       <div class="small text-muted mt-1">{{ $inv->application->category_code }}</div>
                     @else
-                      <span class="text-muted">—</span>
+                      <span class="badge bg-light text-dark border" style="font-size:0.7rem;">Standalone</span>
                     @endif
                   </td>
                   <td>
                     <div class="fw-bold text-dark">{{ $inv->bill_to_name }}</div>
+                    @if($inv->invoice_title)
+                      <div class="small text-primary" style="font-size:0.74rem;">{{ $inv->invoice_title }}</div>
+                    @endif
                     @if($inv->bill_to_gstin)
                       <div class="small text-muted font-monospace" style="font-size:0.71rem;">GSTIN: {{ $inv->bill_to_gstin }}</div>
                     @endif
                   </td>
                   <td>
                     <span class="badge {{ $inv->invoice_type === 'proforma_invoice' ? 'bg-info-subtle text-info border-info-subtle' : 'bg-primary-subtle text-primary border-primary-subtle' }} border rounded-pill">
-                      {{ $inv->invoice_type === 'proforma_invoice' ? 'Proforma' : 'Tax Invoice' }}
+                      {{ $inv->invoice_category ? $inv->category_label : ($inv->invoice_type === 'proforma_invoice' ? 'Proforma' : 'Tax Invoice') }}
                     </span>
+                    @if($inv->documents->count() > 0)
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size:0.68rem;">
+                        <i class="bi bi-paperclip"></i> {{ $inv->documents->count() }}
+                      </span>
+                    @endif
                     <div class="small text-muted mt-1">{{ $inv->invoice_date?->format('d M Y') }}</div>
                   </td>
                   <td class="text-end fw-bold text-dark">₹ {{ inr((float)$inv->grand_total) }}</td>

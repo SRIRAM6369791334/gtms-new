@@ -5,10 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Nabet\NabetActivityLog;
 use App\Models\Nabet\NabetApplication;
 use App\Models\Nabet\NabetAssessmentRecord;
-use App\Models\Nabet\NabetBankAccount;
 use App\Models\Nabet\NabetDocument;
 use App\Models\Nabet\NabetEmployee;
-use App\Models\Nabet\NabetInvoice;
 use App\Models\Nabet\NabetNcRecord;
 use App\Models\Nabet\NabetRepositoryFolder;
 use App\Services\ChunkedUploadService;
@@ -276,8 +274,6 @@ class NabetController extends Controller
             $this->logActivity($application, 'payment_updated', 'Payment Details Saved', "Status: {$application->payment_status}");
         }
 
-        $autoInvoice = null;
-
         if ($step === 10) {
             $request->validate([
                 'declaration_accepted' => 'accepted',
@@ -301,11 +297,6 @@ class NabetController extends Controller
         $application->updated_by = $userId;
         $application->save();
 
-        // Auto-generate a standalone NABET Invoice when submitting (Step 10) or updating payment on a submitted app (Step 8)
-        if (($step === 10 || ($step === 8 && $application->submitted_at)) && $application->invoices()->doesntExist()) {
-            $autoInvoice = $this->autoGenerateInvoiceForApplication($application);
-        }
-
         return response()->json([
             'status'         => 1,
             'message'        => 'Saved successfully.',
@@ -314,85 +305,7 @@ class NabetController extends Controller
             'common_id'      => $application->common_id,
             'app_status'     => $application->status,
             'show_url'       => route('nabet.show', ['id' => $application->id]),
-            'invoice_id'     => $autoInvoice?->id,
-            'invoice_no'     => $autoInvoice?->invoice_no,
-            'invoice_url'    => $autoInvoice ? route('nabet.invoices.show', $autoInvoice->id) : null,
         ]);
-    }
-
-    /**
-     * Auto-generate a Standalone NABET Invoice from Step 7 payment ledger on Step 9 submission.
-     */
-    private function autoGenerateInvoiceForApplication(NabetApplication $application): ?NabetInvoice
-    {
-        $applicable = (float) ($application->applicable_amount ?? 0);
-        $paidInput = (float) ($application->paid_amount ?? 0);
-        $grandTotal = round(max($applicable, $paidInput), 2);
-
-        if ($grandTotal <= 0) {
-            return null;
-        }
-
-        return DB::transaction(function () use ($application, $grandTotal, $paidInput) {
-            $gstRate = 18.0;
-            $subtotal = round($grandTotal / (1 + ($gstRate / 100)), 2);
-            $totalTax = round($grandTotal - $subtotal, 2);
-            $cgst = round($totalTax / 2, 2);
-            $sgst = round($totalTax - $cgst, 2);
-
-            $paid = min($grandTotal, round(max(0.0, $paidInput), 2));
-            $balance = max(0.0, round($grandTotal - $paid, 2));
-            $status = $paid <= 0 ? 'unpaid' : ($balance <= 0 ? 'paid' : 'partial');
-            $invoiceType = ($paid > 0 || $status === 'paid') ? 'tax_invoice' : 'proforma_invoice';
-
-            $defaultBankId = NabetBankAccount::where('is_active', true)
-                ->orderByDesc('is_default')
-                ->orderBy('id')
-                ->value('id');
-
-            $invoice = NabetInvoice::create([
-                'nabet_application_id'  => $application->id,
-                'nabet_bank_account_id' => $defaultBankId,
-                'invoice_no'            => NabetInvoiceController::nextInvoiceNumber($invoiceType),
-                'invoice_type'          => $invoiceType,
-                'invoice_date'          => $application->transaction_date ? $application->transaction_date->format('Y-m-d') : date('Y-m-d'),
-                'due_date'              => date('Y-m-d', strtotime('+15 days')),
-                'bill_to_name'          => trim((string) ($application->organization_name ?: $application->application_no)),
-                'bill_to_address'       => $application->headquarters_location ?: null,
-                'subtotal'              => $subtotal,
-                'gst_rate'              => $gstRate,
-                'is_interstate'         => false,
-                'cgst_amount'           => $cgst,
-                'sgst_amount'           => $sgst,
-                'igst_amount'           => 0.0,
-                'grand_total'           => $grandTotal,
-                'paid_amount'           => $paid,
-                'balance_due'           => $balance,
-                'status'                => $status,
-                'payment_mode'          => $application->payment_mode ?: null,
-                'transaction_ref'       => $application->transaction_ref ?: null,
-                'notes'                 => $application->payment_remarks ?: 'Auto-generated upon NABET application submission.',
-                'created_by'            => Auth::id(),
-            ]);
-
-            $invoice->items()->create([
-                'description' => ($application->category_name ?: 'QCI–NABET Accreditation Consultancy') . ' (' . $application->application_no . ')',
-                'sac_code'    => '998349',
-                'quantity'    => 1,
-                'unit_price'  => $subtotal,
-                'line_total'  => $subtotal,
-                'sort_order'  => 1,
-            ]);
-
-            $this->logActivity(
-                $application,
-                'invoice_auto_generated',
-                "Invoice {$invoice->invoice_no} Auto-Generated",
-                'Total: ₹' . inr($grandTotal) . ' (' . ucfirst($status) . ')'
-            );
-
-            return $invoice;
-        });
     }
 
     /**

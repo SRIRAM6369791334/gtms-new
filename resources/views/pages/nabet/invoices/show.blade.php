@@ -120,7 +120,7 @@
 @include('layouts.partials.workspace_theme')
 @php
   $isProforma = $invoice->invoice_type === 'proforma_invoice';
-  $docTypeLabel = $isProforma ? 'Proforma Invoice' : 'Tax Invoice';
+  $docTypeLabel = $invoice->invoice_category ? $invoice->category_label : ($isProforma ? 'Proforma Invoice' : 'Tax Invoice');
 @endphp
 
 <div class="content-body gtms-workspace default-height">
@@ -268,6 +268,18 @@
                 <div class="ninv-meta-label">Transaction / UTR Ref</div>
                 <div class="fw-bold font-monospace text-dark">{{ $invoice->transaction_ref ?: '—' }}</div>
               </div>
+              @if($invoice->transaction_date)
+                <div class="col-6">
+                  <div class="ninv-meta-label">Transaction Date</div>
+                  <div class="fw-bold text-dark">{{ $invoice->transaction_date->format('d M Y') }}</div>
+                </div>
+              @endif
+              @if($invoice->invoice_title)
+                <div class="col-6">
+                  <div class="ninv-meta-label">Invoice Subject</div>
+                  <div class="fw-bold text-dark">{{ $invoice->invoice_title }}</div>
+                </div>
+              @endif
             </div>
           </div>
         </div>
@@ -306,6 +318,37 @@
           </table>
         </div>
       </div>
+
+      {{-- 4B. ATTACHED INVOICE DOCUMENTS --}}
+      @if($invoice->documents->count() > 0)
+        <div class="ninv-bento overflow-hidden mb-4">
+          <div class="px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-paperclip text-primary me-2"></i>Attached Invoice Documents</h6>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ $invoice->documents->count() }} File{{ $invoice->documents->count() === 1 ? '' : 's' }}</span>
+          </div>
+          <div class="p-3 d-flex flex-column gap-2">
+            @foreach($invoice->documents as $doc)
+              @php
+                $dBytes = (int) ($doc->file_size ?? 0);
+                $dSize = $dBytes >= 1048576 ? round($dBytes / 1048576, 1) . ' MB' : max(1, (int) round($dBytes / 1024)) . ' KB';
+              @endphp
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-2 rounded-3 border bg-white">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <div class="p-2 rounded-2 bg-primary-subtle text-primary"><i class="bi bi-file-earmark-check-fill"></i></div>
+                  <div class="min-w-0">
+                    <div class="fw-bold text-dark small text-truncate">{{ $doc->document_title }}</div>
+                    <div class="small text-muted" style="font-size:0.74rem;">{{ $doc->file_name }} &bull; {{ $dSize }} &bull; {{ $doc->created_at?->format('d M Y, h:i A') }}</div>
+                  </div>
+                </div>
+                <div class="d-flex gap-1 flex-shrink-0">
+                  <a href="{{ route('nabet.invoices.documents.download', $doc->id) }}?inline=1" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info py-1 px-2" title="View Document"><i class="bi bi-eye"></i> View</a>
+                  <a href="{{ route('nabet.invoices.documents.download', $doc->id) }}" class="btn btn-sm btn-outline-primary py-1 px-2" title="Download Document"><i class="bi bi-download"></i></a>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      @endif
 
       {{-- 5. AMOUNT IN WORDS ENDORSEMENT + FINANCIAL SUMMARY LEDGER --}}
       <div class="row g-4">

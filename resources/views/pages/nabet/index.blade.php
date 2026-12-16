@@ -3,7 +3,7 @@
 
 @push('styles')
 <link href="/css/gtms-lease.css?v=3" rel="stylesheet">
-<link href="/css/nabet-ui.css?v=6" rel="stylesheet">
+<link href="/css/nabet-ui.css?v=7" rel="stylesheet">
 @endpush
 
 @section('main_content')
@@ -88,5 +88,5 @@
 
 @push('scripts')
 <script>window.NABET_BOOTSTRAP = @json($bootstrap ?? null);</script>
-<script src="/js/nabet-ui.js?v=14"></script>
+<script src="/js/nabet-ui.js?v=15"></script>
 @endpush

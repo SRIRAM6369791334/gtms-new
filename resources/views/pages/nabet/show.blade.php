@@ -27,7 +27,12 @@
   $appDocCatsPopulated = collect($step4Cats)->filter(fn($c) => count($c['files']) > 0)->count();
   $repoCategories = $dossierData['repoCategories'] ?? [];
   $repoFoldersPopulated = collect($repoCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
-  $invoiceDocCategories = $dossierData['invoiceDocCategories'] ?? [];
+  $targetInvCatCode = strtoupper((string) $catCode) === 'AEA' ? 'B' : 'A';
+  $invoiceDocCategories = collect($dossierData['invoiceDocCategories'] ?? [])
+      ->filter(fn($c) => ($c['code'] ?? '') === $targetInvCatCode)
+      ->values()
+      ->all();
+  $invFoldersTotal = collect($invoiceDocCategories)->sum(fn($c) => count($c['folders']));
   $invFoldersPopulated = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->filter(fn($f) => count($f['files']) > 0)->count());
   $invFilesCount = collect($invoiceDocCategories)->sum(fn($c) => collect($c['folders'])->sum(fn($f) => count($f['files'])) + count($c['extraFiles'] ?? []));
   $resultDocs = $application->documents->where('section', \App\Models\Nabet\NabetDocument::SECTION_RESULT)->values();
@@ -1040,17 +1045,17 @@
             <div class="accordion" id="dossierRepoAccordion"></div>
           </div>
 
-          <!-- CHAPTER VII: EIA & AEA INVOICE DOCUMENTS (STEP 7) -->
+          <!-- CHAPTER VII: INVOICE DOCUMENTS (STEP 7 — MATCHED TO STEP 1 CATEGORY) -->
           <div class="card-panel" id="chapter-7">
             <div class="chapter-header">
               <div class="chapter-title-group">
                 <span class="chapter-tag">Chapter VII</span>
                 <div>
-                  <h5 class="panel-title">EIA &amp; AEA Invoice Documents</h5>
+                  <h5 class="panel-title">Invoice Documents ({{ strtoupper($catCode) === 'AEA' ? 'AEA Invoice' : 'EIA Invoice' }})</h5>
                   <div class="panel-sub mb-0">Application Fees, Desktop Assessment Fee, Office Assessment Fee, Other &amp; Additional Documents</div>
                 </div>
               </div>
-              <span class="dossier-chip">{{ $invFoldersPopulated }} / 8 Folders &bull; {{ $invFilesCount }} File(s)</span>
+              <span class="dossier-chip">{{ $invFoldersPopulated }} / {{ $invFoldersTotal ?: 4 }} Folders &bull; {{ $invFilesCount }} File(s)</span>
             </div>
 
             <div class="accordion" id="dossierInvoiceDocsAccordion"></div>
@@ -1247,7 +1252,8 @@
     const appUnassigned = data.step4UnassignedCategories || [];
     const ncThreads = data.ncThreads || [];
     const repoCats = data.repoCategories || [];
-    const invDocCats = data.invoiceDocCategories || [];
+    const targetInvCode = String(@json($catCode)).toUpperCase() === 'AEA' ? 'B' : 'A';
+    const invDocCats = (data.invoiceDocCategories || []).filter(c => c.code === targetInvCode);
 
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 

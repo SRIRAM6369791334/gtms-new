@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Nabet\NabetApplication;
 use App\Models\Nabet\NabetBankAccount;
 use App\Models\Nabet\NabetInvoice;
+use App\Models\Nabet\NabetInvoiceDocument;
+use App\Services\ChunkedUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +18,13 @@ use Illuminate\Validation\ValidationException;
 
 class NabetInvoiceController extends Controller
 {
+    private const ALLOWED_EXTENSIONS = [
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'rtf', 'ppt', 'pptx',
+        'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tif', 'tiff',
+        'zip', 'rar', '7z',
+        'kml', 'kmz', 't02', 'gpx', 'geojson', 'dwg', 'dxf',
+    ];
+
     /**
      * Standalone NABET Invoices Register (/nabet/invoices)
      */
@@ -35,16 +44,25 @@ class NabetInvoiceController extends Controller
             ? (int) $request->input('per_page', 10)
             : 10;
 
-        $query = NabetInvoice::with(['application', 'items'])->latest();
+        $query = NabetInvoice::with(['application', 'items', 'documents'])->latest();
 
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_no', 'like', "%{$search}%")
+                  ->orWhere('invoice_title', 'like', "%{$search}%")
                   ->orWhere('bill_to_name', 'like', "%{$search}%")
                   ->orWhere('bill_to_gstin', 'like', "%{$search}%")
                   ->orWhereHas('application', fn ($aq) => $aq->where('application_no', 'like', "%{$search}%"));
             });
+        }
+
+        if ($cat = $request->input('category')) {
+            if (array_key_exists($cat, NabetInvoice::INVOICE_CATEGORIES)) {
+                $query->where('invoice_category', $cat);
+            } elseif ($cat === 'standard') {
+                $query->whereNull('invoice_category');
+            }
         }
 
         if ($type = $request->input('type')) {
@@ -69,7 +87,7 @@ class NabetInvoiceController extends Controller
     }
 
     /**
-     * Create Standalone NABET Invoice Form (/nabet/invoices/create/{application?})
+     * Create Standalone NABET Invoice Wizard (/nabet/invoices/create/{application?})
      */
     public function create(?NabetApplication $application = null)
     {
@@ -83,15 +101,16 @@ class NabetInvoiceController extends Controller
             'selectedApplication' => $application,
             'nextInvoiceNo'       => $nextInvoiceNo,
             'invoice'             => null,
+            'bootstrap'           => $this->buildInvoiceBootstrap(null, $application),
         ]);
     }
 
     /**
-     * Edit Existing Standalone NABET Invoice (/nabet/invoices/{invoice}/edit)
+     * Edit Existing Standalone NABET Invoice in Wizard (/nabet/invoices/{invoice}/edit)
      */
     public function edit(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
         $applications = NabetApplication::orderByDesc('id')->get();
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
@@ -101,7 +120,388 @@ class NabetInvoiceController extends Controller
             'selectedApplication' => $invoice->application,
             'nextInvoiceNo'       => $invoice->invoice_no,
             'invoice'             => $invoice,
+            'bootstrap'           => $this->buildInvoiceBootstrap($invoice, $invoice->application),
         ]);
+    }
+
+    /**
+     * Progressive 4-Step Save for NABET Invoice Wizard (Step 1 Category, Step 3 Payment, Step 4 Preview/Submit)
+     */
+    public function saveStep(Request $request): JsonResponse
+    {
+        $step = (int) $request->input('step', 1);
+        $invoiceId = $request->input('invoice_id');
+        $invoice = $invoiceId ? NabetInvoice::findOrFail($invoiceId) : null;
+
+        if ($step === 1 || !$invoice) {
+            $category = (string) $request->input('invoice_category', $invoice?->invoice_category ?: 'annual');
+            if (!array_key_exists($category, NabetInvoice::INVOICE_CATEGORIES)) {
+                $category = 'annual';
+            }
+
+            $validated = $request->validate([
+                'invoice_category'      => 'nullable|in:annual,training_program,other',
+                'invoice_title'         => 'nullable|string|max:255',
+                'nabet_application_id'  => 'nullable|integer|exists:nabet_applications,id',
+                'nabet_bank_account_id' => 'nullable|integer|exists:nabet_bank_accounts,id',
+                'invoice_type'          => 'nullable|in:tax_invoice,proforma_invoice',
+                'invoice_date'          => 'nullable|date',
+                'due_date'              => 'nullable|date',
+                'bill_to_name'          => 'nullable|string|max:255',
+                'bill_to_gstin'         => ['nullable', 'string', 'max:15', 'regex:/^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}[1-9A-Za-z]{1}Z[0-9A-Za-z]{1}$/'],
+                'bill_to_address'       => 'nullable|string|max:1000',
+            ], [
+                'bill_to_gstin.regex' => 'Client GSTIN must be a valid 15-character format (e.g. 33AAQFG5164R1ZN).',
+            ]);
+
+            $appId = !empty($validated['nabet_application_id'])
+                ? (int) $validated['nabet_application_id']
+                : ($invoice?->nabet_application_id);
+            $linkedApp = $appId ? NabetApplication::find($appId) : null;
+
+            $catLabel = NabetInvoice::INVOICE_CATEGORIES[$category];
+            $billToName = trim((string) ($validated['bill_to_name'] ?? ''));
+            if ($billToName === '') {
+                $billToName = trim((string) ($linkedApp?->organization_name ?? '')) ?: $catLabel;
+            }
+
+            $invType = $validated['invoice_type'] ?? ($invoice?->invoice_type ?: 'tax_invoice');
+            $invDate = $validated['invoice_date'] ?? ($invoice?->invoice_date?->format('Y-m-d') ?: date('Y-m-d'));
+
+            if (!$invoice) {
+                $defaultBankId = $validated['nabet_bank_account_id']
+                    ?? NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->value('id');
+
+                $invoice = NabetInvoice::create([
+                    'nabet_application_id'  => $appId,
+                    'nabet_bank_account_id' => $defaultBankId,
+                    'invoice_no'            => self::nextInvoiceNumber($invType),
+                    'invoice_type'          => $invType,
+                    'invoice_category'      => $category,
+                    'invoice_title'         => !empty($validated['invoice_title']) ? trim($validated['invoice_title']) : null,
+                    'invoice_date'          => $invDate,
+                    'due_date'              => $validated['due_date'] ?? null,
+                    'bill_to_name'          => $billToName,
+                    'bill_to_gstin'         => !empty($validated['bill_to_gstin']) ? strtoupper(trim($validated['bill_to_gstin'])) : null,
+                    'bill_to_address'       => $validated['bill_to_address'] ?? $linkedApp?->headquarters_location,
+                    'subtotal'              => 0,
+                    'gst_rate'              => 0,
+                    'grand_total'           => 0,
+                    'paid_amount'           => 0,
+                    'balance_due'           => 0,
+                    'status'                => 'unpaid',
+                    'current_step'          => 2,
+                    'created_by'            => Auth::id(),
+                ]);
+            } elseif ($step === 1) {
+                $invoice->update([
+                    'nabet_application_id'  => $appId,
+                    'nabet_bank_account_id' => $validated['nabet_bank_account_id'] ?? $invoice->nabet_bank_account_id,
+                    'invoice_type'          => $invType,
+                    'invoice_category'      => $category,
+                    'invoice_title'         => !empty($validated['invoice_title']) ? trim($validated['invoice_title']) : null,
+                    'invoice_date'          => $invDate,
+                    'due_date'              => $validated['due_date'] ?? $invoice->due_date,
+                    'bill_to_name'          => $billToName,
+                    'bill_to_gstin'         => !empty($validated['bill_to_gstin']) ? strtoupper(trim($validated['bill_to_gstin'])) : null,
+                    'bill_to_address'       => $validated['bill_to_address'] ?? $invoice->bill_to_address,
+                    'current_step'          => max((int) $invoice->current_step, 2),
+                ]);
+            }
+        }
+
+        if ($step === 3) {
+            $validated = $request->validate([
+                'applicable_amount'    => 'nullable|numeric|min:0|max:999999999',
+                'paid_amount'          => 'nullable|numeric|min:0|max:999999999',
+                'gst_rate'             => 'nullable|numeric|min:0|max:28',
+                'is_interstate'        => 'nullable|boolean',
+                'payment_mode'         => 'required|string|max:100',
+                'payment_status'       => 'required|in:pending,partial,paid',
+                'transaction_date'     => 'nullable|date',
+                'transaction_ref'      => 'nullable|string|max:120',
+                'notes'                => 'nullable|string|max:1500',
+                'items'                => 'nullable|array',
+                'items.*.description'  => 'required_with:items|string|max:255',
+                'items.*.sac_code'     => ['nullable', 'string', 'max:16', 'regex:/^[A-Za-z0-9\-]*$/'],
+                'items.*.quantity'     => 'required_with:items|numeric|min:0.01|max:999999',
+                'items.*.unit_price'   => 'required_with:items|numeric|min:0|max:999999999',
+            ]);
+
+            $gstRate = round((float) ($validated['gst_rate'] ?? 0), 2);
+            $isInterstate = $request->boolean('is_interstate');
+            $rawItems = collect($validated['items'] ?? [])
+                ->filter(fn ($it) => trim((string) ($it['description'] ?? '')) !== '')
+                ->values();
+
+            $preparedItems = [];
+            $subtotal = 0.0;
+            $hasManualLineValues = false;
+
+            foreach ($rawItems as $idx => $item) {
+                $qty = round((float) $item['quantity'], 2);
+                $price = round((float) $item['unit_price'], 2);
+                $lineTotal = round($qty * $price, 2);
+                if ($price > 0) {
+                    $hasManualLineValues = true;
+                }
+                $subtotal += $lineTotal;
+                $preparedItems[] = [
+                    'description' => trim((string) $item['description']),
+                    'sac_code'    => !empty($item['sac_code']) ? strtoupper(trim((string) $item['sac_code'])) : '998349',
+                    'quantity'    => $qty,
+                    'unit_price'  => $price,
+                    'line_total'  => $lineTotal,
+                    'sort_order'  => $idx + 1,
+                ];
+            }
+
+            $paid = round((float) ($validated['paid_amount'] ?? 0), 2);
+            $applicable = isset($validated['applicable_amount']) && $validated['applicable_amount'] !== null
+                ? round((float) $validated['applicable_amount'], 2)
+                : null;
+
+            if ($hasManualLineValues) {
+                $totalTax = round(($subtotal * $gstRate) / 100, 2);
+                $cgst = $isInterstate ? 0.0 : round($totalTax / 2, 2);
+                $sgst = $isInterstate ? 0.0 : round($totalTax - $cgst, 2);
+                $igst = $isInterstate ? $totalTax : 0.0;
+                $grandTotal = round($subtotal + $totalTax, 2);
+            } else {
+                $grandTotal = $applicable !== null ? $applicable : $paid;
+                if ($gstRate > 0 && $grandTotal > 0) {
+                    $subtotal = round($grandTotal / (1 + ($gstRate / 100)), 2);
+                    $totalTax = round($grandTotal - $subtotal, 2);
+                    $cgst = $isInterstate ? 0.0 : round($totalTax / 2, 2);
+                    $sgst = $isInterstate ? 0.0 : round($totalTax - $cgst, 2);
+                    $igst = $isInterstate ? $totalTax : 0.0;
+                } else {
+                    $subtotal = $grandTotal;
+                    $cgst = 0.0;
+                    $sgst = 0.0;
+                    $igst = 0.0;
+                }
+            }
+
+            if ($grandTotal > 0 && $paid > $grandTotal + 0.01) {
+                return response()->json([
+                    'status'  => 0,
+                    'message' => 'Paid amount cannot exceed Grand Total / Applicable Amount.',
+                    'errors'  => ['paid_amount' => ['Paid amount cannot exceed Grand Total / Applicable Amount.']],
+                ], 422);
+            }
+
+            $balanceDue = max(0.0, round($grandTotal - $paid, 2));
+            $status = match ($validated['payment_status']) {
+                'paid'    => 'paid',
+                'partial' => 'partial',
+                default   => 'unpaid',
+            };
+
+            $invoice->update([
+                'subtotal'         => $subtotal,
+                'gst_rate'         => $gstRate,
+                'is_interstate'    => $isInterstate,
+                'cgst_amount'      => $cgst,
+                'sgst_amount'      => $sgst,
+                'igst_amount'      => $igst,
+                'grand_total'      => $grandTotal,
+                'paid_amount'      => $paid,
+                'balance_due'      => $balanceDue,
+                'status'           => $status,
+                'payment_mode'     => $validated['payment_mode'],
+                'transaction_ref'  => !empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null,
+                'transaction_date' => $validated['transaction_date'] ?? null,
+                'notes'            => $validated['notes'] ?? null,
+                'current_step'     => max((int) $invoice->current_step, 4),
+            ]);
+
+            if (!empty($preparedItems)) {
+                if (!$hasManualLineValues && count($preparedItems) === 1) {
+                    $preparedItems[0]['unit_price'] = $subtotal;
+                    $preparedItems[0]['line_total'] = $subtotal;
+                }
+                $invoice->items()->delete();
+                $invoice->items()->createMany($preparedItems);
+            } else {
+                $this->syncWizardSummaryLineItem($invoice);
+            }
+            $this->syncApplicationPaymentSummary($invoice->application);
+        }
+
+        if ($step === 4) {
+            $request->validate([
+                'declaration_accepted' => 'accepted',
+            ]);
+            $this->syncWizardSummaryLineItem($invoice);
+            $invoice->update([
+                'declaration_accepted' => true,
+                'current_step'         => 4,
+            ]);
+            $this->syncApplicationPaymentSummary($invoice->application);
+        }
+
+        return response()->json([
+            'status'     => 1,
+            'message'    => 'Saved successfully.',
+            'invoice_id' => $invoice->id,
+            'invoice_no' => $invoice->invoice_no,
+            'show_url'   => route('nabet.invoices.show', $invoice->id),
+            'edit_url'   => route('nabet.invoices.edit', $invoice->id),
+        ]);
+    }
+
+    /**
+     * Step 2: Upload Multiple Invoice Documents (supports normal & 50 GB chunked uploads)
+     */
+    public function uploadDocuments(Request $request, NabetInvoice $invoice, ChunkedUploadService $chunkService): JsonResponse
+    {
+        $request->validate([
+            'document_title'  => 'nullable|string|max:255',
+            'files'           => 'required_without:upload_tokens|array|min:1',
+            'files.*'         => 'file|max:52428800',
+            'upload_tokens'   => 'required_without:files|array|min:1',
+            'upload_tokens.*' => 'string|max:120',
+        ]);
+
+        $saved = [];
+        $baseTitle = trim((string) $request->input('document_title', ''));
+        $directFiles = $request->file('files') ?? [];
+        $tokens = $request->input('upload_tokens', []);
+        $totalCount = count($directFiles) + count($tokens);
+        $counter = 0;
+
+        $dirRel = "uploads/nabet/invoices/{$invoice->invoice_no}";
+        $dirAbs = public_path($dirRel);
+        if (!File::isDirectory($dirAbs)) {
+            File::makeDirectory($dirAbs, 0755, true);
+        }
+
+        foreach ($directFiles as $uploadedFile) {
+            $counter++;
+            $ext = strtolower($uploadedFile->getClientOriginalExtension());
+            if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
+                return response()->json([
+                    'status'  => 0,
+                    'message' => "Unsupported file type .{$ext} ({$uploadedFile->getClientOriginalName()}).",
+                ], 422);
+            }
+            $safeBase = Str::slug(pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'document';
+            $storedName = time() . '_' . Str::random(5) . '_' . $safeBase . '.' . $ext;
+            $size = (int) $uploadedFile->getSize();
+            $mime = $uploadedFile->getClientMimeType();
+            $uploadedFile->move($dirAbs, $storedName);
+
+            $docTitle = $baseTitle !== ''
+                ? ($totalCount > 1 ? "{$baseTitle} ({$counter})" : $baseTitle)
+                : pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+
+            $doc = $invoice->documents()->create([
+                'document_title' => $docTitle,
+                'file_name'      => $uploadedFile->getClientOriginalName(),
+                'file_path'      => "{$dirRel}/{$storedName}",
+                'file_size'      => $size,
+                'mime_type'      => $mime,
+                'uploaded_by'    => Auth::id(),
+            ]);
+            $saved[] = $this->formatInvoiceDocument($doc);
+        }
+
+        foreach ($tokens as $token) {
+            $counter++;
+            $assembled = $chunkService->assembleFile($token, "nabet/invoices/{$invoice->invoice_no}", null);
+            $origName = (string) ($assembled['file_name'] ?? 'document.bin');
+            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+            if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
+                if (!empty($assembled['full_path']) && File::exists($assembled['full_path'])) {
+                    File::delete($assembled['full_path']);
+                }
+                return response()->json([
+                    'status'  => 0,
+                    'message' => "Unsupported file type .{$ext} ({$origName}).",
+                ], 422);
+            }
+            $docTitle = $baseTitle !== ''
+                ? ($totalCount > 1 ? "{$baseTitle} ({$counter})" : $baseTitle)
+                : pathinfo($origName, PATHINFO_FILENAME);
+            $mime = (!empty($assembled['full_path']) && File::exists($assembled['full_path']))
+                ? (mime_content_type($assembled['full_path']) ?: 'application/octet-stream')
+                : 'application/octet-stream';
+
+            $doc = $invoice->documents()->create([
+                'document_title' => $docTitle,
+                'file_name'      => $origName,
+                'file_path'      => $assembled['file_path'],
+                'file_size'      => (int) ($assembled['file_size'] ?? 0),
+                'mime_type'      => $mime,
+                'uploaded_by'    => Auth::id(),
+            ]);
+            $saved[] = $this->formatInvoiceDocument($doc);
+        }
+
+        return response()->json(['status' => 1, 'documents' => $saved]);
+    }
+
+    public function replaceDocument(Request $request, NabetInvoiceDocument $document): JsonResponse
+    {
+        $request->validate(['file' => 'required|file|max:52428800']);
+        $uploadedFile = $request->file('file');
+        $ext = strtolower($uploadedFile->getClientOriginalExtension());
+        if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
+            return response()->json(['status' => 0, 'message' => "Unsupported file type .{$ext}."], 422);
+        }
+
+        $oldFullPath = public_path($document->file_path);
+        if ($document->file_path && str_starts_with($document->file_path, 'uploads/nabet/invoices/') && File::exists($oldFullPath)) {
+            File::delete($oldFullPath);
+        }
+
+        $inv = $document->invoice;
+        $dirRel = 'uploads/nabet/invoices/' . ($inv ? $inv->invoice_no : 'general');
+        $dirAbs = public_path($dirRel);
+        if (!File::isDirectory($dirAbs)) {
+            File::makeDirectory($dirAbs, 0755, true);
+        }
+        $safeBase = Str::slug(pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'document';
+        $storedName = time() . '_' . Str::random(5) . '_' . $safeBase . '.' . $ext;
+        $size = (int) $uploadedFile->getSize();
+        $mime = $uploadedFile->getClientMimeType();
+        $uploadedFile->move($dirAbs, $storedName);
+
+        $document->update([
+            'file_name'   => $uploadedFile->getClientOriginalName(),
+            'file_path'   => "{$dirRel}/{$storedName}",
+            'file_size'   => $size,
+            'mime_type'   => $mime,
+            'uploaded_by' => Auth::id(),
+        ]);
+
+        return response()->json(['status' => 1, 'document' => $this->formatInvoiceDocument($document->fresh())]);
+    }
+
+    public function downloadDocument(Request $request, NabetInvoiceDocument $document)
+    {
+        $fullPath = public_path($document->file_path);
+        abort_unless($document->file_path && File::exists($fullPath), 404, 'File not found on server.');
+
+        if ($request->boolean('inline')) {
+            return response()->file($fullPath, [
+                'Content-Disposition' => 'inline; filename="' . addslashes($document->file_name) . '"',
+            ]);
+        }
+
+        return response()->download($fullPath, $document->file_name);
+    }
+
+    public function destroyDocument(NabetInvoiceDocument $document): JsonResponse
+    {
+        $fullPath = public_path($document->file_path);
+        if ($document->file_path && str_starts_with($document->file_path, 'uploads/nabet/invoices/') && File::exists($fullPath)) {
+            File::delete($fullPath);
+        }
+        $document->delete();
+
+        return response()->json(['status' => 1]);
     }
 
     /**
@@ -206,12 +606,14 @@ class NabetInvoiceController extends Controller
 
             $this->syncApplicationPaymentSummary($inv->application);
 
-            $inv->application->activityLogs()->create([
-                'action'       => 'invoice_created',
-                'title'        => "Invoice {$inv->invoice_no} Generated",
-                'details'      => 'Total: ₹' . inr((float) $inv->grand_total) . ' (' . ucfirst($inv->status) . ')',
-                'performed_by' => Auth::id(),
-            ]);
+            if ($inv->application) {
+                $inv->application->activityLogs()->create([
+                    'action'       => 'invoice_created',
+                    'title'        => "Invoice {$inv->invoice_no} Generated",
+                    'details'      => 'Total: ₹' . inr((float) $inv->grand_total) . ' (' . ucfirst($inv->status) . ')',
+                    'performed_by' => Auth::id(),
+                ]);
+            }
 
             return $inv;
         });
@@ -233,7 +635,7 @@ class NabetInvoiceController extends Controller
      */
     public function show(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
         return view('pages.nabet.invoices.show', [
@@ -248,7 +650,7 @@ class NabetInvoiceController extends Controller
      */
     public function print(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
         return view('pages.nabet.invoices.print', [
@@ -487,12 +889,14 @@ class NabetInvoiceController extends Controller
 
         $this->syncApplicationPaymentSummary($invoice->application);
 
-        $invoice->application->activityLogs()->create([
-            'action'       => 'invoice_payment',
-            'title'        => "Payment Recorded on {$invoice->invoice_no}",
-            'details'      => 'Received ₹' . inr((float) $validated['amount']) . " via {$validated['payment_mode']}",
-            'performed_by' => Auth::id(),
-        ]);
+        if ($invoice->application) {
+            $invoice->application->activityLogs()->create([
+                'action'       => 'invoice_payment',
+                'title'        => "Payment Recorded on {$invoice->invoice_no}",
+                'details'      => 'Received ₹' . inr((float) $validated['amount']) . " via {$validated['payment_mode']}",
+                'performed_by' => Auth::id(),
+            ]);
+        }
 
         return response()->json(['status' => 1, 'invoice' => $invoice->fresh()]);
     }
@@ -621,8 +1025,138 @@ class NabetInvoiceController extends Controller
         return $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
     }
 
-    private function syncApplicationPaymentSummary(NabetApplication $app): void
+    private function buildInvoiceBootstrap(?NabetInvoice $invoice, ?NabetApplication $selectedApp): array
     {
+        $docs = $invoice
+            ? $invoice->documents->map(fn ($d) => $this->formatInvoiceDocument($d))->values()->all()
+            : [];
+
+        if ($selectedApp && empty($docs)) {
+            $docs = $selectedApp->documents()
+                ->where('section', \App\Models\Nabet\NabetDocument::SECTION_INVOICE_DOC)
+                ->get()
+                ->map(function ($d) {
+                    $bytes = (int) ($d->file_size ?? 0);
+                    $size = $bytes >= 1048576 ? round($bytes / 1048576, 1) . ' MB' : max(1, (int) round($bytes / 1024)) . ' KB';
+                    return [
+                        'id'           => 'appdoc-' . $d->id,
+                        'title'        => $d->document_title,
+                        'name'         => $d->file_name,
+                        'size'         => $size,
+                        'date'         => $d->created_at ? $d->created_at->format('d M Y, h:i A') : 'Just now',
+                        'view_url'     => route('nabet.api.documents.download', ['document' => $d->id]) . '?inline=1',
+                        'download_url' => route('nabet.api.documents.download', ['document' => $d->id]),
+                        'readonly'     => true,
+                    ];
+                })->values()->all();
+        }
+
+        $resolvedCategory = ($invoice && array_key_exists((string) $invoice->invoice_category, NabetInvoice::INVOICE_CATEGORIES))
+            ? $invoice->invoice_category
+            : 'annual';
+
+        return [
+            'invoice' => $invoice ? [
+                'id'                    => $invoice->id,
+                'invoice_no'            => $invoice->invoice_no,
+                'invoice_category'      => $resolvedCategory,
+                'invoice_title'         => $invoice->invoice_title ?? '',
+                'nabet_application_id'  => $invoice->nabet_application_id,
+                'nabet_bank_account_id' => $invoice->nabet_bank_account_id,
+                'invoice_type'          => $invoice->invoice_type ?: 'tax_invoice',
+                'invoice_date'          => $invoice->invoice_date ? $invoice->invoice_date->format('Y-m-d') : date('Y-m-d'),
+                'due_date'              => $invoice->due_date ? $invoice->due_date->format('Y-m-d') : '',
+                'bill_to_name'          => $invoice->bill_to_name ?? '',
+                'bill_to_gstin'         => $invoice->bill_to_gstin ?? '',
+                'bill_to_address'       => $invoice->bill_to_address ?? '',
+                'applicable_amount'     => $invoice->grand_total > 0 ? $invoice->grand_total : null,
+                'gst_rate'              => (float) $invoice->gst_rate,
+                'is_interstate'         => (bool) $invoice->is_interstate,
+                'items'                 => $invoice->items->map(fn ($it) => [
+                    'description' => $it->description,
+                    'sac_code'    => $it->sac_code ?: '998349',
+                    'quantity'    => (float) $it->quantity,
+                    'unit_price'  => (float) $it->unit_price,
+                ])->values()->all(),
+                'paid_amount'           => $invoice->paid_amount,
+                'payment_mode'          => $invoice->payment_mode ?: 'Online Portal / NEFT / RTGS',
+                'payment_status'        => $invoice->status === 'paid' ? 'paid' : ($invoice->status === 'partial' ? 'partial' : 'pending'),
+                'transaction_ref'       => $invoice->transaction_ref ?? '',
+                'transaction_date'      => $invoice->transaction_date ? $invoice->transaction_date->format('Y-m-d') : '',
+                'notes'                 => $invoice->notes ?? '',
+                'current_step'          => (int) ($invoice->current_step ?: 1),
+                'declaration_accepted'  => (bool) $invoice->declaration_accepted,
+            ] : ($selectedApp ? [
+                'id'                    => null,
+                'invoice_category'      => 'annual',
+                'invoice_title'         => ($selectedApp->category_name ?: 'NABET Application') . ' (' . $selectedApp->application_no . ')',
+                'nabet_application_id'  => $selectedApp->id,
+                'bill_to_name'          => $selectedApp->organization_name ?? '',
+                'bill_to_address'       => $selectedApp->headquarters_location ?? '',
+                'applicable_amount'     => $selectedApp->applicable_amount,
+                'gst_rate'              => 0,
+                'is_interstate'         => false,
+                'items'                 => [],
+                'paid_amount'           => $selectedApp->paid_amount,
+                'payment_mode'          => $selectedApp->payment_mode ?: 'Online Portal / NEFT / RTGS',
+                'payment_status'        => $selectedApp->payment_status ?: 'pending',
+                'transaction_ref'       => $selectedApp->transaction_ref ?? '',
+                'transaction_date'      => $selectedApp->transaction_date ? $selectedApp->transaction_date->format('Y-m-d') : '',
+                'notes'                 => $selectedApp->payment_remarks ?? '',
+            ] : null),
+            'documents' => $docs,
+            'endpoints' => [
+                'saveStep' => route('nabet.invoices.save-step'),
+                'baseUrl'  => url('/nabet/invoices'),
+                'index'    => route('nabet.invoices.index'),
+            ],
+        ];
+    }
+
+    private function formatInvoiceDocument(NabetInvoiceDocument $d): array
+    {
+        $bytes = (int) ($d->file_size ?? 0);
+        $size = $bytes >= 1048576
+            ? round($bytes / 1048576, 1) . ' MB'
+            : max(1, (int) round($bytes / 1024)) . ' KB';
+
+        return [
+            'id'           => $d->id,
+            'title'        => $d->document_title,
+            'name'         => $d->file_name,
+            'size'         => $size,
+            'date'         => $d->created_at ? $d->created_at->format('d M Y, h:i A') : 'Just now',
+            'view_url'     => route('nabet.invoices.documents.download', ['document' => $d->id]) . '?inline=1',
+            'download_url' => route('nabet.invoices.documents.download', ['document' => $d->id]),
+        ];
+    }
+
+    private function syncWizardSummaryLineItem(NabetInvoice $invoice): void
+    {
+        $desc = NabetInvoice::INVOICE_CATEGORIES[$invoice->invoice_category] ?? 'NABET Fee / Remittance';
+        if (!empty($invoice->invoice_title)) {
+            $desc .= ' — ' . $invoice->invoice_title;
+        }
+        $amt = round((float) $invoice->subtotal > 0 ? (float) $invoice->subtotal : (float) $invoice->grand_total, 2);
+
+        if ($invoice->items()->count() <= 1) {
+            $invoice->items()->delete();
+            $invoice->items()->create([
+                'description' => $desc,
+                'sac_code'    => '998349',
+                'quantity'    => 1,
+                'unit_price'  => $amt,
+                'line_total'  => $amt,
+                'sort_order'  => 1,
+            ]);
+        }
+    }
+
+    private function syncApplicationPaymentSummary(?NabetApplication $app): void
+    {
+        if (!$app) {
+            return;
+        }
         $activeInvoices = $app->invoices()->get();
         if ($activeInvoices->isEmpty()) {
             return;

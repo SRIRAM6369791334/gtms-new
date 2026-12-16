@@ -852,6 +852,16 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/create/{application?}', [NabetInvoiceController::class, 'create'])
             ->middleware('permission:nabet.invoice.create')->name('create');
+        Route::post('/save-step', [NabetInvoiceController::class, 'saveStep'])
+            ->middleware('permission:nabet.invoice.create|nabet.invoice.edit')->name('save-step');
+        Route::post('/{invoice}/documents', [NabetInvoiceController::class, 'uploadDocuments'])
+            ->middleware('permission:nabet.invoice.create|nabet.invoice.edit')->name('documents.upload');
+        Route::post('/documents/{document}/replace', [NabetInvoiceController::class, 'replaceDocument'])
+            ->middleware('permission:nabet.invoice.edit|nabet.invoice.create')->name('documents.replace');
+        Route::get('/documents/{document}/download', [NabetInvoiceController::class, 'downloadDocument'])
+            ->middleware('permission:nabet.invoice.view')->name('documents.download');
+        Route::delete('/documents/{document}', [NabetInvoiceController::class, 'destroyDocument'])
+            ->middleware('permission:nabet.invoice.delete|nabet.invoice.edit|nabet.invoice.create')->name('documents.destroy');
         Route::post('/', [NabetInvoiceController::class, 'store'])
             ->middleware('permission:nabet.invoice.create')->name('store');
         Route::get('/{invoice}/edit', [NabetInvoiceController::class, 'edit'])

@@ -357,6 +357,10 @@
         document.querySelectorAll('.nabet-cat-card').forEach(c => {
             c.classList.toggle('selected', c.dataset.categoryCode === state.selectedCategoryCode);
         });
+        if (typeof renderStep7InvoiceDocs === 'function') {
+            activeStep7InvCat = 'all';
+            renderStep7InvoiceDocs(document.getElementById('inv_doc_folder_search')?.value || '');
+        }
     }
 
     function hydrateFormFieldsFromDB() {
@@ -1396,10 +1400,16 @@
        ====================================================================== */
     let activeStep7InvCat = 'all';
 
+    function getVisibleInvoiceDocCategories() {
+        const wantCode = String(state.selectedCategoryCode || 'EIA').toUpperCase() === 'AEA' ? 'B' : 'A';
+        return state.invoiceDocCategories.filter(c => c.code === wantCode);
+    }
+
     function renderStep7InvCatCards() {
         const grid = document.getElementById('step7_info_cat_cards');
         if (!grid) return;
-        grid.innerHTML = state.invoiceDocCategories.map(cat => {
+        const cats = getVisibleInvoiceDocCategories();
+        grid.innerHTML = cats.map(cat => {
             const populated = cat.folders.filter(f => f.files.length > 0).length;
             const folderFiles = cat.folders.reduce((s, f) => s + f.files.length, 0);
             const extraFiles = (cat.extraFiles || []).length;
@@ -1426,14 +1436,21 @@
         const q = (query || '').trim().toLowerCase();
         renderStep7InvCatCards();
 
+        const visibleCats = getVisibleInvoiceDocCategories();
         let populatedTotal = 0;
-        state.invoiceDocCategories.forEach(c => c.folders.forEach(f => { if (f.files.length) populatedTotal++; }));
+        let foldersTotal = 0;
+        visibleCats.forEach(c => c.folders.forEach(f => {
+            foldersTotal++;
+            if (f.files.length) populatedTotal++;
+        }));
         const cntEl = document.getElementById('inv_doc_populated_count');
+        const totEl = document.getElementById('inv_doc_total_count');
         if (cntEl) cntEl.textContent = String(populatedTotal);
+        if (totEl) totEl.textContent = String(foldersTotal);
 
         const catsToShow = activeStep7InvCat === 'all'
-            ? state.invoiceDocCategories
-            : state.invoiceDocCategories.filter(c => c.id === activeStep7InvCat);
+            ? visibleCats
+            : visibleCats.filter(c => c.id === activeStep7InvCat);
 
         acc.innerHTML = catsToShow.map((cat) => {
             const visibleFolders = q
@@ -1660,9 +1677,11 @@
             if (f.files.length) repoFoldersUsed++;
             repoFilesTotal += f.files.length;
         }));
-        let invFoldersUsed = 0, invFilesTotal = 0;
-        state.invoiceDocCategories.forEach(c => {
+        let invFoldersUsed = 0, invFilesTotal = 0, invFoldersTotal = 0;
+        const visibleInvCats = getVisibleInvoiceDocCategories();
+        visibleInvCats.forEach(c => {
             c.folders.forEach(f => {
+                invFoldersTotal++;
                 if (f.files.length) invFoldersUsed++;
                 invFilesTotal += f.files.length;
             });
@@ -1683,7 +1702,7 @@
         document.getElementById('prev_kpi_assess').textContent = `RA: ${state.raRecords.length} • SA: ${state.saRecords.length}`;
         document.getElementById('prev_kpi_active_assess').textContent = `Active: ${activeAssessText}`;
         document.getElementById('prev_kpi_docs').textContent = `${totalDocs} Files Attached`;
-        document.getElementById('prev_kpi_repo_folders').textContent = `${repoFoldersUsed} / 50 Repo • ${invFoldersUsed} / 8 Inv`;
+        document.getElementById('prev_kpi_repo_folders').textContent = `${repoFoldersUsed} / 50 Repo • ${invFoldersUsed} / ${invFoldersTotal || 4} Inv`;
         document.getElementById('prev_kpi_payment').textContent = `${payStatus} (${payPaid})`;
         document.getElementById('prev_kpi_nc').textContent = `${state.ncThreads.length} NC Threads`;
 
@@ -1727,7 +1746,7 @@
             { step: 4, icon: 'bi-folder-symlink-fill', title: `4. Application Documents (${state.step4Employees.length} Employee${state.step4Employees.length === 1 ? '' : 's'})`, body: step4Body },
             { step: 5, icon: 'bi-exclamation-diamond-fill', title: '5. NC & NC Replies', body: state.ncThreads.length ? `<div class="d-flex flex-column gap-2 small">${state.ncThreads.map(t => `<div class="d-flex justify-content-between p-2 rounded-2 border"><span><span class="badge bg-dark me-1">${esc(t.code)}</span>${esc(t.title)}</span><span class="badge bg-secondary">${esc(t.status)}</span></div>`).join('')}</div>` : '<span class="text-muted small">No NC records added.</span>' },
             { step: 6, icon: 'bi-archive-fill', title: '6. Organizational Document Repository (50 Folders)', body: `<div class="row g-2 small">${state.repoCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0); return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
-            { step: 7, icon: 'bi-receipt-cutoff', title: '7. EIA & AEA Invoice Documents', body: `<div class="row g-2 small">${state.invoiceDocCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0) + (cat.extraFiles || []).length; return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
+            { step: 7, icon: 'bi-receipt-cutoff', title: '7. Invoice Documents', body: `<div class="row g-2 small">${visibleInvCats.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0) + (cat.extraFiles || []).length; return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
             { step: 8, icon: 'bi-cash-coin', title: '8. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` },
             { step: 9, icon: 'bi-patch-check-fill', title: '9. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' }
         ];
@@ -1800,11 +1819,10 @@
                     declaration_accepted: true
                 });
                 if (window.Swal) {
-                    const invText = res.invoice_no ? ` Invoice ${res.invoice_no} was auto-generated.` : '';
                     window.Swal.fire({
                         icon: 'success',
                         title: 'Application Submitted!',
-                        text: `NABET Application ${res.application_no} has been saved successfully.${invText}`,
+                        text: `NABET Application ${res.application_no} has been saved successfully.`,
                         confirmButtonColor: '#0F1E4D',
                         confirmButtonText: 'Open Application Dossier'
                     }).then(() => {
