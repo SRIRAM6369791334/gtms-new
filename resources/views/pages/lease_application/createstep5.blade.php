@@ -22,15 +22,15 @@
     <div id="gtms-step5-page" class="lz-page">
       <div class="wizard-wrap">
         @if(!empty($isSubmittedDossier))
-        <div class="alert alert-info d-flex align-items-center justify-content-between mb-3 shadow-sm rounded-3 py-2 px-3" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af;">
-          <div class="d-flex align-items-center gap-2">
+        <div class="alert alert-info d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3 shadow-sm rounded-3 py-2 px-3" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af;">
+          <div class="d-flex align-items-center gap-2" style="flex: 1 1 20rem;">
             <i class="bi bi-folder-check fs-4 text-primary"></i>
             <div>
               <strong>Document Vault &mdash; Application #{{ $draft['application_no'] ?? 'LA-Dossier' }}</strong>
               <div class="small text-muted">Active dossier mode: Any statutory documents or survey plans uploaded here are directly synchronized with your official submitted application.</div>
             </div>
           </div>
-          <a href="{{ route('viewapplication', ['id' => $draft['application_id']]) }}" class="btn btn-navy btn-sm px-3">
+          <a href="{{ route('viewapplication', ['id' => $draft['application_id']]) }}" class="btn btn-navy btn-sm px-3 ms-auto flex-shrink-0">
             <i class="bi bi-arrow-left me-1"></i> Return to Dossier
           </a>
         </div>

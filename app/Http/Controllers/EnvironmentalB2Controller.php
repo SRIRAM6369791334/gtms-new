@@ -45,7 +45,9 @@ class EnvironmentalB2Controller extends Controller
 
         $customers = Customer::orderBy('customer_name')->get();
         $districts = District::where('status', 1)->orderBy('name')->get();
-        $latestProject = EnvironmentProject::where('category', 'B2')->latest()->first();
+        $projectId = session('enviro_b2_wizard.project_id');
+        $projects = EnvironmentProject::where('category', 'B2');
+        $latestProject = $projectId ? $projects->find($projectId) : $projects->latest()->first();
 
         return view('pages.enviro_b2.wizard', compact('step', 'customers', 'districts', 'latestProject'));
     }
@@ -186,7 +188,9 @@ class EnvironmentalB2Controller extends Controller
             return $project;
         });
 
-        return redirect()->route('environment-b2.show', $project)
+        $request->session()->put('enviro_b2_wizard.project_id', $project->id);
+
+        return redirect()->route('environment-b2.step', ['step' => 2])
             ->with('success', "Environment Clearance B2 project '{$project->project_code}' and document checklist created successfully!");
     }
 

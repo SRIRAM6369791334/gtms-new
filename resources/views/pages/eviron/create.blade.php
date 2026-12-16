@@ -8,18 +8,14 @@
   <div class="container-fluid">
 
     {{-- Breadcrumb & Top Bar --}}
-    <div class="row page-titles align-items-center mb-3">
-      <div class="col-md-6">
+    <div class="page-titles d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
         <ol class="breadcrumb mb-0">
           <li class="breadcrumb-item"><a href="{{ route('eviron.index') }}">Environment Clearance</a></li>
           <li class="breadcrumb-item active">{{ $editProject ? 'Edit ' . $editProject->project_code : 'New Application (5-Step Wizard)' }}</li>
         </ol>
-      </div>
-      <div class="col-md-6 text-end">
-        <a href="{{ $editProject ? route('eviron.show', $editProject) : route('eviron.index') }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ $editProject ? route('eviron.show', $editProject) : route('eviron.index') }}" class="btn btn-outline-secondary btn-sm ms-auto flex-shrink-0">
           <i class="fa fa-arrow-left me-1"></i> {{ $editProject ? 'Back to Project' : 'Back to Applications' }}
         </a>
-      </div>
     </div>
 
     @if (isset($errors) && $errors->any())
@@ -775,9 +771,8 @@
 #gtms-eviron-create-page .step-progress .sp-step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 16px;
-  left: 56%;
-  width: 88%;
+  /* The shared workspace rule centres each connector between the circles. */
+  pointer-events: none;
   height: 2px;
   background: #e2e8f0;
   z-index: 0;
@@ -786,14 +781,15 @@
   background: #10b981;
 }
 #gtms-eviron-create-page .step-progress .circ {
-  width: 32px;
-  height: 32px;
+  width: calc(2 * var(--step-radius, 16px));
+  height: calc(2 * var(--step-radius, 16px));
   border-radius: 50%;
   background: #fff;
   border: 2px solid #cbd5e1;
   color: #64748b;
   font-weight: 700;
-  display: inline-flex;
+  display: flex;
+  margin-inline: auto;
   align-items: center;
   justify-content: center;
   position: relative;

@@ -24,7 +24,7 @@
           </ul>
           <h4 class="fw-bold text-dark mb-0 mt-1">GTMS NABET Infographic Module</h4>
         </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end ms-auto">
           <a href="{{ route('nabet.directory') }}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">
             <i class="bi bi-list-ul me-1"></i>Directory
           </a>

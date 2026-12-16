@@ -52,6 +52,83 @@
             gap: var(--workspace-gap);
         }
 
+        .gtms-workspace .step-progress {
+            --step-radius: 16px;
+            --step-min-width: 6rem;
+            overflow-x: auto;
+        }
+
+        .gtms-workspace .lz-page .step-progress {
+            --step-min-width: 48px;
+        }
+
+        .gtms-workspace .lz-page .step-progress:not(.nabet-stepper) {
+            --step-radius: 17px;
+        }
+
+        .content-body.gtms-workspace .step-progress > .sp-step {
+            flex: 1 0 0;
+            min-width: var(--step-min-width);
+        }
+
+        /* Linked and plain circles share the same centre, independent of text baselines. */
+        .gtms-workspace .step-progress > .sp-step > a {
+            display: block;
+            width: fit-content;
+            margin-inline: auto;
+        }
+
+        .gtms-workspace .step-progress > .sp-step .circ {
+            display: flex;
+            margin-inline: auto;
+            box-sizing: border-box;
+            width: calc(2 * var(--step-radius));
+            height: calc(2 * var(--step-radius));
+        }
+
+        /* The next circle's centre is one step width plus the flex gap away. */
+        #main-wrapper .gtms-workspace .step-progress > .sp-step:not(:last-child)::after {
+            --connector-inset: calc(var(--step-radius) + 8px);
+            pointer-events: none;
+            height: 2px;
+            top: calc(var(--step-radius) - 1px);
+            left: calc(50% + var(--connector-inset));
+            right: calc(-50% + var(--connector-inset) - var(--workspace-gap));
+            width: auto;
+        }
+
+        .gtms-workspace :is(.wizard-actions, .lz-actions, .nabet-wizard-footer) {
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+
+        .gtms-workspace :is(.wizard-actions, .lz-actions, .nabet-wizard-footer) :is(.btn, .lz-btn) {
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            white-space: normal;
+        }
+
+        @media (min-width: 576px) {
+            .gtms-workspace :is(.wizard-actions, .lz-actions, .nabet-wizard-footer) > :last-child:not(:first-child) {
+                margin-inline-start: auto;
+            }
+            .gtms-workspace :is(.wizard-actions, .lz-actions) > div:last-child {
+                justify-content: flex-end;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .gtms-workspace :is(.wizard-actions, .lz-actions, .nabet-wizard-footer) > *,
+            .gtms-workspace :is(.wizard-actions, .lz-actions) :is(.btn, .lz-btn, .d-inline-flex) {
+                width: 100%;
+                min-width: 0;
+                margin-inline: 0;
+            }
+        }
+
         .content-body.gtms-workspace :is(
             .card, .wizard-card, .dossier-card, .ecs-card, .card-panel, .ninv-bento,
             .nabet-assess-card, .nabet-preview-panel, .tpi-card,
