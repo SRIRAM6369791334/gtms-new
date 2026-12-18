@@ -1762,7 +1762,7 @@
                   $fId = $doc->folder_id;
                   $matchedFolder = $isCustomDoc ? \App\Support\PptDocumentOrder::matchFolder((string) $doc->document_name, $pptFolders) : null;
                   $rawFolderLabel = $matchedFolder?->name ?: ($doc->folder?->name ?: 'Other documents');
-                  $folderLabel = ($ppt->isB2Category() && strcasecmp($rawFolderLabel, 'Terms of Reference') === 0)
+                  $folderLabel = ($ppt->usesEnvironmentalClearanceSlot() && strcasecmp($rawFolderLabel, 'Terms of Reference') === 0)
                       ? \App\Models\PptDocument::B2_FINAL_DOC_NAME
                       : $rawFolderLabel;
                 @endphp
@@ -1994,10 +1994,10 @@
             <div class="row g-2 align-items-center">
               <div class="col-md-3">
                 <select class="form-select form-select-sm" id="ppt_show_add_folder" aria-label="Document slot folder">
-                  @php $pptIsB2 = $ppt->isB2Category(); @endphp
+                  @php $pptUsesEcSlot = $ppt->usesEnvironmentalClearanceSlot(); @endphp
                   @foreach($pptFolders as $pf)
                     @php
-                      $pfLabel = ($pptIsB2 && strcasecmp(trim((string) $pf->name), 'Terms of Reference') === 0)
+                      $pfLabel = ($pptUsesEcSlot && strcasecmp(trim((string) $pf->name), 'Terms of Reference') === 0)
                           ? \App\Models\PptDocument::B2_FINAL_DOC_NAME
                           : $pf->name;
                     @endphp

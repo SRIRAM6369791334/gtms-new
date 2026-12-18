@@ -131,7 +131,7 @@ class PptDepartmentController extends Controller
      */
     private function ensureDocumentSlots(PptApplication $app): void
     {
-        $isB2 = $app->isB2Category();
+        $useEcSlot = $app->usesEnvironmentalClearanceSlot();
         foreach ($this->pptFolders() as $folder) {
             $fields = \App\Models\DocumentField::where('folder_id', $folder->id)->where('status', 1)->orderBy('sort_order')->get();
             if ($fields->isNotEmpty()) {
@@ -143,7 +143,7 @@ class PptDepartmentController extends Controller
                 }
             } else {
                 $isTorFolder = strcasecmp(trim((string) $folder->name), 'Terms of Reference') === 0;
-                $slotName = ($isTorFolder && $isB2) ? PptDocument::B2_FINAL_DOC_NAME : $folder->name;
+                $slotName = ($isTorFolder && $useEcSlot) ? PptDocument::B2_FINAL_DOC_NAME : $folder->name;
 
                 $existing = PptDocument::where('ppt_application_id', $app->id)
                     ->where('folder_id', $folder->id)
@@ -271,11 +271,17 @@ class PptDepartmentController extends Controller
         if ((int) $project->customer_id !== (int) $ppt->customer_id) {
             return back()->withErrors(['environment_project_id' => 'Choose an EC project of the same client.']);
         }
+        $linkedStage = $ppt->presentation_stage;
+        if ($project->category === 'B2') {
+            $linkedStage = 'b2_presentation';
+        } elseif ($project->category === 'B1' && in_array($project->sub_category, ['EIA', 'ETA', 'SC2'], true)) {
+            $linkedStage = 'final_ec_presentation';
+        }
         $ppt->update([
             'environment_project_id' => $project->id,
             'master_project_id'      => $ppt->master_project_id ?: $project->master_project_id,
             'common_id'              => $ppt->common_id ?: $project->common_id,
-            'presentation_stage'     => $project->category === 'B2' ? 'b2_presentation' : $ppt->presentation_stage,
+            'presentation_stage'     => $linkedStage,
         ]);
         $this->ensureDocumentSlots($ppt);
         $this->logPpt($ppt, 'linked_to_project', "Linked to EC project {$project->project_code}.");
@@ -762,7 +768,7 @@ class PptDepartmentController extends Controller
             'status'             => 'pending',
         ]);
 
-        $folderDisplay = ($app->isB2Category() && strcasecmp(trim((string) $folder->name), 'Terms of Reference') === 0)
+        $folderDisplay = ($app->usesEnvironmentalClearanceSlot() && strcasecmp(trim((string) $folder->name), 'Terms of Reference') === 0)
             ? PptDocument::B2_FINAL_DOC_NAME
             : $folder->name;
 

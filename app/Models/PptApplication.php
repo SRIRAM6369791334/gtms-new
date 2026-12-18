@@ -87,6 +87,18 @@ class PptApplication extends Model
         return false;
     }
 
+    /**
+     * True when the final statutory document slot should be "Environmental Clearance"
+     * (Category B2 and B1 Stage 2 EIA / Final EC), vs "Terms of Reference" (B1 ToR).
+     */
+    public function usesEnvironmentalClearanceSlot(): bool
+    {
+        if (in_array($this->presentation_stage, ['b2_presentation', 'final_ec_presentation'], true)) {
+            return true;
+        }
+        return $this->isB2Category();
+    }
+
     /** Completed records are locked for staff; only a Super Admin can correct them. */
     public function isCompleted(): bool
     {
