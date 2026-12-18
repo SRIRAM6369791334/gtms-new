@@ -8,6 +8,7 @@ use App\Models\Nabet\NabetAssessmentRecord;
 use App\Models\Nabet\NabetDocument;
 use App\Models\Nabet\NabetEmployee;
 use App\Models\Nabet\NabetNcRecord;
+use App\Models\Nabet\NabetPaymentRecord;
 use App\Models\Nabet\NabetRepositoryFolder;
 use App\Services\ChunkedUploadService;
 use Illuminate\Http\JsonResponse;
@@ -124,7 +125,7 @@ class NabetController extends Controller
     public function wizard(?int $id = null)
     {
         $application = $id
-            ? NabetApplication::with(['assessmentRecords', 'employees', 'ncRecords.ncDocuments', 'ncRecords.replyDocuments', 'documents.employee'])->findOrFail($id)
+            ? NabetApplication::with(['assessmentRecords', 'employees', 'ncRecords.ncDocuments', 'ncRecords.replyDocuments', 'documents.employee', 'paymentRecords'])->findOrFail($id)
             : null;
 
         $allFolders = NabetRepositoryFolder::where('is_active', true)
@@ -187,6 +188,7 @@ class NabetController extends Controller
             'ncRecords.replyDocuments',
             'documents.repositoryFolder',
             'documents.employee',
+            'paymentRecords',
             'activityLogs.user',
         ])
             ->where('id', is_numeric($id) ? (int) $id : 0)
@@ -253,23 +255,147 @@ class NabetController extends Controller
 
         if ($step === 8) {
             $validated = $request->validate([
-                'applicable_amount' => 'nullable|numeric|min:0|max:999999999',
-                'paid_amount'       => 'nullable|numeric|min:0|max:999999999',
-                'payment_mode'      => 'required|string|max:100',
-                'payment_status'    => 'required|in:pending,partial,paid',
-                'transaction_ref'   => 'nullable|string|max:120',
-                'transaction_date'  => 'nullable|date',
-                'payment_remarks'   => 'nullable|string|max:1000',
+                'applicable_amount'                   => 'nullable|numeric|min:0|max:999999999',
+                'paid_amount'                         => 'nullable|numeric|min:0|max:999999999',
+                'payment_mode'                        => 'nullable|string|max:100',
+                'payment_status'                      => 'required|in:pending,partial,paid',
+                'transaction_ref'                     => 'nullable|string|max:120',
+                'transaction_date'                    => 'nullable|date',
+                'payment_remarks'                     => 'nullable|string|max:1000',
+                'payment_records'                     => 'nullable|array',
+                'payment_records.*.id'                => 'nullable|integer',
+                'payment_records.*.applicable_amount' => 'nullable|numeric|min:0|max:999999999',
+                'payment_records.*.amount'            => 'nullable|numeric|min:0|max:999999999',
+                'payment_records.*.payment_status'    => 'nullable|in:pending,partial,paid',
+                'payment_records.*.payment_mode'      => 'nullable|string|max:100',
+                'payment_records.*.transaction_date'  => 'nullable|date',
+                'payment_records.*.transaction_ref'   => 'nullable|string|max:120',
+                'payment_records.*.remarks'           => 'nullable|string|max:1000',
             ]);
-            if (isset($validated['applicable_amount'], $validated['paid_amount']) && (float) $validated['applicable_amount'] > 0 && (float) $validated['paid_amount'] > (float) $validated['applicable_amount']) {
-                return response()->json([
-                    'status'  => 0,
-                    'message' => 'Paid amount cannot exceed applicable amount.',
-                    'errors'  => ['paid_amount' => ['Paid amount cannot exceed applicable amount.']],
-                ], 422);
+
+            if ($request->has('payment_records')) {
+                $cards = collect($validated['payment_records'] ?? [])->values();
+                $totalApp = 0.0;
+                $hasAnyApp = false;
+                $totalPaid = 0.0;
+                $nonEmptyCards = [];
+
+                foreach ($cards as $idx => $card) {
+                    $cApp = array_key_exists('applicable_amount', $card) && $card['applicable_amount'] !== null && $card['applicable_amount'] !== ''
+                        ? round((float) $card['applicable_amount'], 2)
+                        : null;
+                    $cPaid = round((float) ($card['amount'] ?? 0), 2);
+                    $cStatus = strtolower((string) ($card['payment_status'] ?? 'pending'));
+                    if (!in_array($cStatus, ['pending', 'partial', 'paid'], true)) {
+                        $cStatus = 'pending';
+                    }
+                    $cMode = trim((string) ($card['payment_mode'] ?? 'Online Portal / NEFT / RTGS')) ?: 'Online Portal / NEFT / RTGS';
+                    $cDate = !empty($card['transaction_date']) ? $card['transaction_date'] : null;
+                    $cRef = !empty($card['transaction_ref']) ? trim((string) $card['transaction_ref']) : null;
+                    $cRem = !empty($card['remarks']) ? trim((string) $card['remarks']) : null;
+
+                    if ($cApp !== null && $cApp > 0 && $cPaid > $cApp + 0.01) {
+                        return response()->json([
+                            'status'  => 0,
+                            'message' => 'Payment Record #' . ($idx + 1) . ': Amount Paid cannot exceed Applicable Amount.',
+                        ], 422);
+                    }
+
+                    $hasContent = ($cApp !== null && $cApp > 0) || $cPaid > 0 || $cDate !== null || $cRef !== null || $cRem !== null || $cStatus !== 'pending';
+                    if (!$hasContent) {
+                        continue;
+                    }
+
+                    if ($cApp !== null) {
+                        $hasAnyApp = true;
+                        $totalApp += $cApp;
+                    }
+                    $totalPaid += $cPaid;
+
+                    $nonEmptyCards[] = [
+                        'id'                => !empty($card['id']) ? (int) $card['id'] : null,
+                        'applicable_amount' => $cApp,
+                        'amount'            => $cPaid,
+                        'payment_status'    => $cStatus,
+                        'payment_mode'      => $cMode,
+                        'transaction_date'  => $cDate,
+                        'transaction_ref'   => $cRef,
+                        'remarks'           => $cRem,
+                    ];
+                }
+
+                if ($hasAnyApp && $totalApp > 0 && $totalPaid > $totalApp + 0.01) {
+                    return response()->json([
+                        'status'  => 0,
+                        'message' => 'Total Amount Paid cannot exceed Total Applicable Amount.',
+                    ], 422);
+                }
+
+                DB::transaction(function () use ($application, $nonEmptyCards, $hasAnyApp, $totalApp, $totalPaid, $validated) {
+                    $keptIds = [];
+                    foreach ($nonEmptyCards as $row) {
+                        $existing = $row['id']
+                            ? $application->paymentRecords()->where('id', $row['id'])->first()
+                            : null;
+                        $payload = [
+                            'applicable_amount' => $row['applicable_amount'],
+                            'amount'            => $row['amount'],
+                            'payment_status'    => $row['payment_status'],
+                            'payment_mode'      => $row['payment_mode'],
+                            'transaction_date'  => $row['transaction_date'],
+                            'transaction_ref'   => $row['transaction_ref'],
+                            'remarks'           => $row['remarks'],
+                        ];
+                        if ($existing) {
+                            $existing->update($payload);
+                            $keptIds[] = $existing->id;
+                        } else {
+                            $payload['created_by'] = Auth::id();
+                            $created = $application->paymentRecords()->create($payload);
+                            $keptIds[] = $created->id;
+                        }
+                    }
+
+                    $application->paymentRecords()
+                        ->when(!empty($keptIds), fn ($q) => $q->whereNotIn('id', $keptIds))
+                        ->delete();
+
+                    $lastCard = !empty($nonEmptyCards) ? end($nonEmptyCards) : null;
+                    $derivedStatus = count($nonEmptyCards) === 1
+                        ? $lastCard['payment_status']
+                        : $validated['payment_status'];
+
+                    $application->applicable_amount = $hasAnyApp ? round($totalApp, 2) : null;
+                    $application->paid_amount = round($totalPaid, 2);
+                    $application->payment_status = $derivedStatus;
+                    $application->payment_mode = $lastCard['payment_mode'] ?? ($validated['payment_mode'] ?: $application->payment_mode);
+                    $application->transaction_date = $lastCard['transaction_date'] ?? null;
+                    $application->transaction_ref = $lastCard['transaction_ref'] ?? null;
+                    $application->payment_remarks = $lastCard['remarks'] ?? null;
+                });
+            } else {
+                $hasRecords = $application->paymentRecords()->exists();
+                $computedPaid = $hasRecords
+                    ? round((float) $application->paymentRecords()->sum('amount'), 2)
+                    : round((float) ($validated['paid_amount'] ?? 0), 2);
+
+                if (isset($validated['applicable_amount']) && (float) $validated['applicable_amount'] > 0 && $computedPaid > (float) $validated['applicable_amount'] + 0.01) {
+                    return response()->json([
+                        'status'  => 0,
+                        'message' => 'Paid amount cannot exceed applicable amount.',
+                        'errors'  => ['paid_amount' => ['Paid amount cannot exceed applicable amount.']],
+                    ], 422);
+                }
+                $application->applicable_amount = $validated['applicable_amount'] ?? $application->applicable_amount;
+                $application->paid_amount = $computedPaid;
+                $application->payment_status = $validated['payment_status'];
+                if (!$hasRecords) {
+                    $application->payment_mode = $validated['payment_mode'] ?: $application->payment_mode;
+                    $application->transaction_ref = $validated['transaction_ref'] ?? null;
+                    $application->transaction_date = $validated['transaction_date'] ?? null;
+                    $application->payment_remarks = $validated['payment_remarks'] ?? null;
+                }
             }
-            $application->fill($validated);
-            $application->paid_amount = $validated['paid_amount'] ?? 0;
             $application->current_step = max($application->current_step, 9);
             $this->logActivity($application, 'payment_updated', 'Payment Details Saved', "Status: {$application->payment_status}");
         }
@@ -298,13 +424,16 @@ class NabetController extends Controller
         $application->save();
 
         return response()->json([
-            'status'         => 1,
-            'message'        => 'Saved successfully.',
-            'application_id' => $application->id,
-            'application_no' => $application->application_no,
-            'common_id'      => $application->common_id,
-            'app_status'     => $application->status,
-            'show_url'       => route('nabet.show', ['id' => $application->id]),
+            'status'          => 1,
+            'message'         => 'Saved successfully.',
+            'application_id'  => $application->id,
+            'application_no'  => $application->application_no,
+            'common_id'       => $application->common_id,
+            'app_status'      => $application->status,
+            'show_url'        => route('nabet.show', ['id' => $application->id]),
+            'payment_records' => $step === 8
+                ? $application->paymentRecords()->get()->map(fn ($r) => $this->formatPaymentRecord($r))->values()->all()
+                : null,
         ]);
     }
 
@@ -769,6 +898,117 @@ class NabetController extends Controller
         return response()->json(['status' => 1, 'message' => 'Application archived successfully.']);
     }
 
+    /**
+     * Step 8: Add a Payment Transaction Record to NABET Application
+     */
+    public function storePaymentRecord(Request $request, NabetApplication $application): JsonResponse
+    {
+        $validated = $request->validate([
+            'amount'            => 'required|numeric|min:0.01|max:999999999',
+            'applicable_amount' => 'nullable|numeric|min:0|max:999999999',
+            'payment_mode'      => 'required|string|max:100',
+            'transaction_date'  => 'nullable|date',
+            'transaction_ref'   => 'nullable|string|max:120',
+            'remarks'           => 'nullable|string|max:1000',
+        ]);
+
+        if (array_key_exists('applicable_amount', $validated) && $validated['applicable_amount'] !== null) {
+            $application->applicable_amount = round((float) $validated['applicable_amount'], 2);
+            $application->save();
+        }
+
+        $currentPaid = round((float) $application->paymentRecords()->sum('amount'), 2);
+        $newTotal = round($currentPaid + (float) $validated['amount'], 2);
+        $appCap = $application->applicable_amount !== null ? (float) $application->applicable_amount : null;
+
+        if ($appCap !== null && $appCap > 0 && $newTotal > $appCap + 0.01) {
+            return response()->json([
+                'status'  => 0,
+                'message' => 'Total paid (₹' . inr($newTotal) . ') cannot exceed Applicable Amount (₹' . inr($appCap) . ').',
+            ], 422);
+        }
+
+        $record = $application->paymentRecords()->create([
+            'applicable_amount' => $validated['applicable_amount'] !== null ? round((float) $validated['applicable_amount'], 2) : null,
+            'amount'            => round((float) $validated['amount'], 2),
+            'payment_status'    => ($appCap !== null && $appCap > 0 && $newTotal < $appCap) ? 'partial' : 'paid',
+            'payment_mode'      => trim($validated['payment_mode']),
+            'transaction_date'  => $validated['transaction_date'] ?? null,
+            'transaction_ref'   => !empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null,
+            'remarks'           => !empty($validated['remarks']) ? trim($validated['remarks']) : null,
+            'created_by'        => Auth::id(),
+        ]);
+
+        $summary = $this->recalculateApplicationPayments($application);
+        $this->logActivity($application, 'payment_record_added', 'Payment Record Added', '₹' . inr((float) $record->amount) . " ({$record->payment_mode})");
+
+        return response()->json([
+            'status'  => 1,
+            'record'  => $this->formatPaymentRecord($record),
+            'summary' => $summary,
+        ]);
+    }
+
+    /**
+     * Step 8: Delete a Payment Transaction Record from NABET Application
+     */
+    public function destroyPaymentRecord(NabetPaymentRecord $payment): JsonResponse
+    {
+        $app = $payment->application;
+        $amt = (float) $payment->amount;
+        $payment->delete();
+
+        $summary = $app ? $this->recalculateApplicationPayments($app) : null;
+        if ($app) {
+            $this->logActivity($app, 'payment_record_removed', 'Payment Record Removed', '₹' . inr($amt));
+        }
+
+        return response()->json(['status' => 1, 'summary' => $summary]);
+    }
+
+    private function recalculateApplicationPayments(NabetApplication $application): array
+    {
+        $records = $application->paymentRecords()->get();
+        $totalPaid = round((float) $records->sum('amount'), 2);
+        $latest = $records->last();
+        $applicable = $application->applicable_amount !== null ? (float) $application->applicable_amount : null;
+
+        $status = 'pending';
+        if ($totalPaid > 0) {
+            $status = ($applicable !== null && $applicable > 0 && $totalPaid < $applicable) ? 'partial' : 'paid';
+        }
+
+        $application->update([
+            'paid_amount'      => $totalPaid,
+            'payment_status'   => $status,
+            'payment_mode'     => $latest?->payment_mode ?? $application->payment_mode,
+            'transaction_date' => $latest?->transaction_date,
+            'transaction_ref'  => $latest?->transaction_ref,
+            'payment_remarks'  => $latest?->remarks ?? $application->payment_remarks,
+        ]);
+
+        return [
+            'applicable_amount' => $application->applicable_amount,
+            'paid_amount'       => $totalPaid,
+            'payment_status'    => $status,
+        ];
+    }
+
+    private function formatPaymentRecord(NabetPaymentRecord $r): array
+    {
+        return [
+            'id'                => $r->id,
+            'applicable_amount' => $r->applicable_amount !== null ? (float) $r->applicable_amount : null,
+            'amount'            => (float) $r->amount,
+            'payment_status'    => $r->payment_status ?: 'pending',
+            'payment_mode'      => $r->payment_mode ?: 'Online Portal / NEFT / RTGS',
+            'transaction_date'  => $r->transaction_date ? $r->transaction_date->format('Y-m-d') : '',
+            'date_label'        => $r->transaction_date ? $r->transaction_date->format('d M Y') : '—',
+            'transaction_ref'   => $r->transaction_ref ?: '',
+            'remarks'           => $r->remarks ?: '',
+        ];
+    }
+
     /* ======================================================================
        PRIVATE HELPERS
        ====================================================================== */
@@ -898,6 +1138,7 @@ class NabetController extends Controller
             'repoCategories'            => $repoCategories,
             'invoiceDocCategories'      => $invoiceDocCategories,
             'step7ResultsFiles'         => $resultFiles,
+            'paymentRecords'            => $application ? $application->paymentRecords->map(fn ($r) => $this->formatPaymentRecord($r))->values()->all() : [],
             'endpoints'        => [
                 'saveStep'  => route('nabet.api.save-step'),
                 'baseApi'   => url('/nabet/api'),

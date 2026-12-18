@@ -6,6 +6,7 @@ use App\Models\Nabet\NabetApplication;
 use App\Models\Nabet\NabetBankAccount;
 use App\Models\Nabet\NabetInvoice;
 use App\Models\Nabet\NabetInvoiceDocument;
+use App\Models\Nabet\NabetPaymentRecord;
 use App\Services\ChunkedUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class NabetInvoiceController extends Controller
             ? (int) $request->input('per_page', 10)
             : 10;
 
-        $query = NabetInvoice::with(['application', 'items', 'documents'])->latest();
+        $query = NabetInvoice::with(['application', 'items', 'documents', 'paymentRecords'])->latest();
 
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
@@ -110,7 +111,7 @@ class NabetInvoiceController extends Controller
      */
     public function edit(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents', 'paymentRecords']);
         $applications = NabetApplication::orderByDesc('id')->get();
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
@@ -212,20 +213,29 @@ class NabetInvoiceController extends Controller
 
         if ($step === 3) {
             $validated = $request->validate([
-                'applicable_amount'    => 'nullable|numeric|min:0|max:999999999',
-                'paid_amount'          => 'nullable|numeric|min:0|max:999999999',
-                'gst_rate'             => 'nullable|numeric|min:0|max:28',
-                'is_interstate'        => 'nullable|boolean',
-                'payment_mode'         => 'required|string|max:100',
-                'payment_status'       => 'required|in:pending,partial,paid',
-                'transaction_date'     => 'nullable|date',
-                'transaction_ref'      => 'nullable|string|max:120',
-                'notes'                => 'nullable|string|max:1500',
-                'items'                => 'nullable|array',
-                'items.*.description'  => 'required_with:items|string|max:255',
-                'items.*.sac_code'     => ['nullable', 'string', 'max:16', 'regex:/^[A-Za-z0-9\-]*$/'],
-                'items.*.quantity'     => 'required_with:items|numeric|min:0.01|max:999999',
-                'items.*.unit_price'   => 'required_with:items|numeric|min:0|max:999999999',
+                'applicable_amount'                   => 'nullable|numeric|min:0|max:999999999',
+                'paid_amount'                         => 'nullable|numeric|min:0|max:999999999',
+                'gst_rate'                            => 'nullable|numeric|min:0|max:28',
+                'is_interstate'                       => 'nullable|boolean',
+                'payment_mode'                        => 'nullable|string|max:100',
+                'payment_status'                      => 'required|in:pending,partial,paid',
+                'transaction_date'                    => 'nullable|date',
+                'transaction_ref'                     => 'nullable|string|max:120',
+                'notes'                               => 'nullable|string|max:1500',
+                'items'                               => 'nullable|array',
+                'items.*.description'                 => 'required_with:items|string|max:255',
+                'items.*.sac_code'                    => ['nullable', 'string', 'max:16', 'regex:/^[A-Za-z0-9\-]*$/'],
+                'items.*.quantity'                    => 'required_with:items|numeric|min:0.01|max:999999',
+                'items.*.unit_price'                  => 'required_with:items|numeric|min:0|max:999999999',
+                'payment_records'                     => 'nullable|array',
+                'payment_records.*.id'                => 'nullable|integer',
+                'payment_records.*.applicable_amount' => 'nullable|numeric|min:0|max:999999999',
+                'payment_records.*.amount'            => 'nullable|numeric|min:0|max:999999999',
+                'payment_records.*.payment_status'    => 'nullable|in:pending,partial,paid',
+                'payment_records.*.payment_mode'      => 'nullable|string|max:100',
+                'payment_records.*.transaction_date'  => 'nullable|date',
+                'payment_records.*.transaction_ref'   => 'nullable|string|max:120',
+                'payment_records.*.remarks'           => 'nullable|string|max:1500',
             ]);
 
             $gstRate = round((float) ($validated['gst_rate'] ?? 0), 2);
@@ -256,10 +266,69 @@ class NabetInvoiceController extends Controller
                 ];
             }
 
-            $paid = round((float) ($validated['paid_amount'] ?? 0), 2);
-            $applicable = isset($validated['applicable_amount']) && $validated['applicable_amount'] !== null
-                ? round((float) $validated['applicable_amount'], 2)
-                : null;
+            $usingCards = $request->has('payment_records');
+            $nonEmptyCards = [];
+            $cardsAppTotal = 0.0;
+            $hasAnyCardApp = false;
+            $cardsPaidTotal = 0.0;
+
+            if ($usingCards) {
+                foreach (collect($validated['payment_records'] ?? [])->values() as $idx => $card) {
+                    $cApp = array_key_exists('applicable_amount', $card) && $card['applicable_amount'] !== null && $card['applicable_amount'] !== ''
+                        ? round((float) $card['applicable_amount'], 2)
+                        : null;
+                    $cPaid = round((float) ($card['amount'] ?? 0), 2);
+                    $cStatus = strtolower((string) ($card['payment_status'] ?? 'pending'));
+                    if (!in_array($cStatus, ['pending', 'partial', 'paid'], true)) {
+                        $cStatus = 'pending';
+                    }
+                    $cMode = trim((string) ($card['payment_mode'] ?? 'Online Portal / NEFT / RTGS')) ?: 'Online Portal / NEFT / RTGS';
+                    $cDate = !empty($card['transaction_date']) ? $card['transaction_date'] : null;
+                    $cRef = !empty($card['transaction_ref']) ? trim((string) $card['transaction_ref']) : null;
+                    $cRem = !empty($card['remarks']) ? trim((string) $card['remarks']) : null;
+
+                    if ($cApp !== null && $cApp > 0 && $cPaid > $cApp + 0.01) {
+                        return response()->json([
+                            'status'  => 0,
+                            'message' => 'Payment Record #' . ($idx + 1) . ': Amount Paid cannot exceed Applicable Amount.',
+                        ], 422);
+                    }
+
+                    $hasContent = ($cApp !== null && $cApp > 0) || $cPaid > 0 || $cDate !== null || $cRef !== null || $cRem !== null || $cStatus !== 'pending';
+                    if (!$hasContent) {
+                        continue;
+                    }
+
+                    if ($cApp !== null) {
+                        $hasAnyCardApp = true;
+                        $cardsAppTotal += $cApp;
+                    }
+                    $cardsPaidTotal += $cPaid;
+
+                    $nonEmptyCards[] = [
+                        'id'                => !empty($card['id']) ? (int) $card['id'] : null,
+                        'applicable_amount' => $cApp,
+                        'amount'            => $cPaid,
+                        'payment_status'    => $cStatus,
+                        'payment_mode'      => $cMode,
+                        'transaction_date'  => $cDate,
+                        'transaction_ref'   => $cRef,
+                        'remarks'           => $cRem,
+                    ];
+                }
+            }
+
+            $hasPaymentRecords = $usingCards ? !empty($nonEmptyCards) : $invoice->paymentRecords()->exists();
+            $paid = $usingCards
+                ? round($cardsPaidTotal, 2)
+                : ($hasPaymentRecords
+                    ? round((float) $invoice->paymentRecords()->sum('amount'), 2)
+                    : round((float) ($validated['paid_amount'] ?? 0), 2));
+            $applicable = ($usingCards && $hasAnyCardApp)
+                ? round($cardsAppTotal, 2)
+                : (isset($validated['applicable_amount']) && $validated['applicable_amount'] !== null
+                    ? round((float) $validated['applicable_amount'], 2)
+                    : null);
 
             if ($hasManualLineValues) {
                 $totalTax = round(($subtotal * $gstRate) / 100, 2);
@@ -291,42 +360,87 @@ class NabetInvoiceController extends Controller
                 ], 422);
             }
 
-            $balanceDue = max(0.0, round($grandTotal - $paid, 2));
-            $status = match ($validated['payment_status']) {
-                'paid'    => 'paid',
-                'partial' => 'partial',
-                default   => 'unpaid',
-            };
+            DB::transaction(function () use ($invoice, $usingCards, $nonEmptyCards, $validated, $subtotal, $gstRate, $isInterstate, $cgst, $sgst, $igst, $grandTotal, $paid, $hasManualLineValues, $preparedItems, $hasPaymentRecords) {
+                if ($usingCards) {
+                    $keptIds = [];
+                    foreach ($nonEmptyCards as $row) {
+                        $existing = $row['id']
+                            ? $invoice->paymentRecords()->where('id', $row['id'])->first()
+                            : null;
+                        $payload = [
+                            'applicable_amount' => $row['applicable_amount'],
+                            'amount'            => $row['amount'],
+                            'payment_status'    => $row['payment_status'],
+                            'payment_mode'      => $row['payment_mode'],
+                            'transaction_date'  => $row['transaction_date'],
+                            'transaction_ref'   => $row['transaction_ref'],
+                            'remarks'           => $row['remarks'],
+                        ];
+                        if ($existing) {
+                            $existing->update($payload);
+                            $keptIds[] = $existing->id;
+                        } else {
+                            $payload['created_by'] = Auth::id();
+                            $created = $invoice->paymentRecords()->create($payload);
+                            $keptIds[] = $created->id;
+                        }
+                    }
 
-            $invoice->update([
-                'subtotal'         => $subtotal,
-                'gst_rate'         => $gstRate,
-                'is_interstate'    => $isInterstate,
-                'cgst_amount'      => $cgst,
-                'sgst_amount'      => $sgst,
-                'igst_amount'      => $igst,
-                'grand_total'      => $grandTotal,
-                'paid_amount'      => $paid,
-                'balance_due'      => $balanceDue,
-                'status'           => $status,
-                'payment_mode'     => $validated['payment_mode'],
-                'transaction_ref'  => !empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null,
-                'transaction_date' => $validated['transaction_date'] ?? null,
-                'notes'            => $validated['notes'] ?? null,
-                'current_step'     => max((int) $invoice->current_step, 4),
-            ]);
-
-            if (!empty($preparedItems)) {
-                if (!$hasManualLineValues && count($preparedItems) === 1) {
-                    $preparedItems[0]['unit_price'] = $subtotal;
-                    $preparedItems[0]['line_total'] = $subtotal;
+                    $invoice->paymentRecords()
+                        ->when(!empty($keptIds), fn ($q) => $q->whereNotIn('id', $keptIds))
+                        ->delete();
                 }
-                $invoice->items()->delete();
-                $invoice->items()->createMany($preparedItems);
-            } else {
-                $this->syncWizardSummaryLineItem($invoice);
-            }
-            $this->syncApplicationPaymentSummary($invoice->application);
+
+                $lastCard = !empty($nonEmptyCards) ? end($nonEmptyCards) : null;
+                $derivedStatusRaw = ($usingCards && count($nonEmptyCards) === 1)
+                    ? $lastCard['payment_status']
+                    : $validated['payment_status'];
+
+                $balanceDue = max(0.0, round($grandTotal - $paid, 2));
+                $status = match ($derivedStatusRaw) {
+                    'paid'    => 'paid',
+                    'partial' => 'partial',
+                    default   => 'unpaid',
+                };
+
+                $invoice->update([
+                    'subtotal'         => $subtotal,
+                    'gst_rate'         => $gstRate,
+                    'is_interstate'    => $isInterstate,
+                    'cgst_amount'      => $cgst,
+                    'sgst_amount'      => $sgst,
+                    'igst_amount'      => $igst,
+                    'grand_total'      => $grandTotal,
+                    'paid_amount'      => $paid,
+                    'balance_due'      => $balanceDue,
+                    'status'           => $status,
+                    'payment_mode'     => $usingCards
+                        ? ($lastCard['payment_mode'] ?? ($validated['payment_mode'] ?: 'Online Portal / NEFT / RTGS'))
+                        : ($hasPaymentRecords ? ($invoice->payment_mode ?: ($validated['payment_mode'] ?: 'Online Portal / NEFT / RTGS')) : ($validated['payment_mode'] ?: 'Online Portal / NEFT / RTGS')),
+                    'transaction_ref'  => $usingCards
+                        ? ($lastCard['transaction_ref'] ?? null)
+                        : ($hasPaymentRecords ? $invoice->transaction_ref : (!empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null)),
+                    'transaction_date' => $usingCards
+                        ? ($lastCard['transaction_date'] ?? null)
+                        : ($hasPaymentRecords ? $invoice->transaction_date : ($validated['transaction_date'] ?? null)),
+                    'notes'            => $usingCards
+                        ? ($lastCard['remarks'] ?? ($validated['notes'] ?? null))
+                        : ($validated['notes'] ?? null),
+                    'current_step'     => max((int) $invoice->current_step, 4),
+                ]);
+
+                if (!empty($preparedItems)) {
+                    if (!$hasManualLineValues && count($preparedItems) === 1) {
+                        $preparedItems[0]['unit_price'] = $subtotal;
+                        $preparedItems[0]['line_total'] = $subtotal;
+                    }
+                    $invoice->items()->delete();
+                    $invoice->items()->createMany($preparedItems);
+                } else {
+                    $this->syncWizardSummaryLineItem($invoice);
+                }
+                $this->syncApplicationPaymentSummary($invoice->application);
+            });
         }
 
         if ($step === 4) {
@@ -342,12 +456,15 @@ class NabetInvoiceController extends Controller
         }
 
         return response()->json([
-            'status'     => 1,
-            'message'    => 'Saved successfully.',
-            'invoice_id' => $invoice->id,
-            'invoice_no' => $invoice->invoice_no,
-            'show_url'   => route('nabet.invoices.show', $invoice->id),
-            'edit_url'   => route('nabet.invoices.edit', $invoice->id),
+            'status'          => 1,
+            'message'         => 'Saved successfully.',
+            'invoice_id'      => $invoice->id,
+            'invoice_no'      => $invoice->invoice_no,
+            'show_url'        => route('nabet.invoices.show', $invoice->id),
+            'edit_url'        => route('nabet.invoices.edit', $invoice->id),
+            'payment_records' => $step === 3
+                ? $invoice->paymentRecords()->get()->map(fn ($r) => $this->formatInvoicePaymentRecord($r))->values()->all()
+                : null,
         ]);
     }
 
@@ -635,7 +752,7 @@ class NabetInvoiceController extends Controller
      */
     public function show(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents', 'paymentRecords']);
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
         return view('pages.nabet.invoices.show', [
@@ -650,7 +767,7 @@ class NabetInvoiceController extends Controller
      */
     public function print(NabetInvoice $invoice)
     {
-        $invoice->load(['application', 'items', 'bankAccount', 'documents']);
+        $invoice->load(['application', 'items', 'bankAccount', 'documents', 'paymentRecords']);
         $bankAccounts = NabetBankAccount::where('is_active', true)->orderByDesc('is_default')->orderBy('id')->get();
 
         return view('pages.nabet.invoices.print', [
@@ -875,18 +992,15 @@ class NabetInvoiceController extends Controller
             ], 422);
         }
 
-        $newPaid = min((float) $invoice->grand_total, round((float) $invoice->paid_amount + (float) $validated['amount'], 2));
-        $newBalance = max(0.0, round((float) $invoice->grand_total - $newPaid, 2));
-        $newStatus = $newBalance <= 0 ? 'paid' : 'partial';
-
-        $invoice->update([
-            'paid_amount'     => $newPaid,
-            'balance_due'     => $newBalance,
-            'status'          => $newStatus,
-            'payment_mode'    => $validated['payment_mode'],
-            'transaction_ref' => $validated['transaction_ref'] ?: $invoice->transaction_ref,
+        $record = $invoice->paymentRecords()->create([
+            'amount'           => round((float) $validated['amount'], 2),
+            'payment_mode'     => trim($validated['payment_mode']),
+            'transaction_date' => date('Y-m-d'),
+            'transaction_ref'  => !empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null,
+            'created_by'       => Auth::id(),
         ]);
 
+        $this->recalculateInvoicePayments($invoice);
         $this->syncApplicationPaymentSummary($invoice->application);
 
         if ($invoice->application) {
@@ -898,7 +1012,125 @@ class NabetInvoiceController extends Controller
             ]);
         }
 
-        return response()->json(['status' => 1, 'invoice' => $invoice->fresh()]);
+        return response()->json(['status' => 1, 'invoice' => $invoice->fresh('paymentRecords'), 'record' => $this->formatInvoicePaymentRecord($record)]);
+    }
+
+    /**
+     * Step 3 Wizard: Add a Payment Transaction Record to NABET Invoice
+     */
+    public function storePaymentRecord(Request $request, NabetInvoice $invoice): JsonResponse
+    {
+        $validated = $request->validate([
+            'amount'            => 'required|numeric|min:0.01|max:999999999',
+            'applicable_amount' => 'nullable|numeric|min:0|max:999999999',
+            'payment_mode'      => 'required|string|max:100',
+            'transaction_date'  => 'nullable|date',
+            'transaction_ref'   => 'nullable|string|max:120',
+            'remarks'           => 'nullable|string|max:1000',
+        ]);
+
+        if (array_key_exists('applicable_amount', $validated) && $validated['applicable_amount'] !== null) {
+            $appTotal = round((float) $validated['applicable_amount'], 2);
+            if ($appTotal > 0 && (float) $invoice->grand_total <= 0) {
+                $invoice->subtotal = $appTotal;
+                $invoice->grand_total = $appTotal;
+                $invoice->save();
+            }
+        }
+
+        $currentPaid = round((float) $invoice->paymentRecords()->sum('amount'), 2);
+        $newTotal = round($currentPaid + (float) $validated['amount'], 2);
+        $grand = (float) $invoice->grand_total;
+
+        if ($grand > 0 && $newTotal > $grand + 0.01) {
+            return response()->json([
+                'status'  => 0,
+                'message' => 'Total paid (₹' . inr($newTotal) . ') cannot exceed Grand Total (₹' . inr($grand) . ').',
+            ], 422);
+        }
+
+        $record = $invoice->paymentRecords()->create([
+            'applicable_amount' => isset($validated['applicable_amount']) && $validated['applicable_amount'] !== null ? round((float) $validated['applicable_amount'], 2) : null,
+            'amount'            => round((float) $validated['amount'], 2),
+            'payment_status'    => ($grand > 0 && $newTotal < $grand) ? 'partial' : 'paid',
+            'payment_mode'      => trim($validated['payment_mode']),
+            'transaction_date'  => $validated['transaction_date'] ?? null,
+            'transaction_ref'   => !empty($validated['transaction_ref']) ? trim($validated['transaction_ref']) : null,
+            'remarks'           => !empty($validated['remarks']) ? trim($validated['remarks']) : null,
+            'created_by'        => Auth::id(),
+        ]);
+
+        $summary = $this->recalculateInvoicePayments($invoice);
+        $this->syncApplicationPaymentSummary($invoice->application);
+
+        return response()->json([
+            'status'  => 1,
+            'record'  => $this->formatInvoicePaymentRecord($record),
+            'summary' => $summary,
+        ]);
+    }
+
+    /**
+     * Step 3 Wizard: Delete a Payment Transaction Record from NABET Invoice
+     */
+    public function destroyPaymentRecord(NabetPaymentRecord $payment): JsonResponse
+    {
+        $invoice = $payment->invoice;
+        $payment->delete();
+
+        $summary = $invoice ? $this->recalculateInvoicePayments($invoice) : null;
+        if ($invoice) {
+            $this->syncApplicationPaymentSummary($invoice->application);
+        }
+
+        return response()->json(['status' => 1, 'summary' => $summary]);
+    }
+
+    private function recalculateInvoicePayments(NabetInvoice $invoice): array
+    {
+        $records = $invoice->paymentRecords()->get();
+        $totalPaid = round((float) $records->sum('amount'), 2);
+        $latest = $records->last();
+        $grand = (float) $invoice->grand_total;
+
+        if ($grand > 0) {
+            $balance = max(0.0, round($grand - $totalPaid, 2));
+            $status = $totalPaid <= 0 ? 'unpaid' : ($balance <= 0 ? 'paid' : 'partial');
+        } else {
+            $balance = 0.0;
+            $status = $totalPaid > 0 ? 'paid' : 'unpaid';
+        }
+
+        $invoice->update([
+            'paid_amount'      => $totalPaid,
+            'balance_due'      => $balance,
+            'status'           => $status,
+            'payment_mode'     => $latest?->payment_mode ?? $invoice->payment_mode,
+            'transaction_date' => $latest?->transaction_date ?? $invoice->transaction_date,
+            'transaction_ref'  => $latest?->transaction_ref ?? $invoice->transaction_ref,
+        ]);
+
+        return [
+            'grand_total'    => $grand,
+            'paid_amount'    => $totalPaid,
+            'balance_due'    => $balance,
+            'payment_status' => $status === 'paid' ? 'paid' : ($status === 'partial' ? 'partial' : 'pending'),
+        ];
+    }
+
+    private function formatInvoicePaymentRecord(NabetPaymentRecord $r): array
+    {
+        return [
+            'id'                => $r->id,
+            'applicable_amount' => $r->applicable_amount !== null ? (float) $r->applicable_amount : null,
+            'amount'            => (float) $r->amount,
+            'payment_status'    => $r->payment_status ?: 'pending',
+            'payment_mode'      => $r->payment_mode ?: 'Online Portal / NEFT / RTGS',
+            'transaction_date'  => $r->transaction_date ? $r->transaction_date->format('Y-m-d') : '',
+            'date_label'        => $r->transaction_date ? $r->transaction_date->format('d M Y') : '—',
+            'transaction_ref'   => $r->transaction_ref ?: '',
+            'remarks'           => $r->remarks ?: '',
+        ];
     }
 
     /**
@@ -1104,8 +1336,9 @@ class NabetInvoiceController extends Controller
                 'transaction_date'      => $selectedApp->transaction_date ? $selectedApp->transaction_date->format('Y-m-d') : '',
                 'notes'                 => $selectedApp->payment_remarks ?? '',
             ] : null),
-            'documents' => $docs,
-            'endpoints' => [
+            'documents'      => $docs,
+            'paymentRecords' => $invoice ? $invoice->paymentRecords->map(fn ($r) => $this->formatInvoicePaymentRecord($r))->values()->all() : [],
+            'endpoints'      => [
                 'saveStep' => route('nabet.invoices.save-step'),
                 'baseUrl'  => url('/nabet/invoices'),
                 'index'    => route('nabet.invoices.index'),

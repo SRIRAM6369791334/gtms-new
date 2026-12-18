@@ -350,6 +350,56 @@
         </div>
       @endif
 
+      {{-- 4C. PAYMENT TRANSACTION RECORDS --}}
+      <div class="ninv-bento overflow-hidden mb-4">
+        <div class="px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-cash-coin text-success me-2"></i>Payment Transaction Records</h6>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $invoice->paymentRecords->count() }} Record{{ $invoice->paymentRecords->count() === 1 ? '' : 's' }}</span>
+            @can('nabet.invoice.edit')
+              <a href="{{ route('nabet.invoices.edit', $invoice->id) }}?step=3" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>Add / Manage Payments
+              </a>
+            @endcan
+          </div>
+        </div>
+        @if($invoice->paymentRecords->count() > 0)
+          <div class="table-responsive">
+            <table class="table ninv-table mb-0">
+              <thead>
+                <tr>
+                  <th style="width:54px;">#</th>
+                  <th>Date</th>
+                  <th>Payment Mode</th>
+                  <th>Status</th>
+                  <th>UTR / Reference</th>
+                  <th>Remarks</th>
+                  <th class="text-end">Applicable (₹)</th>
+                  <th class="text-end">Amount Paid (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach($invoice->paymentRecords as $prIdx => $pr)
+                  @php $prSt = strtolower($pr->payment_status ?: 'pending'); @endphp
+                  <tr>
+                    <td><span class="ninv-iter-pill">{{ $prIdx + 1 }}</span></td>
+                    <td>{{ $pr->transaction_date ? $pr->transaction_date->format('d M Y') : '—' }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ $pr->payment_mode ?: '—' }}</span></td>
+                    <td><span class="badge {{ $prSt === 'paid' ? 'bg-success-subtle text-success' : ($prSt === 'partial' ? 'bg-info-subtle text-primary' : 'bg-warning-subtle text-warning') }} border">{{ strtoupper($prSt) }}</span></td>
+                    <td class="font-monospace">{{ $pr->transaction_ref ?: '—' }}</td>
+                    <td class="text-muted">{{ $pr->remarks ?: '—' }}</td>
+                    <td class="text-end fw-semibold">{{ $pr->applicable_amount !== null ? '₹ ' . inr((float)$pr->applicable_amount) : '—' }}</td>
+                    <td class="text-end fw-bold text-success">₹ {{ inr((float)$pr->amount) }}</td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        @else
+          <div class="p-3 text-center text-muted small">No individual payment transaction records recorded yet.</div>
+        @endif
+      </div>
+
       {{-- 5. AMOUNT IN WORDS ENDORSEMENT + FINANCIAL SUMMARY LEDGER --}}
       <div class="row g-4">
         <div class="col-lg-7">

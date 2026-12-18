@@ -379,60 +379,21 @@
             </div>
           </div>
 
-          {{-- Payment Details & Transaction Information Form --}}
+          {{-- Payment Details & Transaction Information Form (Multi-Card Cloner) --}}
           <div class="lz-section p-3 rounded-3 border mb-3" style="background: var(--lz-surface-2);">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-              <span class="fw-bold text-dark"><i class="bi bi-wallet2 text-primary me-2"></i>Payment Details &amp; Transaction Information</span>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Saved with Invoice</span>
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <span class="fw-bold text-dark"><i class="bi bi-wallet2 text-primary me-2"></i>Payment Details &amp; Transaction Information</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Saved with Invoice</span>
+                <span class="badge bg-dark-subtle text-dark border rounded-pill px-2 py-1" id="inv_pay_records_count">1 Record</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-navy fw-semibold px-3 py-1" id="btn_inv_add_payment">
+                <i class="bi bi-plus-circle me-1"></i>+ Add Payment Record
+              </button>
             </div>
 
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_applicable_amount">Applicable Amount (₹)</label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light fw-bold">₹</span>
-                  <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end" id="inv_applicable_amount" placeholder="0.00">
-                </div>
-                <div class="invalid-feedback d-block d-none" id="inv_applicable_err"></div>
-              </div>
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_paid_amount">Amount Paid (₹)</label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light fw-bold text-success">₹</span>
-                  <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end" id="inv_paid_amount" placeholder="0.00">
-                </div>
-                <div class="invalid-feedback d-block d-none" id="inv_paid_err"></div>
-              </div>
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_pay_status_select">Payment Status</label>
-                <select class="form-select lz-input" id="inv_pay_status_select">
-                  <option value="Pending" selected>Pending Payment</option>
-                  <option value="Partial">Part Payment Recorded</option>
-                  <option value="Paid">Payment Completed</option>
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_pay_mode">Payment Mode</label>
-                <select class="form-select lz-input" id="inv_pay_mode">
-                  <option value="Online Portal / NEFT / RTGS" selected>Online Portal / NEFT / RTGS</option>
-                  <option value="Bank Challan / DD">Bank Challan / DD</option>
-                  <option value="UPI / Corporate Transfer">UPI / Corporate Transfer</option>
-                  <option value="Cheque / DD">Cheque / DD</option>
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_pay_date">Transaction Date</label>
-                <input type="date" class="form-control lz-input" id="inv_pay_date">
-              </div>
-              <div class="col-md-4">
-                <label class="lz-label" for="inv_pay_txn_ref">Transaction / UTR Reference Number</label>
-                <input type="text" class="form-control lz-input font-monospace" id="inv_pay_txn_ref" maxlength="120" placeholder="Enter transaction / UTR reference">
-              </div>
-              <div class="col-12">
-                <label class="lz-label" for="inv_pay_remarks">Payment Remarks</label>
-                <input type="text" class="form-control lz-input" id="inv_pay_remarks" maxlength="1500" placeholder="Optional billing notes or receipt reference">
-              </div>
-            </div>
+            <div id="inv_payment_cards_container" class="d-flex flex-column gap-3"></div>
+            <div class="alert alert-danger py-2 px-3 small d-none mt-2 mb-0" id="inv_pay_rec_err"></div>
           </div>
 
           <div class="nabet-wizard-footer">
@@ -575,5 +536,5 @@
 
 @push('scripts')
 <script>window.NABET_INVOICE_BOOTSTRAP = @json($bootstrap ?? null);</script>
-<script src="/js/nabet-invoice-wizard.js?v=5"></script>
+<script src="/js/nabet-invoice-wizard.js?v=7"></script>
 @endpush

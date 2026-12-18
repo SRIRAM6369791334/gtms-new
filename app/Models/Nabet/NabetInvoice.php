@@ -90,6 +90,11 @@ class NabetInvoice extends Model
         return $this->hasMany(NabetInvoiceDocument::class, 'nabet_invoice_id')->orderBy('id');
     }
 
+    public function paymentRecords(): HasMany
+    {
+        return $this->hasMany(NabetPaymentRecord::class, 'nabet_invoice_id')->orderBy('transaction_date')->orderBy('id');
+    }
+
     public function getCategoryLabelAttribute(): string
     {
         if ($this->invoice_category && isset(self::INVOICE_CATEGORIES[$this->invoice_category])) {

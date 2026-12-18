@@ -886,6 +886,31 @@
             <div class="small border-top pt-2 d-flex flex-column gap-1">
               <div class="d-flex justify-content-between"><span class="text-muted">Payment Mode:</span><strong>{{ $application->payment_mode ?: '—' }}</strong></div>
               <div class="d-flex justify-content-between"><span class="text-muted">Txn / UTR Ref:</span><strong class="font-monospace">{{ $application->transaction_ref ?: '—' }}</strong></div>
+              @if($application->paymentRecords->count())
+                <div class="mt-2 pt-2 border-top">
+                  <div class="fw-bold text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase;">Payment Transaction Records ({{ $application->paymentRecords->count() }})</div>
+                  <div class="d-flex flex-column gap-2">
+                    @foreach($application->paymentRecords as $prIdx => $pr)
+                      @php $prSt = strtolower($pr->payment_status ?: 'pending'); @endphp
+                      <div class="p-2 rounded border" style="background:var(--dossier-table-stripe); border-color:var(--dossier-table-border) !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <span class="fw-semibold">#{{ $prIdx + 1 }} &bull; {{ $pr->payment_mode }}</span>
+                          <span class="badge {{ $prSt === 'paid' ? 'bg-success-subtle text-success' : ($prSt === 'partial' ? 'bg-info-subtle text-primary' : 'bg-warning-subtle text-warning') }} border">{{ strtoupper($prSt) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center" style="font-size:0.75rem;">
+                          <span class="text-muted">Applicable: <strong class="text-dark">{{ $pr->applicable_amount !== null ? '₹ ' . inr((float)$pr->applicable_amount) : '—' }}</strong></span>
+                          <span class="text-muted">Paid: <strong class="text-success">₹ {{ inr((float)$pr->amount) }}</strong></span>
+                        </div>
+                        <div class="text-muted mt-1" style="font-size:0.71rem;">
+                          @if($pr->transaction_date)<span>Date: {{ $pr->transaction_date->format('d M Y') }}</span>@endif
+                          @if($pr->transaction_ref)<span> &bull; Ref: <span class="font-monospace">{{ $pr->transaction_ref }}</span></span>@endif
+                          @if($pr->remarks)<div class="mt-1">{{ $pr->remarks }}</div>@endif
+                        </div>
+                      </div>
+                    @endforeach
+                  </div>
+                </div>
+              @endif
               @if(isset($invoices) && $invoices->count())
                 <div class="mt-2 pt-2 border-top">
                   <div class="fw-bold text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase;">Standalone NABET Invoices ({{ $invoices->count() }})</div>

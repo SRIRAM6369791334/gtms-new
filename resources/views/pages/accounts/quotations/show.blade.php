@@ -860,9 +860,20 @@
                                 <td>
                                     <div class="fw-bold text-dark" style="font-size: 0.92rem;">{{ $item->service_name }}</div>
                                     @if($item->description)
-                                        <div class="text-dark small mt-1" style="font-size: 0.81rem; line-height: 1.4; color: #475569 !important;">
-                                            {{ $item->description }}
-                                        </div>
+                                        @php
+                                            $descLines = array_values(array_filter(array_map(function ($line) {
+                                                return trim(preg_replace('/^[•\-\*]\s*/u', '', trim($line)));
+                                            }, preg_split('/\r\n|\r|\n/', $item->description)), function ($line) {
+                                                return $line !== '';
+                                            }));
+                                        @endphp
+                                        @if(count($descLines) > 0)
+                                            <ul class="text-dark small mt-1 mb-0 ps-3" style="font-size: 0.81rem; line-height: 1.4; color: #475569 !important; list-style-type: disc;">
+                                                @foreach($descLines as $descLine)
+                                                    <li>{{ $descLine }}</li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
                                     @endif
                                 </td>
                                 <td class="text-center fw-bold text-dark financial-number" data-label="Quantity">

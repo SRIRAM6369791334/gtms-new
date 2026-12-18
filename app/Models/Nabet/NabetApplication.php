@@ -126,4 +126,9 @@ class NabetApplication extends Model
     {
         return $this->hasMany(NabetInvoice::class, 'nabet_application_id')->latest();
     }
+
+    public function paymentRecords(): HasMany
+    {
+        return $this->hasMany(NabetPaymentRecord::class, 'nabet_application_id')->orderBy('transaction_date')->orderBy('id');
+    }
 }

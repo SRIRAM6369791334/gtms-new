@@ -978,6 +978,39 @@
         </div>
       </div>
 
+      @if($application->paymentRecords->count())
+        <div class="table-responsive" style="margin-bottom: 12px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%; text-align:center;">#</th>
+                <th style="width: 13%;">Date</th>
+                <th style="width: 20%;">Payment Mode</th>
+                <th style="width: 16%;">UTR / Reference</th>
+                <th style="width: 10%; text-align:center;">Status</th>
+                <th style="width: 13%; text-align:right;">Applicable (₹)</th>
+                <th style="width: 13%; text-align:right;">Paid (₹)</th>
+                <th style="width: 10%;">Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach($application->paymentRecords as $prIdx => $pr)
+                <tr>
+                  <td style="text-align:center;">{{ $prIdx + 1 }}</td>
+                  <td>{{ $pr->transaction_date ? $pr->transaction_date->format('d M Y') : '—' }}</td>
+                  <td>{{ $pr->payment_mode ?: '—' }}</td>
+                  <td class="font-mono">{{ $pr->transaction_ref ?: '—' }}</td>
+                  <td style="text-align:center;">{{ strtoupper($pr->payment_status ?: 'pending') }}</td>
+                  <td style="text-align:right;">{{ $pr->applicable_amount !== null ? '₹ ' . inr((float)$pr->applicable_amount) : '—' }}</td>
+                  <td style="text-align:right; font-weight:700;">₹ {{ inr((float)$pr->amount) }}</td>
+                  <td>{{ $pr->remarks ?: '—' }}</td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
+
       <div class="table-responsive" style="margin-bottom: 10px;">
         <table>
           <thead>

@@ -169,12 +169,17 @@
       .sign-space { justify-content: flex-start; }
     }
 
+    table.print-flow { width: 100%; border-collapse: collapse; border: none !important; }
+    table.print-flow > thead > tr > td,
+    table.print-flow > tbody > tr > td { border: none !important; padding: 0 !important; vertical-align: top; }
+    table.print-flow > thead { display: table-header-group; }
+
     @media print {
-      body { background: #ffffff; padding: 0; gap: 0; }
+      body { background: #ffffff; padding: 0; gap: 0; display: block; }
       .screen-action-bar, .seal-backdrop { display: none !important; }
       /* margins come from @page so every sheet keeps them when the invoice runs over */
       @page { margin: 10mm 12mm; }
-      .page { box-shadow: none; width: 100%; min-height: auto; padding: 0; }
+      .page { box-shadow: none; width: 100%; min-height: auto; padding: 0; display: block; }
       table.boxed tr, .bank-box, .sign-grid { break-inside: avoid; page-break-inside: avoid; }
       table.boxed thead { display: table-header-group; }
     }
@@ -201,24 +206,34 @@
   </div>
 
   <div class="page">
-    <header class="gtms-letterhead">
-      <div class="gtms-letterhead-logo">
-        <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
-      </div>
-      <div class="gtms-letterhead-content">
-        <h1 class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</h1>
-        <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
-        <div class="gtms-letterhead-address">
-          No: 2/548/D, Thadangam, Thokkampatti (post),<br>
-          Dharmapuri-636705. Tamil Nadu.
-        </div>
-        <div class="gtms-letterhead-contact">
-          <!-- <div><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div> -->
-          <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
-          <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
-        </div>
-      </div>
-    </header>
+    <table class="print-flow">
+      <thead>
+        <tr>
+          <td>
+            <header class="gtms-letterhead">
+              <div class="gtms-letterhead-logo">
+                <img src="{{ asset('images/invoices/gtms_logo.png') }}" alt="GTMS Logo">
+              </div>
+              <div class="gtms-letterhead-content">
+                <h1 class="gtms-letterhead-title">GEO TECHNICAL MINING SOLUTIONS</h1>
+                <div class="gtms-letterhead-accreditation">(A NABET Accredited &amp; ISO Certified)</div>
+                <div class="gtms-letterhead-address">
+                  No: 2/548/D, Thadangam, Thokkampatti (post),<br>
+                  Dharmapuri-636705. Tamil Nadu.
+                </div>
+                <div class="gtms-letterhead-contact">
+                  <!-- <div><strong>GSTIN:</strong> 33AAQFG5164R1ZN &nbsp;|&nbsp; <strong>PAN:</strong> AAQFG5164R</div> -->
+                  <div><strong>Mob:</strong> +91 7010076633, +91 9790462882</div>
+                  <div><strong>E-mail:</strong> info.gtmsdpi@gmail.com, &nbsp;<strong>Website:</strong> www.gtmsind.com</div>
+                </div>
+              </div>
+            </header>
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
 
     <div class="doc-title">{{ $invoice->invoice_type === 'proforma_invoice' ? 'PROFORMA INVOICE' : 'TAX INVOICE' }}</div>
 
@@ -285,6 +300,37 @@
       </tbody>
     </table>
 
+    @if($invoice->paymentRecords->count() > 0)
+      <table class="boxed" style="margin-top: 10px;">
+        <thead>
+          <tr>
+            <th style="width:40px; text-align:center;">#</th>
+            <th>Transaction Date</th>
+            <th>Payment Mode</th>
+            <th>Status</th>
+            <th>UTR / Reference</th>
+            <th>Remarks</th>
+            <th class="text-right">Applicable (₹)</th>
+            <th class="text-right">Paid Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($invoice->paymentRecords as $prIdx => $pr)
+            <tr>
+              <td style="text-align:center;">{{ $prIdx + 1 }}</td>
+              <td>{{ $pr->transaction_date ? $pr->transaction_date->format('d M Y') : '—' }}</td>
+              <td>{{ $pr->payment_mode ?: '—' }}</td>
+              <td>{{ strtoupper($pr->payment_status ?: 'pending') }}</td>
+              <td>{{ $pr->transaction_ref ?: '—' }}</td>
+              <td>{{ $pr->remarks ?: '—' }}</td>
+              <td class="text-right">{{ $pr->applicable_amount !== null ? '₹ ' . inr((float)$pr->applicable_amount) : '—' }}</td>
+              <td class="text-right fw-bold">₹ {{ inr((float)$pr->amount) }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    @endif
+
     @if($invoice->bankAccount)
       <div class="bank-box">
         <div class="fw-bold" style="margin-bottom:3px; text-decoration:underline;">Company's Remittance Bank Details (NABET Desk):</div>
@@ -317,6 +363,10 @@
         <div class="fw-bold">Authorized Signatory</div>
       </div>
     </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   {{-- Vanilla Seal & Signature Modal on A4 Print View --}}

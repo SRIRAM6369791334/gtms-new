@@ -544,8 +544,9 @@ class QuotationController extends Controller implements HasMiddleware
     public function print(Quotation $quotation): View
     {
         $quotation->load(['customer', 'district', 'leaseApplication', 'items', 'creator', 'branch', 'bankAccount']);
+        $sealImageUrl = InvoiceSealController::getCustomSealUrl();
 
-        return view('pages.accounts.quotations.print', compact('quotation'));
+        return view('pages.accounts.quotations.print', compact('quotation', 'sealImageUrl'));
     }
 
     /**

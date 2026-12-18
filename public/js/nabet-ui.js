@@ -29,7 +29,8 @@
         repoCategories: Array.isArray(boot.repoCategories) ? boot.repoCategories : [],
         invoiceDocCategories: Array.isArray(boot.invoiceDocCategories) ? boot.invoiceDocCategories : [],
         activeRepoFolderUid: null,
-        step7ResultsFiles: Array.isArray(boot.step7ResultsFiles) ? boot.step7ResultsFiles : []
+        step7ResultsFiles: Array.isArray(boot.step7ResultsFiles) ? boot.step7ResultsFiles : [],
+        paymentRecords: Array.isArray(boot.paymentRecords) ? boot.paymentRecords : []
     };
 
     const ALLOWED_EXTS = [
@@ -287,54 +288,80 @@
                     renderAssessmentTables();
                 }
             } else if (fromStep === 8) {
-                const appAmtEl = document.getElementById('nabet_applicable_amount');
-                const paidAmtEl = document.getElementById('nabet_paid_amount');
-                const appErr = document.getElementById('nabet_applicable_err');
-                const paidErr = document.getElementById('nabet_paid_err');
-                if (appErr) appErr.classList.add('d-none');
-                if (paidErr) paidErr.classList.add('d-none');
-                appAmtEl?.classList.remove('is-invalid');
-                paidAmtEl?.classList.remove('is-invalid');
+                const recErr = document.getElementById('nabet_pay_rec_err');
+                if (recErr) recErr.classList.add('d-none');
 
-                const rawApp = appAmtEl?.value.trim() ?? '';
-                const rawPaid = paidAmtEl?.value.trim() ?? '';
-                const appAmt = rawApp === '' ? null : parseFloat(rawApp);
-                const paidAmt = rawPaid === '' ? 0 : parseFloat(rawPaid);
+                const cards = collectPaymentCards();
+                let totalApp = 0;
+                let hasAnyApp = false;
+                let totalPaid = 0;
 
-                if (appAmt !== null && (isNaN(appAmt) || appAmt < 0)) {
-                    appAmtEl?.classList.add('is-invalid');
-                    if (appErr) { appErr.textContent = 'Applicable amount must be 0 or greater.'; appErr.classList.remove('d-none'); }
-                    notify('error', 'Applicable amount must be 0 or greater.');
-                    appAmtEl?.focus();
+                for (let idx = 0; idx < cards.length; idx++) {
+                    const c = cards[idx];
+                    const cardEl = document.querySelectorAll('#nabet_payment_cards_container .nabet-pay-card')[idx];
+                    const appEl = cardEl?.querySelector('.pay-card-applicable');
+                    const paidEl = cardEl?.querySelector('.pay-card-paid');
+                    appEl?.classList.remove('is-invalid');
+                    paidEl?.classList.remove('is-invalid');
+
+                    if (c.applicable_amount !== null && (isNaN(c.applicable_amount) || c.applicable_amount < 0)) {
+                        appEl?.classList.add('is-invalid');
+                        if (recErr) { recErr.textContent = `Payment Record #${idx + 1}: Applicable amount must be 0 or greater.`; recErr.classList.remove('d-none'); }
+                        notify('error', `Payment Record #${idx + 1}: Applicable amount must be 0 or greater.`);
+                        appEl?.focus();
+                        return;
+                    }
+                    if (isNaN(c.amount) || c.amount < 0) {
+                        paidEl?.classList.add('is-invalid');
+                        if (recErr) { recErr.textContent = `Payment Record #${idx + 1}: Paid amount must be 0 or greater.`; recErr.classList.remove('d-none'); }
+                        notify('error', `Payment Record #${idx + 1}: Paid amount must be 0 or greater.`);
+                        paidEl?.focus();
+                        return;
+                    }
+                    if (c.applicable_amount !== null && c.applicable_amount > 0 && c.amount > c.applicable_amount + 0.01) {
+                        paidEl?.classList.add('is-invalid');
+                        if (recErr) { recErr.textContent = `Payment Record #${idx + 1}: Amount Paid cannot exceed Applicable Amount.`; recErr.classList.remove('d-none'); }
+                        notify('error', `Payment Record #${idx + 1}: Amount Paid cannot exceed Applicable Amount.`);
+                        paidEl?.focus();
+                        return;
+                    }
+                    if (c.applicable_amount !== null) {
+                        hasAnyApp = true;
+                        totalApp += c.applicable_amount;
+                    }
+                    totalPaid += c.amount;
+                }
+
+                if (hasAnyApp && totalApp > 0 && totalPaid > totalApp + 0.01) {
+                    if (recErr) { recErr.textContent = 'Total Amount Paid cannot exceed Total Applicable Amount.'; recErr.classList.remove('d-none'); }
+                    notify('error', 'Total Amount Paid cannot exceed Total Applicable Amount.');
                     return;
                 }
-                if (isNaN(paidAmt) || paidAmt < 0) {
-                    paidAmtEl?.classList.add('is-invalid');
-                    if (paidErr) { paidErr.textContent = 'Paid amount must be 0 or greater.'; paidErr.classList.remove('d-none'); }
-                    notify('error', 'Paid amount must be 0 or greater.');
-                    paidAmtEl?.focus();
-                    return;
-                }
-                if (appAmt !== null && appAmt > 0 && paidAmt > appAmt) {
-                    paidAmtEl?.classList.add('is-invalid');
-                    if (paidErr) { paidErr.textContent = 'Paid amount cannot exceed applicable amount.'; paidErr.classList.remove('d-none'); }
-                    notify('error', 'Paid amount cannot exceed applicable amount.');
-                    paidAmtEl?.focus();
-                    return;
-                }
 
-                const rawSt = (document.getElementById('nabet_pay_status_select')?.value || 'Pending').toLowerCase();
+                let aggStatus = 'pending';
+                if (cards.length === 1) {
+                    aggStatus = cards[0].payment_status;
+                } else if (totalPaid > 0) {
+                    aggStatus = (hasAnyApp && totalApp > 0 && totalPaid < totalApp) ? 'partial' : 'paid';
+                }
+                const lastCard = cards[cards.length - 1] || {};
+
                 const res = await apiJson(saveStepUrl, 'POST', {
                     application_id: state.applicationId,
                     step: 8,
-                    applicable_amount: appAmt,
-                    paid_amount: paidAmt,
-                    payment_mode: document.getElementById('nabet_pay_mode')?.value || null,
-                    payment_status: ['pending', 'partial', 'paid'].includes(rawSt) ? rawSt : 'pending',
-                    transaction_date: document.getElementById('nabet_pay_date')?.value || null,
-                    transaction_ref: document.getElementById('nabet_pay_txn_ref')?.value.trim() || null,
-                    payment_remarks: document.getElementById('nabet_pay_remarks')?.value.trim() || null
+                    applicable_amount: hasAnyApp ? Math.round(totalApp * 100) / 100 : null,
+                    paid_amount: Math.round(totalPaid * 100) / 100,
+                    payment_mode: lastCard.payment_mode || 'Online Portal / NEFT / RTGS',
+                    payment_status: aggStatus,
+                    transaction_date: lastCard.transaction_date || null,
+                    transaction_ref: lastCard.transaction_ref || null,
+                    payment_remarks: lastCard.remarks || null,
+                    payment_records: cards
                 });
+                if (Array.isArray(res.payment_records)) {
+                    state.paymentRecords = res.payment_records;
+                    syncPaymentCardIdsFromState();
+                }
                 syncApplicationUrl(res.application_id, res.application_no, res.show_url);
                 notify('success', 'Payment details saved.');
             }
@@ -383,15 +410,6 @@
         setVal('nabet_org_city', app.headquarters_location);
         const editorEl = document.getElementById('nabet_org_editor');
         if (editorEl) editorEl.innerHTML = app.organization_details_html || '';
-
-        setVal('nabet_applicable_amount', app.applicable_amount ?? '');
-        setVal('nabet_paid_amount', app.paid_amount ?? '');
-        setVal('nabet_pay_mode', app.payment_mode || 'Online Portal / NEFT / RTGS');
-        const stCap = app.payment_status ? (app.payment_status.charAt(0).toUpperCase() + app.payment_status.slice(1)) : 'Pending';
-        setVal('nabet_pay_status_select', stCap);
-        setVal('nabet_pay_date', app.transaction_date);
-        setVal('nabet_pay_txn_ref', app.transaction_ref);
-        setVal('nabet_pay_remarks', app.payment_remarks);
 
         const decl = document.getElementById('nabet_declaration_check');
         const sub = document.getElementById('btn_nabet_final_submit');
@@ -1588,62 +1606,206 @@
     }
 
     /* ======================================================================
-       STEP 8: PAYMENT UI
+       STEP 8: PAYMENT UI (CLONEABLE 7-FIELD PAYMENT RECORD CARDS)
        ====================================================================== */
+    function collectPaymentCards() {
+        const container = document.getElementById('nabet_payment_cards_container');
+        if (!container) return [];
+        const cards = [];
+        container.querySelectorAll('.nabet-pay-card').forEach(cardEl => {
+            const rawApp = cardEl.querySelector('.pay-card-applicable')?.value.trim() ?? '';
+            const rawPaid = cardEl.querySelector('.pay-card-paid')?.value.trim() ?? '';
+            const st = (cardEl.querySelector('.pay-card-status')?.value || 'Pending').toLowerCase();
+            cards.push({
+                id: cardEl.dataset.payId ? parseInt(cardEl.dataset.payId, 10) : null,
+                applicable_amount: rawApp === '' ? null : parseFloat(rawApp),
+                amount: rawPaid === '' ? 0 : parseFloat(rawPaid),
+                payment_status: ['pending', 'partial', 'paid'].includes(st) ? st : 'pending',
+                payment_mode: cardEl.querySelector('.pay-card-mode')?.value || 'Online Portal / NEFT / RTGS',
+                transaction_date: cardEl.querySelector('.pay-card-date')?.value || null,
+                transaction_ref: cardEl.querySelector('.pay-card-ref')?.value.trim() || null,
+                remarks: cardEl.querySelector('.pay-card-remarks')?.value.trim() || null,
+            });
+        });
+        return cards;
+    }
+
+    function syncPaymentCardIdsFromState() {
+        const container = document.getElementById('nabet_payment_cards_container');
+        if (!container) return;
+        const cardEls = container.querySelectorAll('.nabet-pay-card');
+        cardEls.forEach((el, idx) => {
+            if (state.paymentRecords[idx]?.id) {
+                el.dataset.payId = String(state.paymentRecords[idx].id);
+            }
+        });
+    }
+
     function bindStep8() {
-        const appInput = document.getElementById('nabet_applicable_amount');
-        const paidInput = document.getElementById('nabet_paid_amount');
-        const statusSel = document.getElementById('nabet_pay_status_select');
+        const container = document.getElementById('nabet_payment_cards_container');
         const pill = document.getElementById('nabet_pay_status_pill');
         const statusText = document.getElementById('nabet_disp_status_text');
         const statusSub = document.getElementById('nabet_disp_status_sub');
         const dispApp = document.getElementById('nabet_disp_applicable');
         const dispPaid = document.getElementById('nabet_disp_paid');
         const balDisp = document.getElementById('nabet_pay_balance_disp');
+        const recCount = document.getElementById('nabet_pay_records_count');
+        const recErr = document.getElementById('nabet_pay_rec_err');
+        const addBtn = document.getElementById('btn_nabet_add_payment');
 
         const fmtInr = (val) => '₹ ' + Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-        const syncAmountsAndStatus = (autoStatus = false) => {
-            const rawApp = appInput?.value.trim() ?? '';
-            const appAmt = rawApp === '' ? null : Math.max(0, parseFloat(rawApp) || 0);
-            const paidAmt = Math.max(0, parseFloat(paidInput?.value || 0) || 0);
+        const capStatus = (s) => {
+            const v = String(s || 'pending').toLowerCase();
+            if (v === 'paid') return 'Paid';
+            if (v === 'partial') return 'Partial';
+            return 'Pending';
+        };
 
-            if (dispApp) dispApp.textContent = appAmt !== null ? fmtInr(appAmt) : '— (TBD)';
-            if (dispPaid) dispPaid.textContent = fmtInr(paidAmt);
+        const createCardEl = (rec = {}, idx = 0) => {
+            const card = document.createElement('div');
+            card.className = 'nabet-pay-card p-3 rounded-3 border bg-white';
+            if (rec.id) card.dataset.payId = String(rec.id);
+
+            const appVal = rec.applicable_amount !== null && rec.applicable_amount !== undefined && rec.applicable_amount !== ''
+                ? Number(rec.applicable_amount).toFixed(2)
+                : '';
+            const paidVal = rec.amount !== null && rec.amount !== undefined && rec.amount !== ''
+                ? Number(rec.amount).toFixed(2)
+                : '';
+            const stVal = capStatus(rec.payment_status);
+            const modeVal = rec.payment_mode || 'Online Portal / NEFT / RTGS';
+            const dateVal = rec.transaction_date || '';
+            const refVal = rec.transaction_ref || '';
+            const remVal = rec.remarks || '';
+
+            card.innerHTML = `
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle pay-card-num">Payment Record #${idx + 1}</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-rm-pay-card" title="Remove Payment Record">
+                  <i class="bi bi-trash3 me-1"></i>Remove
+                </button>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="lz-label">Applicable Amount (₹)</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light fw-bold">₹</span>
+                    <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end pay-card-applicable" value="${esc(appVal)}" placeholder="0.00">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="lz-label">Amount Paid (₹)</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light fw-bold text-success">₹</span>
+                    <input type="number" step="0.01" min="0" max="999999999" class="form-control lz-input fw-bold text-end pay-card-paid" value="${esc(paidVal)}" placeholder="0.00">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="lz-label">Payment Status</label>
+                  <select class="form-select lz-input pay-card-status">
+                    <option value="Pending" ${stVal === 'Pending' ? 'selected' : ''}>Pending Payment</option>
+                    <option value="Partial" ${stVal === 'Partial' ? 'selected' : ''}>Part Payment Recorded</option>
+                    <option value="Paid" ${stVal === 'Paid' ? 'selected' : ''}>Payment Completed</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="lz-label">Payment Mode</label>
+                  <select class="form-select lz-input pay-card-mode">
+                    <option value="Online Portal / NEFT / RTGS" ${modeVal === 'Online Portal / NEFT / RTGS' ? 'selected' : ''}>Online Portal / NEFT / RTGS</option>
+                    <option value="Bank Challan / DD" ${modeVal === 'Bank Challan / DD' ? 'selected' : ''}>Bank Challan / DD</option>
+                    <option value="UPI / Corporate Transfer" ${modeVal === 'UPI / Corporate Transfer' ? 'selected' : ''}>UPI / Corporate Transfer</option>
+                    <option value="Cheque / DD" ${modeVal === 'Cheque / DD' ? 'selected' : ''}>Cheque / DD</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="lz-label">Transaction Date</label>
+                  <input type="date" class="form-control lz-input pay-card-date" value="${esc(dateVal)}">
+                </div>
+                <div class="col-md-4">
+                  <label class="lz-label">Transaction / UTR Reference Number</label>
+                  <input type="text" class="form-control lz-input font-monospace pay-card-ref" maxlength="120" value="${esc(refVal)}" placeholder="Enter transaction / UTR reference">
+                </div>
+                <div class="col-12">
+                  <label class="lz-label">Payment Remarks</label>
+                  <input type="text" class="form-control lz-input pay-card-remarks" maxlength="1000" value="${esc(remVal)}" placeholder="Optional billing notes or receipt reference">
+                </div>
+              </div>
+            `;
+            return card;
+        };
+
+        const refreshCardMeta = () => {
+            if (!container) return;
+            const cards = container.querySelectorAll('.nabet-pay-card');
+            if (recCount) recCount.textContent = `${cards.length} Record${cards.length === 1 ? '' : 's'}`;
+            cards.forEach((c, idx) => {
+                const badge = c.querySelector('.pay-card-num');
+                if (badge) badge.textContent = `Payment Record #${idx + 1}`;
+                const rm = c.querySelector('.btn-rm-pay-card');
+                if (rm) rm.classList.toggle('d-none', cards.length <= 1);
+            });
+        };
+
+        const syncAmountsAndStatus = (changedCard = null, autoCardStatus = false) => {
+            if (changedCard && autoCardStatus) {
+                const rawA = changedCard.querySelector('.pay-card-applicable')?.value.trim() ?? '';
+                const cApp = rawA === '' ? null : Math.max(0, parseFloat(rawA) || 0);
+                const cPaid = Math.max(0, parseFloat(changedCard.querySelector('.pay-card-paid')?.value || 0) || 0);
+                const stEl = changedCard.querySelector('.pay-card-status');
+                if (stEl) {
+                    if (cApp !== null && cApp > 0 && cPaid >= cApp) stEl.value = 'Paid';
+                    else if (cPaid > 0) stEl.value = (cApp === null || cApp === 0) ? 'Paid' : 'Partial';
+                    else stEl.value = 'Pending';
+                }
+            }
+
+            const cards = collectPaymentCards();
+            let hasAnyApp = false;
+            let totalApp = 0;
+            let totalPaid = 0;
+            cards.forEach(c => {
+                if (c.applicable_amount !== null && !isNaN(c.applicable_amount)) {
+                    hasAnyApp = true;
+                    totalApp += Math.max(0, c.applicable_amount);
+                }
+                totalPaid += Math.max(0, c.amount || 0);
+            });
+
+            if (dispApp) dispApp.textContent = hasAnyApp ? fmtInr(totalApp) : '— (TBD)';
+            if (dispPaid) dispPaid.textContent = fmtInr(totalPaid);
 
             if (balDisp) {
-                if (appAmt !== null && appAmt > 0) {
-                    const bal = Math.max(0, appAmt - paidAmt);
-                    balDisp.innerHTML = paidAmt > appAmt
+                if (hasAnyApp && totalApp > 0) {
+                    const bal = Math.max(0, totalApp - totalPaid);
+                    balDisp.innerHTML = totalPaid > totalApp + 0.01
                         ? '<span class="text-danger fw-semibold">Paid amount exceeds Applicable Amount.</span>'
                         : `Balance Due: <strong class="${bal > 0 ? 'text-danger' : 'text-success'}">${fmtInr(bal)}</strong>`;
                 } else {
-                    balDisp.textContent = 'Enter Applicable Amount & Paid Amount below to track balance.';
+                    balDisp.textContent = 'Enter Applicable Amount & Amount Paid below to track balance.';
                 }
             }
 
-            if (autoStatus && statusSel) {
-                if (appAmt !== null && appAmt > 0 && paidAmt >= appAmt) {
-                    statusSel.value = 'Paid';
-                } else if (paidAmt > 0) {
-                    statusSel.value = (appAmt === null || appAmt === 0) ? 'Paid' : 'Partial';
-                } else {
-                    statusSel.value = 'Pending';
-                }
+            let overall = 'Pending';
+            if (cards.length === 1) {
+                overall = capStatus(cards[0].payment_status);
+            } else if (totalPaid > 0) {
+                overall = (hasAnyApp && totalApp > 0 && totalPaid < totalApp) ? 'Partial' : 'Paid';
             }
 
-            const v = statusSel?.value || 'Pending';
-            if (statusText) statusText.textContent = v;
+            if (statusText) statusText.textContent = overall;
             if (statusSub) {
-                statusSub.textContent = v === 'Paid'
+                statusSub.textContent = overall === 'Paid'
                     ? 'Payment completed & settled'
-                    : (v === 'Partial' ? 'Partial remittance recorded' : 'Awaiting payment confirmation');
+                    : (overall === 'Partial' ? 'Partial remittance recorded' : 'Awaiting payment confirmation');
             }
             if (!pill) return;
-            if (v === 'Paid') {
+            if (overall === 'Paid') {
                 pill.style.background = '#ecfdf5'; pill.style.color = '#059669'; pill.style.borderColor = '#a7f3d0';
                 pill.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Payment Completed';
-            } else if (v === 'Partial') {
+            } else if (overall === 'Partial') {
                 pill.style.background = '#eff6ff'; pill.style.color = '#1d4ed8'; pill.style.borderColor = '#bfdbfe';
                 pill.innerHTML = '<i class="bi bi-pie-chart-fill me-1"></i>Part Payment Recorded';
             } else {
@@ -1652,10 +1814,70 @@
             }
         };
 
-        appInput?.addEventListener('input', () => syncAmountsAndStatus(true));
-        paidInput?.addEventListener('input', () => syncAmountsAndStatus(true));
-        statusSel?.addEventListener('change', () => syncAmountsAndStatus(false));
-        syncAmountsAndStatus(false);
+        // Render initial cards from DB records or fallback application fields
+        if (container) {
+            container.innerHTML = '';
+            const app = boot.application;
+            const initialList = state.paymentRecords.length
+                ? state.paymentRecords
+                : [{
+                    id: null,
+                    applicable_amount: app?.applicable_amount ?? '',
+                    amount: app?.paid_amount > 0 ? app.paid_amount : '',
+                    payment_status: app?.payment_status ?? 'pending',
+                    payment_mode: app?.payment_mode || 'Online Portal / NEFT / RTGS',
+                    transaction_date: app?.transaction_date || '',
+                    transaction_ref: app?.transaction_ref || '',
+                    remarks: app?.payment_remarks || '',
+                }];
+            initialList.forEach((rec, idx) => container.appendChild(createCardEl(rec, idx)));
+            refreshCardMeta();
+        }
+
+        addBtn?.addEventListener('click', () => {
+            if (!container) return;
+            recErr?.classList.add('d-none');
+            const idx = container.querySelectorAll('.nabet-pay-card').length;
+            const card = createCardEl({
+                id: null,
+                applicable_amount: '',
+                amount: '',
+                payment_status: 'pending',
+                payment_mode: 'Online Portal / NEFT / RTGS',
+                transaction_date: '',
+                transaction_ref: '',
+                remarks: '',
+            }, idx);
+            container.appendChild(card);
+            refreshCardMeta();
+            syncAmountsAndStatus(null, false);
+            card.querySelector('.pay-card-applicable')?.focus();
+        });
+
+        container?.addEventListener('click', e => {
+            const rm = e.target.closest('.btn-rm-pay-card');
+            if (!rm) return;
+            const allCards = container.querySelectorAll('.nabet-pay-card');
+            if (allCards.length <= 1) return;
+            rm.closest('.nabet-pay-card')?.remove();
+            refreshCardMeta();
+            syncAmountsAndStatus(null, false);
+        });
+
+        container?.addEventListener('input', e => {
+            const cardEl = e.target.closest('.nabet-pay-card');
+            if (!cardEl) return;
+            const isAmt = e.target.classList.contains('pay-card-applicable') || e.target.classList.contains('pay-card-paid');
+            syncAmountsAndStatus(cardEl, isAmt);
+        });
+
+        container?.addEventListener('change', e => {
+            if (e.target.classList.contains('pay-card-status')) {
+                syncAmountsAndStatus(null, false);
+            }
+        });
+
+        syncAmountsAndStatus(null, false);
     }
 
     /* ======================================================================
@@ -1689,13 +1911,19 @@
         });
         const totalDocs = step4Count + repoFilesTotal + invFilesTotal + state.step7ResultsFiles.length;
 
-        const rawAppAmt = document.getElementById('nabet_applicable_amount')?.value.trim() ?? '';
-        const payApplicable = rawAppAmt !== '' ? '₹ ' + Number(rawAppAmt).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '— (TBD)';
-        const payPaid = '₹ ' + Number(document.getElementById('nabet_paid_amount')?.value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const payMode = document.getElementById('nabet_pay_mode')?.value || '—';
-        const payStatus = document.getElementById('nabet_pay_status_select')?.value || 'Pending';
-        const payRef = document.getElementById('nabet_pay_txn_ref')?.value || 'Pending / Not entered';
-        const payDate = document.getElementById('nabet_pay_date')?.value || '—';
+        const payCards = collectPaymentCards();
+        const hasAnyCardApp = payCards.some(c => c.applicable_amount !== null && !isNaN(c.applicable_amount));
+        const sumCardApp = payCards.reduce((s, c) => s + (c.applicable_amount !== null ? Math.max(0, c.applicable_amount) : 0), 0);
+        const sumCardPaid = payCards.reduce((s, c) => s + Math.max(0, c.amount || 0), 0);
+        const payApplicable = hasAnyCardApp ? '₹ ' + Number(sumCardApp).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '— (TBD)';
+        const payPaid = '₹ ' + Number(sumCardPaid).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let payStatus = 'Pending';
+        if (payCards.length === 1) {
+            const st = String(payCards[0].payment_status || 'pending').toLowerCase();
+            payStatus = st === 'paid' ? 'Paid' : (st === 'partial' ? 'Partial' : 'Pending');
+        } else if (sumCardPaid > 0) {
+            payStatus = (hasAnyCardApp && sumCardApp > 0 && sumCardPaid < sumCardApp) ? 'Partial' : 'Paid';
+        }
 
         document.getElementById('prev_kpi_category').textContent = state.selectedCategory;
         document.getElementById('prev_kpi_org').textContent = orgName;
@@ -1739,6 +1967,10 @@
               }).join('')}</div>`
             : `<div class="row g-2 small">${state.step4Categories.map(c => `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${c.num}</strong> ${esc(c.title)}</span><span class="badge ${c.files.length ? 'bg-success' : 'bg-secondary'} rounded-pill">${c.files.length}</span></div></div>`).join('')}</div>`;
 
+        const payRecsHtml = payCards.length
+            ? `<div class="mt-2">${payCards.map((r, idx) => `<div class="small text-muted">${idx + 1}. ${r.applicable_amount !== null ? `Applicable: <strong>₹${Number(r.applicable_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong> &bull; ` : ''}Paid: <strong class="text-success">₹${Number(r.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong> &bull; <span class="text-uppercase">${esc(r.payment_status)}</span> &bull; ${esc(r.payment_mode)} &bull; ${esc(r.transaction_date || '—')} ${r.transaction_ref ? '(' + esc(r.transaction_ref) + ')' : ''}${r.remarks ? ' — ' + esc(r.remarks) : ''}</div>`).join('')}</div>`
+            : '';
+
         const sections = [
             { step: 1, icon: 'bi-award-fill', title: '1. Category Selection', body: `<strong>Selected Scheme:</strong> ${esc(state.selectedCategory)} <span class="badge bg-primary-subtle text-primary border ms-2">${esc(state.selectedCategoryCode)}</span>` },
             { step: 2, icon: 'bi-building-fill-gear', title: '2. Organization Details', body: `<div class="row g-2 mb-2 small"><div class="col-md-5"><strong>${esc(orgName)}</strong></div><div class="col-md-4 font-monospace">${esc(orgReg)}</div><div class="col-md-3">${esc(orgCity)}</div></div><div class="p-3 rounded-3 border bg-light small">${orgHtml}</div>` },
@@ -1747,7 +1979,7 @@
             { step: 5, icon: 'bi-exclamation-diamond-fill', title: '5. NC & NC Replies', body: state.ncThreads.length ? `<div class="d-flex flex-column gap-2 small">${state.ncThreads.map(t => `<div class="d-flex justify-content-between p-2 rounded-2 border"><span><span class="badge bg-dark me-1">${esc(t.code)}</span>${esc(t.title)}</span><span class="badge bg-secondary">${esc(t.status)}</span></div>`).join('')}</div>` : '<span class="text-muted small">No NC records added.</span>' },
             { step: 6, icon: 'bi-archive-fill', title: '6. Organizational Document Repository (50 Folders)', body: `<div class="row g-2 small">${state.repoCategories.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0); return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
             { step: 7, icon: 'bi-receipt-cutoff', title: '7. Invoice Documents', body: `<div class="row g-2 small">${visibleInvCats.map(cat => { const fc = cat.folders.reduce((s, f) => s + f.files.length, 0) + (cat.extraFiles || []).length; return `<div class="col-md-6"><div class="d-flex justify-content-between p-2 rounded-2 border"><span><strong>${esc(cat.title)}</strong> (${cat.folders.length})</span><span class="badge ${fc ? 'bg-primary' : 'bg-light text-dark border'} rounded-pill">${fc} files</span></div></div>`; }).join('')}</div>` },
-            { step: 8, icon: 'bi-cash-coin', title: '8. Payment Details', body: `<div class="small"><strong>Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)} &bull; <strong>Mode:</strong> ${esc(payMode)} &bull; <strong>Txn Ref:</strong> ${esc(payRef)} (${esc(payDate)})</div>` },
+            { step: 8, icon: 'bi-cash-coin', title: `8. Payment Details (${payCards.length} Record${payCards.length === 1 ? '' : 's'})`, body: `<div class="small"><strong>Total Applicable:</strong> ${esc(payApplicable)} &bull; <strong>Total Paid:</strong> ${esc(payPaid)} &bull; <strong>Status:</strong> ${esc(payStatus)}</div>${payRecsHtml}` },
             { step: 9, icon: 'bi-patch-check-fill', title: '9. Results & Certificates', body: state.step7ResultsFiles.length ? `<ul class="mb-0 small">${state.step7ResultsFiles.map(f => `<li><strong>${esc(f.title)}</strong> (${esc(f.name)})</li>`).join('')}</ul>` : '<span class="text-muted small">No result/certificate files uploaded.</span>' }
         ];
 

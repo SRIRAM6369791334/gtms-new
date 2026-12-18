@@ -862,6 +862,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:nabet.invoice.view')->name('documents.download');
         Route::delete('/documents/{document}', [NabetInvoiceController::class, 'destroyDocument'])
             ->middleware('permission:nabet.invoice.delete|nabet.invoice.edit|nabet.invoice.create')->name('documents.destroy');
+        Route::post('/{invoice}/payments', [NabetInvoiceController::class, 'storePaymentRecord'])
+            ->middleware('permission:nabet.invoice.create|nabet.invoice.edit')->name('payments.store');
+        Route::delete('/payments/{payment}', [NabetInvoiceController::class, 'destroyPaymentRecord'])
+            ->middleware('permission:nabet.invoice.delete|nabet.invoice.edit|nabet.invoice.create')->name('payments.destroy');
         Route::post('/', [NabetInvoiceController::class, 'store'])
             ->middleware('permission:nabet.invoice.create')->name('store');
         Route::get('/{invoice}/edit', [NabetInvoiceController::class, 'edit'])
@@ -921,6 +925,11 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:nabet.create|nabet.edit|nabet.manage')->name('ncs.store');
         Route::patch('/ncs/{nc}/status', [NabetController::class, 'updateNcStatus'])
             ->middleware('permission:nabet.edit|nabet.manage')->name('ncs.status');
+
+        Route::post('/applications/{application}/payments', [NabetController::class, 'storePaymentRecord'])
+            ->middleware('permission:nabet.create|nabet.edit|nabet.manage')->name('payments.store');
+        Route::delete('/payments/{payment}', [NabetController::class, 'destroyPaymentRecord'])
+            ->middleware('permission:nabet.edit|nabet.delete|nabet.manage')->name('payments.destroy');
     });
 
 });

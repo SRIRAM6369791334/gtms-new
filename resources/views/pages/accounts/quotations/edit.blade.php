@@ -403,13 +403,13 @@
     /* Nested Scope Deliverables Row */
     .desc-wrapper {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
         background: #F8FAFC;
         border: 1.5px solid #E2E8F0;
         border-left: 3.5px solid #2563EB;
         border-radius: 8px;
-        padding: 6px 14px;
+        padding: 8px 14px;
         transition: all 0.2s ease;
     }
     .desc-wrapper:focus-within {
@@ -427,16 +427,21 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        padding-top: 5px;
     }
     .desc-input {
-        height: 32px !important;
+        min-height: 28px !important;
         border: none !important;
         background: transparent !important;
-        padding: 2px 6px !important;
+        padding: 4px 6px !important;
         font-size: 0.84rem !important;
+        line-height: 1.45 !important;
         color: #1E293B !important;
         width: 100% !important;
         box-shadow: none !important;
+        resize: vertical !important;
+        overflow-y: hidden !important;
+        outline: none !important;
     }
     .desc-input:focus {
         background: #FFFFFF !important;
@@ -1101,7 +1106,7 @@
                                     <td colspan="5">
                                         <div class="desc-wrapper">
                                             <span class="desc-prefix"><i class="fas fa-feather-alt text-primary"></i> Scope &amp; Deliverables:</span>
-                                            <input type="text" name="items[{{ $index }}][description]" class="desc-input item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Technical deliverables, statutory compliance scope, cadastral specifications...">
+                                            <textarea name="items[{{ $index }}][description]" rows="1" class="desc-input item-desc" placeholder="Technical deliverables, statutory compliance scope, cadastral specifications (Press Enter for new line)...">{{ $item['description'] ?? '' }}</textarea>
                                         </div>
                                     </td>
                                 </tr>
@@ -1502,17 +1507,29 @@ document.addEventListener('DOMContentLoaded', function () {
             <td colspan="5">
                 <div class="desc-wrapper">
                     <span class="desc-prefix"><i class="fas fa-feather-alt text-primary"></i> Scope &amp; Deliverables:</span>
-                    <input type="text" name="items[${rowIndex}][description]" class="desc-input item-desc" value="${sDesc}" placeholder="Technical deliverables, statutory compliance scope, cadastral specifications...">
+                    <textarea name="items[${rowIndex}][description]" rows="1" class="desc-input item-desc" placeholder="Technical deliverables, statutory compliance scope, cadastral specifications (Press Enter for new line)..."></textarea>
                 </div>
             </td>
         `;
+        const newDescEl = trDesc.querySelector('.item-desc');
+        if (newDescEl) {
+            newDescEl.value = sDesc || '';
+        }
 
         itemsTbody.appendChild(trMain);
         itemsTbody.appendChild(trDesc);
+        autoResizeDesc(newDescEl);
         rowIndex++;
         updateRowNumbers();
         recalculateTotals();
     }
+
+    function autoResizeDesc(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+    }
+    itemsTbody.querySelectorAll('.item-desc').forEach(autoResizeDesc);
 
     function updateRowNumbers() {
         const rows = itemsTbody.querySelectorAll('.item-main-row');
@@ -1596,7 +1613,11 @@ document.addEventListener('DOMContentLoaded', function () {
             mainRow.querySelector('.item-unit').value = unit;
             mainRow.querySelector('.item-rate').value = rate;
             if (descRow) {
-                descRow.querySelector('.item-desc').value = desc;
+                const descEl = descRow.querySelector('.item-desc');
+                if (descEl) {
+                    descEl.value = desc || '';
+                    autoResizeDesc(descEl);
+                }
             }
 
             // Close bootstrap dropdown
@@ -1625,8 +1646,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Input change listeners for real-time recalculation
+    // Input change listeners for real-time recalculation & textarea auto-resize
     itemsTbody.addEventListener('input', function (e) {
+        if (e.target.classList.contains('item-desc')) {
+            autoResizeDesc(e.target);
+        }
         if (e.target.classList.contains('item-qty') || e.target.classList.contains('item-rate')) {
             const mainRow = e.target.closest('tr.item-main-row');
             if (mainRow) {
