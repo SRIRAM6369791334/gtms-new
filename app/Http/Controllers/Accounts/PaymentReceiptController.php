@@ -899,6 +899,11 @@ class PaymentReceiptController extends Controller implements HasMiddleware
      */
     public function updateInvoiceContent(Request $request, PaymentReceipt $receipt): JsonResponse
     {
+        if ($request->has('customerGstin')) {
+            $rawGstin = strtoupper(trim((string) $request->input('customerGstin')));
+            $request->merge(['customerGstin' => $rawGstin === '' ? null : $rawGstin]);
+        }
+
         $data = $request->validate([
             'scope'                 => 'required|in:auto,single,consolidated',
             // The document being edited; without it (older screens) all four change
@@ -908,6 +913,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'also.*'                => 'distinct|in:proforma,tax,taxbill,bill',
             // Bill only: add GST (SGST + CGST at the PI's rate) to this Bill
             'billGst'               => 'sometimes|boolean',
+            'customerGstin'         => ['nullable', 'string', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/'],
             'particulars'           => 'nullable|string|max:500',
             'locationDetails'       => 'nullable|string|max:1000',
             'mineralName'           => 'nullable|string|max:150',
@@ -932,6 +938,7 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             'docs.authLines'        => 'nullable|array|list|max:6',
             'docs.authLines.*'      => 'nullable|string|max:150',
         ], [
+            'customerGstin.regex'           => 'Enter a valid 15-character GSTIN (e.g. 33AAQFG5164R1ZN).',
             'items.*.service_name.required' => 'Every item needs a service name.',
             'items.*.sac.regex'             => 'SAC / HSN must be digits only (up to 8).',
             'items.*.hsn.regex'             => 'HSN must be digits only (up to 8).',
@@ -954,6 +961,18 @@ class PaymentReceiptController extends Controller implements HasMiddleware
             $invoices = IssuedInvoice::where('receipt_id', $receipt->id)->lockForUpdate()->get()->keyBy('invoice_type');
             $shared = $invoices->get('proforma')?->snapshot[$scope] ?? null;
             abort_if(!$shared || empty($shared['items']), 409, 'Open the invoice print once before editing it.');
+
+            // If customer currently has no GSTIN saved, automatically persist the entered GSTIN on the customer
+            $customerGstin = $data['customerGstin'] ?? null;
+            $customerSavedGstin = null;
+            if ($customerGstin !== null && $receipt->customer_id) {
+                $lockedCustomer = Customer::query()->lockForUpdate()->find($receipt->customer_id);
+                if ($lockedCustomer && trim((string) $lockedCustomer->gstin) === '') {
+                    $lockedCustomer->gstin = $customerGstin;
+                    $lockedCustomer->save();
+                    $customerSavedGstin = $customerGstin;
+                }
+            }
 
             $items = [];
             foreach ($data['items'] as $i => $row) {
@@ -1010,6 +1029,13 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 ]);
                 if ($doc === 'bill') {
                     $new['billGst'] = $billGst;
+                }
+                if (array_key_exists('customerGstin', $data)) {
+                    if ($customerGstin === null) {
+                        unset($new['customerGstin']);
+                    } else {
+                        $new['customerGstin'] = $customerGstin;
+                    }
                 }
                 $new['edited'] = true; // saved by hand: printed as it is (see forPayment)
 
@@ -1076,15 +1102,22 @@ class PaymentReceiptController extends Controller implements HasMiddleware
                 'ip_address'    => request()->ip(),
             ]);
 
-            return $saved[$main ?? 'proforma'] ?? reset($saved);
+            $activeResult = $saved[$main ?? 'proforma'] ?? reset($saved);
+            $activeResult['customerSavedGstin'] = $customerSavedGstin;
+            return $activeResult;
         });
 
         $savedLabels = array_map(fn ($doc) => $labels[$doc], $targets);
+        $msg = 'Saved: ' . implode(', ', $savedLabels) . '. Invoice numbers and date are unchanged.';
+        if (!empty($result['customerSavedGstin'])) {
+            $msg = 'Saved: ' . implode(', ', $savedLabels) . '. Customer GSTIN (' . $result['customerSavedGstin'] . ') also saved to customer profile.';
+        }
         return response()->json([
-            'success'    => true,
-            'message'    => 'Saved: ' . implode(', ', $savedLabels) . '. Invoice numbers and date are unchanged.',
-            'saved'      => $targets,
-            'grandTotal' => $result['data']['grandTotal'],
+            'success'            => true,
+            'message'            => $msg,
+            'saved'              => $targets,
+            'grandTotal'         => $result['data']['grandTotal'],
+            'customerSavedGstin' => $result['customerSavedGstin'] ?? null,
         ]);
     }
 

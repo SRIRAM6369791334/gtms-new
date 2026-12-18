@@ -32,6 +32,10 @@
     ];
     $eiCustomer = $receipt->customer;
     $eiClient = $eiCustomer ? ($eiCustomer->company_name ?: $eiCustomer->customer_name) : '-';
+    $eiCustomerGstinDefault = strtoupper(trim((string) ($eiCustomer?->gstin ?? '')));
+    $eiCustomerGstin = array_key_exists('customerGstin', $invoiceData)
+        ? (string) $invoiceData['customerGstin']
+        : $eiCustomerGstinDefault;
     $eiTypeLabel = ['tax' => 'Tax Invoice', 'proforma' => 'Proforma Invoice', 'taxbill' => 'Invoice', 'bill' => 'Bill'][$activeType] ?? 'Invoice';
     // The four documents of this receipt; the switcher picks the one being edited
     $eiDocList = [
@@ -318,7 +322,7 @@
         <div class="ei-card">
             <div class="ei-card-header">
                 <span><i class="fas fa-hashtag me-2 text-primary"></i>1. Invoice Numbers &amp; Client</span>
-                <span class="badge bg-light text-muted border small"><i class="fas fa-lock me-1"></i>Not editable here</span>
+                <span class="badge bg-light text-muted border small"><i class="fas fa-lock me-1"></i>Numbers locked</span>
             </div>
             <div class="p-4">
                 <dl class="ei-info mb-0">
@@ -329,6 +333,30 @@
                     <div><dt>Client</dt><dd>{{ $eiClient }}</dd></div>
                     <div><dt>Receipt</dt><dd class="mono">{{ $receipt->receipt_number }}</dd></div>
                 </dl>
+                <div class="mt-3 pt-3 border-top row g-2 align-items-start">
+                    <div class="col-md-5 col-lg-4">
+                        <label for="ei_customer_gstin" class="form-label small fw-bold mb-1">
+                            Customer GST Number (GSTIN) <span class="ei-hint">(15-char)</span>
+                        </label>
+                        <input type="text"
+                               id="ei_customer_gstin"
+                               name="customerGstin"
+                               class="form-control form-control-sm font-monospace text-uppercase"
+                               maxlength="15"
+                               placeholder="e.g. 33AAQFG5164R1ZN"
+                               value="{{ $eiCustomerGstin }}">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-md-7 col-lg-8">
+                        <div class="ei-hint" id="eiCustomerGstinHint" style="padding-top: 1.75rem;">
+                            @if($eiCustomerGstinDefault !== '')
+                                <i class="fas fa-circle-check text-success me-1"></i>Saved on customer: <strong class="font-monospace text-dark">{{ $eiCustomerGstinDefault }}</strong>. Edit to override on this invoice, or clear to use customer's GSTIN.
+                            @else
+                                <i class="fas fa-circle-info text-primary me-1"></i>Customer has no GSTIN saved yet. Entering a GSTIN here will automatically save it to the customer profile too.
+                            @endif
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -454,7 +482,7 @@
                         <div class="small text-muted"><i class="fas fa-circle-info me-1"></i>The Bill has no GST: its total is the subtotal of the items.</div>
                     </div>
                     <div class="col-12">
-                        <div class="small text-muted"><i class="fas fa-circle-info me-1"></i>Client name, address and GSTIN come from the customer's details.</div>
+                        <div class="small text-muted"><i class="fas fa-circle-info me-1"></i>Client name and address come from the customer's details.</div>
                     </div>
                 </div>
             </div>
@@ -684,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('eiRefPreview').textContent = text;
     }
 
-    const state = () => JSON.stringify([docFields.map(el => el.value), alsoBoxes.map(el => el.checked), !!billGstBox?.checked, form.particulars.value, form.locationDetails.value, form.mineralName.value, form.districtName.value,
+    const state = () => JSON.stringify([docFields.map(el => el.value), alsoBoxes.map(el => el.checked), !!billGstBox?.checked, form.customerGstin.value.trim().toUpperCase(), form.particulars.value, form.locationDetails.value, form.mineralName.value, form.districtName.value,
         [...list.children].map(row => [row.dataset.orig, ...[...row.querySelectorAll('[data-k]')].map(el => el.dataset.k === 'amount' ? toNum(el.value) : el.value)])]);
     const isDirty = () => state() !== baseline;
     const refreshDirty = () => { dirtyFlag.hidden = !isDirty(); };
@@ -833,6 +861,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const problems = [];
+        const gstinVal = form.customerGstin.value.trim().toUpperCase();
+        if (gstinVal && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstinVal)) {
+            problems.push({ el: form.customerGstin, msg: 'Enter a valid 15-character GSTIN (e.g. 33AAQFG5164R1ZN).' });
+        }
         items.forEach((it, i) => {
             const el = k => rows[i].querySelector('[data-k="' + k + '"]');
             if (!it.service_name) problems.push({ el: el('service_name'), msg: 'Enter the service name.' });
@@ -867,6 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     scope,
                     doc,
                     also: alsoBoxes.filter(el => el.checked).map(el => el.value),
+                    customerGstin: gstinVal,
                     particulars: form.particulars.value,
                     locationDetails: form.locationDetails.value,
                     mineralName: form.mineralName.value,
@@ -878,7 +911,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await response.json().catch(() => ({}));
             if (response.ok && data.success) {
-                const msg = (data.saved || [doc]).map(t => docList[t]?.label || t).join(', ') + ' saved.';
+                const msg = (data.saved || [doc]).map(t => docList[t]?.label || t).join(', ') + ' saved.' +
+                    (data.customerSavedGstin ? ' Customer GSTIN saved.' : '');
                 if (after === 'view') {
                     try { sessionStorage.setItem(savedKey, msg); } catch {}
                     go();
@@ -891,6 +925,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
                 // Stay here: what was saved is the new starting point
+                if (data.customerSavedGstin) {
+                    const hintEl = $('eiCustomerGstinHint');
+                    if (hintEl) {
+                        hintEl.innerHTML = '<i class="fas fa-circle-check text-success me-1"></i>Saved on customer: <strong class="font-monospace text-dark"></strong>. Edit to override on this invoice, or clear to use customer\'s GSTIN.';
+                        hintEl.querySelector('strong').textContent = data.customerSavedGstin;
+                    }
+                }
+                form.customerGstin.value = gstinVal;
                 savedTotal = Number(data.grandTotal ?? savedTotal);
                 rows.forEach((row, i) => row.dataset.orig = i);
                 baseline = state();

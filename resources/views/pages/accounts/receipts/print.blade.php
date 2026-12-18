@@ -878,8 +878,9 @@
                   <div class="pi-text-red pi-consignee-address">{{ trim($receipt->customer->address ?: $receipt->customer->area) }}</div>
                 @endif
                 <div class="pi-text-red">{{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ', ' : '' }}Tamil Nadu.</div>
-                @if($receipt->customer->gstin)
-                  <div class="pi-text-red" style="margin-top: 2px;">GSTIN: {{ $receipt->customer->gstin }}</div>
+                @php $piCustGstin = trim((string) ($invoiceData['customerGstin'] ?? '')) ?: $receipt->customer->gstin; @endphp
+                @if($piCustGstin)
+                  <div class="pi-text-red" style="margin-top: 2px;">GSTIN: {{ $piCustGstin }}</div>
                 @endif
               </div>
               <table class="pi-invoice-meta-table">
@@ -1064,7 +1065,7 @@
         'work_order_via'  => $invoiceData['workOrderVia'],
         'contact_person'  => $invoiceData['contactPerson'],
         'contact_no'      => $invoiceData['contactNo'],
-        'consignee_gstin' => $billCustomer->gstin,
+        'consignee_gstin' => trim((string) ($invoiceData['customerGstin'] ?? '')) ?: $billCustomer->gstin,
         'subject'         => $invoiceData['particulars'] . ' – Reg',
         'ref_mineral'     => $invoiceData['mineralName'],
         'ref_lines'       => ['quarry lease ' . $invoiceData['locationDetails']],
@@ -1107,7 +1108,8 @@
       @php
         $tiCust = $receipt->customer;
         $tiAddress = $tiCust->address ?: ($tiCust->area ?: ($invoiceData['districtName'] ? $invoiceData['districtName'] . ' District, ' : '') . 'Tamil Nadu');
-        $tiGstin = $tiCust->gstin ?: ('Unregistered / Exempt' . (!$tiCust->gstin && $tiCust->pan ? ' | PAN: ' . $tiCust->pan : ''));
+        $tiCustGstin = trim((string) ($invoiceData['customerGstin'] ?? '')) ?: $tiCust->gstin;
+        $tiGstin = $tiCustGstin ?: ('Unregistered / Exempt' . (!$tiCustGstin && $tiCust->pan ? ' | PAN: ' . $tiCust->pan : ''));
         $tih = [
           'invoiceNo'      => $invoiceData['tiInvoiceNo'],
           'invoiceDate'    => str_replace('/', '.', (string) $invoiceData['invoiceDate']),
@@ -1317,8 +1319,9 @@
             <div class="tb-party-line">
               <strong>Address:</strong> {{ $tbCust->address ?: ($tbCust->area ?: ($invoiceData['districtName'] ? $invoiceData['districtName'] . ' District, ' : '') . 'Tamil Nadu') }}
             </div>
+            @php $tbCustGstin = trim((string) ($invoiceData['customerGstin'] ?? '')) ?: $tbCust->gstin; @endphp
             <div class="tb-party-line">
-              <strong>GSTIN:</strong> {{ $tbCust->gstin ?: 'Unregistered / Exempt' }} &nbsp;|&nbsp; <strong>PAN:</strong> {{ $tbCust->pan ?: 'N/A' }}
+              <strong>GSTIN:</strong> {{ $tbCustGstin ?: 'Unregistered / Exempt' }} &nbsp;|&nbsp; <strong>PAN:</strong> {{ $tbCust->pan ?: 'N/A' }}
             </div>
             <div class="tb-party-line">
               <strong>State:</strong> Tamil Nadu &nbsp;|&nbsp; <strong>State Code:</strong> 33 &nbsp;|&nbsp; <strong>Place of Supply:</strong> {{ $invoiceData['districtName'] ? $invoiceData['districtName'] . ' District' : 'Tamil Nadu' }} (33)

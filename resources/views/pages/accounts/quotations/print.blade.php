@@ -545,10 +545,11 @@
       white-space: nowrap;
     }
 
-    .remittance-col .prepared-meta {
-      margin-top: 14px;
-      font-size: 14.5px;
+    .signatory-box .prepared-meta {
+      margin-top: 10px;
+      font-size: 14px;
       color: #64748b;
+      text-align: center;
     }
 
     .signatory-box {
@@ -822,11 +823,6 @@
                     </tbody>
                   </table>
                 </div>
-
-                <div class="prepared-meta">
-                  <div>Prepared by: <strong>GTMS Accounts Department</strong></div>
-                  <div style="margin-top: 3px;">System Generated Document &bull; Verified Copy</div>
-                </div>
               </div>
 
               <!-- Authorized Signatory Stamp & Signature Block -->
@@ -841,6 +837,10 @@
                       <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
                       <div class="seal-empty-space"></div>
                     @endif
+                  </div>
+                  <div class="prepared-meta">
+                    <div>Prepared by: <strong>GTMS Accounts Department</strong></div>
+                    <div style="margin-top: 3px;">System Generated Document &bull; Verified Copy</div>
                   </div>
                 </div>
               </div>
