@@ -22,19 +22,14 @@
   <div class="container-fluid">
     <div class="wizard-wrap" style="max-width:1000px;">
 
-      <div class="step-progress">
-        @foreach($labels as $i => $label)
-          @php $n = $i + 1; @endphp
-          <div class="sp-step {{ $n < $step ? 'done' : ($n === $step ? 'active' : '') }}">
-            @if($comp && $n < $step)
-              <a href="{{ route('ec-compliance.step', ['step' => $n, 'resume' => $comp->id]) }}" class="text-decoration-none" aria-label="Go to step {{ $n }}: {{ $label }}"><div class="circ"><i class="bi bi-check-lg"></i></div></a>
-            @else
-              <div class="circ">@if($n < $step)<i class="bi bi-check-lg"></i>@else{{ $n }}@endif</div>
-            @endif
-            <div class="sp-label">{{ $label }}</div>
-          </div>
-        @endforeach
-      </div>
+      @include('layouts.partials.wizard_step_progress', [
+        'labels'      => $labels,
+        'step'        => $step,
+        'total'       => $total,
+        'stepUrls'    => $comp ? collect(range(1, $total))->mapWithKeys(fn ($n) => [$n => route('ec-compliance.step', ['step' => $n, 'resume' => $comp->id])])->all() : [],
+        'formId'      => !$isFinal ? 'eccWizardForm' : null,
+        'exitInputId' => 'ecc_exit',
+      ])
 
       <div class="wizard-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">

@@ -7,14 +7,13 @@
 $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approval','Handling Team','Payment','Preview'];
 @endphp
 <div class="content-body gtms-workspace default-height"><div class="container-fluid"><div class="wizard-wrap" style="max-width:920px;">
-  <div class="step-progress">
-    @foreach($labels as $number => $label)
-      <div class="sp-step {{ $number + 1 < $step ? 'done' : ($number + 1 === $step ? 'active' : '') }}">
-        <div class="circ">@if($number + 1 < $step)<i class="fa fa-check"></i>@else{{ $number + 1 }}@endif</div>
-        <div class="sp-label">{{ $label }}</div>
-      </div>
-    @endforeach
-  </div>
+  @include('layouts.partials.wizard_step_progress', [
+    'labels'    => $labels,
+    'step'      => $step,
+    'stepUrls'  => collect(range(1, count($labels)))->mapWithKeys(fn ($n) => [$n => route('environment-b2.step', $n)])->all(),
+    'formId'    => $step === 1 ? 'b2WizardStep1Form' : null,
+    'checkIcon' => 'fa fa-check',
+  ])
   <div class="wizard-card">
     <div class="wc-eyebrow">Step {{ $step }} of 9 &middot; Environment Clearance B2</div>
 
@@ -32,7 +31,7 @@ $labels = ['Applicant','B2 Category','Folders','Documents','Validation','Approva
         </div>
       @endif
 
-      <form method="POST" action="{{ route('environment-b2.store') }}">
+      <form method="POST" action="{{ route('environment-b2.store') }}" id="b2WizardStep1Form">
         @csrf
 
         {{-- CUSTOMER UNIQUE ID LOOKUP CARD --}}

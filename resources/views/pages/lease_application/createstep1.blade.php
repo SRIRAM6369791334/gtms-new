@@ -17,16 +17,7 @@
       <!-- ========================================================= -->
       <!-- STEPPER PROGRESS BAR (NATIVE GTMS HARMONIZED)             -->
       <!-- ========================================================= -->
-      <div class="step-progress">
-        <div class="sp-step active"><div class="circ">1</div><div class="sp-label">Application</div></div>
-        <div class="sp-step"><div class="circ">2</div><div class="sp-label">Basic &amp; MIMAS</div></div>
-        <div class="sp-step"><div class="circ">3</div><div class="sp-label">Category</div></div>
-        <div class="sp-step"><div class="circ">4</div><div class="sp-label">Folders</div></div>
-        <div class="sp-step"><div class="circ">5</div><div class="sp-label">Documents</div></div>
-        <div class="sp-step"><div class="circ">6</div><div class="sp-label">Handlers</div></div>
-        <div class="sp-step"><div class="circ">7</div><div class="sp-label">Payment</div></div>
-        <div class="sp-step"><div class="circ">8</div><div class="sp-label">Review</div></div>
-      </div>
+      @include('pages.lease_application.partials.stepper', ['currentStep' => 1, 'formId' => 'step1_form', 'forwardTriggerId' => 'btn_save_step1'])
 
       <!-- ========================================================= -->
       <!-- MAIN STEP 1 WIZARD CARD                                   -->

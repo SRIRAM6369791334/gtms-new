@@ -78,6 +78,29 @@
             margin-inline: auto;
         }
 
+        .gtms-workspace .step-progress > .sp-step-btn {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            text-align: center;
+            box-shadow: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .gtms-workspace .step-progress > .sp-step-btn::before,
+        .gtms-workspace .step-progress > .sp-step-clickable::before {
+            content: none !important;
+            display: none !important;
+        }
+
+        .gtms-workspace .step-progress > .sp-step-clickable {
+            cursor: pointer;
+            text-decoration: none;
+        }
+
         .gtms-workspace .step-progress > .sp-step .circ {
             display: flex;
             margin-inline: auto;
@@ -243,7 +266,7 @@
         }
 
         :where(.content-body.gtms-workspace, .gtms-workspace-modal) :where(
-            button, .btn, .dossier-btn, .env-act, .dock-btn, .usr-action-btn,
+            button:not(.sp-step-btn), .btn, .dossier-btn, .env-act, .dock-btn, .usr-action-btn,
             .usr-btn-primary, .usr-btn-reset, .ro-btn-reset, .btn-branch-reset,
             .btn-mp-primary, .btn-mp-reset, .btn-mp-slate, .btn-action-icon,
             .usr-tab-pill, .ro-tab-pill, .branch-tab-pill, .mp-tab-pill,

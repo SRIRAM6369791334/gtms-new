@@ -307,8 +307,11 @@ class EcCertificateController extends Controller
             }
         });
 
+        $targetStep = (int) $request->input('target_step', $step + 1);
+        $nextStep = ($targetStep > $step && $targetStep <= self::WIZARD_STEPS) ? $targetStep : ($step + 1);
+
         // remember the furthest step reached: Resume opens there
-        $reached = min(self::WIZARD_STEPS, $request->boolean('exit') ? $step : $step + 1);
+        $reached = min(self::WIZARD_STEPS, $request->boolean('exit') ? $step : $nextStep);
         if ($cert && $reached > (int) $cert->current_step) {
             $cert->forceFill(['current_step' => $reached])->save();
         }
@@ -318,7 +321,7 @@ class EcCertificateController extends Controller
             return redirect()->route('ec-certificate.index')
                 ->with('success', "EC certificate {$cert->ec_ref_no} saved as a draft. Use Resume to continue it later.");
         }
-        return redirect()->route('ec-certificate.step', ['step' => $step + 1, 'resume' => $cert->id]);
+        return redirect()->route('ec-certificate.step', ['step' => $nextStep, 'resume' => $cert->id]);
     }
 
     /** [value, paid, pending, status, waiverColumns] — Lease / Mining / EC / PPT "Free" parity. */

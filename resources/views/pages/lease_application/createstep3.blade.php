@@ -14,40 +14,7 @@
       <!-- ========================================================= -->
       <!-- STEPPER PROGRESS BAR (Native GTMS Stepper)               -->
       <!-- ========================================================= -->
-      <div class="step-progress">
-        <div class="sp-step done">
-          <div class="circ"><i class="bi bi-check-lg"></i></div>
-          <div class="sp-label">Application</div>
-        </div>
-        <div class="sp-step done">
-          <div class="circ"><i class="bi bi-check-lg"></i></div>
-          <div class="sp-label">Basic &amp; MIMAS</div>
-        </div>
-        <div class="sp-step active">
-          <div class="circ">3</div>
-          <div class="sp-label">Category</div>
-        </div>
-        <div class="sp-step">
-          <div class="circ">4</div>
-          <div class="sp-label">Folders</div>
-        </div>
-        <div class="sp-step">
-          <div class="circ">5</div>
-          <div class="sp-label">Documents</div>
-        </div>
-        <div class="sp-step">
-          <div class="circ">6</div>
-          <div class="sp-label">Handlers</div>
-        </div>
-        <div class="sp-step">
-          <div class="circ">7</div>
-          <div class="sp-label">Payment</div>
-        </div>
-        <div class="sp-step">
-          <div class="circ">8</div>
-          <div class="sp-label">Review</div>
-        </div>
-      </div>
+      @include('pages.lease_application.partials.stepper', ['currentStep' => 3, 'formId' => 'step3_form', 'forwardTriggerId' => 'btn_save_step3'])
 
       <!-- ========================================================= -->
       <!-- MAIN STEP 3 CARD CONTAINER                                -->

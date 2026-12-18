@@ -190,7 +190,10 @@ class EnvironmentalB2Controller extends Controller
 
         $request->session()->put('enviro_b2_wizard.project_id', $project->id);
 
-        return redirect()->route('environment-b2.step', ['step' => 2])
+        $targetStep = (int) $request->input('target_step', 2);
+        $nextStep = ($targetStep >= 2 && $targetStep <= 9) ? $targetStep : 2;
+
+        return redirect()->route('environment-b2.step', ['step' => $nextStep])
             ->with('success', "Environment Clearance B2 project '{$project->project_code}' and document checklist created successfully!");
     }
 

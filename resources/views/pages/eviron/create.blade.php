@@ -1718,7 +1718,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     if (target <= currentStep) goToStep(target);
-    else if (target === currentStep + 1) window.nextStep(target);
+    else if (target > currentStep) window.nextStep(target);
   };
 
   async function saveAndClose(btn) {

@@ -103,7 +103,7 @@
         .proforma-directory *, .header-action-btn, .user-profile-pill, .dlabnav *,
         :disabled, .disabled, [aria-disabled="true"], .accordion-button,
         .dropdown-toggle[data-id], .select2-selection__clear, .position-absolute,
-        .fa, .fas, .far, .bi
+        .sp-step, .sp-step-btn, .fa, .fas, .far, .bi
     ) {
         translate: 0 0;
         isolation: isolate;

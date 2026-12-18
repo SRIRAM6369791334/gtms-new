@@ -2014,7 +2014,15 @@
 
     function bindSharedEvents() {
         document.querySelectorAll('#nabet_stepper .sp-step').forEach(s => {
-            s.addEventListener('click', () => goToStep(s.dataset.stepTarget));
+            s.addEventListener('click', () => {
+                const target = parseInt(s.dataset.stepTarget, 10);
+                if (!target || target === state.currentStep) return;
+                if (target > state.currentStep) {
+                    persistCurrentStepBeforeNext(state.currentStep, target);
+                } else {
+                    goToStep(target);
+                }
+            });
         });
         document.querySelectorAll('.nabet-next-btn').forEach(btn => {
             btn.addEventListener('click', () => persistCurrentStepBeforeNext(state.currentStep, parseInt(btn.dataset.next, 10)));

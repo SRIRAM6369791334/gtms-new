@@ -35,16 +35,7 @@
           </a>
         </div>
         @else
-        <div class="step-progress">
-          <div class="sp-step done"><div class="circ"><i class="bi bi-check-lg"></i></div><div class="sp-label">Application</div></div>
-          <div class="sp-step done"><div class="circ"><i class="bi bi-check-lg"></i></div><div class="sp-label">Basic &amp; MIMAS</div></div>
-          <div class="sp-step done"><div class="circ"><i class="bi bi-check-lg"></i></div><div class="sp-label">Category</div></div>
-          <div class="sp-step done"><div class="circ"><i class="bi bi-check-lg"></i></div><div class="sp-label">Folders</div></div>
-          <div class="sp-step active"><div class="circ">5</div><div class="sp-label">Documents</div></div>
-          <div class="sp-step"><div class="circ">6</div><div class="sp-label">Handlers</div></div>
-          <div class="sp-step"><div class="circ">7</div><div class="sp-label">Payment</div></div>
-          <div class="sp-step"><div class="circ">8</div><div class="sp-label">Review</div></div>
-        </div>
+        @include('pages.lease_application.partials.stepper', ['currentStep' => 5, 'forwardTriggerId' => 'btn_continue_mimas'])
         @endif
 
         <div class="card s5-main-card wizard-card lz-card">
@@ -3168,6 +3159,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const btnContinueMimas = document.getElementById('btn_continue_mimas');
   if (btnContinueMimas) {
     btnContinueMimas.addEventListener('click', function (e) {
+      if (e.isTrusted) {
+        delete btnContinueMimas.dataset.overrideHref;
+      }
       if (isUploadActive || globalUploadQueue.length > 0) {
         e.preventDefault();
         e.stopPropagation();
@@ -3232,14 +3226,17 @@ document.addEventListener('DOMContentLoaded', function () {
             cancelButtonText: '<i class="bi bi-upload me-1"></i> Stay & Upload'
           }).then((result) => {
             if (result.isConfirmed) {
-              window.location.href = btnContinueMimas.getAttribute('href');
+              window.location.href = btnContinueMimas.dataset.overrideHref || btnContinueMimas.getAttribute('href');
             }
           });
         } else {
           if (confirm('Warning: ' + missingMandatory.length + ' mandatory documents are missing. Proceed anyway?')) {
-            window.location.href = btnContinueMimas.getAttribute('href');
+            window.location.href = btnContinueMimas.dataset.overrideHref || btnContinueMimas.getAttribute('href');
           }
         }
+      } else if (btnContinueMimas.dataset.overrideHref) {
+        e.preventDefault();
+        window.location.href = btnContinueMimas.dataset.overrideHref;
       }
     });
   }

@@ -483,7 +483,9 @@ class EcComplianceController extends Controller
             return redirect()->route('ec-compliance.index')
                 ->with('success', "Compliance {$comp->compliance_no} saved as a draft. Use Resume to continue it later.");
         }
-        return redirect()->route('ec-compliance.step', ['step' => $step + 1, 'resume' => $comp->id]);
+        $targetStep = (int) $request->input('target_step', $step + 1);
+        $nextStep = ($targetStep > $step && $targetStep <= self::WIZARD_STEPS) ? $targetStep : ($step + 1);
+        return redirect()->route('ec-compliance.step', ['step' => $nextStep, 'resume' => $comp->id]);
     }
 
     /** [value, paid, pending, status, waiverColumns] — Lease / Mining / EC / PPT "Free" parity. */

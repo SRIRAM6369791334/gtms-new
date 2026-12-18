@@ -477,10 +477,13 @@ class CustomerController extends Controller
             ]);
         }
 
+        $targetStep = (int) $request->input('target_step', 2);
+        $nextStep = ($targetStep >= 2 && $targetStep <= 8) ? $targetStep : 2;
+
         return response()->json([
             'status'   => 1,
             'message'  => 'Step 1 saved',
-            'redirect' => '/step2',
+            'redirect' => '/step' . $nextStep,
             'draft_id' => $leaseApp->id,
         ]);
     }
@@ -565,7 +568,10 @@ class CustomerController extends Controller
             return response()->json(['status' => 1, 'message' => 'Draft saved', 'redirect' => '/application']);
         }
 
-        return response()->json(['status' => 1, 'message' => 'Step 2 saved', 'redirect' => '/step3']);
+        $targetStep = (int) $request->input('target_step', 3);
+        $nextStep = ($targetStep >= 3 && $targetStep <= 8) ? $targetStep : 3;
+
+        return response()->json(['status' => 1, 'message' => 'Step 2 saved', 'redirect' => '/step' . $nextStep]);
     }
 
     // ───────────────────────────────────────
@@ -650,7 +656,10 @@ class CustomerController extends Controller
             return response()->json(['status' => 1, 'message' => 'Draft saved', 'redirect' => '/application']);
         }
 
-        return response()->json(['status' => 1, 'message' => 'Step 3 saved', 'redirect' => '/step4']);
+        $targetStep = (int) $request->input('target_step', 4);
+        $nextStep = ($targetStep >= 4 && $targetStep <= 8) ? $targetStep : 4;
+
+        return response()->json(['status' => 1, 'message' => 'Step 3 saved', 'redirect' => '/step' . $nextStep]);
     }
 
     // ───────────────────────────────────────
@@ -1335,10 +1344,13 @@ class CustomerController extends Controller
             return redirect('/application');
         }
 
+        $targetStep = (int) $request->input('target_step', 7);
+        $nextStep = ($targetStep >= 7 && $targetStep <= 8) ? $targetStep : 7;
+
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['status' => 1, 'message' => 'Step 6 saved', 'redirect' => '/step7']);
+            return response()->json(['status' => 1, 'message' => 'Step 6 saved', 'redirect' => '/step' . $nextStep]);
         }
-        return redirect()->route('step7');
+        return redirect()->route('step' . $nextStep);
     }
 
     // ───────────────────────────────────────
@@ -1514,8 +1526,11 @@ class CustomerController extends Controller
             return redirect('/application');
         }
 
+        $targetStep = (int) $request->input('target_step', 8);
+        $nextStep = ($targetStep === 8) ? 8 : 8;
+
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['status' => 1, 'message' => 'Step 7 saved', 'redirect' => '/step8']);
+            return response()->json(['status' => 1, 'message' => 'Step 7 saved', 'redirect' => '/step' . $nextStep]);
         }
         return redirect()->route('step8');
     }

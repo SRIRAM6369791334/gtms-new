@@ -547,7 +547,9 @@ class DroneSurveyController extends Controller
             return redirect()->route('drone-survey.index')
                 ->with('success', "Drone survey {$survey->survey_no} saved as a draft. Use Resume to continue it later.");
         }
-        return redirect()->route('drone-survey.step', ['step' => $step + 1, 'resume' => $survey->id]);
+        $targetStep = (int) $request->input('target_step', $step + 1);
+        $nextStep = ($targetStep > $step && $targetStep <= self::WIZARD_STEPS) ? $targetStep : ($step + 1);
+        return redirect()->route('drone-survey.step', ['step' => $nextStep, 'resume' => $survey->id]);
     }
 
     /** [value, paid, pending, status, waiverColumns] — "Free" parity with the other modules. */

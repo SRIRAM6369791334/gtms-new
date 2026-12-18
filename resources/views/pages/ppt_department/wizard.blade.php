@@ -24,21 +24,14 @@
     <div class="wizard-wrap" style="max-width:980px;">
 
       {{-- Stepper --}}
-      <div class="step-progress">
-        @foreach($labels as $i => $label)
-          @php $n = $i + 1; $canJump = $app && $n < $step; @endphp
-          <div class="sp-step {{ $n < $step ? 'done' : ($n === $step ? 'active' : '') }}">
-            @if($canJump)
-              <a href="{{ route('ppt-department.step', ['step' => $n, 'resume' => $app->id]) }}" class="text-decoration-none" aria-label="Go to step {{ $n }}: {{ $label }}">
-                <div class="circ"><i class="bi bi-check-lg"></i></div>
-              </a>
-            @else
-              <div class="circ">@if($n < $step)<i class="bi bi-check-lg"></i>@else{{ $n }}@endif</div>
-            @endif
-            <div class="sp-label">{{ $label }}</div>
-          </div>
-        @endforeach
-      </div>
+      @include('layouts.partials.wizard_step_progress', [
+        'labels'      => $labels,
+        'step'        => $step,
+        'total'       => $total,
+        'stepUrls'    => $app ? collect(range(1, $total))->mapWithKeys(fn ($n) => [$n => route('ppt-department.step', ['step' => $n, 'resume' => $app->id])])->all() : [],
+        'formId'      => !$isFinal ? 'pptWizardForm' : null,
+        'exitInputId' => 'ppt_exit',
+      ])
 
       <div class="wizard-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">

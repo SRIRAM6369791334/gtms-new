@@ -457,7 +457,9 @@ class DgpsSurveyController extends Controller
             return redirect()->route('dgps-survey.index')
                 ->with('success', "DGPS survey {$survey->survey_no} saved as a draft. Use Resume to continue it later.");
         }
-        return redirect()->route('dgps-survey.step', ['step' => $step + 1, 'resume' => $survey->id]);
+        $targetStep = (int) $request->input('target_step', $step + 1);
+        $nextStep = ($targetStep > $step && $targetStep <= self::WIZARD_STEPS) ? $targetStep : ($step + 1);
+        return redirect()->route('dgps-survey.step', ['step' => $nextStep, 'resume' => $survey->id]);
     }
 
     /** [value, paid, pending, status, waiverColumns] — Lease / Mining / EC "Free" parity. */
