@@ -1760,7 +1760,8 @@
                   $isMandatoryDoc = $doc->isMandatory();
                   $isCustomDoc = !$doc->document_field_id && $doc->document_name !== optional($doc->folder)->name;
                   $fId = $doc->folder_id;
-                  $folderLabel = $doc->folder?->name ?: 'Other documents';
+                  $matchedFolder = $isCustomDoc ? \App\Support\PptDocumentOrder::matchFolder((string) $doc->document_name, $pptFolders) : null;
+                  $folderLabel = $matchedFolder?->name ?: ($doc->folder?->name ?: 'Other documents');
                 @endphp
                 {{-- approved (Stage 6.3+): only uploaded documents are listed --}}
                 @if($isApproved && !$hasUploaded)

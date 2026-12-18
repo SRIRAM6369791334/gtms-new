@@ -706,14 +706,35 @@ class PptDepartmentController extends Controller
             'document_name' => 'required|string|min:2|max:255',
         ], ['document_name.required' => 'Enter the document name.']);
 
-        $folder = $this->pptFolders()->firstWhere('id', (int) $data['folder_id']);
+        $folders = $this->pptFolders();
+        $folder = $folders->firstWhere('id', (int) $data['folder_id']);
         if (!$folder) {
             throw \Illuminate\Validation\ValidationException::withMessages(['folder_id' => 'Unknown PPT folder.']);
         }
-        $name = trim($data['document_name']);
-        if (PptDocument::where('ppt_application_id', $app->id)->where('folder_id', $folder->id)
-            ->whereRaw('LOWER(document_name) = ?', [mb_strtolower($name)])->exists()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['document_name' => 'A document with this name already exists in this folder.']);
+        $name = trim((string) preg_replace('/\s+/u', ' ', (string) $data['document_name']));
+        if (mb_strlen($name) < 2) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['document_name' => 'Enter the document name.']);
+        }
+        // If the document name starts with a statutory document's name (e.g. "SEIAA Agenda 1"), file it under that folder
+        if ($matchedFolder = \App\Support\PptDocumentOrder::matchFolder($name, $folders)) {
+            $folder = $matchedFolder;
+        }
+        $existingNames = PptDocument::where('ppt_application_id', $app->id)
+            ->where('folder_id', $folder->id)
+            ->pluck('document_name')
+            ->map(fn ($n) => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) $n))))
+            ->all();
+        $existingSet = array_flip($existingNames);
+
+        if (isset($existingSet[mb_strtolower($name)])) {
+            $counter = 1;
+            do {
+                $suffix = (string) $counter;
+                $base = mb_substr($name, 0, 255 - mb_strlen($suffix));
+                $candidate = $base . $suffix;
+                $counter++;
+            } while (isset($existingSet[mb_strtolower($candidate)]));
+            $name = $candidate;
         }
         $doc = PptDocument::create([
             'ppt_application_id' => $app->id,

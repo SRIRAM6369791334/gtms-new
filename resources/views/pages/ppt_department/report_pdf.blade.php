@@ -335,12 +335,7 @@
         </thead>
         <tbody>
           @php
-            $folderOrder = $pptFolders->pluck('sort_order', 'id');
-            $reportDocs = $ppt->documents->sortBy(fn ($d) => [
-              ($d->document_field_id || $d->document_name === optional($d->folder)->name) ? 0 : 1,
-              $folderOrder[$d->folder_id] ?? 999,
-              $d->id,
-            ])->values();
+            $reportDocs = \App\Support\PptDocumentOrder::sort($ppt->documents->loadMissing('folder'), $pptFolders);
           @endphp
           @if($reportDocs->isNotEmpty())
             @foreach($reportDocs as $idx => $doc)
