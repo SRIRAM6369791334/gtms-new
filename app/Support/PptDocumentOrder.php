@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
 class PptDocumentOrder
 {
     private const LAST = 'terms of reference';
+    private const LAST_ALIASES = ['terms of reference', 'environmental clearance'];
 
     private static function normalize(string $value): string
     {
@@ -36,6 +37,10 @@ class PptDocumentOrder
                 return $folder;
             }
         }
+        // B2 renames the "Terms of Reference" slot to "Environmental Clearance"
+        if (str_starts_with($name, 'environmental clearance')) {
+            return $folders->first(fn ($f) => self::normalize((string) $f->name) === self::LAST);
+        }
 
         return null;
     }
@@ -52,15 +57,20 @@ class PptDocumentOrder
         $beforeLast = (float) $lastSlot - 0.5;
 
         return $docs->sortBy(function ($d) use ($order, $names, $firstFolderId, $beforeLast) {
-            $isStandard = $d->document_field_id || $d->document_name === optional($d->folder)->name;
+            $isStandard = method_exists($d, 'isCustomSlot')
+                ? !$d->isCustomSlot()
+                : ($d->document_field_id || $d->document_name === optional($d->folder)->name);
             if ($isStandard) {
                 return [(float) ($order[$d->folder_id] ?? 999), 0, $d->id];
             }
             $name = self::normalize((string) $d->document_name);
+            if (str_starts_with($name, 'environmental clearance')) {
+                return [$beforeLast, 1, $d->id];
+            }
             foreach ($names as $master => $slot) {
                 if ($master !== '' && str_starts_with($name, $master)) {
-                    // never below Terms of Reference itself
-                    $pos = $master === self::LAST ? $beforeLast : (float) $slot;
+                    // never below Terms of Reference / Environmental Clearance itself
+                    $pos = in_array($master, self::LAST_ALIASES, true) ? $beforeLast : (float) $slot;
                     return [$pos, 1, $d->id];
                 }
             }

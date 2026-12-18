@@ -131,6 +131,7 @@ class PptDepartmentController extends Controller
      */
     private function ensureDocumentSlots(PptApplication $app): void
     {
+        $isB2 = $app->isB2Category();
         foreach ($this->pptFolders() as $folder) {
             $fields = \App\Models\DocumentField::where('folder_id', $folder->id)->where('status', 1)->orderBy('sort_order')->get();
             if ($fields->isNotEmpty()) {
@@ -140,14 +141,29 @@ class PptDepartmentController extends Controller
                         ['document_name' => $field->name, 'is_mandatory' => (bool) $field->required, 'status' => 'pending']
                     );
                 }
-            } elseif (!PptDocument::where('ppt_application_id', $app->id)->where('folder_id', $folder->id)->exists()) {
-                PptDocument::create([
-                    'ppt_application_id' => $app->id,
-                    'folder_id'          => $folder->id,
-                    'document_name'      => $folder->name,
-                    'is_mandatory'       => false,
-                    'status'             => 'pending',
-                ]);
+            } else {
+                $isTorFolder = strcasecmp(trim((string) $folder->name), 'Terms of Reference') === 0;
+                $slotName = ($isTorFolder && $isB2) ? PptDocument::B2_FINAL_DOC_NAME : $folder->name;
+
+                $existing = PptDocument::where('ppt_application_id', $app->id)
+                    ->where('folder_id', $folder->id)
+                    ->whereNull('document_field_id')
+                    ->get()
+                    ->first(fn ($d) => in_array($d->document_name, [$folder->name, PptDocument::B2_FINAL_DOC_NAME], true));
+
+                if ($existing) {
+                    if ($isTorFolder && $existing->document_name !== $slotName) {
+                        $existing->update(['document_name' => $slotName]);
+                    }
+                } else {
+                    PptDocument::create([
+                        'ppt_application_id' => $app->id,
+                        'folder_id'          => $folder->id,
+                        'document_name'      => $slotName,
+                        'is_mandatory'       => false,
+                        'status'             => 'pending',
+                    ]);
+                }
             }
         }
     }
@@ -173,7 +189,7 @@ class PptDepartmentController extends Controller
                         'id'         => $d->id,
                         'name'       => $d->document_name,
                         'mandatory'  => $d->isMandatory(),
-                        'is_custom'  => !$d->document_field_id && $d->document_name !== optional($d->folder)->name,
+                        'is_custom'  => $d->isCustomSlot(),
                         'status'     => $d->status,
                         'file_name'  => $d->file_name,
                         'file_url'   => $d->publicUrl(),
@@ -259,7 +275,9 @@ class PptDepartmentController extends Controller
             'environment_project_id' => $project->id,
             'master_project_id'      => $ppt->master_project_id ?: $project->master_project_id,
             'common_id'              => $ppt->common_id ?: $project->common_id,
+            'presentation_stage'     => $project->category === 'B2' ? 'b2_presentation' : $ppt->presentation_stage,
         ]);
+        $this->ensureDocumentSlots($ppt);
         $this->logPpt($ppt, 'linked_to_project', "Linked to EC project {$project->project_code}.");
         ActivityLog::create([
             'loggable_type' => EnvironmentProject::class, 'loggable_id' => $project->id, 'user_id' => Auth::id(),
@@ -674,7 +692,7 @@ class PptDepartmentController extends Controller
         $this->guardCompleted(PptApplication::find($id));
         $doc = PptDocument::where('ppt_application_id', $id)->findOrFail($document);
         PptDocument::deleteStoredFile($doc->file_path);
-        $isCustom = !$doc->document_field_id && $doc->document_name !== optional($doc->folder)->name;
+        $isCustom = $doc->isCustomSlot();
         if ($isCustom) {
             $doc->forceDelete();
         } else {
@@ -744,11 +762,15 @@ class PptDepartmentController extends Controller
             'status'             => 'pending',
         ]);
 
+        $folderDisplay = ($app->isB2Category() && strcasecmp(trim((string) $folder->name), 'Terms of Reference') === 0)
+            ? PptDocument::B2_FINAL_DOC_NAME
+            : $folder->name;
+
         return response()->json([
             'status'    => 1,
             'doc_id'    => $doc->id,
             'documents' => $this->documentsPayload($app),
-            'message'   => "'{$name}' added to {$folder->name}.",
+            'message'   => "'{$name}' added to {$folderDisplay}.",
         ]);
     }
 

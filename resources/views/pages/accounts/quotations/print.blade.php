@@ -505,6 +505,69 @@
       font-size: 14.5px;
       margin-bottom: 4px;
     }
+
+    .remittance-signatory-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 18px;
+      margin-top: 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .remittance-col {
+      flex: 1 1 50%;
+      width: 50%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .remittance-col .remittance-box {
+      margin-top: 0;
+    }
+
+    .remittance-col table.account-table {
+      width: 100% !important;
+      min-width: 0;
+      font-size: 14.5px;
+    }
+
+    .remittance-col table.account-table td {
+      padding: 4px 7px;
+      vertical-align: top;
+    }
+
+    .remittance-col table.account-table td.lbl {
+      width: 138px;
+      white-space: nowrap;
+    }
+
+    .remittance-col .prepared-meta {
+      margin-top: 14px;
+      font-size: 14.5px;
+      color: #64748b;
+    }
+
+    .signatory-box {
+      flex: 1 1 50%;
+      width: 50%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .signatory-box .signatory-inner {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
   </style>
 </head>
 
@@ -734,51 +797,52 @@
               @endif
             </div>
 
-            <div class="remittance-box" style="margin-top: 10px;">
-              <div class="section-heading" style="font-size: 16px; margin-bottom: 6px;">Official Remittance Account Details</div>
-              <table class="account-table">
-                <tbody>
-                  <tr>
-                    <td class="lbl">Beneficiary Name</td>
-                    <td style="font-weight: bold;">{{ $bank->account_name ?? 'Geo Technical Mining Solutions' }}</td>
-                  </tr>
-                  <tr>
-                    <td class="lbl">Account No.</td>
-                    <td style="font-family: monospace; font-weight: bold; font-size: 16px;">{{ $bank->account_number ?? '107302000001265' }}</td>
-                  </tr>
-                  <tr>
-                    <td class="lbl">Bank / Branch</td>
-                    <td>{{ $bank->bank_name ?? 'Indian Overseas Bank' }}{{ !empty($bank->branch_name) ? '/ ' . $bank->branch_name : '' }}</td>
-                  </tr>
-                  <tr>
-                    <td class="lbl">IFSC Code</td>
-                    <td style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $bank->ifsc_code ?? 'IOBA0001073' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <div class="remittance-signatory-row">
+              <div class="remittance-col">
+                <div class="remittance-box">
+                  <div class="section-heading" style="font-size: 16px; margin-top: 0; margin-bottom: 6px;">Official Remittance Account Details</div>
+                  <table class="account-table">
+                    <tbody>
+                      <tr>
+                        <td class="lbl">Beneficiary Name</td>
+                        <td style="font-weight: bold;">{{ $bank->account_name ?? 'Geo Technical Mining Solutions' }}</td>
+                      </tr>
+                      <tr>
+                        <td class="lbl">Account No.</td>
+                        <td style="font-family: monospace; font-weight: bold; font-size: 15.5px;">{{ $bank->account_number ?? '107302000001265' }}</td>
+                      </tr>
+                      <tr>
+                        <td class="lbl">Bank / Branch</td>
+                        <td>{{ $bank->bank_name ?? 'Indian Overseas Bank' }}{{ !empty($bank->branch_name) ? '/ ' . $bank->branch_name : '' }}</td>
+                      </tr>
+                      <tr>
+                        <td class="lbl">IFSC Code</td>
+                        <td style="font-family: monospace; font-weight: bold; color: #1E3A8A;">{{ $bank->ifsc_code ?? 'IOBA0001073' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-            <!-- Authorized Signatory Stamp & Signature Block -->
-            <div class="signatory-box" style="margin-top: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
-              <div style="font-size: 14.5px; color: #64748b;">
-                <div>Prepared by: <strong>GTMS Accounts Department</strong></div>
-                <div style="margin-top: 3px;">System Generated Document &bull; Verified Copy</div>
+                <div class="prepared-meta">
+                  <div>Prepared by: <strong>GTMS Accounts Department</strong></div>
+                  <div style="margin-top: 3px;">System Generated Document &bull; Verified Copy</div>
+                </div>
               </div>
-              <div style="text-align: center; min-width: 260px; max-width: 340px;">
-                <div style="font-size: 15.5px; font-weight: bold; margin-bottom: 4px;">For GEO TECHNICAL MINING SOLUTIONS</div>
-                <div class="invoice-seal-slot">
-                  @if(!empty($sealImageUrl))
-                    <img src="{{ $sealImageUrl }}" alt="Authorized Signatory Seal" class="invoice-seal-img">
-                    <div class="seal-empty-space" style="display: none;"></div>
-                  @else
-                    <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
-                    <div class="seal-empty-space"></div>
-                  @endif
+
+              <!-- Authorized Signatory Stamp & Signature Block -->
+              <div class="signatory-box">
+                <div class="signatory-inner">
+                  <div style="font-size: 15px; font-weight: bold; margin-bottom: 4px;">For GEO TECHNICAL MINING SOLUTIONS</div>
+                  <div class="invoice-seal-slot">
+                    @if(!empty($sealImageUrl))
+                      <img src="{{ $sealImageUrl }}" alt="Authorized Signatory Seal" class="invoice-seal-img">
+                      <div class="seal-empty-space" style="display: none;"></div>
+                    @else
+                      <img src="" alt="Authorized Signatory Seal" class="invoice-seal-img" style="display: none;">
+                      <div class="seal-empty-space"></div>
+                    @endif
+                  </div>
                 </div>
-                <div style="border-top: 1px dashed #000000; padding-top: 5px; font-size: 15.5px; font-weight: 700; color: #0F172A;">
-                  {{ $quotation->authorized_signatory ?: 'Dr. S. Karuppannan, M.Sc., Ph.D.' }}
-                </div>
-                <div style="font-size: 13.5px; color: #475569; margin-top: 2px;">Authorized Signatory / Branch</div>
               </div>
             </div>
           </td>

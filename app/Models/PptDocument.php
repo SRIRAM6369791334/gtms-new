@@ -13,6 +13,25 @@ class PptDocument extends Model
 
     protected $table = 'ppt_documents';
 
+    public const B2_FINAL_DOC_NAME = 'Environmental Clearance';
+
+    /** True for user-added custom documents (not a master folder/field slot). */
+    public function isCustomSlot(): bool
+    {
+        if ($this->document_field_id) {
+            return false;
+        }
+        $folderName = optional($this->folder)->name;
+        if ($this->document_name === $folderName) {
+            return false;
+        }
+        if (strcasecmp((string) $folderName, 'Terms of Reference') === 0
+            && strcasecmp((string) $this->document_name, self::B2_FINAL_DOC_NAME) === 0) {
+            return false;
+        }
+        return true;
+    }
+
     protected $fillable = [
         'ppt_application_id',
         'folder_id',

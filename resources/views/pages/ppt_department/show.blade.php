@@ -1758,10 +1758,13 @@
                 @php
                   $hasUploaded = filled($doc->file_path);
                   $isMandatoryDoc = $doc->isMandatory();
-                  $isCustomDoc = !$doc->document_field_id && $doc->document_name !== optional($doc->folder)->name;
+                  $isCustomDoc = $doc->isCustomSlot();
                   $fId = $doc->folder_id;
                   $matchedFolder = $isCustomDoc ? \App\Support\PptDocumentOrder::matchFolder((string) $doc->document_name, $pptFolders) : null;
-                  $folderLabel = $matchedFolder?->name ?: ($doc->folder?->name ?: 'Other documents');
+                  $rawFolderLabel = $matchedFolder?->name ?: ($doc->folder?->name ?: 'Other documents');
+                  $folderLabel = ($ppt->isB2Category() && strcasecmp($rawFolderLabel, 'Terms of Reference') === 0)
+                      ? \App\Models\PptDocument::B2_FINAL_DOC_NAME
+                      : $rawFolderLabel;
                 @endphp
                 {{-- approved (Stage 6.3+): only uploaded documents are listed --}}
                 @if($isApproved && !$hasUploaded)
@@ -1991,8 +1994,14 @@
             <div class="row g-2 align-items-center">
               <div class="col-md-3">
                 <select class="form-select form-select-sm" id="ppt_show_add_folder" aria-label="Document slot folder">
+                  @php $pptIsB2 = $ppt->isB2Category(); @endphp
                   @foreach($pptFolders as $pf)
-                    <option value="{{ $pf->id }}">{{ $pf->name }}</option>
+                    @php
+                      $pfLabel = ($pptIsB2 && strcasecmp(trim((string) $pf->name), 'Terms of Reference') === 0)
+                          ? \App\Models\PptDocument::B2_FINAL_DOC_NAME
+                          : $pf->name;
+                    @endphp
+                    <option value="{{ $pf->id }}">{{ $pfLabel }}</option>
                   @endforeach
                 </select>
               </div>

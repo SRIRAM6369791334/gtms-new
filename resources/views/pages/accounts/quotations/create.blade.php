@@ -1317,7 +1317,7 @@
                 </div>
                 <div class="card-body p-4 bg-white">
                     <div class="row g-3 mb-4">
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label" for="validity_days_input">Offer Validity Period</label>
                             <div class="input-group">
                                 <input type="number" min="1" max="365" name="validity_days" id="validity_days_input" class="form-control" value="{{ old('validity_days', 30) }}" required>
@@ -1331,7 +1331,7 @@
                                 <span class="quick-pill validity-pill" data-days="60">60 Days</span>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label" for="quotation_status_select">Initial Proposal Status</label>
                             <div class="icon-input-group">
                                 <div class="input-icon-box">
@@ -1348,28 +1348,6 @@
                                 <span class="quick-pill status-pill {{ old('status', 'draft') === 'draft' ? 'active' : '' }}" data-status="draft">Draft</span>
                                 <span class="quick-pill status-pill {{ old('status') === 'sent' ? 'active' : '' }}" data-status="sent">Sent</span>
                                 <span class="quick-pill status-pill {{ old('status') === 'accepted' ? 'active' : '' }}" data-status="accepted">Accepted</span>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="authorized_signatory_input">Authorized Signatory / Branch</label>
-                            <div class="icon-input-group">
-                                <div class="input-icon-box">
-                                    <i class="fas fa-signature text-primary"></i>
-                                </div>
-                                <input type="text" 
-                                       name="authorized_signatory" 
-                                       id="authorized_signatory_input" 
-                                       class="form-control fw-semibold" 
-                                       value="{{ old('authorized_signatory', 'Dr. S. Karuppannan, M.Sc., Ph.D.') }}" 
-                                       placeholder="e.g. Dr. S. Karuppannan, M.Sc., Ph.D." 
-                                       required>
-                            </div>
-                            <!-- Quick Signatory Presets -->
-                            <div class="quotation-presets">
-                                <span class="quick-pill signatory-pill" data-val="Dr. S. Karuppannan, M.Sc., Ph.D.">Dr. S. Karuppannan</span>
-                                <span class="quick-pill signatory-pill" data-val="Mr. G. Umamaheswaran, M.Sc.">Mr. G. Umamaheswaran</span>
-                                <span class="quick-pill signatory-pill" data-val="GTMS Head Office (Dharmapuri)">Head Office</span>
-                                <span class="quick-pill signatory-pill" data-val="Authorized Signatory">Generic</span>
                             </div>
                         </div>
                     </div>
@@ -1830,17 +1808,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
-
-    // Signatory / Branch Interactive Pills
-    document.querySelectorAll('.signatory-pill').forEach(pill => {
-        pill.addEventListener('click', function() {
-            const signatoryInput = document.getElementById('authorized_signatory_input');
-            if (signatoryInput) {
-                signatoryInput.value = this.dataset.val;
-                signatoryInput.focus();
-            }
-        });
-    });
 
     // Recalculate Totals Function
     function recalculateTotals() {

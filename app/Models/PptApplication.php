@@ -72,6 +72,21 @@ class PptApplication extends Model
         return $this->status === 'draft';
     }
 
+    /** True when this PPT application belongs to a Category B2 EC project. */
+    public function isB2Category(): bool
+    {
+        if ($this->presentation_stage === 'b2_presentation') {
+            return true;
+        }
+        if (strtoupper((string) $this->environmentProject?->category) === 'B2') {
+            return true;
+        }
+        if ($this->master_project_id) {
+            return strtoupper((string) EnvironmentProject::where('master_project_id', $this->master_project_id)->value('category')) === 'B2';
+        }
+        return false;
+    }
+
     /** Completed records are locked for staff; only a Super Admin can correct them. */
     public function isCompleted(): bool
     {
