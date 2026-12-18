@@ -2079,7 +2079,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
             ];
             $edMinId = $project->mineral_id ?? $project->miningApplication?->mineral_id ?? $project->leaseApplication?->mineral_id;
             $edTenVal = $project->lease_tenure_value ?? $project->miningApplication?->validity_years ?? $project->leaseApplication?->lease_period_years;
-            $edTenUnit = $project->lease_tenure_unit ?: 'years';
+            $edTenUnit = $project->lease_tenure_unit ?: ($project->miningApplication?->validity_unit ?: 'years');
           @endphp
           @foreach($ef as [$n, $l, $t, $req, $v, $col])
             @if($n === 'location')

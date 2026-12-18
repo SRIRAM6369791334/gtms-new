@@ -108,6 +108,7 @@ class MiningController extends Controller
         $prefillData = [
             'current_step'   => max(1, min(9, (int)$request->query('step', 1))),
             'validity_years' => 5,
+            'validity_unit'  => 'years',
         ];
         if ($request->filled('resume')) {
             $resumeApp = MiningApplication::with([
@@ -152,6 +153,7 @@ class MiningController extends Controller
                     'survey_numbers_text'      => $resumeApp->survey_numbers_text ?? ($lease?->surveyNumbers?->pluck('survey_no')->filter()->join(', ') ?? ''),
                     'area_extent_ha'           => $resumeApp->area_extent_ha ?? ($lease?->area_extent_ha ?? ''),
                     'validity_years'           => $resumeApp->validity_years ?? ($lease?->lease_period_years ?? 5),
+                    'validity_unit'            => $resumeApp->validity_unit ?? 'years',
                     'mineral_ids'              => $mineralIds,
                     'other_mineral_name'       => $resumeApp->other_mineral_name ?? ($lease?->other_mineral_name ?? ''),
                     'existing_docs'            => $resumeApp->documents,
@@ -195,6 +197,7 @@ class MiningController extends Controller
                     'survey_numbers_text'      => $lease->surveyNumbers->pluck('survey_no')->filter()->join(', '),
                     'area_extent_ha'           => $lease->area_extent_ha,
                     'validity_years'           => $lease->lease_period_years ?? 5,
+                    'validity_unit'            => 'years',
                     'mineral_ids'              => $mineralIds,
                     'other_mineral_name'       => $lease->other_mineral_name ?? '',
                     'existing_docs'            => $lease->documents,
@@ -239,6 +242,9 @@ class MiningController extends Controller
         $isOthersNatureOfWork = $now && strtolower(trim($now->name)) === 'others';
         $isStockyard = $now && strtolower(trim($now->name)) === 'stockyard';
 
+        $validityUnit = $request->input('validity_unit') === 'months' ? 'months' : 'years';
+        $maxValidity  = $validityUnit === 'months' ? 600 : 50;
+
         $rules = [
             'nature_of_work_id'         => 'required|exists:nature_of_works,id',
             'other_nature_of_work_name' => $isOthersNatureOfWork ? 'required|string|max:255' : 'nullable|string|max:255',
@@ -250,7 +256,8 @@ class MiningController extends Controller
             'village'                   => 'nullable|string|max:255',
             'survey_numbers_text'       => 'nullable|string|max:500',
             'area_extent_ha'            => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+(\.[0-9]+)*$/'],
-            'validity_years'            => 'nullable|integer|min:1|max:50',
+            'validity_unit'             => 'nullable|in:years,months',
+            'validity_years'            => "nullable|integer|min:1|max:{$maxValidity}",
             'other_mineral_name'        => 'nullable|string|max:255',
         ];
 
@@ -371,6 +378,7 @@ class MiningController extends Controller
                 'survey_numbers_text' => $request->survey_numbers_text,
                 'area_extent_ha'      => $request->area_extent_ha,
                 'validity_years'      => $request->filled('validity_years') ? (int) $request->input('validity_years') : ($miningApp->validity_years ?? 5),
+                'validity_unit'       => $request->filled('validity_unit') ? $validityUnit : ($miningApp->validity_unit ?? 'years'),
                 'product_value'       => $prodVal,
                 'paid_amount'         => $paidVal,
                 'pending_amount'      => $pendingVal,
@@ -395,7 +403,7 @@ class MiningController extends Controller
             }
 
             $miningApp->update($appUpdates);
-            if ($miningApp->leaseApplication && $request->filled('validity_years')) {
+            if ($miningApp->leaseApplication && $request->filled('validity_years') && ($appUpdates['validity_unit'] ?? 'years') === 'years') {
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
             $applicationNo = $miningApp->application_no;
@@ -424,6 +432,7 @@ class MiningController extends Controller
                 'survey_numbers_text' => $request->survey_numbers_text,
                 'area_extent_ha'      => $request->area_extent_ha,
                 'validity_years'      => $request->filled('validity_years') ? (int) $request->input('validity_years') : 5,
+                'validity_unit'       => $validityUnit,
                 'product_value'       => $prodVal,
                 'paid_amount'         => $paidVal,
                 'pending_amount'      => $pendingVal,
@@ -437,7 +446,7 @@ class MiningController extends Controller
                 'created_by'          => Auth::id(),
             ]);
 
-            if ($miningApp->leaseApplication && $request->filled('validity_years')) {
+            if ($miningApp->leaseApplication && $request->filled('validity_years') && $validityUnit === 'years') {
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
         }
@@ -662,6 +671,9 @@ class MiningController extends Controller
             \App\Support\CompletedEdit::guard($lockedApp->isCompleted(), route('projectfolder'));
         }
 
+        $autoValidityUnit = $request->input('validity_unit') === 'months' ? 'months' : 'years';
+        $autoMaxValidity  = $autoValidityUnit === 'months' ? 600 : 50;
+
         // Autosave is partial, so formats are checked only for fields that are filled
         $this->normalizeIdentityInput($request);
         $validator = Validator::make($request->all(), array_merge($this->identityFormatRules(false), [
@@ -671,7 +683,8 @@ class MiningController extends Controller
             'applicant_type_id' => 'nullable|exists:applicant_types,id',
             'district_id'       => 'nullable|exists:districts,id',
             'area_extent_ha'    => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+(\.[0-9]+)*$/'],
-            'validity_years'    => 'nullable|integer|min:1|max:50',
+            'validity_unit'     => 'nullable|in:years,months',
+            'validity_years'    => "nullable|integer|min:1|max:{$autoMaxValidity}",
             'product_value'     => 'nullable|numeric|min:0',
             'paid_amount'       => 'nullable|numeric|min:0',
             'payment_status'    => 'nullable|in:pending,partial,paid,free',
@@ -787,10 +800,16 @@ class MiningController extends Controller
             if ($request->filled('village')) $appUpdates['village'] = $request->input('village');
             if ($request->filled('survey_numbers_text')) $appUpdates['survey_numbers_text'] = $request->input('survey_numbers_text');
             if ($request->filled('area_extent_ha')) $appUpdates['area_extent_ha'] = $request->input('area_extent_ha');
+            if ($request->filled('validity_unit')) {
+                $appUpdates['validity_unit'] = $autoValidityUnit;
+            }
+            $effectiveUnit = $request->filled('validity_unit')
+                ? $autoValidityUnit
+                : ($miningApp->validity_unit ?? 'years');
             if ($request->filled('validity_years')) {
                 $valYears = (int) $request->input('validity_years');
                 $appUpdates['validity_years'] = $valYears;
-                if ($miningApp->leaseApplication) {
+                if ($miningApp->leaseApplication && $effectiveUnit === 'years') {
                     $miningApp->leaseApplication->update(['lease_period_years' => $valYears]);
                 }
             }
@@ -813,7 +832,7 @@ class MiningController extends Controller
                 $miningApp->minerals()->detach();
             }
 
-            if ($miningApp->leaseApplication && $request->filled('validity_years')) {
+            if ($miningApp->leaseApplication && $request->filled('validity_years') && $effectiveUnit === 'years') {
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
         } else {
@@ -843,6 +862,7 @@ class MiningController extends Controller
                 'survey_numbers_text'       => $request->input('survey_numbers_text'),
                 'area_extent_ha'            => $request->input('area_extent_ha'),
                 'validity_years'            => $request->filled('validity_years') ? (int) $request->input('validity_years') : 5,
+                'validity_unit'             => $autoValidityUnit,
                 'stage'                     => '6.1',
                 'current_step'              => $step,
                 'status'                    => 'draft',
@@ -854,7 +874,7 @@ class MiningController extends Controller
                 $miningApp->minerals()->sync($mineralIds);
             }
 
-            if ($miningApp->leaseApplication && $request->filled('validity_years')) {
+            if ($miningApp->leaseApplication && $request->filled('validity_years') && $autoValidityUnit === 'years') {
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
         }
@@ -1953,7 +1973,7 @@ class MiningController extends Controller
                 'mineral_id'               => $mining->mineral_id ?: null,
                 'other_mineral_name'       => $mining->other_mineral_name ?: null,
                 'lease_tenure_value'       => $mining->validity_years ?: null,
-                'lease_tenure_unit'        => $mining->validity_years ? 'years' : null,
+                'lease_tenure_unit'        => $mining->validity_years ? ($mining->validity_unit ?: 'years') : null,
                 'approved_mining_plan_no'  => $mining->approval_order_no ?: null,
                 'go_number'                => $mining->leaseApplication?->go_number ?: null,
                 'contact_name'             => $cust?->customer_name,

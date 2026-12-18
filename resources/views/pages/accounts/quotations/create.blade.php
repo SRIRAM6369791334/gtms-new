@@ -1095,7 +1095,7 @@
                                 <tr>
                                     <th style="width: 4%; text-align: center;">#</th>
                                     <th style="width: 42%;">Statutory Service Specification</th>
-                                    <th style="width: 10%; text-align: center;">Qty / Extent</th>
+                                    <th style="width: 10%; text-align: center;">Qty</th>
                                     <th style="width: 10%; text-align: center;">Unit</th>
                                     <th style="width: 17%; text-align: right;">Unit Rate (₹)</th>
                                     <th style="width: 12%; text-align: right;">Line Total (₹)</th>

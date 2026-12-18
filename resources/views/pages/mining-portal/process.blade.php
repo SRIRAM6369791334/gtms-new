@@ -2106,7 +2106,7 @@ table.pr-table thead th,
                             </div>
                             <div class="col-md-3 col-sm-6">
                                 <span class="text-dark d-block small">Lease Period</span>
-                                <strong class="text-dark">{{ $application->validity_years ?? ($application->leaseApplication->lease_period_years ?? 5) }} Years</strong>
+                                <strong class="text-dark">{{ $application->validity_years ? $application->validity_display : (($application->leaseApplication->lease_period_years ?? 5) . ' Years') }}</strong>
                             </div>
                             <div class="col-md-3 col-sm-6">
                                 <span class="text-dark d-block small">Quarry Extent</span>

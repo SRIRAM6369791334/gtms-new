@@ -204,7 +204,7 @@
                       @can('nabet.invoice.edit')
                         <a href="{{ route('nabet.invoices.edit', $inv->id) }}" class="btn-action-icon" style="background:#eef2ff; border-color:#c7d2fe; color:#4338ca;" title="Edit Invoice"><i class="bi bi-pencil-square"></i></a>
                       @endcan
-                      <a href="{{ route('nabet.invoices.print', $inv->id) }}" target="_blank" class="btn-action-icon" style="background:#f1f5f9; border-color:#cbd5e1; color:#334155;" title="Print Official A4 Invoice"><i class="bi bi-printer"></i></a>
+                      <!-- <a href="{{ route('nabet.invoices.print', $inv->id) }}" target="_blank" class="btn-action-icon" style="background:#f1f5f9; border-color:#cbd5e1; color:#334155;" title="Print Official A4 Invoice"><i class="bi bi-printer"></i></a> -->
                       @can('nabet.invoice.delete')
                         <button type="button" class="btn-action-icon btn-del-nabet-inv" data-id="{{ $inv->id }}" data-no="{{ $inv->invoice_no }}" style="background:#fef2f2; border-color:#fecaca; color:#dc2626;" title="Delete Invoice"><i class="bi bi-trash3"></i></button>
                       @endcan

@@ -22,10 +22,8 @@ class NabetApplication extends Model
         'resume_ih'       => ['num' => '4.1', 'title' => 'Resume – IH Employee'],
         'resume_emp'      => ['num' => '4.2', 'title' => 'Resume – Empaneled Employee'],
         'certs_appt'      => ['num' => '4.3', 'title' => 'Certificates & Appointment Orders'],
-        'personal_resume' => ['num' => '4.4', 'title' => 'Personal Resume'],
-        'eia_resume'      => ['num' => '4.5', 'title' => 'EIA Resume'],
-        'field_photos'    => ['num' => '4.6', 'title' => 'Field Photos'],
-        'field_log'       => ['num' => '4.7', 'title' => 'Field Log Data'],
+        'field_photos'    => ['num' => '4.4', 'title' => 'Field Photos'],
+        'field_log'       => ['num' => '4.5', 'title' => 'Field Log Data'],
     ];
 
     protected $fillable = [

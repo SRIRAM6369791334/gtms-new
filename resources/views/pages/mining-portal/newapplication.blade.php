@@ -696,17 +696,32 @@
                                         <div class="form-text-hint s1-hint lz-hint">Quarry concession total area in standard decimal or Revenue Patta format.</div>
                                     </div>
 
+                                    @php
+                                        $validityUnit = old('validity_unit', $prefillData['validity_unit'] ?? 'years');
+                                        $validityUnit = $validityUnit === 'months' ? 'months' : 'years';
+                                        $validityVal  = old('validity_years', $prefillData['validity_years'] ?? 5);
+                                        $validityUnitLabel = $validityUnit === 'months'
+                                            ? ((int) $validityVal === 1 ? 'Month' : 'Months')
+                                            : ((int) $validityVal === 1 ? 'Year' : 'Years');
+                                    @endphp
                                     <div class="col-md-4">
                                         <label class="form-label s1-label lz-label" for="field_validity_years">
-                                            Lease Period (in Years) <span class="text-danger ms-1">*</span>
+                                            Lease Period <span class="text-danger ms-1">*</span>
                                         </label>
                                         <div class="input-group s1-input-group lz-group">
                                             <span class="input-group-text s1-addon lz-addon"><i class="bi bi-hourglass-split text-warning"></i></span>
-                                            <input type="number" name="validity_years" id="field_validity_years" class="form-control s1-input auto-filled-field font-monospace fw-bold lz-input" 
-                                                   min="1" max="50" step="1" placeholder="e.g. 5, 10, 20, 30" value="{{ old('validity_years', $prefillData['validity_years'] ?? 5) }}" required>
-                                            <span class="input-group-text bg-light text-muted fw-bold">Years</span>
+                                            <input type="number" name="validity_years" id="field_validity_years" class="form-control s1-input auto-filled-field font-monospace fw-bold lz-input"
+                                                   min="1" max="{{ $validityUnit === 'months' ? 600 : 50 }}" step="1"
+                                                   placeholder="{{ $validityUnit === 'months' ? 'e.g. 6, 12, 18, 24' : 'e.g. 5, 10, 20, 30' }}"
+                                                   value="{{ $validityVal }}" required>
+                                            <select name="validity_unit" id="field_validity_unit" class="form-select s1-input fw-bold bg-light text-dark border-start-0" style="width: auto; min-width: 112px; max-width: 135px; flex: 0 0 auto; padding: 10px 34px 10px 14px;" aria-label="Lease period unit">
+                                                <option value="years" {{ $validityUnit === 'years' ? 'selected' : '' }}>Years</option>
+                                                <option value="months" {{ $validityUnit === 'months' ? 'selected' : '' }}>Months</option>
+                                            </select>
                                         </div>
-                                        <div class="form-text-hint s1-hint lz-hint">Statutory mining lease tenure period in years (e.g. 5, 10, 20 or 30 years).</div>
+                                        <div class="form-text-hint s1-hint lz-hint" id="validity_period_hint">
+                                            {{ $validityUnit === 'months' ? 'Statutory mining lease tenure period in months (e.g. 6, 12, 18 or 24 months).' : 'Statutory mining lease tenure period in years (e.g. 5, 10, 20 or 30 years).' }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1793,7 +1808,7 @@
                                         <div class="col-lg-3 col-md-6">
                                             <div class="s8-data-tile">
                                                 <span class="s8-tile-label">Lease Period / Tenure</span>
-                                                <span class="s8-tile-value fw-bold text-navy" id="prev_validity_years">5 Years</span>
+                                                <span class="s8-tile-value fw-bold text-navy" id="prev_validity_years">{{ $validityVal }} {{ $validityUnitLabel }}</span>
                                             </div>
                                         </div>
                                         <div class="col-12">
@@ -6879,8 +6894,13 @@ function initMiningWizard() {
             var ds = document.getElementById('district_id');
             if (ds && !ds.value) return wizFail(ds, 'Select a district.');
             var vy = document.getElementById('field_validity_years');
-            if (vy && (!vy.value || parseInt(vy.value, 10) < 1 || parseInt(vy.value, 10) > 50)) {
-                return wizFail(vy, 'Enter a valid lease period between 1 and 50 years.');
+            var vu = document.getElementById('field_validity_unit')?.value || 'years';
+            var maxTenure = vu === 'months' ? 600 : 50;
+            var vyNum = parseInt(vy ? vy.value : '', 10);
+            if (vy && (!vy.value || isNaN(vyNum) || vyNum < 1 || vyNum > maxTenure)) {
+                return wizFail(vy, vu === 'months'
+                    ? 'Enter a valid lease period between 1 and 600 months.'
+                    : 'Enter a valid lease period between 1 and 50 years.');
             }
         }
         if (step === 5) {
@@ -7780,11 +7800,15 @@ function initMiningWizard() {
         document.getElementById('prev_extent').textContent = area ? area + ' Hectares' : 'Extent pending';
 
         var validity = document.getElementById('field_validity_years')?.value;
+        var valUnit = document.getElementById('field_validity_unit')?.value || 'years';
+        var valNum = parseInt(validity || '5', 10);
+        var unitLabel = valUnit === 'months' ? (valNum === 1 ? 'Month' : 'Months') : (valNum === 1 ? 'Year' : 'Years');
+        var tenureDisplay = (validity || '5') + ' ' + unitLabel;
         if (document.getElementById('prev_validity_years')) {
-            document.getElementById('prev_validity_years').textContent = validity ? validity + ' Years' : '5 Years';
+            document.getElementById('prev_validity_years').textContent = tenureDisplay;
         }
         if (document.getElementById('prev_tenure_badge')) {
-            document.getElementById('prev_tenure_badge').textContent = (validity || '5') + ' Years';
+            document.getElementById('prev_tenure_badge').textContent = tenureDisplay;
         }
 
         var minBox = document.getElementById('prev_mineral_box');
@@ -8396,6 +8420,26 @@ function initMiningWizard() {
     }
     $('#district_id').on('change', updateDistrictBadge);
     updateDistrictBadge();
+
+    function syncValidityUnitUI() {
+        var unitEl = document.getElementById('field_validity_unit');
+        var valEl = document.getElementById('field_validity_years');
+        var hintEl = document.getElementById('validity_period_hint');
+        if (!unitEl || !valEl) return;
+        var isMonths = unitEl.value === 'months';
+        valEl.setAttribute('max', isMonths ? '600' : '50');
+        valEl.setAttribute('placeholder', isMonths ? 'e.g. 6, 12, 18, 24' : 'e.g. 5, 10, 20, 30');
+        if (hintEl) {
+            hintEl.textContent = isMonths
+                ? 'Statutory mining lease tenure period in months (e.g. 6, 12, 18 or 24 months).'
+                : 'Statutory mining lease tenure period in years (e.g. 5, 10, 20 or 30 years).';
+        }
+    }
+    $('#field_validity_unit').on('change', function() {
+        syncValidityUnitUI();
+        if (typeof updatePreview === 'function') updatePreview();
+    });
+    syncValidityUnitUI();
 
     // Initialize to resolved active step (survives browser reload)
     var isMPInit = isMiningPlanSelected();

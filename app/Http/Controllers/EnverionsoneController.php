@@ -151,7 +151,7 @@ class EnverionsoneController extends Controller
                 'mineral_id'               => $draft->mineral_id ?? $draft->miningApplication?->mineral_id,
                 'other_mineral_name'       => $draft->other_mineral_name ?? $draft->miningApplication?->other_mineral_name,
                 'lease_tenure_value'       => $draft->lease_tenure_value ?? $draft->miningApplication?->validity_years,
-                'lease_tenure_unit'        => $draft->lease_tenure_unit ?? ($draft->miningApplication?->validity_years ? 'years' : 'years'),
+                'lease_tenure_unit'        => $draft->lease_tenure_unit ?? ($draft->miningApplication?->validity_unit ?: 'years'),
                 'approved_mining_plan_no'  => $draft->approved_mining_plan_no ?? $draft->miningApplication?->approval_order_no,
                 'go_number'                => $draft->go_number,
                 'contact_name'             => $draft->contact_name,

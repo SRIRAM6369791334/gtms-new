@@ -36,6 +36,7 @@ class MiningApplication extends Model
         'start_date',
         'end_date',
         'validity_years',
+        'validity_unit',
         'stage',
         'current_step',
         'status',
@@ -78,6 +79,20 @@ class MiningApplication extends Model
         'validity_years' => 'integer',
         'revision_opened_at' => 'datetime',
     ];
+
+    /**
+     * Formatted lease tenure label (e.g. "5 Years" or "6 Months").
+     */
+    public function getValidityDisplayAttribute(): string
+    {
+        $val = (int) ($this->validity_years ?? 5);
+        $unit = ($this->validity_unit ?? 'years') === 'months' ? 'months' : 'years';
+        $label = $unit === 'months'
+            ? ($val === 1 ? 'Month' : 'Months')
+            : ($val === 1 ? 'Year' : 'Years');
+
+        return "{$val} {$label}";
+    }
 
     public function getAreaExtentNumericAttribute(): ?float
     {

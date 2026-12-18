@@ -522,7 +522,10 @@ class EnvironmentProject extends Model
         if (!empty($this->lease_tenure_value) && ($this->lease_tenure_unit ?? 'years') === 'years') {
             return (int) $this->lease_tenure_value;
         }
-        return $this->miningApplication?->validity_years ?: ($this->leaseApplication?->lease_period_years ?: null);
+        if ($this->miningApplication?->validity_years && ($this->miningApplication->validity_unit ?? 'years') === 'years') {
+            return (int) $this->miningApplication->validity_years;
+        }
+        return $this->leaseApplication?->lease_period_years ?: null;
     }
 
     public function getLeaseTenureDisplayAttribute(): ?string
@@ -537,7 +540,10 @@ class EnvironmentProject extends Model
             };
             return "{$v} {$label}";
         }
-        if ($y = ($this->miningApplication?->validity_years ?: $this->leaseApplication?->lease_period_years)) {
+        if ($this->miningApplication?->validity_years) {
+            return $this->miningApplication->validity_display;
+        }
+        if ($y = $this->leaseApplication?->lease_period_years) {
             $y = (int) $y;
             return $y . ' ' . ($y === 1 ? 'Year' : 'Years');
         }

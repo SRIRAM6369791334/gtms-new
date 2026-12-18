@@ -175,12 +175,12 @@
               <i class="bi bi-pencil-square me-1"></i>Edit Invoice
             </a>
           @endcan
-          <button type="button" class="btn btn-outline-dark btn-sm px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetSealModal">
+          <!-- <button type="button" class="btn btn-outline-dark btn-sm px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#nabetSealModal">
             <i class="bi bi-patch-check me-1"></i>Seal &amp; Sign
           </button>
           <a href="{{ route('nabet.invoices.print', $invoice->id) }}" target="_blank" class="btn btn-navy btn-sm px-4 py-2">
             <i class="bi bi-printer-fill me-1"></i>Print Official A4
-          </a>
+          </a> -->
         </div>
       </div>
 

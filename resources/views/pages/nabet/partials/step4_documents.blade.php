@@ -64,10 +64,8 @@
           <option value="resume_ih">4.1 Resume – IH Employee</option>
           <option value="resume_emp">4.2 Resume – Empaneled Employee</option>
           <option value="certs_appt">4.3 Certificates &amp; Appointment Orders</option>
-          <option value="personal_resume">4.4 Personal Resume</option>
-          <option value="eia_resume">4.5 EIA Resume</option>
-          <option value="field_photos">4.6 Field Photos</option>
-          <option value="field_log">4.7 Field Log Data</option>
+          <option value="field_photos">4.4 Field Photos</option>
+          <option value="field_log">4.5 Field Log Data</option>
         </select>
         <button type="button" class="btn btn-sm btn-navy px-3" id="btn_step4_dz_browse"><i class="bi bi-folder2-open me-1"></i>Browse Files</button>
         <input type="file" id="step4_dz_input" class="d-none" multiple>
