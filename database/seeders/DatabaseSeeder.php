@@ -15,8 +15,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             GtmsMasterDataSeeder::class,
             MiningNatureOfWorkSeeder::class,
-            CustomerSeeder::class,
-            MasterPipelineSampleDataSeeder::class,
+            EnvironmentClearanceDocumentFieldsSeeder::class,
             NabetRepositoryFolderSeeder::class,
         ]);
     }
