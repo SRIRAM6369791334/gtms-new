@@ -4,7 +4,7 @@
 <head>
     @isset($correctionWizard)
         <link rel="stylesheet" href="{{ asset('css/application-corrections.css') }}?v=6">
-        <script src="{{ asset('js/correction-wizard.js') }}?v=3"></script>
+        <script src="{{ asset('js/correction-wizard.js') }}?v=4"></script>
     @endisset
     <!-- PAGE TITLE HERE -->
     <title>@yield('title')</title>

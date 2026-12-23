@@ -10,13 +10,13 @@
         <div><strong>Edit · {{ $context['reference'] }}</strong>
             <small>Step {{ $context['step'] }} of {{ $context['total'] }} · <span data-left></span></small>
         </div>
-        <div class="ca-bar-actions">
+        <!-- <div class="ca-bar-actions">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-more>More details</button>
             @if($context['module']!=='lease' || $context['step']!==5)
                 <button type="button" class="btn btn-outline-primary btn-sm" data-files>Documents</button>
             @endif
             <button type="button" class="btn btn-primary btn-sm" data-save-here>Save changes</button>
-        </div>
+        </div> -->
     </div>
     <div class="ca-feedback" role="status" aria-live="polite" hidden></div>
     <div class="ca-extra" hidden>

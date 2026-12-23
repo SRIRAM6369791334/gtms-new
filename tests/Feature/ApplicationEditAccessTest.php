@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ApplicationEditAccess as Access;
 use App\Services\ApplicationTrash;
 use App\Services\CorrectionSchema;
+use App\Support\LeaseChecklist;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -216,6 +217,58 @@ class ApplicationEditAccessTest extends TestCase
         $this->getJson(self::ROOT.'lease/1/edit')->assertSee('Corrected');
     }
 
+    private function seedLeaseFolders(array $ids): void
+    {
+        DB::table('modules')->insert([['id' => 2, 'code' => 'lease'], ['id' => 3, 'code' => 'mining']]);
+        foreach ($ids as $group => $id) {
+            DB::table('folders')->insert(['id' => $id, 'module_id' => 2, 'name' => LeaseChecklist::LABELS[$group], 'status' => 1, 'sort_order' => 10 - $group]);
+        }
+        DB::table('folders')->insert(['id' => 62, 'module_id' => 3, 'name' => 'Documents', 'status' => 1]);
+        DB::table('folders')->insert(['id' => 63, 'module_id' => 2, 'name' => 'Plan', 'status' => 0]);
+    }
+
+    #[TestWith([7, 8, 9])]
+    #[TestWith([13, 14, 15])]
+    #[TestWith([105, 83, 99])]
+    public function test_lease_add_document_uses_active_module_folders_and_reads_legacy_groups(int $documents, int $application, int $plan): void
+    {
+        $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
+        app()->usePublicPath($root);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+        $ids = [7 => $documents, 8 => $application, 9 => $plan];
+        $this->seedLeaseFolders($ids);
+        if ($documents !== 7) {
+            DB::table('folders')->insert(['id' => 7, 'module_id' => 3, 'name' => 'Field Log', 'status' => 1]);
+        }
+        $this->grant();
+        $url = self::ROOT.'lease/1/edit';
+        $this->actingAs($this->staff);
+        $model = LeaseApplication::findOrFail(1);
+        $form = new \App\Services\CorrectionFields('lease', $model);
+        $this->assertEquals($ids, $form->documents->leaseFolderIds);
+        $upload = fn ($folder) => $this->post($url, $this->form('lease') + [
+            'action' => 'submit', 'fields_json' => '{}',
+            'new_document' => ['title' => 'Custom '.$folder, 'folder' => (string) $folder],
+            'uploads' => ['new' => UploadedFile::fake()->createWithContent('custom.pdf', "%PDF-1.4\n%%EOF")],
+        ], ['Accept' => 'application/json']);
+        foreach ([62, 63, 999] as $invalid) {
+            $upload($invalid)->assertUnprocessable()->assertJsonValidationErrors('folder');
+        }
+        if ($documents !== 7) {
+            $upload(7)->assertUnprocessable();
+        }
+        $this->assertSame(0, DB::table('lease_documents')->count());
+        foreach ($ids as $group => $folder) {
+            $upload($form->documents->leaseFolderIds[$group])->assertOk();
+            $saved = $model->documents()->where('document_name', 'Custom '.$folder)->firstOrFail();
+            $this->assertSame($folder, $saved->folder_id);
+            $this->assertSame($group, $saved->checklist_group);
+            $this->assertSame($group, LeaseChecklist::group($group));
+            $this->assertFileExists(public_path($saved->file_path));
+        }
+        $this->assertSame(3, DB::table('lease_documents')->count());
+    }
+
     #[TestWith([true])]
     #[TestWith([false])]
     public function test_native_lease_checklist_saves_only_owned_documents_and_preserves_originals(bool $versioned): void
@@ -226,6 +279,7 @@ class ApplicationEditAccessTest extends TestCase
         $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
         app()->usePublicPath($root);
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+        $this->seedLeaseFolders([7 => 13, 8 => 14, 9 => 15]);
         DB::statement('ALTER TABLE lease_documents ADD COLUMN document_field_id integer');
         DB::table('lease_documents')->insert(['id' => 10, 'lease_application_id' => 1, 'folder_id' => 7, 'document_field_id' => 1, 'document_name' => 'Land', 'file_path' => 'uploads/original.pdf', 'status' => 'approved']);
         DB::table('lease_documents')->insert(['id' => 12, 'lease_application_id' => 2, 'folder_id' => 7, 'document_field_id' => 2, 'file_path' => 'uploads/other.pdf']);
@@ -241,7 +295,7 @@ class ApplicationEditAccessTest extends TestCase
         $this->assertSame('uploads/original.pdf', DB::table('application_document_originals')->value('file_path'));
         $rows = DB::table('lease_documents')->where('lease_application_id', 1)->get()->keyBy('document_field_id');
         $this->assertCount(2, $rows);
-        $this->assertSame(7, $rows[3]->folder_id);
+        $this->assertSame(13, $rows[3]->folder_id);
         $this->assertSame(1, $rows[3]->is_mandatory);
         $this->assertSame('uploaded', $rows[1]->status);
         foreach ($rows as $row) {

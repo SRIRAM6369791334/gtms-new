@@ -75,6 +75,11 @@ class LeaseDocument extends Model
         return $this->belongsTo(LeaseApplication::class);
     }
 
+    public function getChecklistGroupAttribute(): ?int
+    {
+        return \App\Support\LeaseChecklist::group($this->folder_id);
+    }
+
     public function folder(): BelongsTo
     {
         return $this->belongsTo(Folder::class);

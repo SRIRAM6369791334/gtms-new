@@ -41,7 +41,7 @@
             $customF9 = 0;
             foreach ($uploadedDocs as $k => $d) {
               if (!is_numeric($k) || (int)$k < 1 || (int)$k > 22) {
-                $fId = (int)($d['folder_id'] ?? 7);
+                $fId = \App\Support\LeaseChecklist::group($d['folder_id'] ?? 7);
                 if ($fId === 8) $customF8++;
                 elseif ($fId === 9) $customF9++;
                 else $customF7++;
@@ -589,8 +589,8 @@
                           }
                           $fName = $cDoc['file_name'] ?? 'Custom Document';
                           $fExt = strtolower(pathinfo($fName, PATHINFO_EXTENSION));
-                          $fFolderId = $cDoc['folder_id'] ?? 7;
-                          $fFolderLabel = $fFolderId == 8 ? 'Folder 2 (#8)' : ($fFolderId == 9 ? 'Folder 3 (#9)' : 'Folder 1 (#7)');
+                          $fFolderId = \App\Support\LeaseChecklist::group($cDoc['folder_id'] ?? 7);
+                          $fFolderLabel = \App\Support\LeaseChecklist::LABELS[$fFolderId] ?? 'Other';
                           $isModalViewable = in_array($fExt, ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'svg']);
                         @endphp
                         <tr>

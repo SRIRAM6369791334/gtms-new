@@ -89,10 +89,10 @@
             docSection.open=documents;
             extra.scrollIntoView({block:'start'});
         }
-        bar.querySelector('[data-more]').onclick=()=>{
+        bar.querySelector('[data-more]')?.addEventListener('click',()=>{
             if (!extra.hidden && !docSection.open) extra.hidden=true;
             else reveal(false);
-        };
+        });
         bar.querySelector('[data-files]')?.addEventListener('click',()=>reveal(true));
         form.querySelector('[data-ca-close]').onclick=()=>{extra.hidden=true;};
         // Use the standard lease checklist. Its normal upload endpoints write to

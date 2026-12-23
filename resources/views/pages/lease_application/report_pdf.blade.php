@@ -883,7 +883,7 @@
                 <td style="text-align: center; vertical-align: middle;">{{ $idx + 1 }}</td>
                 <td style="vertical-align: middle;">
                   <span class="badge badge-pending" style="font-size: 10px; font-weight: 600;">
-                    <i class="bi bi-folder2-open me-1"></i> {{ $doc->folder->name ?? 'Folder ' . $doc->folder_id }}
+                    <i class="bi bi-folder2-open me-1"></i> {{ \App\Support\LeaseChecklist::LABELS[$doc->checklist_group] ?? $doc->folder->name ?? 'Folder ' . $doc->folder_id }}
                   </span>
                 </td>
                 <td style="vertical-align: middle;">

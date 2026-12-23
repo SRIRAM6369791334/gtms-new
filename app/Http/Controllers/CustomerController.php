@@ -1863,7 +1863,7 @@ class CustomerController extends Controller
         $f8Count = 0;
         $f9Count = 0;
         foreach ($uploadedDocs as $item => $doc) {
-            $folderId = $doc['folder_id'] ?? null;
+            $folderId = \App\Support\LeaseChecklist::group($doc['folder_id'] ?? null);
             if ($folderId == 7) $f7Count++;
             elseif ($folderId == 8) $f8Count++;
             elseif ($folderId == 9) $f9Count++;
@@ -3080,7 +3080,7 @@ class CustomerController extends Controller
                 // Map target folder: KML/Plan -> Plan folder, others -> Documents folder
                 $targetFolderId = $docsFolderId;
                 $docLower = strtolower($lDoc->document_name . ' ' . $destFileName);
-                if (str_contains($docLower, 'kml') || str_contains($docLower, 'plan') || str_contains($docLower, 'drawing') || $lDoc->folder_id == 9 || $lDoc->folder_id == 15) {
+                if (str_contains($docLower, 'kml') || str_contains($docLower, 'plan') || str_contains($docLower, 'drawing') || $lDoc->checklist_group === 9) {
                     $targetFolderId = $planFolderId;
                 }
 

@@ -4,9 +4,9 @@
 
 @php
   $docs = $application->documents ?? collect();
-  $regUploaded = $docs->whereIn('folder_id', [7, 8])->whereNotNull('file_path')->count();
+  $regUploaded = $docs->whereIn('checklist_group', [7, 8])->whereNotNull('file_path')->count();
   $regTotal = 16;
-  $planUploaded = $docs->where('folder_id', 9)->whereNotNull('file_path')->count();
+  $planUploaded = $docs->where('checklist_group', 9)->whereNotNull('file_path')->count();
   $planTotal = 3;
   $totalUploaded = $docs->whereNotNull('file_path')->count();
   $validatedCount = $docs->where('status', 'validated')->count();
@@ -2106,9 +2106,9 @@
             <!-- Filter Tabs -->
             <div class="doc-filter-pills">
               <button type="button" class="doc-filter-btn active" data-filter="all">All ({{ $sortedDocs->count() }})</button>
-              <button type="button" class="doc-filter-btn" data-filter="7">1. Documents ({{ $sortedDocs->where('folder_id', 7)->count() }})</button>
-              <button type="button" class="doc-filter-btn" data-filter="8">2. Lease App ({{ $sortedDocs->where('folder_id', 8)->count() }})</button>
-              <button type="button" class="doc-filter-btn" data-filter="9">3. Plans &amp; KML ({{ $sortedDocs->where('folder_id', 9)->count() }})</button>
+              <button type="button" class="doc-filter-btn" data-filter="7">1. Documents ({{ $sortedDocs->where('checklist_group', 7)->count() }})</button>
+              <button type="button" class="doc-filter-btn" data-filter="8">2. Lease App ({{ $sortedDocs->where('checklist_group', 8)->count() }})</button>
+              <button type="button" class="doc-filter-btn" data-filter="9">3. Plans &amp; KML ({{ $sortedDocs->where('checklist_group', 9)->count() }})</button>
               <button type="button" class="doc-filter-btn" data-filter="uploaded">Uploaded ({{ $totalUploaded }})</button>
               @if($hiddenEmptyDocs === 0)
               <button type="button" class="doc-filter-btn" data-filter="pending">Pending ({{ $docs->count() - $totalUploaded }})</button>
@@ -2135,7 +2135,7 @@
                     @php
                       $hasFile = !empty($doc->file_path);
                     @endphp
-                    <tr id="doc-row-{{ $doc->id }}" class="doc-row-item" data-folder="{{ $doc->folder_id }}" data-uploaded="{{ $hasFile ? '1' : '0' }}" data-doc-id="{{ $doc->id }}" data-doc-field-id="{{ $doc->document_field_id }}" data-doc-name="{{ $doc->document_name }}">
+                    <tr id="doc-row-{{ $doc->id }}" class="doc-row-item" data-folder="{{ $doc->checklist_group }}" data-uploaded="{{ $hasFile ? '1' : '0' }}" data-doc-id="{{ $doc->id }}" data-doc-field-id="{{ $doc->document_field_id }}" data-doc-name="{{ $doc->document_name }}">
                       <td class="text-muted fw-bold">{{ $loop->iteration }}</td>
                       <td>
                         <span class="file-chip d-inline-flex align-items-center gap-2">
@@ -2182,7 +2182,7 @@
                         @endif
                         <div class="upload-progress-container ps-4 mt-1" id="doc-progress-{{ $doc->id }}"></div>
                       </td>
-                      <td><span class="badge bg-light text-dark border">{{ $doc->folder->name ?? 'Folder #' . $doc->folder_id }}</span></td>
+                      <td><span class="badge bg-light text-dark border">{{ \App\Support\LeaseChecklist::LABELS[$doc->checklist_group] ?? $doc->folder->name ?? 'Folder #' . $doc->folder_id }}</span></td>
                       <td id="doc-badge-col-{{ $doc->id }}">
                         @if(!$doc->file_path)
                           @if($doc->isMandatory())
@@ -2410,7 +2410,7 @@
               </div>
               <div class="flex-grow-1">
                 <div class="fw-semibold small" style="color:var(--dossier-text-title);">1. Documents</div>
-                @php $f7Total = $docs->where('folder_id', 7)->count(); $f7Up = $docs->where('folder_id', 7)->whereNotNull('file_path')->count(); $f7MissingMand = $docs->where('folder_id', 7)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f7OptLeft = $f7Total - $f7Up - $f7MissingMand; $f7Done = $f7MissingMand === 0 && $f7Up > 0; @endphp
+                @php $f7Total = $docs->where('checklist_group', 7)->count(); $f7Up = $docs->where('checklist_group', 7)->whereNotNull('file_path')->count(); $f7MissingMand = $docs->where('checklist_group', 7)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f7OptLeft = $f7Total - $f7Up - $f7MissingMand; $f7Done = $f7MissingMand === 0 && $f7Up > 0; @endphp
                 <div class="text-dark small" style="font-size:0.72rem;">{{ $f7Up }} uploaded{{ $f7MissingMand > 0 ? ' · ' . $f7MissingMand . ' required pending' : '' }}{{ $f7OptLeft > 0 ? ' · ' . $f7OptLeft . ' optional skipped' : '' }}</div>
               </div>
               <span class="badge {{ $f7MissingMand > 0 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : ($f7Up > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle') }}" style="font-size:0.7rem;">
@@ -2424,7 +2424,7 @@
               </div>
               <div class="flex-grow-1">
                 <div class="fw-semibold small" style="color:var(--dossier-text-title);">2. Lease Application</div>
-                @php $f8Total = $docs->where('folder_id', 8)->count(); $f8Up = $docs->where('folder_id', 8)->whereNotNull('file_path')->count(); $f8MissingMand = $docs->where('folder_id', 8)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f8OptLeft = $f8Total - $f8Up - $f8MissingMand; $f8Done = $f8MissingMand === 0 && $f8Up > 0; @endphp
+                @php $f8Total = $docs->where('checklist_group', 8)->count(); $f8Up = $docs->where('checklist_group', 8)->whereNotNull('file_path')->count(); $f8MissingMand = $docs->where('checklist_group', 8)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f8OptLeft = $f8Total - $f8Up - $f8MissingMand; $f8Done = $f8MissingMand === 0 && $f8Up > 0; @endphp
                 <div class="text-dark small" style="font-size:0.72rem;">{{ $f8Up }} uploaded{{ $f8MissingMand > 0 ? ' · ' . $f8MissingMand . ' required pending' : '' }}{{ $f8OptLeft > 0 ? ' · ' . $f8OptLeft . ' optional skipped' : '' }}</div>
               </div>
               <span class="badge {{ $f8MissingMand > 0 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : ($f8Up > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle') }}" style="font-size:0.7rem;">
@@ -2438,7 +2438,7 @@
               </div>
               <div class="flex-grow-1">
                 <div class="fw-semibold small" style="color:var(--dossier-text-title);">3. Plan &amp; KML</div>
-                @php $f9Total = $docs->where('folder_id', 9)->count(); $f9Up = $docs->where('folder_id', 9)->whereNotNull('file_path')->count(); $f9MissingMand = $docs->where('folder_id', 9)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f9OptLeft = $f9Total - $f9Up - $f9MissingMand; $f9Done = $f9MissingMand === 0 && $f9Up > 0; @endphp
+                @php $f9Total = $docs->where('checklist_group', 9)->count(); $f9Up = $docs->where('checklist_group', 9)->whereNotNull('file_path')->count(); $f9MissingMand = $docs->where('checklist_group', 9)->filter(fn ($d) => empty($d->file_path) && $d->isMandatory())->count(); $f9OptLeft = $f9Total - $f9Up - $f9MissingMand; $f9Done = $f9MissingMand === 0 && $f9Up > 0; @endphp
                 <div class="text-dark small" style="font-size:0.72rem;">{{ $f9Up }} uploaded{{ $f9MissingMand > 0 ? ' · ' . $f9MissingMand . ' required pending' : '' }}{{ $f9OptLeft > 0 ? ' · ' . $f9OptLeft . ' optional skipped' : '' }}</div>
               </div>
               <span class="badge {{ $f9MissingMand > 0 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : ($f9Up > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle') }}" style="font-size:0.7rem;">

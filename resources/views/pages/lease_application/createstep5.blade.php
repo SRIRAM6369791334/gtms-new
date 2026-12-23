@@ -12,6 +12,7 @@
   if (isset($correctionWizard)) $allAllowedExt = \App\Services\CorrectionDocuments::accept();
   $uploadedDocs = $uploadedDocs ?? session('lease_draft.uploaded_docs', []);
   $docReqs = $draft['doc_requirements'] ?? session('lease_draft.doc_requirements', []);
+  $leaseFolderIds = isset($correctionWizard) ? $correctionWizard['form']->documents->leaseFolderIds : [7 => 7, 8 => 8, 9 => 9];
   $uploadedCount = count($uploadedDocs);
   $customCount = count(array_filter($uploadedDocs, fn($d) => !empty($d['is_custom'])));
   $totalCount = 22 + $customCount;
@@ -99,7 +100,7 @@
 
         <!-- FOLDER 1: DOCUMENTS FOLDER -->
         @php
-          $f7Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && isset($d['folder_id']) && $d['folder_id'] == 7);
+          $f7Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && \App\Support\LeaseChecklist::group($d['folder_id'] ?? null) === 7);
           $f7Total = 11 + count($f7Custom);
         @endphp
         <div class="d-flex justify-content-between align-items-center mb-2 mt-4 s5-folder-heading-wrap">
@@ -109,10 +110,10 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm s5-btn-add-doc btn-open-lease-add-doc"
-                    data-folder-id="7" data-folder-name="1. Documents folder">
+                    data-folder-id="{{ $leaseFolderIds[7] ?? '' }}" @disabled(!isset($leaseFolderIds[7])) data-folder-name="1. Documents folder">
               <i class="bi bi-plus-circle me-1"></i>Add Document
             </button>
-            <span class="badge s5-folder-pill" id="badge_folder_7">Folder ID: #7 &middot; <span class="folder-items-count" id="count_folder_7">{{ $f7Total }}</span> Items</span>
+            <span class="badge s5-folder-pill" id="badge_folder_7">{{ isset($leaseFolderIds[7]) ? 'Folder ID: #' . $leaseFolderIds[7] : 'No active Lease folder' }} &middot; <span class="folder-items-count" id="count_folder_7">{{ $f7Total }}</span> Items</span>
           </div>
         </div>
 
@@ -225,7 +226,7 @@
 
         <!-- FOLDER 2: LEASE APPLICATION FOLDER -->
         @php
-          $f8Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && isset($d['folder_id']) && $d['folder_id'] == 8);
+          $f8Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && \App\Support\LeaseChecklist::group($d['folder_id'] ?? null) === 8);
           $f8Total = 8 + count($f8Custom);
         @endphp
         <div class="d-flex justify-content-between align-items-center mb-2 mt-4 s5-folder-heading-wrap">
@@ -235,10 +236,10 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm s5-btn-add-doc btn-open-lease-add-doc"
-                    data-folder-id="8" data-folder-name="2. Lease Application folder">
+                    data-folder-id="{{ $leaseFolderIds[8] ?? '' }}" @disabled(!isset($leaseFolderIds[8])) data-folder-name="2. Lease Application folder">
               <i class="bi bi-plus-circle me-1"></i>Add Document
             </button>
-            <span class="badge s5-folder-pill" id="badge_folder_8">Folder ID: #8 &middot; <span class="folder-items-count" id="count_folder_8">{{ $f8Total }}</span> Items</span>
+            <span class="badge s5-folder-pill" id="badge_folder_8">{{ isset($leaseFolderIds[8]) ? 'Folder ID: #' . $leaseFolderIds[8] : 'No active Lease folder' }} &middot; <span class="folder-items-count" id="count_folder_8">{{ $f8Total }}</span> Items</span>
           </div>
         </div>
 
@@ -351,7 +352,7 @@
 
         <!-- FOLDER 3: PLAN FOLDER -->
         @php
-          $f9Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && isset($d['folder_id']) && $d['folder_id'] == 9);
+          $f9Custom = array_filter($uploadedDocs, fn($d) => !empty($d['is_custom']) && \App\Support\LeaseChecklist::group($d['folder_id'] ?? null) === 9);
           $f9Total = 3 + count($f9Custom);
         @endphp
         <div class="d-flex justify-content-between align-items-center mb-2 mt-4 s5-folder-heading-wrap">
@@ -361,10 +362,10 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm s5-btn-add-doc btn-open-lease-add-doc"
-                    data-folder-id="9" data-folder-name="3. Plan folder">
+                    data-folder-id="{{ $leaseFolderIds[9] ?? '' }}" @disabled(!isset($leaseFolderIds[9])) data-folder-name="3. Plan folder">
               <i class="bi bi-plus-circle me-1"></i>Add Document
             </button>
-            <span class="badge s5-folder-pill" id="badge_folder_9">Folder ID: #9 &middot; <span class="folder-items-count" id="count_folder_9">{{ $f9Total }}</span> Items</span>
+            <span class="badge s5-folder-pill" id="badge_folder_9">{{ isset($leaseFolderIds[9]) ? 'Folder ID: #' . $leaseFolderIds[9] : 'No active Lease folder' }} &middot; <span class="folder-items-count" id="count_folder_9">{{ $f9Total }}</span> Items</span>
           </div>
         </div>
 

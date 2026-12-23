@@ -45,6 +45,8 @@ final class CorrectionDocuments
 
     public array $folders = [];
 
+    public array $leaseFolderIds = [];
+
     private array $created = [];
 
     private string $table;
@@ -64,6 +66,9 @@ final class CorrectionDocuments
                 ->where('modules.code', $module)->where('folders.status', 1)->orderBy('folders.sort_order')->orderBy('folders.id')
                 ->pluck('folders.name', 'folders.id')->all(),
         };
+        if ($module === 'lease') {
+            $this->leaseFolderIds = LeaseChecklist::folderIds($this->folders);
+        }
         if ($module === 'nabet') {
             $relation->where('section', '!=', 'invoice_doc');
         }
@@ -78,6 +83,7 @@ final class CorrectionDocuments
             $label = $row['document_name'] ?? $row['document_title'] ?? 'Document';
             $folder = $this->folders[$row['folder_id'] ?? $row['folder_category'] ?? $row['category_key'] ?? ''] ?? ($row['section'] ?? '');
             if ($module === 'lease') {
+                $folder = LeaseChecklist::LABELS[LeaseChecklist::group($row['folder_id'] ?? null)] ?? $folder;
                 $item = $row['document_field_id'] ?? ('custom_'.$document->id);
                 $this->checklist[$item] = 'doc_'.$document->id;
             }
@@ -122,7 +128,7 @@ final class CorrectionDocuments
         if (isset($files['new'])) {
             validator($new, ['title' => ['required', 'string', 'max:255', 'not_regex:/[<>]/u'], 'folder' => ['required', 'string']])->validate();
             if (! isset($this->folders[$new['folder']])) {
-                throw ValidationException::withMessages(['folder' => 'Choose an application folder.']);
+                throw ValidationException::withMessages(['folder' => 'This folder is unavailable for this application. Reopen the form and choose an active folder.']);
             }
         }
         validator(['uploads' => $files], ['uploads' => 'array|max:20', 'uploads.*' => 'required|file|max:32768'])->validate();
@@ -132,9 +138,13 @@ final class CorrectionDocuments
             $slot = $this->slots[$key] ?? null;
             $checklistItem = null;
             if ($this->module === 'lease' && str_starts_with($key, 'lease_item_') && in_array($key, $this->checklist, true)) {
-                foreach (LeaseChecklist::FOLDERS as $folderId => $items) {
+                foreach (LeaseChecklist::FOLDERS as $group => $items) {
                     foreach ($items as $item) {
                         if ($key === 'lease_item_'.$item['id']) {
+                            $folderId = $this->leaseFolderIds[$group] ?? null;
+                            if (! $folderId) {
+                                throw ValidationException::withMessages(['folder' => 'No active Lease folder for '.LeaseChecklist::LABELS[$group].'.']);
+                            }
                             $checklistItem = ['document_field_id' => $item['id'], 'folder_id' => $folderId, 'document_name' => $item['name'], 'is_mandatory' => $item['mandatory']];
                             break 2;
                         }

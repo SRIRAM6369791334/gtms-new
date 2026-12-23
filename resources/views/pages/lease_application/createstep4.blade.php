@@ -19,7 +19,7 @@
         $uploads = $draft['uploaded_docs'] ?? [];
         $f7Count = 0; $f8Count = 0; $f9Count = 0;
         foreach ($uploads as $item => $doc) {
-          $fId = $doc['folder_id'] ?? null;
+          $fId = \App\Support\LeaseChecklist::group($doc['folder_id'] ?? null);
           if ($fId == 7) $f7Count++;
           elseif ($fId == 8) $f8Count++;
           elseif ($fId == 9) $f9Count++;

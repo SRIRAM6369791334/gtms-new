@@ -2,9 +2,62 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\DB;
+
 // Both the lease intake and granted edits use the same checklist identifiers.
 final class LeaseChecklist
 {
+    // These are checklist groups used by the original UI, not database primary keys.
+    public const LABELS = [7 => 'Documents', 8 => 'Lease Application', 9 => 'Plan'];
+
+    private static function groupName(string $name): ?int
+    {
+        $name = strtolower(trim($name));
+        $name = preg_replace('/^\d+[.)]\s*|\s+folder$/', '', $name);
+
+        return match ($name) {
+            'documents', 'document' => 7,
+            'lease application', 'lease applications' => 8,
+            'plan', 'plans', 'plans & kml' => 9,
+            default => null,
+        };
+    }
+
+    /** Map the three buttons to active Lease folders supplied by CorrectionDocuments. */
+    public static function folderIds(array $activeFolders): array
+    {
+        $ids = [];
+        foreach ($activeFolders as $id => $name) {
+            $group = self::groupName($name);
+            if ($group !== null) {
+                $ids[$group] ??= (int) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /** Read both current folder IDs and historical rows that stored the UI group. */
+    public static function group(?int $folderId): ?int
+    {
+        if ($folderId === null) {
+            return null;
+        }
+        $attributes = request()->attributes;
+        $key = 'lease.checklist.groups';
+        if (! $attributes->has($key)) {
+            $groups = [];
+            $folders = DB::table('folders')->join('modules', 'modules.id', '=', 'folders.module_id')
+                ->where('modules.code', 'lease')->pluck('folders.name', 'folders.id');
+            foreach ($folders as $id => $name) {
+                $groups[$id] = self::groupName($name) ?? $id;
+            }
+            $attributes->set($key, $groups);
+        }
+
+        return $attributes->get($key)[$folderId] ?? $folderId;
+    }
+
     public const FOLDERS = [
         7 => [
             ['id' => 1, 'name' => '1. Land Document', 'default' => 'land_document_title.pdf', 'size' => '1.2 MB', 'mandatory' => true],
