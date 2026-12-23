@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\LeaseApplication;
 use App\Models\MiningApplication;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,7 +15,7 @@ class MiningReplacement
     {
         $leaseId = $attributes['lease_application_id'] ?? null;
         if (!$leaseId || !empty($attributes['parent_plan_id'])) {
-            return MiningApplication::create($attributes);
+            return $this->insertWithAvailableNumber($attributes);
         }
 
         return DB::transaction(function () use ($attributes, $leaseId) {
@@ -28,7 +29,7 @@ class MiningReplacement
             }
 
             $previous = $this->previous($leaseId);
-            $new = MiningApplication::create($attributes);
+            $new = $this->insertWithAvailableNumber($attributes);
             if ($previous && $lease->master_project_id) {
                 // Remove only pointers to the old trashed chain. Keep its source IDs for the purge preview.
                 $master = DB::table('master_projects')->where('id',$lease->master_project_id)
@@ -46,6 +47,41 @@ class MiningReplacement
             }
             return $new;
         }, 3);
+    }
+
+    private function insertWithAvailableNumber(array $attributes): MiningApplication
+    {
+        $preferred = $attributes['application_no'] ?? '';
+        if (!preg_match('/^(MP-\d{4}-)(\d{4,})$/D', $preferred, $parts)) {
+            return MiningApplication::create($attributes);
+        }
+
+        $sequence = (int) $parts[2];
+        // The unique index spans every branch and includes records in Trash.
+        // Read numbers only, in batches so long occupied runs don't cost a query per row.
+        while (true) {
+            $candidates = [];
+            for ($i = 0; $i < 64; $i++) {
+                $candidates[] = $parts[1] . str_pad((string) $sequence++, 4, '0', STR_PAD_LEFT);
+            }
+            $taken = DB::table('mining_applications')->useWritePdo()
+                ->whereIn('application_no', $candidates)->pluck('application_no')->all();
+
+            foreach (array_diff($candidates, $taken) as $number) {
+                $attributes['application_no'] = $number;
+                try {
+                    return MiningApplication::create($attributes);
+                } catch (UniqueConstraintViolationException $e) {
+                    // Another request may have claimed this number after the lookup.
+                    // Never retry an unrelated constraint (e.g. an invoice created on save).
+                    $detail = $e->errorInfo[2] ?? '';
+                    if (!str_contains($detail, 'mining_applications_application_no_unique')
+                        && !str_contains($detail, 'UNIQUE constraint failed: mining_applications.application_no')) {
+                        throw $e;
+                    }
+                }
+            }
+        }
     }
 
     public function active(int $leaseId): ?object

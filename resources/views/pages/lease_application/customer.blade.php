@@ -1704,7 +1704,7 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                                                     <i class="fa fa-mountain"></i>
                                                 </a>
                                             @else
-                                                @can('application.edit')
+                                                @if(auth()->user()->can('application.edit') || \App\Services\ApplicationEditAccess::workflowButton('lease', $app))
                                                 <button type="button" 
                                                         class="btn-dock-icon btn-dock-move btn-trigger-move-to-mining" 
                                                         data-app-id="{{ $app->id }}"
@@ -1719,7 +1719,7 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                                                         aria-label="Move to Mining">
                                                     <i class="bi bi-rocket-takeoff-fill"></i>
                                                 </button>
-                                                @endcan
+                                                @endif
                                             @endif
                                         @endif
                                         @can('application.edit')

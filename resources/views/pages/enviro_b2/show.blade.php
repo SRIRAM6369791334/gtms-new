@@ -133,6 +133,8 @@
                       <i class="fa fa-check"></i>
                     </button>
                     @endif 
+                    @else
+                      @include('pages.corrections.environment-validate', ['document' => $document, 'unified' => false])
                     @endcan
                   </div>
                 </td>

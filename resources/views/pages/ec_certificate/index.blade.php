@@ -1566,7 +1566,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                        aria-label="View DGPS Survey">
                       <i class="fa fa-map-marker-alt"></i>
                     </a>
-                  @else
+                  @elseif(auth()->user()->can('ec_certificate.edit') || \App\Services\ApplicationEditAccess::workflowButton('ec_certificate', $cert))
                     <button type="button"
                        class="btn-ec-dock btn-trigger-move-dgps-from-ec"
                        data-action="{{ route('ec-certificate.moveToDgps', $cert->id) }}"
@@ -2398,6 +2398,7 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.disabled = false;
         btn.innerHTML = origHtml;
         if (data.status === 1 || data.success) {
+          if (data.stay_on_source) return GTMS.alert(data.message, 'success').then(() => location.reload());
           if (typeof Swal !== 'undefined') {
             const alertHtml = '' +
               '<div class="gtms-compact-gate-body text-start mt-1">' +

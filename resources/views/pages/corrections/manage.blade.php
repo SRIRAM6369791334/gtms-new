@@ -56,6 +56,13 @@
         </label>
     </div>
     <p class="ca-muted">This allows repeated edits to application details, a local copy of customer details and documents. Payments, invoices and application approval stay unchanged.</p>
+    @if(\App\Services\ApplicationEditAccess::workflowStage($module, $app))
+        <p class="ca-muted">Until access ends, this user can also {{ match ($module) {
+            'ppt', 'nabet' => 'validate pending documents',
+            'ec_certificate', 'dgps' => 'move this record to the next module when ready',
+            default => 'validate pending documents and move this record to the next module when ready',
+        } }}. Access does not carry over to the next application.</p>
+    @endif
     <div class="ca-actions">
         @if($grant)
             <button class="ca-btn ca-primary" type="submit" value="extend">Extend Time</button>

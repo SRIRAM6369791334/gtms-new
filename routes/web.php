@@ -29,6 +29,7 @@ use App\Http\Controllers\Accounts\TempTaxInvoiceController;
 use App\Http\Controllers\Accounts\TempBillController;
 use App\Http\Controllers\Accounts\CustomerLedgerController;
 use App\Http\Controllers\Accounts\FinancialReportController;
+use App\Http\Middleware\CorrectionWorkflow;
 use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\MasterPipelineController;
@@ -349,13 +350,38 @@ Route::middleware('auth')->group(function () {
         Route::get('/application/{id}/resume', [CustomerController::class, 'resumeDraft'])->name('application.resume');
     });
 
+    // Existing permissions or a live, application-specific correction grant.
+    Route::middleware(CorrectionWorkflow::class.':application.edit')->group(function () {
+        Route::post('/application/document/{id}/status', [CustomerController::class, 'updateDocumentStatus'])->name('application.document.status');
+        Route::post('/application/{id}/move-to-mining', [CustomerController::class, 'moveToMining'])->name('application.moveToMining');
+    });
+    Route::middleware(CorrectionWorkflow::class.':mining.edit')->group(function () {
+        Route::post('/mining/document/{id}/validate', [MiningController::class, 'validateDocument'])->name('mining.document.validate');
+        Route::post('/mining/application/{id}/move-to-environment', [MiningController::class, 'moveToEnvironment'])->name('mining.application.moveToEnvironment');
+    });
+    Route::middleware(CorrectionWorkflow::class.':environment.b2.review')->group(function () {
+        Route::post('/eviron/{id}/documents/{document}/review', [EnverionsoneController::class, 'reviewDocument'])->name('eviron.documents.review');
+        Route::post('/environment-b2/documents/{document}/review', [EnvironmentalB2Controller::class, 'review'])->name('environment-b2.documents.review');
+        Route::post('/eviron/{id}/submit-sc1-ppt', [EnverionsoneController::class, 'submitSc1ToPpt'])->name('eviron.submitSc1ToPpt');
+        Route::post('/eviron/{id}/submit-sc2-ppt', [EnverionsoneController::class, 'submitSc2ToPpt'])->name('eviron.submitSc2ToPpt');
+        Route::post('/eviron/{id}/submit-b2-ppt', [EnverionsoneController::class, 'submitB2ToPpt'])->name('eviron.submitB2ToPpt');
+        Route::post('/eviron/{id}/move-to-dgps', [EnverionsoneController::class, 'moveToDgps'])->whereNumber('id')->name('eviron.moveToDgps');
+    });
+    Route::middleware(CorrectionWorkflow::class.':ec_certificate.edit')->group(function () {
+        Route::post('/ec-certificate/{id}/move-to-dgps', [EcCertificateController::class, 'moveToDgps'])->whereNumber('id')->name('ec-certificate.moveToDgps');
+    });
+    Route::middleware(CorrectionWorkflow::class.':ppt.edit')->group(function () {
+        Route::post('/ppt-department/documents/{id}/status', [PptDepartmentController::class, 'updateDocumentStatus'])->whereNumber('id')->name('ppt-department.documents.status');
+    });
+    Route::middleware(CorrectionWorkflow::class.':drone.edit,drone.create')->group(function () {
+        Route::post('/dgps-survey/{id}/move-to-drone', [DroneSurveyController::class, 'moveFromDgps'])->whereNumber('id')->name('dgps-survey.moveToDrone');
+    });
+
     // Lease Application Workflow Routes (Process Flow 6.2-6.4)
     Route::middleware('permission:application.edit')->group(function () {
         Route::post('/application/{id}/validate', [CustomerController::class, 'validateApplication'])->name('application.validate');
         Route::post('/application/{id}/approve', [CustomerController::class, 'approveApplication'])->name('application.approve');
         Route::post('/application/{id}/reject', [CustomerController::class, 'rejectApplication'])->name('application.reject');
-        Route::post('/application/{id}/move-to-mining', [CustomerController::class, 'moveToMining'])->name('application.moveToMining');
-        Route::post('/application/document/{id}/status', [CustomerController::class, 'updateDocumentStatus'])->name('application.document.status');
         Route::post('/application/document/{id}/upload', [CustomerController::class, 'uploadDossierDocument'])->name('application.document.upload');
     });
     Route::middleware('permission:application.view')->group(function () {
@@ -392,9 +418,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/mining/application/{id}/revision-move', [\App\Http\Controllers\PptRevisionController::class, 'fromMining'])->whereNumber('id')->name('mining.application.revisionMove');
     });
     Route::middleware('permission:mining.edit')->group(function () {
-        Route::post('/mining/document/{id}/validate', [MiningController::class, 'validateDocument'])->name('mining.document.validate');
         Route::post('/mining/application/{id}/stage', [MiningController::class, 'advanceStage'])->name('mining.application.stage');
-        Route::post('/mining/application/{id}/move-to-environment', [MiningController::class, 'moveToEnvironment'])->name('mining.application.moveToEnvironment');
     });
 
     // ─── Environment Clearance — Unified Routes ───────────────────────────
@@ -465,17 +489,9 @@ Route::middleware('auth')->group(function () {
         // Unified project status update
         Route::post('/eviron/{id}/status', [EnverionsoneController::class, 'updateStatus'])->name('eviron.status');
         Route::post('/eviron/{id}/advance-stage', [EnverionsoneController::class, 'advanceStage'])->whereNumber('id')->name('eviron.advanceStage');
-        Route::post('/eviron/{id}/submit-sc1-ppt', [EnverionsoneController::class, 'submitSc1ToPpt'])->name('eviron.submitSc1ToPpt');
-        Route::post('/eviron/{id}/submit-sc2-ppt', [EnverionsoneController::class, 'submitSc2ToPpt'])->name('eviron.submitSc2ToPpt');
-        Route::post('/eviron/{id}/submit-b2-ppt', [EnverionsoneController::class, 'submitB2ToPpt'])->name('eviron.submitB2ToPpt');
-        Route::post('/eviron/{id}/move-to-dgps', [EnverionsoneController::class, 'moveToDgps'])->whereNumber('id')->name('eviron.moveToDgps');
-
-        // Unified document review
-        Route::post('/eviron/{id}/documents/{document}/review', [EnverionsoneController::class, 'reviewDocument'])->name('eviron.documents.review');
 
         // B2 legacy review
         Route::post('/environment-b2/{project}/status', [EnvironmentalB2Controller::class, 'updateStatus'])->name('environment-b2.status');
-        Route::post('/environment-b2/documents/{document}/review', [EnvironmentalB2Controller::class, 'review'])->name('environment-b2.documents.review');
     });
 
 
@@ -500,7 +516,6 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:ec_certificate.edit')->group(function () {
         Route::post('/ec-certificate/{id}/status', [EcCertificateController::class, 'updateStatus'])->whereNumber('id')->name('ec-certificate.status');
-        Route::post('/ec-certificate/{id}/move-to-dgps', [EcCertificateController::class, 'moveToDgps'])->whereNumber('id')->name('ec-certificate.moveToDgps');
     });
 
     // PPT Department
@@ -530,7 +545,6 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:ppt.edit')->group(function () {
         Route::post('/ppt-department/{id}/validate', [PptDepartmentController::class, 'validateApplication'])->whereNumber('id')->name('ppt-department.validate');
-        Route::post('/ppt-department/documents/{id}/status', [PptDepartmentController::class, 'updateDocumentStatus'])->whereNumber('id')->name('ppt-department.documents.status');
         Route::post('/ppt-department/{id}/status', [PptDepartmentController::class, 'updateStatus'])->whereNumber('id')->name('ppt-department.status');
         Route::post('/ppt-department/{id}/approve-stage', [PptDepartmentController::class, 'approvePresentation'])->whereNumber('id')->name('ppt-department.approveStage');
     });
@@ -572,7 +586,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/drone-survey/documents/requirement', [DroneSurveyController::class, 'setDocumentRequirement'])->name('drone-survey.documents.requirement');
         Route::post('/drone-survey/documents/custom', [DroneSurveyController::class, 'addCustomDocument'])->name('drone-survey.documents.custom');
         Route::post('/drone-survey/{id}/complete', [DroneSurveyController::class, 'markComplete'])->whereNumber('id')->name('drone-survey.complete');
-        Route::post('/dgps-survey/{id}/move-to-drone', [DroneSurveyController::class, 'moveFromDgps'])->whereNumber('id')->name('dgps-survey.moveToDrone');
     });
 
     // EC Compliance (Half Yearly Compliance)
@@ -940,7 +953,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/documents/{document}/download', [NabetController::class, 'downloadDocument'])
             ->middleware('permission:nabet.view')->name('documents.download');
         Route::post('/documents/{document}/scrutiny', [NabetController::class, 'updateScrutiny'])
-            ->middleware('permission:nabet.edit|nabet.manage')->name('documents.scrutiny');
+            ->middleware(CorrectionWorkflow::class.':nabet.edit,nabet.manage')->name('documents.scrutiny');
         Route::delete('/documents/{document}', [NabetController::class, 'destroyDocument'])
             ->middleware('permission:nabet.edit|nabet.delete|nabet.manage')->name('documents.destroy');
 

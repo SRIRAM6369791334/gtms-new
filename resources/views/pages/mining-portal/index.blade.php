@@ -1625,7 +1625,7 @@ table.mining-table thead th,
                                                 <i class="bi bi-tree-fill"></i>
                                             </a>
                                         @elseif($app->canMoveToEnvironment() && (string) $app->stage === '6.4' && $app->isReadyForApproval())
-                                            @can('mining.edit')
+                                            @if(auth()->user()->can('mining.edit') || \App\Services\ApplicationEditAccess::workflowButton('mining', $app))
                                                 <button type="button" class="btn-dock-icon btn-dock-move btn-trigger-move-to-env"
                                                         data-action="{{ route('mining.application.moveToEnvironment', $app->id) }}"
                                                         data-common-id="{{ $app->common_id ?? '-' }}"
@@ -1635,7 +1635,7 @@ table.mining-table thead th,
                                                         title="Move to Environment Clearance" aria-label="Move to Environment Clearance" data-bs-toggle="tooltip">
                                                     <i class="bi bi-rocket-takeoff-fill"></i>
                                                 </button>
-                                            @endcan
+                                            @endif
                                         @endif
                                     @endif
                                 </div>

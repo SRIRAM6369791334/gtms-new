@@ -99,6 +99,168 @@ class ApplicationEditAccessTest extends TestCase
         return DB::table('application_edit_grants')->latest('id')->first();
     }
 
+
+    private function workflowTables(): void
+    {
+        DB::statement('CREATE TABLE activity_logs (id integer primary key, loggable_type text, loggable_id integer, action text, description text, user_id integer, created_at text, ip_address text, user_agent text)');
+        DB::statement('CREATE TABLE nabet_activity_logs (id integer primary key, nabet_application_id integer, action text, title text, details text, performed_by integer, created_at text, updated_at text)');
+    }
+
+    #[TestWith(['lease', 'application.document.status', 'status', 'validated'])]
+    #[TestWith(['mining', 'mining.document.validate', 'action', 'pass'])]
+    #[TestWith(['environment', 'eviron.documents.review', 'status', 'approved'])]
+    #[TestWith(['environment', 'environment-b2.documents.review', 'status', 'validated'])]
+    #[TestWith(['ppt', 'ppt-department.documents.status', 'status', 'validated'])]
+    #[TestWith(['nabet', 'nabet.api.documents.scrutiny', 'scrutiny_status', 'verified'])]
+    public function test_only_assigned_viewer_can_validate_pending_uploads_on_granted_record(string $module, string $route, string $field, string $value): void
+    {
+        $this->workflowTables();
+        $class = ApplicationTrash::TYPES[$module][0];
+        $class::whereKey(1)->update(['stage' => '6.4', 'status' => $module === 'environment' ? 'reported' : 'approved']);
+        $app = $class::findOrFail(1);
+        $relation = $app->documents();
+        $table = $relation->getRelated()->getTable();
+        $owner = $relation->getForeignKeyName();
+        DB::statement("ALTER TABLE $table DROP COLUMN is_current");
+        $doc = ['section' => 'application_doc', 'file_name' => 'test.pdf', 'file_path' => 'uploads/test.pdf',
+            'uploaded_by' => 2, 'status' => 'uploaded', 'scrutiny_status' => 'pending'];
+        DB::table($table)->insert(['id' => 12, $owner => 1] + $doc);
+        DB::table($table)->insert(['id' => 13, $owner => 1] + $doc);
+        $url = fn ($id) => route($route, $route === 'eviron.documents.review' ? [1, $id] : [$id]);
+        $payload = [$field => $value];
+        $this->actingAs($this->staff)->postJson($url(12), $payload)->assertForbidden();
+        $grant = $this->grant($module);
+        $this->actingAs($this->other)->postJson($url(12), $payload)->assertForbidden();
+        $this->actingAs($this->staff);
+        $this->assertTrue(Access::workflowButton($module, $app));
+        $this->postJson($url(12), [$field => 'revision_required'])->assertForbidden();
+        if ($route === 'eviron.documents.review') {
+            $this->postJson(route($route, [2, 12]), $payload)->assertForbidden();
+        }
+        if ($module === 'nabet') {
+            DB::table($table)->where('id', 13)->update(['section' => 'invoice_doc']);
+            $this->postJson($url(13), $payload)->assertForbidden();
+        }
+        $result = $this->postJson($url(12), $payload);
+        if (in_array($module, ['environment', 'mining'], true)) {
+            $result->assertRedirect();
+        } else {
+            $result->assertOk();
+        }
+        $this->assertDatabaseHas($table, ['id' => 12, ($module === 'nabet' ? 'scrutiny_status' : 'status') => $value === 'pass' ? 'validated' : $value]);
+        $this->assertDatabaseHas('application_edit_history', ['grant_id' => $grant->id, 'actor_id' => 2, 'action' => 'Document validated']);
+        $this->assertSame($app->status, $app->fresh()->status);
+        $this->postJson($url(12), $payload)->assertForbidden();
+        $this->travel(60)->minutes();
+        $this->postJson($url(13), $payload)->assertForbidden();
+    }
+
+    public function test_lease_grant_does_not_authorize_other_records_old_versions_or_approval(): void
+    {
+        DB::table('lease_applications')->insert(['id' => 2, 'branch_id' => 3, 'status' => 'approved']);
+        foreach ([1, 2, 3] as $id) {
+            DB::table('lease_documents')->insert(['id' => $id, 'lease_application_id' => $id === 2 ? 2 : 1,
+                'is_current' => $id === 3 ? 0 : 1, 'status' => 'uploaded', 'file_path' => 'test.pdf']);
+        }
+        $grant = $this->grant();
+        $this->actingAs($this->staff);
+        foreach ([2, 3] as $id) {
+            $this->postJson(route('application.document.status', $id), ['status' => 'validated'])->assertForbidden();
+        }
+        $this->postJson(route('application.approve', 1))->assertForbidden();
+        $this->postJson(route('application.moveToMining', 2))->assertForbidden();
+        $this->postJson(route('mining.document.validate', 1), ['action' => 'pass'])->assertForbidden();
+        Access::revoke($grant, 'Revoked');
+        $this->postJson(route('application.document.status', 1), ['status' => 'validated'])->assertForbidden();
+        $this->postJson(route('application.moveToMining', 1))->assertForbidden();
+    }
+
+    public function test_dgps_grant_can_create_only_the_linked_drone_draft(): void
+    {
+        $this->workflowTables();
+        foreach (['customer_id', 'lease_application_id', 'mining_application_id', 'dgps_survey_id', 'ec_certificate_id', 'lease_area', 'product_value', 'pending_amount', 'payment_status', 'common_id', 'master_project_id', 'created_at'] as $column) {
+            DB::statement("ALTER TABLE drone_surveys ADD COLUMN $column text");
+        }
+        $url = route('dgps-survey.moveToDrone', 1);
+        $this->grant('dgps');
+        $this->actingAs($this->other)->postJson($url, ['survey_no' => 'NEW'])->assertForbidden();
+        $this->actingAs($this->staff)->postJson($url, [])->assertUnprocessable();
+        $this->postJson($url, ['survey_no' => 'NEW'])->assertOk()->assertJsonPath('stay_on_source', true)->assertJsonMissingPath('redirect');
+        $this->assertDatabaseHas('drone_surveys', ['dgps_survey_id' => 1, 'survey_status' => 'draft', 'survey_no' => 'NEW', 'created_by' => 2]);
+        $this->assertDatabaseHas('application_edit_history', ['action' => 'Move requested', 'actor_id' => 2]);
+        $this->assertFalse($this->staff->can('drone.create'));
+        $this->assertDatabaseMissing('application_edit_grants', ['module' => 'drone']);
+        $this->travel(61)->minutes();
+        $this->postJson($url, ['survey_no' => 'NEW2'])->assertForbidden();
+    }
+
+    public function test_mining_transfer_requires_64_and_obeys_work_type_and_document_checks(): void
+    {
+        $url = route('mining.application.moveToEnvironment', 1);
+        $grant = $this->grant('mining');
+        $this->actingAs($this->staff)->postJson($url)->assertForbidden();
+        Access::revoke($grant, 'Revoked');
+        DB::statement('ALTER TABLE mining_applications ADD COLUMN nature_of_work_id integer');
+        DB::statement('ALTER TABLE environment_projects ADD COLUMN mining_application_id integer');
+        DB::table('mining_applications')->update(['stage' => '6.4', 'nature_of_work_id' => 1]);
+        $this->grant('mining');
+        $this->actingAs($this->staff)->postJson($url)->assertUnprocessable()->assertJsonPath('gate', 'nature_of_work');
+        DB::table('nature_of_works')->update(['name' => 'Mining Plan']);
+        $this->postJson($url)->assertUnprocessable()->assertJsonPath('gate', 'stage');
+        $this->postJson(route('mining.application.stage', 1), ['stage' => '6.2'])->assertForbidden();
+        DB::table('environment_projects')->update(['mining_application_id' => 1]);
+        $this->postJson($url)->assertOk()->assertJsonPath('already_moved', true)->assertJsonPath('stay_on_source', true);
+        $this->assertDatabaseCount('environment_projects', 1);
+        $this->staff->revokePermissionTo('mining.view');
+        $this->postJson($url)->assertForbidden();
+    }
+
+    public function test_lease_transfer_still_requires_validated_documents_and_regular_permissions_are_preserved(): void
+    {
+        DB::statement('ALTER TABLE mining_applications ADD COLUMN lease_application_id integer');
+        DB::table('lease_documents')->insert(['id' => 1, 'lease_application_id' => 1, 'status' => 'uploaded', 'file_path' => 'test.pdf']);
+        $url = route('application.moveToMining', 1);
+        $this->grant();
+        $this->actingAs($this->staff)->postJson($url)->assertUnprocessable();
+        $this->assertDatabaseMissing('application_edit_history', ['action' => 'Move requested']);
+        $this->actingAs($this->admin)->postJson(route('application.document.status', 1), ['status' => 'validated'])->assertOk();
+        DB::table('mining_applications')->update(['lease_application_id' => 1]);
+        $this->actingAs($this->staff)->postJson($url)->assertOk()->assertJsonPath('already_moved', true);
+        $this->assertDatabaseCount('mining_applications', 1);
+        $this->other->givePermissionTo(Permission::create(['name' => 'application.edit']));
+        $this->actingAs($this->other)->postJson($url)->assertOk();
+        $this->postJson(route('application.document.status', 1), ['status' => 'uploaded'])->assertForbidden();
+    }
+
+    public function test_environment_transfers_require_current_review_and_block_repeat_submissions(): void
+    {
+        DB::statement('ALTER TABLE environment_projects ADD COLUMN ppt_stage_1_id integer');
+        DB::table('environment_projects')->update(['status' => 'reported']);
+        DB::table('environment_documents')->insert(['id' => 1, 'environment_project_id' => 1, 'status' => 'uploaded', 'file_path' => 'test.pdf']);
+        $this->grant('environment');
+        foreach (['eviron.submitSc1ToPpt', 'eviron.submitSc2ToPpt', 'eviron.submitB2ToPpt', 'eviron.moveToDgps'] as $name) {
+            $this->actingAs($this->other)->postJson(route($name, 1))->assertForbidden();
+            $this->actingAs($this->staff)->postJson(route($name, 1))->assertUnprocessable()->assertJsonFragment(['message' => 'Upload required documents and validate pending files before moving.']);
+        }
+        DB::table('environment_projects')->update(['ppt_stage_1_id' => 1]);
+        $this->postJson(route('eviron.submitB2ToPpt', 1))->assertConflict();
+        $this->postJson(route('eviron.advanceStage', 1), ['to' => 'approved'])->assertForbidden();
+    }
+
+    public function test_ec_certificate_grant_cannot_move_another_certificate_or_replace_existing_dgps(): void
+    {
+        DB::statement('ALTER TABLE dgps_surveys ADD COLUMN ec_certificate_id integer');
+        DB::table('dgps_surveys')->update(['ec_certificate_id' => 1]);
+        DB::table('ec_certificates')->update(['status' => 'active']);
+        DB::table('ec_certificates')->insert(['id' => 2, 'environment_project_id' => 1, 'status' => 'active']);
+        $this->grant('ec_certificate');
+        $this->actingAs($this->staff)->postJson(route('ec-certificate.moveToDgps', 2))->assertForbidden();
+        $this->postJson(route('ec-certificate.moveToDgps', 1))->assertOk()->assertJsonPath('already_moved', true)->assertJsonPath('stay_on_source', true);
+        $this->assertDatabaseCount('dgps_surveys', 1);
+        DB::table('ec_certificates')->where('id', 1)->update(['status' => 'revoked']);
+        $this->postJson(route('ec-certificate.moveToDgps', 1))->assertForbidden();
+    }
+
     private function form(string $module): array
     {
         $response = $this->actingAs($this->staff)->getJson(self::ROOT.$module.'/1/edit')->assertOk()->assertSee('Submit Correction');

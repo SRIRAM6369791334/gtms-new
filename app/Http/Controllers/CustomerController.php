@@ -14,7 +14,6 @@ use App\Models\LeaseSurveyNumber;
 use App\Models\LeaseLandParcel;
 use App\Models\MimasCredential;
 use App\Models\LeaseDocument;
-use App\Models\MiningApplication;
 use App\Models\MiningDocument;
 use App\Models\DocumentField;
 use App\Models\ActivityLog;
@@ -2593,9 +2592,9 @@ class CustomerController extends Controller
     public function updateDocumentStatus(Request $request, $id)
     {
         $doc = LeaseDocument::findOrFail($id);
-        // Approval locks the document set: only a Super Admin may change a document status afterwards
+        // CorrectionWorkflow checks the grant and restricts it to validating an uploaded file.
         \App\Support\CompletedEdit::guard(
-            LeaseApplication::whereKey($doc->lease_application_id)->value('status') === 'approved',
+            ! $request->attributes->get('correction_workflow') && LeaseApplication::whereKey($doc->lease_application_id)->value('status') === 'approved',
             route('viewapplication', ['id' => $doc->lease_application_id])
         );
 
@@ -3012,17 +3011,8 @@ class CustomerController extends Controller
             $lease->update(['common_id' => $commonId]);
         }
 
-        // 2. Generate Mining Application Number (MP-YYYY-XXXX)
-        $suffix = substr($commonId, 5); // e.g. '2026-0011'
-        // Soft-deleted mining rows still hold their number in the UNIQUE index,
-        // so check them too and step through -A, -B, ... until a free one.
-        $baseNo = 'MP-' . $suffix;
-        $miningAppNo = $baseNo;
-        $letter = 'A';
-        while (MiningApplication::withTrashed()->where('application_no', $miningAppNo)->exists()) {
-            $miningAppNo = $baseNo . '-' . $letter;
-            $letter++;
-        }
+        // 2. Prefer the master's sequence. MiningReplacement resolves collisions at insert.
+        $preferredMiningNo = 'MP-' . substr($commonId, 5);
 
         // 3. Resolve Lookup IDs (Nature of Work, Applicant Type, Plan Type)
         $natureOfWorkId = DB::table('nature_of_works')->where('name', 'like', '%Fresh%')->value('id') ?? 1;
@@ -3037,7 +3027,7 @@ class CustomerController extends Controller
         // 4. Create Mining Application Record
         $miningApp = app(\App\Services\MiningReplacement::class)->create([
             'common_id'            => $commonId,
-            'application_no'       => $miningAppNo,
+            'application_no'       => $preferredMiningNo,
             'customer_id'          => $lease->customer_id,
             'lease_application_id' => $lease->id,
             'nature_of_work_id'    => $natureOfWorkId,
@@ -3056,6 +3046,7 @@ class CustomerController extends Controller
             'branch_id'            => $lease->branch_id,
             'created_by'           => Auth::id(),
         ]);
+        $miningAppNo = $miningApp->application_no;
 
         // Sync mineral pivot (all selected minerals from lease application)
         $mineralIds = $lease->minerals->pluck('id')->toArray();

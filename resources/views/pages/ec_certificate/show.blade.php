@@ -486,7 +486,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
               <a href="{{ $linkedDgps->isDraft() ? route('dgps-survey.step', ['step' => 1, 'resume' => $linkedDgps->id]) : route('dgps-survey.show', $linkedDgps->id) }}" class="btn btn-outline-info btn-sm">
                 <i class="fa fa-map-marker-alt me-1"></i> {{ $linkedDgps->isDraft() ? 'Resume' : 'Open' }} DGPS Survey ({{ $linkedDgps->survey_no }})
               </a>
-            @else
+            @elseif(auth()->user()->can('ec_certificate.edit') || \App\Services\ApplicationEditAccess::workflowButton('ec_certificate', $certificate))
               <button type="button" class="btn btn-primary btn-sm btn-trigger-move-dgps-from-ec"
                       data-action="{{ route('ec-certificate.moveToDgps', $certificate->id) }}" data-ref="{{ $certificate->ec_ref_no }}">
                 <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS Survey
@@ -1086,6 +1086,7 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.disabled = false;
         btn.innerHTML = origHtml;
         if (data.status === 1 || data.success) {
+          if (data.stay_on_source) return GTMS.alert(data.message, 'success').then(() => location.reload());
           if (typeof Swal !== 'undefined') {
             const alertHtml = '' +
               '<div class="gtms-compact-gate-body text-start mt-1">' +

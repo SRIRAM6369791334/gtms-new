@@ -85,6 +85,18 @@ final class ApplicationCorrectionController extends Controller
                 'ec_certificate' => 'ec-certificate.index','ec_compliance' => 'ec-compliance.index','dgps' => 'dgps-survey.index',
                 'drone' => 'drone-survey.index','nabet' => 'nabet.directory',
             });
+            // Return to this dossier so the assigned user can validate uploads or transfer it.
+            if (Access::workflowStage($module, $record)) {
+                $return = route(match ($module) {
+                    'lease' => 'viewapplication',
+                    'mining' => 'process',
+                    'environment' => 'eviron.show',
+                    'ppt' => 'ppt-department.show',
+                    'ec_certificate' => 'ec-certificate.show',
+                    'dgps' => 'dgps-survey.show',
+                    'nabet' => 'nabet.show',
+                }, ['id' => $id]);
+            }
             $total = $steps[$module];
             $urls = [];
             for ($n = 1; $n <= $total; $n++) {

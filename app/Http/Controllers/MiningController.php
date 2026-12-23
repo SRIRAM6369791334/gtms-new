@@ -416,7 +416,6 @@ class MiningController extends Controller
             if ($miningApp->leaseApplication && $request->filled('validity_years') && ($appUpdates['validity_unit'] ?? 'years') === 'years') {
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
-            $applicationNo = $miningApp->application_no;
         } else {
             [$applicationNo, $generatedCommonId] = $this->generateMiningAppNumber();
             $master = $this->resolveMasterProject($request, true, $customerId ?? null);
@@ -460,6 +459,8 @@ class MiningController extends Controller
                 $miningApp->leaseApplication->update(['lease_period_years' => (int) $request->input('validity_years')]);
             }
         }
+
+        $applicationNo = $miningApp->application_no;
 
         // Persist polymorphic application_payments
         ApplicationPayment::updateOrCreate(

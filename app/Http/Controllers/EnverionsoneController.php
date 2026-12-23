@@ -2430,6 +2430,13 @@ class EnverionsoneController extends Controller
         // 2. Gate Verification:
         // Must have an issued EC Certificate with an uploaded file
         $ecCert = $project->ecCertificates->first();
+        if ($request->attributes->get('correction_workflow')) {
+            // The certificate route delegates here. Never transfer a sibling certificate.
+            $ecCert = $request->routeIs('ec-certificate.moveToDgps')
+                ? $project->ecCertificates->find($request->route('id'))
+                : $project->ecCertificates->firstWhere('status', 'active');
+            abort_unless($ecCert?->status === 'active', 422, 'An active EC Certificate is required.');
+        }
         if (!$ecCert) { // flow: EC -> PPT -> EC Certificate -> DGPS
             $msg = 'Issue the EC Certificate first. DGPS Survey starts from the EC Certificate (EC → PPT → EC Certificate → DGPS).';
             if ($wantsJson) {
@@ -2446,7 +2453,7 @@ class EnverionsoneController extends Controller
             return back()->with('error', $msg);
         }
 
-        $dgpsSurvey = DB::transaction(function () use ($project) {
+        $dgpsSurvey = DB::transaction(function () use ($project, $ecCert) {
             $year = date('Y');
             $prefix = "DGPS-{$year}-";
 
@@ -2500,9 +2507,6 @@ class EnverionsoneController extends Controller
                 ?: ($project->miningApplication?->area_extent_ha ?: $project->leaseApplication?->area_extent_ha);
             $place = trim(implode(', ', array_filter([$project->village_name, $project->taluk_name, $project->district?->name])));
             $location = $place !== '' ? $place : ($project->location ?: null);
-
-            // EC Certificate ID
-            $ecCert = $project->ecCertificates->first();
 
             // Create DGPS Survey Record
             $survey = DgpsSurvey::create([

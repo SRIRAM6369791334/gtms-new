@@ -193,6 +193,65 @@ class ApplicationTrashTest extends TestCase
         $this->assertSame(2, $this->trash->events()->count());
     }
 
+    public function test_mining_number_skips_other_branches_and_trash_but_keeps_common_id(): void
+    {
+        DB::statement('ALTER TABLE lease_applications ADD COLUMN branch_id integer');
+        DB::statement('ALTER TABLE mining_applications ADD COLUMN branch_id integer');
+        DB::statement('ALTER TABLE mining_applications ADD COLUMN common_id text');
+        DB::statement('CREATE UNIQUE INDEX mining_applications_application_no_unique ON mining_applications(application_no)');
+        DB::table('lease_applications')->insert(['id' => 58, 'branch_id' => 2, 'application_no' => 'LA-2026-0002']);
+        DB::table('mining_applications')->where('id', 1)->update(['application_no' => 'MP-2026-0002', 'branch_id' => 1]);
+        DB::table('mining_applications')->insert(['application_no' => 'MP-2026-0003', 'branch_id' => 2, 'deleted_at' => now()]);
+        DB::table('mining_applications')->insert(['application_no' => 'MP-2026-0005', 'branch_id' => 1]);
+
+        $this->loginAsRole('Staff');
+        auth()->user()->branch_id = 2;
+        $this->assertFalse(MiningApplication::withTrashed()->where('application_no', 'MP-2026-0002')->exists());
+        $new = app(MiningReplacement::class)->create([
+            'lease_application_id' => 58, 'application_no' => 'MP-2026-0002',
+            'common_id' => 'GTMS-2026-0002', 'status' => 'draft',
+        ]);
+
+        $this->assertSame('MP-2026-0004', $new->application_no);
+        $this->assertSame('GTMS-2026-0002', $new->common_id);
+        $this->assertSame(58, $new->lease_application_id);
+        $this->assertNotNull(DB::table('mining_applications')->where('application_no', 'MP-2026-0003')->value('deleted_at'));
+    }
+
+    public function test_mining_number_retries_when_claimed_between_lookup_and_insert(): void
+    {
+        DB::statement('CREATE UNIQUE INDEX mining_applications_application_no_unique ON mining_applications(application_no)');
+        $claimed = false;
+        DB::connection()->beforeExecuting(function (string $sql) use (&$claimed) {
+            if (!$claimed && str_starts_with($sql, 'insert into "mining_applications"')) {
+                $claimed = true;
+                DB::table('mining_applications')->insert(['application_no' => 'MP-2026-0002']);
+            }
+        });
+        $new = app(MiningReplacement::class)->create(['application_no' => 'MP-2026-0002', 'status' => 'draft']);
+        $this->assertTrue($claimed);
+        $this->assertSame('MP-2026-0003', $new->application_no);
+        $this->assertSame(1, DB::table('mining_applications')->where('application_no', 'MP-2026-0002')->count());
+    }
+
+    public function test_mining_number_keeps_free_number_and_crosses_batch_and_digit_boundaries(): void
+    {
+        $service = app(MiningReplacement::class);
+        $free = $service->create(['application_no' => 'MP-2025-9999']);
+        $this->assertSame('MP-2025-9999', $free->application_no);
+        DB::table('mining_applications')->insert(array_map(
+            fn ($n) => ['application_no' => 'MP-2025-'.$n], range(10000, 10063)
+        ));
+        $this->assertSame('MP-2025-10064', $service->create(['application_no' => 'MP-2025-9999'])->application_no);
+    }
+
+    public function test_mining_number_does_not_retry_an_unrelated_unique_constraint(): void
+    {
+        DB::statement('CREATE UNIQUE INDEX test_unique_status ON mining_applications(status)');
+        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        app(MiningReplacement::class)->create(['application_no' => 'MP-2026-0002', 'status' => 'draft']);
+    }
+
     public function test_replacement_review_protects_the_new_plan_and_lease_and_blocks_stale_child_restore(): void
     {
         $this->webFixtures();

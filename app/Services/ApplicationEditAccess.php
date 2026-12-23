@@ -111,6 +111,41 @@ final class ApplicationEditAccess
             'until' => $grant ? Carbon::parse($grant->expires_at)->timestamp : null, 'admin' => $admin];
     }
 
+    // Only existing post-approval checks and forward transfers are delegated.
+    // The application itself is never reopened for approval or rejection.
+    public static function workflowStage(string $module, Model $app): bool
+    {
+        return self::eligible($module, $app) && match ($module) {
+            'lease' => $app->status === 'approved',
+            'mining' => (string) $app->stage === '6.4' && $app->status === 'approved',
+            'environment' => in_array($app->status, ['reported', 'archived'], true)
+                || $app->ppt_stage_1_id || $app->ppt_stage_2_id
+                || in_array($app->b1_stage, ['sc1_ppt_review', 'sc2_prep', 'sc2_ppt_review', 'completed'], true)
+                || $app->ecCertificates()->where('status', 'active')->exists(),
+            'ppt' => $app->isCompleted(),
+            'ec_certificate' => $app->status === 'active',
+            'dgps', 'nabet' => true,
+            default => false,
+        };
+    }
+
+    // Display only. POST requests independently lock and check the current grant.
+    public static function workflowButton(string $module, Model $app): bool
+    {
+        return ! self::manager() && self::button($module, $app) !== null && self::workflowStage($module, $app);
+    }
+
+    public static function reviewable(string $module, Model $document): bool
+    {
+        if (blank($document->file_path) || (array_key_exists('is_current', $document->getAttributes()) && ! $document->is_current)) {
+            return false;
+        }
+
+        return $module === 'nabet'
+            ? $document->section !== 'invoice_doc' && $document->scrutiny_status === 'pending'
+            : $document->status === 'uploaded';
+    }
+
     public static function record(string $module, int $id): Model
     {
         abort_unless(isset(ApplicationTrash::TYPES[$module]), 404);

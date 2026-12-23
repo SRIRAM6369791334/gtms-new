@@ -492,6 +492,10 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 
           {{-- Stage Action Buttons --}}
           <div class="d-flex gap-2 align-items-center env-summary-actions">
+            @php
+              $temporaryReview = \App\Services\ApplicationEditAccess::workflowButton('environment', $project);
+              $canTransfer = auth()->user()->can('environment.b2.review') || $temporaryReview;
+            @endphp
             @include('pages.corrections.button', ['module'=>'environment', 'record'=>$project])
             @if(\App\Support\CompletedEdit::allowed())
             <a href="{{ route('eviron.edit', $project) }}" class="btn btn-primary btn-sm">
@@ -514,12 +518,14 @@ body[data-theme-version="dark"] .table-admin .doc-name {
               {{-- B1 Sequential Statutory Stage Buttons --}}
               @if($project->b1_stage === 'sc1_prep')
                 @if($processStage > 4)
-                  <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
-                    data-action="{{ route('eviron.submitSc1ToPpt', $project->id) }}"
-                    data-gate-title="Stage 1: ToR Presentation Gate"
-                    data-gate-desc="Promote Category B1 (Stage 1 TOR) to PPT Department for SEAC Terms of Reference Presentation Defense.">
-                    <i class="fa fa-paper-plane me-1"></i> Submit TOR to PPT Department (Stage 1 Gate)
-                  </button>
+                  @if($canTransfer)
+                    <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
+                      data-action="{{ route('eviron.submitSc1ToPpt', $project->id) }}"
+                      data-gate-title="Stage 1: ToR Presentation Gate"
+                      data-gate-desc="Promote Category B1 (Stage 1 TOR) to PPT Department for SEAC Terms of Reference Presentation Defense.">
+                      <i class="fa fa-paper-plane me-1"></i> Submit TOR to PPT Department (Stage 1 Gate)
+                    </button>
+                  @endif
                 @else
                   {{-- Locked until Process Flow stages 6.1 – 6.4 are complete --}}
                   <button type="button" class="btn btn-outline-secondary btn-sm btn-tor-locked"
@@ -538,12 +544,14 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   </a>
                 @endif
               @elseif($project->b1_stage === 'sc2_prep')
-                <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
-                  data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
-                  data-gate-title="Stage 2: Final EC Presentation Gate"
-                  data-gate-desc="Promote Category B1 (Stage 2 EIA) to PPT Department for Final SEAC / SEIAA EC Appraisal.">
-                  <i class="fa fa-paper-plane me-1"></i> Submit EIA to PPT Department (Stage 2 Gate)
-                </button>
+                @if($canTransfer)
+                  <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
+                    data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
+                    data-gate-title="Stage 2: Final EC Presentation Gate"
+                    data-gate-desc="Promote Category B1 (Stage 2 EIA) to PPT Department for Final SEAC / SEIAA EC Appraisal.">
+                    <i class="fa fa-paper-plane me-1"></i> Submit EIA to PPT Department (Stage 2 Gate)
+                  </button>
+                @endif
               @elseif($project->b1_stage === 'sc2_ppt_review')
                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle p-2">
                   <i class="fa fa-spinner fa-spin me-1"></i> Awaiting Final EC Approval
@@ -569,7 +577,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   </a>
                 @else
                   {{-- DGPS starts from the EC Certificate (EC -> PPT -> EC Certificate -> DGPS) --}}
-                  @if($project->ecCertificates?->isNotEmpty())
+                  @if($temporaryReview && $project->ecCertificates->contains('status', 'active'))
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-trigger-move-dgps" data-action="{{ route('eviron.moveToDgps', $project->id) }}">
+                      <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS Survey
+                    </button>
+                  @elseif($project->ecCertificates?->isNotEmpty())
                     <a href="{{ route('ec-certificate.show', $project->ecCertificates->first()->id) }}" class="btn btn-sm btn-outline-primary ms-2 shadow-sm" title="Move to DGPS from the EC Certificate">
                       <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS (via EC Certificate)
                     </a>
@@ -588,7 +600,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   </a>
                 @else
                   {{-- DGPS starts from the EC Certificate (EC -> PPT -> EC Certificate -> DGPS) --}}
-                  @if($project->ecCertificates?->isNotEmpty())
+                  @if($temporaryReview && $project->ecCertificates->contains('status', 'active'))
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-trigger-move-dgps" data-action="{{ route('eviron.moveToDgps', $project->id) }}">
+                      <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS Survey
+                    </button>
+                  @elseif($project->ecCertificates?->isNotEmpty())
                     <a href="{{ route('ec-certificate.show', $project->ecCertificates->first()->id) }}" class="btn btn-sm btn-outline-primary ms-2 shadow-sm" title="Move to DGPS from the EC Certificate">
                       <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS (via EC Certificate)
                     </a>
@@ -608,12 +624,14 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                 </a>
               @elseif($processStage > 4)
                 {{-- Process Flow 6.1 – 6.4 complete: ready for the PPT Department --}}
-                <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
-                  data-action="{{ route('eviron.submitB2ToPpt', $project->id) }}"
-                  data-gate-title="Category B2: SEAC Presentation Gate"
-                  data-gate-desc="Promote Category B2 Application to PPT Department for SEAC Presentation Defense.">
-                  <i class="fa fa-paper-plane me-1"></i> Submit B2 to PPT Department (Presentation Gate)
-                </button>
+                @if($canTransfer)
+                  <button type="button" class="btn btn-primary btn-sm btn-open-move-ppt"
+                    data-action="{{ route('eviron.submitB2ToPpt', $project->id) }}"
+                    data-gate-title="Category B2: SEAC Presentation Gate"
+                    data-gate-desc="Promote Category B2 Application to PPT Department for SEAC Presentation Defense.">
+                    <i class="fa fa-paper-plane me-1"></i> Submit B2 to PPT Department (Presentation Gate)
+                  </button>
+                @endif
               @else
                 {{-- Locked until Process Flow stages 6.1 – 6.4 are complete (same as B1 ToR) --}}
                 <button type="button" class="btn btn-outline-secondary btn-sm btn-tor-locked"
@@ -989,30 +1007,36 @@ body[data-theme-version="dark"] .table-admin .doc-name {
               <!-- Submit to PPT Department shortcut directly in Process Flow bar -->
               @if($project->category === 'B1')
                 @if($project->b1_stage === 'sc2_prep')
-                  <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
-                    data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
-                    data-gate-title="Stage 2: Final EC Presentation Gate"
-                    data-gate-desc="Promote Category B1 (Stage 2 EIA) to PPT Department for Final SEAC / SEIAA EC Appraisal."
-                    style="background:#0F1E4D;">
-                    <i class="fa fa-paper-plane text-warning me-1"></i> Submit EIA to PPT (Stage 2 Gate)
-                  </button>
+                  @if($canTransfer)
+                    <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
+                      data-action="{{ route('eviron.submitSc2ToPpt', $project->id) }}"
+                      data-gate-title="Stage 2: Final EC Presentation Gate"
+                      data-gate-desc="Promote Category B1 (Stage 2 EIA) to PPT Department for Final SEAC / SEIAA EC Appraisal."
+                      style="background:#0F1E4D;">
+                      <i class="fa fa-paper-plane text-warning me-1"></i> Submit EIA to PPT (Stage 2 Gate)
+                    </button>
+                  @endif
                 @elseif($project->b1_stage === 'sc1_prep')
-                  <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
-                    data-action="{{ route('eviron.submitSc1ToPpt', $project->id) }}"
-                    data-gate-title="Stage 1: ToR Presentation Gate"
-                    data-gate-desc="Promote Category B1 (Stage 1 TOR) to PPT Department for SEAC Terms of Reference Presentation Defense."
-                    style="background:#0F1E4D;">
-                    <i class="fa fa-paper-plane text-warning me-1"></i> Submit TOR to PPT (Stage 1 Gate)
-                  </button>
+                  @if($canTransfer)
+                    <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
+                      data-action="{{ route('eviron.submitSc1ToPpt', $project->id) }}"
+                      data-gate-title="Stage 1: ToR Presentation Gate"
+                      data-gate-desc="Promote Category B1 (Stage 1 TOR) to PPT Department for SEAC Terms of Reference Presentation Defense."
+                      style="background:#0F1E4D;">
+                      <i class="fa fa-paper-plane text-warning me-1"></i> Submit TOR to PPT (Stage 1 Gate)
+                    </button>
+                  @endif
                 @endif
               @elseif($project->category === 'B2' && $project->status === 'draft')
-                <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
-                  data-action="{{ route('eviron.submitB2ToPpt', $project->id) }}"
-                  data-gate-title="Category B2: SEAC Presentation Gate"
-                  data-gate-desc="Promote Category B2 Application to PPT Department for SEAC Presentation Defense."
-                  style="background:#0F1E4D;">
-                  <i class="fa fa-paper-plane text-warning me-1"></i> Submit B2 to PPT Department
-                </button>
+                @if($canTransfer)
+                  <button type="button" class="btn btn-sm text-white px-3 shadow-sm btn-open-move-ppt"
+                    data-action="{{ route('eviron.submitB2ToPpt', $project->id) }}"
+                    data-gate-title="Category B2: SEAC Presentation Gate"
+                    data-gate-desc="Promote Category B2 Application to PPT Department for SEAC Presentation Defense."
+                    style="background:#0F1E4D;">
+                    <i class="fa fa-paper-plane text-warning me-1"></i> Submit B2 to PPT Department
+                  </button>
+                @endif
               @endif
 
               {{-- Move to DGPS Survey in Process Flow bar --}}
@@ -1023,7 +1047,11 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                   </a>
                 @else
                   {{-- DGPS starts from the EC Certificate (EC -> PPT -> EC Certificate -> DGPS) --}}
-                  @if($project->ecCertificates?->isNotEmpty())
+                  @if($temporaryReview && $project->ecCertificates->contains('status', 'active'))
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-trigger-move-dgps" data-action="{{ route('eviron.moveToDgps', $project->id) }}">
+                      <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS Survey
+                    </button>
+                  @elseif($project->ecCertificates?->isNotEmpty())
                     <a href="{{ route('ec-certificate.show', $project->ecCertificates->first()->id) }}" class="btn btn-sm btn-outline-primary ms-2 shadow-sm" title="Move to DGPS from the EC Certificate">
                       <i class="bi bi-rocket-takeoff me-1"></i> Move to DGPS (via EC Certificate)
                     </a>
@@ -1799,7 +1827,7 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                       @endcanany
 
                       {{-- Review Button (triggers shared modal) --}}
-                      @canany(['environment.b2.review', 'environment.edit'])
+                      @can('environment.b2.review')
                       <button type="button" class="btn-action-icon btn-review-doc {{ $hasFile ? '' : 'd-none' }}"
                               style="{{ $hasFile ? '' : 'display:none !important;' }} background:#ecfdf5; color:#15803d; border-color:#86efac;"
                               data-bs-toggle="modal" data-bs-target="#modalReviewDoc"
@@ -1809,7 +1837,9 @@ body[data-theme-version="dark"] .table-admin .doc-name {
                               title="Review Document">
                         <i class="fa fa-check"></i>
                       </button>
-                      @endcanany
+                      @else
+                        @include('pages.corrections.environment-validate', ['document' => $doc, 'unified' => true])
+                      @endcan
                     </div>
                   </td>
                 </tr>
@@ -2804,6 +2834,7 @@ document.addEventListener('DOMContentLoaded', function() {
           bootstrap.Modal.getInstance(modalEl)?.hide();
         }
 
+        if (resp.stay_on_source) return GTMS.alert(resp.message, 'success').then(() => location.reload());
         const alertHtml = '' +
           '<div class="text-start mt-2" style="font-size:0.85rem;">' +
             '<div class="p-2 px-3 rounded mb-2" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;">' +
@@ -3179,6 +3210,7 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.disabled = false;
         btn.innerHTML = origHtml;
         if (data.status === 1 || data.success) {
+          if (data.stay_on_source) return GTMS.alert(data.message, 'success').then(() => location.reload());
           if (typeof Swal !== 'undefined') {
             const alertHtml = '' +
               '<div class="gtms-compact-gate-body text-start mt-1">' +

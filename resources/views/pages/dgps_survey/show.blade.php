@@ -815,7 +815,7 @@
               <button type="button" class="btn btn-secondary px-4 py-2 fw-bold text-white shadow-sm" disabled title="{{ $lockReason }}" style="opacity: 0.65; cursor: not-allowed;">
                 <i class="bi bi-lock me-1"></i> Move to Drone Survey ({{ $lockReason }})
               </button>
-            @else
+            @elseif(auth()->user()->canAny(['drone.edit', 'drone.create']) || \App\Services\ApplicationEditAccess::workflowButton('dgps', $survey))
               {{-- Lease -> Mining parity: creates a linked draft and opens its wizard --}}
               <form method="POST" action="{{ route('dgps-survey.moveToDrone', $survey->id) }}" class="m-0" id="move-to-drone">
                 @csrf

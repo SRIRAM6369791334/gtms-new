@@ -1940,6 +1940,10 @@
                               <i class="bi bi-flag"></i>
                             </button>
                           @endif
+                        @else
+                          @if(\App\Services\ApplicationEditAccess::workflowButton('ppt', $ppt) && \App\Services\ApplicationEditAccess::reviewable('ppt', $doc))
+                            <button type="button" class="btn-action-icon btn-valid btn-ppt-doc-status" data-doc-id="{{ $doc->id }}" data-status="validated" title="Mark as Valid" aria-label="Validate document"><i class="bi bi-check2"></i></button>
+                          @endif
                         @endcan
 
                         @if($canManagePptDocs)

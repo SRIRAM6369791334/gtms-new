@@ -11,9 +11,9 @@
         <div><strong>Edit · {{ $context['reference'] }}</strong>
             <small>Step {{ $context['step'] }} of {{ $context['total'] }} · <span data-left></span></small>
         </div>
-        @if($context['module'] !== 'lease' || ($context['step'] !== 5 && $context['form']->documents->removable))
+        <!-- @if($context['module'] !== 'lease' || ($context['step'] !== 5 && $context['form']->documents->removable))
             <button type="button" class="btn btn-outline-primary btn-sm" data-files>Application documents</button>
-        @endif
+        @endif -->
         <!-- <div class="ca-bar-actions">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-more>More details</button>
             @if($context['module']!=='lease' || $context['step']!==5)

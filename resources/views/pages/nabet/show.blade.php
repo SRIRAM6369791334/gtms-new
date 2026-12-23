@@ -1273,6 +1273,7 @@
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const baseApi = data.endpoints.baseApi;
     const canEdit = @json($canEdit);
+    const temporaryReview = {{ \App\Services\ApplicationEditAccess::workflowButton('nabet', $application) ? 'true' : 'false' }};
     const printReportUrl = @json(route('nabet.print', ['id' => $application->id]));
 
     const appDocs = data.step4Categories || [];
@@ -1501,7 +1502,8 @@
                            <button type="button" class="btn-action-icon btn-flag btn-dossier-flag-modal" data-fid="${f.id}" data-doc-name="${esc(f.title)}" data-bs-toggle="tooltip" title="Flag for Revision"><i class="bi bi-flag"></i></button>`
                         : `<button type="button" class="btn-action-icon btn-undo btn-dossier-scrutiny" data-fid="${f.id}" data-st="pending" data-bs-toggle="tooltip" title="Undo Verification"><i class="bi bi-arrow-counterclockwise"></i></button>`
                       }
-                    ` : ''}
+                    ` : temporaryReview && f.scrutiny_status === 'pending' && f.section !== 'invoice_doc'
+                      ? `<button type="button" class="btn-action-icon btn-valid btn-dossier-scrutiny" data-fid="${f.id}" data-st="verified" title="Mark Verified"><i class="bi bi-check2"></i></button>` : ''}
                   </div>`;
 
                 return `

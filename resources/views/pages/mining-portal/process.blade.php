@@ -2232,6 +2232,7 @@ table.pr-table thead th,
             <!-- Next Module: Environment Clearance (same flow as Lease -> Mining) -->
             @php
                 $envReady = ($stage === '6.4') && $application->isReadyForApproval();
+                $temporaryReview = \App\Services\ApplicationEditAccess::workflowButton('mining', $application);
             @endphp
             @if($linkedEnv || $application->canMoveToEnvironment())
             <div class="pr-panel p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3" id="envMovePanel">
@@ -2268,12 +2269,12 @@ table.pr-table thead th,
                         @endif
                         @endcan
                     @elseif($application->canMoveToEnvironment())
-                        @can('mining.edit')
+                        @if(auth()->user()->can('mining.edit') || $temporaryReview)
                             <button type="button" class="btn {{ $envReady ? 'btn-navy text-white' : 'btn-outline-secondary' }} btn-sm px-3 btn-trigger-move-env d-inline-flex align-items-center gap-1"
                                     title="Move to Environment Clearance (requires Stage 6.4)">
                                 <i class="bi bi-rocket-takeoff text-warning"></i> Move to Environment Clearance
                             </button>
-                        @endcan
+                        @endif
                     @endif
                 </div>
             </div>
@@ -2497,8 +2498,8 @@ table.pr-table thead th,
                                         </a>
                                     @endif
 
-                                    @can('mining.edit')
-                                        @if($doc->file_name && (!$miningLocked || $dStatus === 'uploaded'))
+                                    @if(auth()->user()->can('mining.edit') || ($temporaryReview && \App\Services\ApplicationEditAccess::reviewable('mining', $doc)))
+                                        @if($doc->file_path && (!$miningLocked || $dStatus === 'uploaded'))
                                             <!-- Pass Action -->
                                             <form method="POST" action="{{ route('mining.document.validate', $doc->id) }}" class="d-inline">
                                                 @csrf
@@ -2508,6 +2509,7 @@ table.pr-table thead th,
                                                 </button>
                                             </form>
 
+                                            @can('mining.edit')
                                             <!-- Reject / Flag Action -->
                                             <button type="button" class="btn btn-sm btn-outline-danger btn-flag-mining-doc" 
                                                     data-doc-name="{{ $docTitle }}"
@@ -2515,8 +2517,9 @@ table.pr-table thead th,
                                                     title="Flag for Correction">
                                                 <i class="bi bi-x-lg"></i>
                                             </button>
+                                        @endcan
                                         @endif
-                                    @endcan
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -2649,6 +2652,7 @@ table.pr-table thead th,
     }
 
     function successAlert(r) {
+        if (r.stay_on_source) return GTMS.alert(r.message, 'success').then(() => location.reload());
         var go = function () { window.location.href = r.redirect || window.location.href; };
         if (typeof Swal === 'undefined') { GTMS.alert(r.message || 'Moved to Environment Clearance.', 'success'); go(); return; }
         var esc = function (v) { return $('<div>').text(v == null ? '' : String(v)).html(); };

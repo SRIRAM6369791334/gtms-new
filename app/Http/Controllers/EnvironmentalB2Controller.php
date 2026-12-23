@@ -480,7 +480,7 @@ class EnvironmentalB2Controller extends Controller
             'loggable_id'   => $document->environment_project_id,
             'user_id'       => Auth::id(),
             'action'        => 'Document ' . ucfirst(str_replace('_', ' ', $validated['status'])),
-            'description'   => "Document '{$document->document_name}' marked as {$validated['status']}." . ($validated['review_note'] ? ' Note: ' . $validated['review_note'] : ''),
+            'description'   => "Document '{$document->document_name}' marked as {$validated['status']}." . (!empty($validated['review_note']) ? ' Note: ' . $validated['review_note'] : ''),
             'created_at'    => now(),
         ]);
 

@@ -27,6 +27,8 @@
       : ($application->created_at ? $application->created_at->diffForHumans(null, true) : 'Active');
   $status = $application->status ?? 'under_scrutiny';
   $isApproved = ($status === 'approved');
+  $temporaryReview = \App\Services\ApplicationEditAccess::workflowButton('lease', $application);
+  $canManageDocuments = auth()->user()->can('application.edit') && (!$isApproved || \App\Support\CompletedEdit::allowed());
   $isValidated = in_array($status, ['validated', 'approved']);
   $isRevision = ($status === 'revision_required');
   $linkedMining = $application->miningApplications ? $application->miningApplications->first() : null;
@@ -1405,12 +1407,12 @@
                 <span class="tool-label">Mining Plan</span>
               </a>
             @else
-              @can('application.edit')
+              @if(auth()->user()->can('application.edit') || $temporaryReview)
               <button type="button" class="btn-dossier-tool btn-trigger-move-mining" id="btn_masthead_move_mining" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Promote to Mining Plan Domain">
                 <i class="bi bi-rocket-takeoff text-warning"></i>
                 <span class="tool-label">Promote</span>
               </button>
-              @endcan
+              @endif
             @endif
 
             @can('application.create')
@@ -2096,11 +2098,11 @@
                   <div class="panel-sub mb-0">{{ $sortedDocs->count() }} {{ $hiddenEmptyDocs > 0 ? 'uploaded' : 'total' }} items across Documents, Lease Application &amp; Plan folders</div>
                 </div>
               </div>
-              @can('application.edit')
+              @if($canManageDocuments)
               <!-- <a href="{{ route('step5', ['id' => $application->id]) }}" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Open Bulk Document Vault">
                 <i class="bi bi-cloud-arrow-up text-primary"></i>
               </a> -->
-              @endcan
+              @endif
             </div>
 
             <!-- Filter Tabs -->
@@ -2170,7 +2172,7 @@
                         @else
                           <div class="text-muted ps-4 small doc-file-subtitle" style="font-size:.72rem; color:#b45309 !important;">
                             <i class="bi bi-dash-circle me-1"></i> Not uploaded by applicant
-                            @can('application.edit') <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endcan
+                            @if($canManageDocuments) <span class="gtms-drop-hint">&middot; <i class="fa fa-hand-pointer"></i> drag &amp; drop a file here</span> @endif
                           </div>
                         @endif
                         @if($doc->review_note)
@@ -2231,7 +2233,7 @@
                               <span class="visually-hidden">{{ $isZip ? 'View ZIP' : 'View' }}</span>
                             </a>
 
-                            @can('application.edit')
+                            @if($canManageDocuments)
                               <!-- Pure Icon Replace Button with Tooltip -->
                               <label class="btn-action-icon btn-replace mb-0 cursor-pointer btn-dossier-upload-label" data-bs-toggle="tooltip" title="Replace / Re-upload File">
                                 <i class="bi bi-arrow-repeat"></i>
@@ -2273,9 +2275,11 @@
                                   <i class="bi bi-arrow-counterclockwise"></i>
                                 </button>
                               @endif
-                            @endcan
+                            @elseif($temporaryReview && \App\Services\ApplicationEditAccess::reviewable('lease', $doc))
+                              <button type="button" class="btn-action-icon btn-valid btn-doc-action" data-doc-id="{{ $doc->id }}" data-status="validated" title="Mark as Valid" aria-label="Validate document"><i class="bi bi-check2"></i></button>
+                            @endif
                           @else
-                            @can('application.edit')
+                            @if($canManageDocuments)
                               <!-- Pure Icon Upload Button for Missing Documents -->
                               <label class="btn-action-icon btn-upload mb-0 cursor-pointer btn-dossier-upload-label" data-bs-toggle="tooltip" title="Upload Document Directly">
                                 <i class="bi bi-cloud-arrow-up"></i>
@@ -2290,7 +2294,7 @@
                               <a href="{{ route('step5', ['id' => $application->id]) }}" class="btn-action-icon btn-view" data-bs-toggle="tooltip" title="Upload in Document Vault">
                                 <i class="bi bi-upload"></i>
                               </a>
-                            @endcan
+                            @endif
                           @endif
                         </div>
                       </td>
@@ -2340,7 +2344,7 @@
               </div>
             </div>
 
-            @can('application.edit')
+            @if(auth()->user()->can('application.edit') || $temporaryReview)
             <div class="d-flex gap-2 align-items-center flex-wrap">
               @if(!$isApproved && !$isValidated)
                 <!-- Validate Pass Button -->
@@ -2393,7 +2397,7 @@
                 @endif
               @endif
             </div>
-            @endcan
+            @endif
           </div>
         </div>
 
@@ -2876,6 +2880,10 @@ jQuery(document).ready(function($) {
       },
       success: function(res) {
         if (res.status === 1) {
+          @if($temporaryReview && !$canManageDocuments)
+            window.location.reload();
+            return;
+          @endif
           updateDocRowUI(docId, targetStatus);
           if (res.total_uploaded !== undefined) {
             $('#kpi-validated-count').html(res.total_validated + ' <span class="dossier-kpi-total">/ ' + res.total_uploaded + '</span>');
