@@ -839,7 +839,7 @@ class PptDepartmentController extends Controller
         $docId = $request->input('doc_id');
         $fieldId = $request->input('field_id');
         $rawDocItem = $request->input('doc_item') ?? ($fieldId !== null ? $fieldId : $docId);
-        $folderId = $request->input('folder_id', 1);
+        $folderId = $request->input('folder_id');
         $docNameInput = $request->input('document_name') ?: $request->input('doc_name');
 
         $existingDoc = null;
@@ -847,18 +847,17 @@ class PptDepartmentController extends Controller
         if ($docId) {
             $existingDoc = PptDocument::find($docId);
             $oldFilePath = $existingDoc?->file_path;
-        } elseif ($appId) {
-            $q = PptDocument::where('ppt_application_id', $appId);
-            if ($docNameInput) {
-                $q->where(function ($sq) use ($docNameInput) {
-                    $sq->where('document_name', $docNameInput)
-                       ->orWhere('document_name', 'like', '%' . $docNameInput . '%');
-                });
-            } elseif ($folderId) {
-                $q->where('folder_id', $folderId);
-            }
-            $existingDoc = $q->first();
+        } elseif ($appId && $docNameInput) {
+            $existingDoc = PptDocument::where('ppt_application_id', $appId)
+                ->when($folderId, fn ($q) => $q->where('folder_id', $folderId))
+                ->where('document_name', $docNameInput)->first();
             $oldFilePath = $existingDoc?->file_path;
+        }
+        if ($existingDoc) {
+            abort_if($appId && (int) $appId !== (int) $existingDoc->ppt_application_id, 404);
+            $folderId = $existingDoc->folder_id;
+        } else {
+            $folderId = \App\Models\Folder::uploadId(self::PPT_MODULE_CODE, $folderId);
         }
 
         $sessionDocs = session('ppt_wizard.uploaded_docs', []);

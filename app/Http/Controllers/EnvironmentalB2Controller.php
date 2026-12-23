@@ -152,9 +152,8 @@ class EnvironmentalB2Controller extends Controller
             ]);
 
             // 4. Auto-generate B2 Document Checklist across 6 folders
-            $b2FolderIds = DB::table('folders')
-                ->where('module_id', 3)
-                ->where('sort_order', '<=', 6)
+            $b2FolderIds = \App\Models\Folder::activeFor('environment')
+                ->whereIn('name', $project->folder_names)
                 ->orderBy('sort_order')
                 ->pluck('id');
 

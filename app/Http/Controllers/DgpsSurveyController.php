@@ -125,9 +125,8 @@ class DgpsSurveyController extends Controller
     /** DGPS folder id by name (for documents carried over from EC). */
     public static function folderIdByName(string $name): ?int
     {
-        $moduleId = DB::table('modules')->where('code', self::MODULE_CODE)->value('id');
-        return Folder::where('module_id', $moduleId)->where('name', $name)->value('id')
-            ?: Folder::where('module_id', $moduleId)->orderBy('sort_order')->orderBy('id')->value('id');
+        return Folder::activeFor(self::MODULE_CODE)->where('name', $name)->value('id')
+            ?: Folder::activeFor(self::MODULE_CODE)->orderBy('sort_order')->orderBy('id')->value('id');
     }
 
     /** One checklist row for every active master document field (existing rows are kept). */

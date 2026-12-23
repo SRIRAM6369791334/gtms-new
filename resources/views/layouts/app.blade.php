@@ -3,8 +3,8 @@
 
 <head>
     @isset($correctionWizard)
-        <link rel="stylesheet" href="{{ asset('css/application-corrections.css') }}?v=6">
-        <script src="{{ asset('js/correction-wizard.js') }}?v=4"></script>
+        <link rel="stylesheet" href="{{ asset('css/application-corrections.css') }}?v=7">
+        <script src="{{ asset('js/correction-wizard.js') }}?v=6"></script>
     @endisset
     <!-- PAGE TITLE HERE -->
     <title>@yield('title')</title>

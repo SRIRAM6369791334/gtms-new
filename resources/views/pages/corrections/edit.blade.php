@@ -54,10 +54,14 @@
         <summary>{{ $leaseChecklist ? 'Other attachments' : 'Documents' }} ({{ count($slots) }})</summary>
         <p class="ca-muted">Upload or replace files. Replacements need document review. Up to 20 files and 32 MB per submission.</p>
         @foreach($slots as $key=>$slot)
-            <label class="ca-doc">
+            <div class="ca-doc">
                 <span><small>{{ $slot['folder'] }}</small>{{ $slot['label'] }}<small>{{ $slot['name'] ?: 'No file uploaded' }}</small></span>
                 <input type="file" accept="{{ \App\Services\CorrectionDocuments::accept() }}" data-slot="{{ $key }}" aria-label="{{ $slot['name'] ? 'Replace' : 'Upload' }} {{ $slot['label'] }}">
-            </label>
+                @if(in_array($key, $form->documents->removable, true))
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-remove-slot="{{ $key }}"
+                        aria-label="Remove your upload for {{ $slot['label'] }}">Remove</button>
+                @endif
+            </div>
         @endforeach
         @if(!$leaseChecklist && $form->documents->folders)
             <div class="ca-grid ca-new-doc">

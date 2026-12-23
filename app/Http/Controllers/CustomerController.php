@@ -1683,6 +1683,9 @@ class CustomerController extends Controller
             if ($doc->is_mandatory !== null) {
                 $draft['doc_requirements'][$docItem] = $doc->is_mandatory ? 'mandatory' : 'optional';
             }
+            if (request()->attributes->has('correctionRecord') && empty($doc->file_path)) {
+                continue;
+            }
             $draft['uploaded_docs'][$docItem] = [
                 'doc_name'     => $doc->document_name,
                 'is_custom'    => empty($doc->document_field_id),
@@ -1710,7 +1713,7 @@ class CustomerController extends Controller
         $step6 = $draft['step6'] ?? [];
         $uploadedDocs = $draft['uploaded_docs'] ?? [];
         $appId = $draft['application_id'] ?? (!empty($draft['application_no']) ? LeaseApplication::where('application_no', $draft['application_no'])->value('id') : null);
-        if ($appId) {
+        if ($appId && ! request()->attributes->has('correctionRecord')) {
             $dbDocs = LeaseDocument::where('lease_application_id', $appId)->get();
             foreach ($dbDocs as $doc) {
                 $docItem = $doc->document_field_id ?: ('custom_' . $doc->id);
@@ -2994,6 +2997,12 @@ class CustomerController extends Controller
             return redirect($redirectUrl)->with('info', $msg);
         }
 
+        // Resolve destinations before creating the new application.
+        if ($lease->documents->contains(fn ($doc) => filled($doc->file_path))) {
+            $docsFolderId = Folder::uploadId('mining', null);
+            $planFolderId = Folder::activeFor('mining')->where('name', 'Plan')->value('id') ?? $docsFolderId;
+        }
+
         // 1. Resolve Universal Common ID (GTMS-YYYY-XXXX)
         // Single source: the lease's master project (created here if missing).
         $pipeline = app(\App\Services\MasterPipelineService::class);
@@ -3063,11 +3072,6 @@ class CustomerController extends Controller
         if (!file_exists($miningUploadPath)) {
             mkdir($miningUploadPath, 0777, true);
         }
-
-        // Resolve Mining Module Folders dynamically
-        $miningModuleId = DB::table('modules')->where('code', 'mining')->value('id') ?? 3;
-        $docsFolderId = DB::table('folders')->where('module_id', $miningModuleId)->where('name', 'Documents')->value('id') ?? 8;
-        $planFolderId = DB::table('folders')->where('module_id', $miningModuleId)->where('name', 'Plan')->value('id') ?? 11;
 
         $clonedCount = 0;
         foreach ($lease->documents as $lDoc) {

@@ -33,7 +33,7 @@
         const until = bar.querySelector('[data-left]');
         const delta = Date.now() - Number(bar.dataset.now)*1000;
         let deadline = Number(bar.dataset.until), stopped = false, busy = false, pending, autosave;
-        let version = form.dataset.version;
+        let version = form.dataset.version, draftDirty=false;
         function message(s, error=false) {
             notice.hidden = !s;
             notice.textContent = s;
@@ -95,6 +95,37 @@
         });
         bar.querySelector('[data-files]')?.addEventListener('click',()=>reveal(true));
         form.querySelector('[data-ca-close]').onclick=()=>{extra.hidden=true;};
+        // Keep the selected native group when opening the grant-scoped upload form.
+        function openAddDocument(source) {
+            const box=source.closest('.env-add-doc,.ecc-checklist,.btn-open-mining-add-doc');
+            const folder=form.elements.folder;
+            const id=module==='ec_certificate'?'documents':box?.dataset.folderId || box?.dataset.group;
+            if (!folder || !id || !Array.from(folder.options).some(option=>option.value===id)) {
+                message('This folder is unavailable. Reopen the application and choose an active folder.',true);
+                return;
+            }
+            const input=form.querySelector('[data-slot="new"]');
+            if (input.files.length && folder.value!==id) {
+                message('Save or clear the selected file before changing folders.',true);
+                return;
+            }
+            folder.value=id;
+            const title=box?.querySelector('.ecc-add-name,.env-add-name,.add-name');
+            if (title) form.elements.document_title.value=title.value;
+            const file=box?.querySelector('.env-add-file,.add-file');
+            if (file?.files.length) input.files=file.files;
+            reveal(true);
+            form.elements.document_title.focus();
+            input.closest('.ca-new-doc').scrollIntoView({block:'center'});
+        }
+        if (!checklist) {
+            document.addEventListener('keydown',event=>{
+                if (event.key==='Enter' && event.target.matches('.ecc-add-name,.env-add-name,.env-add-doc .add-name')) {
+                    stop(event);
+                    openAddDocument(event.target);
+                }
+            },true);
+        }
         // Use the standard lease checklist. Its normal upload endpoints write to
         // the shared intake session, so only the grant-scoped save runs here.
         let uploadsInProgress=0;
@@ -148,6 +179,70 @@
             alert.classList.toggle('d-none',count<total);
             alert.classList.toggle('d-flex',count===total);
         }
+        const removable=new Set(JSON.parse(bar.dataset.removable || '[]'));
+        async function removeUpload(slot,label) {
+            if (busy || stopped || uploadsInProgress || !removable.has(slot)) return;
+            if (fileInputs().some(input=>input.files.length) || controls.some(input=>input.type==='password' && input.value)) {
+                message('Save or clear pending files and passwords before removing an upload.',true);
+                return;
+            }
+            if (!window.confirm('Remove your upload for '+(label || 'this document')+'? If you replaced a file, its previous version will be restored.')) return;
+            busy=true;
+            page.inert=true;
+            clearTimeout(autosave);
+            try {
+                if (pending) await pending;
+                if (stopped) return;
+                if (draftDirty) {
+                    const draft=await send(save,payload(true));
+                    version=draft.version;
+                    draftDirty=false;
+                }
+                const body=new FormData();
+                body.append('action','remove');
+                body.append('fields_json','{}');
+                body.append('slot',slot);
+                body.append('grant_id',form.dataset.grant);
+                body.append('version',version);
+                body.append('base',form.dataset.base);
+                await send(save,body);
+                location.reload();
+            } catch(error) {
+                busy=false;
+                page.inert=false;
+                message(error.message,true);
+            }
+        }
+        // Native rows can be re-rendered by the module after a tab change.
+        // Their regular delete handlers must never run during a temporary edit.
+        const nativeRemove={
+            mining:'.checklist-row .btn-remove-item',
+            environment:'.env-doc-remove', ppt:'.doc-remove',
+            ec_certificate:'.ecc-del,#ec_file_remove', ec_compliance:'.ecc-del',
+            dgps:'.ecc-del', drone:'.ecc-del', nabet:'.btn-nabet-rm-file',
+        }[module];
+        function nativeSlot(button) {
+            if (button.id==='ec_file_remove') return 'certificate_file';
+            if (button.dataset.ctx==='invoice_doc') return null;
+            const row=button.closest('.checklist-row,.env-doc-row,.ecc-row');
+            return 'doc_'+(button.dataset.fileId || row?.dataset.docId || row?.dataset.id);
+        }
+        if (nativeRemove) {
+            function restrict(button) {
+                const allowed=removable.has(nativeSlot(button));
+                button.hidden=!allowed;
+                if (!allowed) button.style.setProperty('display','none','important');
+                else button.title='Remove your upload';
+            }
+            page.querySelectorAll(nativeRemove).forEach(restrict);
+            new MutationObserver(records=>{
+                for (const record of records) for (const el of record.addedNodes) {
+                    if (el.nodeType!==1) continue;
+                    if (el.matches(nativeRemove)) restrict(el);
+                    el.querySelectorAll(nativeRemove).forEach(restrict);
+                }
+            }).observe(page,{childList:true,subtree:true});
+        }
         if (checklist) {
             window.addEventListener('beforeunload',event=>{
                 if (uploadsInProgress) { event.preventDefault(); event.returnValue=''; }
@@ -161,6 +256,16 @@
                 if(requirement) requirement.disabled=true;
                 if(!input || !slot || !upload) return;
                 input.dataset.slot=slot;
+                const remove=document.createElement('button');
+                remove.type='button';
+                remove.className='btn btn-sm btn-outline-danger py-0 px-2';
+                remove.textContent='Remove';
+                remove.hidden=!removable.has(slot);
+                remove.title='Remove your upload and restore the previous file, if available';
+                upload.after(remove);
+                remove.addEventListener('click',()=>{
+                    if (!upload.disabled) removeUpload(input.dataset.slot,row.querySelector('.ci-name')?.textContent.trim());
+                });
                 upload.addEventListener('click',()=>input.click());
                 const meta=row.querySelector('.ci-meta');
                 meta.setAttribute('aria-live','polite');
@@ -169,6 +274,7 @@
                     if (!file || stopped || busy || upload.disabled) return;
                     input.value='';
                     upload.disabled=true;
+                    remove.disabled=true;
                     uploadsInProgress++;
                     meta.textContent=file.name+' - Queued';
                     enqueue(async()=>{
@@ -189,12 +295,14 @@
                             uploadErrors.delete(row);
                             meta.classList.remove('text-danger');
                             markUploaded(row,data.document);
+                            removable.add(input.dataset.slot);
+                            remove.hidden=false;
                         } catch(error) {
                             uploadErrors.add(row);
                             meta.classList.add('text-danger');
                             meta.textContent='Upload failed. '+error.message+' Select the file again.';
                         } finally {
-                            upload.disabled=stopped;
+                            upload.disabled=remove.disabled=stopped;
                         }
                     }).finally(()=>uploadsInProgress--);
                 });
@@ -308,6 +416,7 @@
             } else if (el.matches('.ca-rich')) el.nextElementSibling.value=el.innerHTML;
             else if (native(el)) sync(el);
             if (el.type==='file' || el.type==='password') return;
+            draftDirty=true;
             clearTimeout(autosave);
             autosave=setTimeout(()=>saveDraft(),950);
         }
@@ -347,8 +456,10 @@
         async function saveDraft() {
             if (busy || stopped) return;
             await enqueue(async()=>{
-                const data=await send(save,payload(true));
+                const body=payload(true);
+                const data=await send(save,body);
                 version=data.version;
+                if (body.get('fields_json')===JSON.stringify(values(true))) draftDirty=false;
                 form.querySelector('[data-draft]').textContent='Draft saved. Files and passwords are applied only on save.';
             });
         }
@@ -389,7 +500,7 @@
                     if(native(el)&&!el.matches('[type=submit],.sp-step,.nabet-next-btn,.nabet-prev-btn,#btn_next,#btnSubmitEviron,.btn-save-draft,[onclick*="goToStep"]'))el.disabled=true;
                 });
             }
-            page.querySelectorAll('input[type=file]').forEach(el=>{if(native(el) && !el.dataset.slot)el.disabled=true;});
+            page.querySelectorAll('input[type=file]').forEach(el=>{if(native(el) && !el.dataset.slot && !el.matches('.env-add-file,.add-file'))el.disabled=true;});
         }
         page.addEventListener('input',capture);
         page.addEventListener('change',capture);
@@ -397,11 +508,23 @@
         document.addEventListener('click',e=>{
             const button=e.target.closest('button,a,.sp-step,[data-category-code]');
             if (!button || (!page.contains(button) && !bar.contains(button))) return;
+            if (button.matches('[data-remove-slot]') || (nativeRemove && button.matches(nativeRemove))) {
+                stop(e);
+                const slot=button.dataset.removeSlot || nativeSlot(button);
+                const label=form.querySelector('[data-remove-slot="'+CSS.escape(slot)+'"]')?.closest('.ca-doc')?.querySelector('span small:last-child')?.textContent;
+                removeUpload(slot,label);
+                return;
+            }
             if (bar.contains(button)) {
                 if(button.matches('[data-save-here],[type=submit]')) {stop(e);navigate(step);}
                 return;
             }
             if (checklist && button.matches('.btn-upload-item,.btn-open-lease-add-doc,#btn_submit_lease_custom_doc')) return;
+            if (!checklist && button.matches('.btn-open-mining-add-doc,.env-add-btn,.env-add-doc .add-btn,.ecc-add-btn')) {
+                stop(e);
+                openAddDocument(button);
+                return;
+            }
             const node=button.closest('.sp-step');
             let target;
             if(node && stepNodes.includes(node)) target=stepNodes.indexOf(node)+1;

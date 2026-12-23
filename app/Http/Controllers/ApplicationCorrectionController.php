@@ -212,13 +212,15 @@ final class ApplicationCorrectionController extends Controller
                 $input = $request->validate([
                     'uploads' => 'sometimes|array', 'new_document' => 'sometimes|array',
                     'grant_id' => 'required|integer', 'version' => 'required|integer', 'base' => 'required|string|size:64',
-                    'action' => 'required|in:draft,submit,upload', 'fields' => 'present|array',
+                    'slot' => 'required_if:action,remove|string|max:80|regex:/^[a-z0-9_]+$/D',
+                    'action' => 'required|in:draft,submit,upload,remove', 'fields' => 'present|array',
                 ]);
                 $form = new CorrectionFields($module, $app);
                 abort_unless($grant->id == $input['grant_id'] && $grant->version == $input['version']
                     && hash_equals($form->fingerprint(), $input['base']), 409, 'This application changed. Reopen the form before editing.');
                 $draft = $input['action'] === 'draft';
                 $upload = $input['action'] === 'upload';
+                $remove = $input['action'] === 'remove';
                 $result = [];
                 $files = $request->file('uploads', []);
                 if ($upload) {
@@ -232,18 +234,26 @@ final class ApplicationCorrectionController extends Controller
                 $version = $grant->version + 1;
                 if (! $draft) {
                     $documents = $form->documents;
-                    $changes = $form->apply($values, $files, $input['new_document'] ?? [], $grant);
+                    if ($remove) {
+                        abort_if($files || $input['fields'] || isset($input['new_document']), 422, 'Remove one file at a time.');
+                        $changes = $documents->removeUpload($input['slot'], $grant);
+                    } else {
+                        $changes = $form->apply($values, $files, $input['new_document'] ?? [], $grant);
+                    }
                     Access::log($grant, 'Submitted', $changes);
                 }
                 $draftData = $draft && $values ? encrypt($values) : null;
                 $draftBase = $draftData ? $input['base'] : null;
-                if ($upload) {
+                if ($upload || $remove) {
                     $updated = new CorrectionFields($module, Access::record($module, $id));
-                    $current = $updated->documents->checklist[$item];
-                    $document = $updated->documents->slots[$current]['row'];
-                    $result = ['base' => $updated->fingerprint(), 'document' => [
-                        'slot' => $current, 'name' => $document['file_name'], 'size' => $document['file_size'], 'url' => asset($document['file_path']),
-                    ]];
+                    $result = ['base' => $updated->fingerprint()];
+                    if ($upload) {
+                        $current = $updated->documents->checklist[$item];
+                        $document = $updated->documents->slots[$current]['row'];
+                        $result['document'] = [
+                            'slot' => $current, 'name' => $document['file_name'], 'size' => $document['file_size'], 'url' => asset($document['file_path']),
+                        ];
+                    }
                     $draftData = $grant->draft;
                     $draftBase = $draftData && $grant->draft_base === $input['base'] ? $result['base'] : $grant->draft_base;
                 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Folder;
 use App\Models\Nabet\NabetApplication;
 use App\Support\LeaseChecklist;
 use Illuminate\Database\Eloquent\Collection;
@@ -43,6 +44,8 @@ final class CorrectionDocuments
 
     public array $checklist = [];
 
+    public array $removable = [];
+
     public array $folders = [];
 
     public array $leaseFolderIds = [];
@@ -62,9 +65,9 @@ final class CorrectionDocuments
             'ec_certificate' => ['documents' => 'Certificate documents'],
             'ec_compliance' => ['documents' => 'Documents', 'site_analysis' => 'Site analysis', 'report' => 'Report', 'parivesh_upload' => 'PARIVESH upload'],
             'nabet' => array_map(fn ($item) => $item['title'], NabetApplication::APPLICATION_DOC_CATEGORIES),
-            default => DB::table('folders')->join('modules', 'modules.id', '=', 'folders.module_id')
-                ->where('modules.code', $module)->where('folders.status', 1)->orderBy('folders.sort_order')->orderBy('folders.id')
-                ->pluck('folders.name', 'folders.id')->all(),
+            default => Folder::activeFor($module)
+                ->when($module === 'environment', fn ($query) => $query->whereIn('name', $record->folder_names))
+                ->orderBy('sort_order')->orderBy('id')->pluck('name', 'id')->all(),
         };
         if ($module === 'lease') {
             $this->leaseFolderIds = LeaseChecklist::folderIds($this->folders);
@@ -87,6 +90,13 @@ final class CorrectionDocuments
                 $item = $row['document_field_id'] ?? ('custom_'.$document->id);
                 $this->checklist[$item] = 'doc_'.$document->id;
             }
+            $unreviewed = $module === 'nabet'
+                ? $document->scrutiny_status === 'pending' && blank($document->scrutiny_remarks)
+                : $document->status === 'uploaded' && ! $document->reviewed_at && ! $document->reviewed_by && blank($document->review_note);
+            if ($unreviewed && auth()->id() && (int) $document->uploaded_by === (int) auth()->id()
+                && $this->isCorrectionPath($document->file_path)) {
+                $this->removable[] = 'doc_'.$document->id;
+            }
             $this->slots['doc_'.$document->id] = ['label' => $label, 'folder' => $folder, 'name' => $row['file_name'] ?? basename($row['file_path'] ?? ''),
                 'row' => $row, 'column' => 'file_path', 'id' => $document->id];
         }
@@ -99,8 +109,12 @@ final class CorrectionDocuments
         }
         foreach (self::ATTACHMENTS[$module] ?? [] as $column) {
             $path = $record->getRawOriginal($column);
+            $metadata = [$column => $path];
+            if ($column === 'ec_certificate_file') {
+                $metadata['ec_certificate_name'] = $record->getRawOriginal('ec_certificate_name');
+            }
             $this->slots[$column] = ['label' => Str::headline($column), 'folder' => 'Attachments', 'name' => basename($path ?? ''),
-                'row' => [$column => $path], 'column' => $column];
+                'row' => $metadata, 'column' => $column];
         }
     }
 
@@ -118,6 +132,115 @@ final class CorrectionDocuments
         foreach ($this->created as $file) {
             File::delete($file);
         }
+    }
+
+    private function isCorrectionPath(?string $path): bool
+    {
+        return str_starts_with((string) $path, 'uploads/corrections/'.$this->module.'/'.$this->record->id.'/');
+    }
+
+    // Direct attachments and agenda PDFs have no uploaded_by column. Match the
+    // exact stored path against the uploader's encrypted correction history.
+    public function authorizeAttachments(): void
+    {
+        $paths = [];
+        foreach ($this->slots as $key => $slot) {
+            if (! isset($slot['id']) && $this->isCorrectionPath($path = $slot['row'][$slot['column']])) {
+                $paths[$key] = $path;
+            }
+        }
+        if (! $paths || ! auth()->id()) {
+            return;
+        }
+        $history = DB::table('application_edit_history as h')
+            ->join('application_edit_grants as g', 'g.id', '=', 'h.grant_id')
+            ->where('g.module', $this->module)->where('g.application_id', $this->record->id)
+            ->where('g.user_id', auth()->id())->where('h.actor_id', auth()->id())
+            ->where('h.action', 'Submitted')->whereNotNull('h.changes')
+            ->orderByDesc('h.id')->select('h.changes')->cursor();
+        foreach ($history as $entry) {
+            $changes = decrypt($entry->changes);
+            foreach ($paths as $key => $path) {
+                if (($changes['file_'.$key]['upload_path'] ?? null) === $path) {
+                    $this->removable[] = $key;
+                    unset($paths[$key]);
+                }
+            }
+            if (! $paths) {
+                break;
+            }
+        }
+    }
+
+    private function undoDocument(array $slot, ?array $previous): void
+    {
+        $row = $slot['row'];
+        $document = DB::table($this->table)->where($this->foreignKey, $this->record->id)->where('id', $slot['id']);
+        if ($previous) {
+            abort_unless((int) $previous['id'] === (int) $row['id']
+                && (int) $previous[$this->foreignKey] === (int) $this->record->id, 409, 'The original belongs to another document.');
+            $columns = ['file_path', 'file_name', 'file_size', 'file_type', 'mime_type', 'status', 'uploaded_at', 'uploaded_by',
+                'reviewed_by', 'reviewed_at', 'review_note', 'scrutiny_status', 'scrutiny_remarks'];
+            $document->update(array_intersect_key($previous, $row, array_flip($columns)) + ['updated_at' => now()]);
+
+            return;
+        }
+
+        $model = $this->records->find($slot['id']);
+        $fixed = ! empty($row['document_field_id']) || ! empty($row['is_mandatory'])
+            || (isset($row['is_custom']) && ! $row['is_custom'])
+            || ($this->module === 'ppt' && ! $model->isCustomSlot());
+        if ($fixed && $this->module !== 'nabet') {
+            // Keep the checklist entry. Each module has different metadata columns.
+            $reset = ['file_path' => null, 'file_name' => null, 'file_type' => null, 'file_size' => 0,
+                'uploaded_by' => null, 'uploaded_at' => null, 'status' => 'pending', 'updated_at' => now()];
+            $document->update(array_intersect_key($reset, $row));
+        } elseif (array_key_exists('deleted_at', $row) && method_exists($model, 'getDeletedAtColumn')) {
+            $document->update(['deleted_at' => now(), 'updated_at' => now()]);
+        } else {
+            // EC Certificate, DGPS and Drone have no soft-delete scope. The
+            // complete row and file are archived in the same transaction.
+            $document->delete();
+        }
+    }
+
+    /** Undo only the signed-in editor's unreviewed upload. Keep files until application purge. */
+    public function removeUpload(string $key, object $grant): array
+    {
+        abort_unless(in_array($key, $this->removable, true)
+            && ($this->module !== 'lease' || ! isset($this->slots[$key]['id']) || in_array($key, $this->checklist, true)),
+            403, 'Only your own unreviewed uploads can be removed.');
+        $slot = $this->slots[$key];
+        $row = $slot['row'];
+        $column = $slot['column'];
+        $owner = ['module' => $this->module, 'application_id' => $this->record->id];
+        $original = DB::table('application_document_originals')->where($owner)->where('slot', $key)
+            ->latest('id')->lockForUpdate()->first();
+        $previous = $original ? decrypt($original->metadata) : null;
+        if ($original) {
+            abort_unless(($previous[$column] ?? null) === $original->file_path, 409, 'The original file no longer matches this document.');
+            DB::table('application_document_originals')->where('id', $original->id)->update(['slot' => 'restored_'.$key]);
+        }
+        DB::table('application_document_originals')->insert($owner + [
+            'grant_id' => $grant->id, 'slot' => 'removed_'.$key, 'file_path' => $row[$column],
+            'metadata' => encrypt($row), 'created_at' => now(),
+        ]);
+        $updates = ['updated_at' => now()];
+        if (isset($slot['id'])) {
+            $this->undoDocument($slot, $previous);
+        } elseif (isset($slot['agenda'])) {
+            DB::table('ppt_agendas')->where('ppt_application_id', $this->record->id)->where('id', $slot['agenda'])
+                ->update([$column => $previous[$column] ?? null, 'updated_at' => now()]);
+        } else {
+            $updates[$column] = $previous[$column] ?? null;
+            if ($column === 'ec_certificate_file') {
+                $updates['ec_certificate_name'] = $previous['ec_certificate_name'] ?? ($original ? basename($original->file_path) : null);
+            }
+        }
+        DB::table($this->record->getTable())->where('id', $this->record->id)->update($updates);
+        $restored = $previous['file_name'] ?? ($original ? basename($original->file_path) : null);
+
+        return ['file_'.$key => ['label' => 'Removed upload / '.$slot['label'], 'before' => $slot['name'], 'after' => $restored]];
     }
 
     public function apply(array $files, array $new, object $grant, array &$updates): array
@@ -179,6 +302,9 @@ final class CorrectionDocuments
                 ]);
             }
             $changes['file_'.$key] = ['label' => 'Document / '.($slot['label'] ?? $checklistItem['document_name'] ?? $new['title']), 'before' => $slot['name'] ?? null, 'after' => $name];
+            if ($slot && ! isset($slot['id'])) {
+                $changes['file_'.$key]['upload_path'] = $path;
+            }
             if (isset($slot['agenda'])) {
                 DB::table('ppt_agendas')->where('ppt_application_id', $this->record->id)->where('id', $slot['agenda'])
                     ->update([$slot['column'] => $path, 'updated_at' => now()]);

@@ -77,6 +77,7 @@ final class CorrectionFields
                 $this->row($table, 'Add '.$group, $columns, [], $owner, $rows->count());
             }
         }
+        $this->documents->authorizeAttachments();
         if ($module !== 'nabet') {
             foreach ($record->handlers()->lockForUpdate()->get() as $i => $row) {
                 $this->row('application_handlers', 'Handler '.($i + 1), 'name role notes', $row->getRawOriginal(),

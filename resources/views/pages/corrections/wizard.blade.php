@@ -1,6 +1,7 @@
 <section id="ca-wizard" class="ca-wizard" aria-label="Temporary edit access"
     data-module="{{ $context['module'] }}" data-step="{{ $context['step'] }}" data-total="{{ $context['total'] }}"
     data-return="{{ $context['return'] }}" data-steps="{{ json_encode($context['urls']) }}"
+    data-removable="{{ json_encode($context['form']->documents->removable) }}"
     @if($context['module']==='lease' && $context['step']===5)
         data-checklist="{{ json_encode($context['form']->documents->checklist) }}"
     @endif
@@ -10,6 +11,9 @@
         <div><strong>Edit · {{ $context['reference'] }}</strong>
             <small>Step {{ $context['step'] }} of {{ $context['total'] }} · <span data-left></span></small>
         </div>
+        @if($context['module'] !== 'lease' || ($context['step'] !== 5 && $context['form']->documents->removable))
+            <button type="button" class="btn btn-outline-primary btn-sm" data-files>Application documents</button>
+        @endif
         <!-- <div class="ca-bar-actions">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-more>More details</button>
             @if($context['module']!=='lease' || $context['step']!==5)

@@ -88,7 +88,7 @@ class MiningController extends Controller
         $folders = [];
         $documentFields = [];
         if ($miningModuleId) {
-            $folders = Folder::where('module_id', $miningModuleId)->orderBy('sort_order')->get();
+            $folders = Folder::activeFor('mining')->orderBy('sort_order')->get();
             foreach ($natureOfWorks as $now) {
                 $counts = [];
                 foreach ($folders as $folder) {
@@ -294,6 +294,10 @@ class MiningController extends Controller
         }
         $rules = array_merge($rules, $this->paymentRules());
 
+        if ($request->has('custom_docs')) {
+            $rules['custom_docs'] = 'array';
+            $rules['custom_docs.*.folder_id'] = ['required', 'integer', \Illuminate\Validation\Rule::in(Folder::activeFor('mining')->pluck('id'))];
+        }
         $request->validate($rules, $this->identityFormatMessages());
 
         // Resolve mineral IDs array
@@ -486,7 +490,7 @@ class MiningController extends Controller
 
         $miningModuleId = DB::table('modules')->where('code', 'mining')->value('id');
         if ($miningModuleId) {
-            $folders = Folder::where('module_id', $miningModuleId)->get();
+            $folders = Folder::activeFor('mining')->get();
             $uploadedFiles = $request->file('doc_files', []);
             $subDir = 'uploads/mining/' . $applicationNo;
             $destPath = public_path($subDir);
@@ -920,8 +924,7 @@ class MiningController extends Controller
     public function projectFolder(Request $request)
     {
         $appId = $request->query('id');
-        $miningModuleId = DB::table('modules')->where('code', 'mining')->value('id');
-        $folders = Folder::where('module_id', $miningModuleId)->orderBy('sort_order')->get();
+        $folders = Folder::activeFor('mining')->orderBy('sort_order')->get();
 
         // If specific ID is provided -> Show Full Application Dossier
         if ($appId) {
@@ -957,7 +960,7 @@ class MiningController extends Controller
             }
 
             $overallPercent = $totalDocs > 0 ? round(($uploadedDocs / $totalDocs) * 100) : 0;
-            $activeFolderId = (int)$request->query('folder', $folders->first()->id ?? 1);
+            $activeFolderId = ($folders->firstWhere('id', $request->query('folder')) ?? $folders->first())?->id;
 
             // Also load other applications for quick-switch dropdown
             $allApplications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'natureOfWork'])->latest()->get();
@@ -1015,8 +1018,7 @@ class MiningController extends Controller
 
         $application = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'planType', 'natureOfWork'])->findOrFail($appId);
 
-        $miningModuleId = DB::table('modules')->where('code', 'mining')->value('id');
-        $folders = Folder::where('module_id', $miningModuleId)->orderBy('sort_order')->get();
+        $folders = Folder::activeFor('mining')->orderBy('sort_order')->get();
 
         if (!$folderId && $folders->count() > 0) {
             $folderId = $folders->first()->id;
@@ -1024,6 +1026,7 @@ class MiningController extends Controller
 
         $activeFolder = $folders->firstWhere('id', $folderId) ?? $folders->first();
 
+        abort_unless($activeFolder, 422, 'No active Mining folders are configured.');
         // Folder summary counts
         $folderCounts = [];
         foreach ($folders as $f) {
@@ -1142,6 +1145,17 @@ class MiningController extends Controller
             return response()->json(['status' => 0, 'success' => false, 'message' => $lockMsg], 422);
         }
 
+        if ($doc) {
+            abort_if($appId && (int) $doc->mining_application_id !== (int) $appId, 404);
+            $folderId = $doc->folder_id;
+        } else {
+            if ($fieldId) {
+                $field = DocumentField::where('status', 1)->findOrFail($fieldId);
+                $folderId = $field->folder_id;
+            }
+            $folderId = Folder::uploadId('mining', $folderId);
+        }
+
         $appNo = $app ? $app->application_no : 'DRAFT_' . time();
         $subDir = 'uploads/mining/' . $appNo;
         $destPath = public_path($subDir);
@@ -1202,7 +1216,7 @@ class MiningController extends Controller
             } elseif ($app) {
                 $doc = MiningDocument::create([
                     'mining_application_id' => $app->id,
-                    'folder_id'             => $folderId ?? 1,
+                    'folder_id'             => $folderId,
                     'document_field_id'     => $fieldId,
                     'document_name'         => $docName,
                     'file_name'             => $fileName,
@@ -1287,7 +1301,7 @@ class MiningController extends Controller
         } elseif ($app) {
             $doc = MiningDocument::create([
                 'mining_application_id' => $app->id,
-                'folder_id'             => $folderId ?? 1,
+                'folder_id'             => $folderId,
                 'document_field_id'     => $fieldId,
                 'document_name'         => $docName,
                 'file_name'             => $origName,
@@ -2006,9 +2020,9 @@ class MiningController extends Controller
 
             // Carry over the validated mining files into the EC "Documents" folder;
             // they are moved to the right folder once the category is chosen.
-            $holdFolder = Folder::where('module_id', \App\Http\Controllers\EnverionsoneController::ENV_MODULE_ID)
+            $holdFolder = Folder::activeFor('environment')
                 ->where('name', 'Documents')->first()
-                ?? Folder::where('module_id', \App\Http\Controllers\EnverionsoneController::ENV_MODULE_ID)->orderBy('sort_order')->first();
+                ?? Folder::activeFor('environment')->orderBy('sort_order')->first();
 
             $cloned = 0;
             // Same storage method as Lease / Mining: public/uploads/<module>/<code>/

@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\Folder;
 use App\Models\LeaseApplication;
+use App\Models\Nabet\NabetApplication;
 use App\Models\PptApplication;
 use App\Models\User;
 use App\Services\ApplicationEditAccess as Access;
 use App\Services\ApplicationTrash;
+use App\Services\CorrectionDocuments;
+use App\Services\CorrectionFields;
 use App\Services\CorrectionSchema;
 use App\Support\LeaseChecklist;
 use Illuminate\Foundation\Testing\TestCase;
@@ -61,7 +65,7 @@ class ApplicationEditAccessTest extends TestCase
             $record = new $class;
             $owner = $record->getForeignKey();
             $docs = $record->documents()->getRelated()->getTable();
-            DB::statement("CREATE TABLE $docs (id integer primary key, $owner integer, deleted_at text, section text, is_current integer default 1, folder_id integer, document_name text, file_name text, file_path text, file_size integer, file_type text, uploaded_by integer, uploaded_at text, reviewed_by integer, reviewed_at text, review_note text, status text, is_mandatory integer, updated_at text,created_at text)");
+            DB::statement("CREATE TABLE $docs (id integer primary key, $owner integer, deleted_at text, section text, is_custom integer, mime_type text, scrutiny_status text, scrutiny_remarks text, category_key text, document_title text, folder_category text, is_current integer default 1, folder_id integer, document_name text, file_name text, file_path text, file_size integer, file_type text, uploaded_by integer, uploaded_at text, reviewed_by integer, reviewed_at text, review_note text, status text, is_mandatory integer, updated_at text,created_at text)");
             foreach (CorrectionSchema::ROWS[$module] ?? [] as $table => [$label,$columns]) {
                 if (in_array($table, ['lease_survey_numbers', 'lease_application_land_parcels'])) {
                     continue;
@@ -217,6 +221,191 @@ class ApplicationEditAccessTest extends TestCase
         $this->getJson(self::ROOT.'lease/1/edit')->assertSee('Corrected');
     }
 
+    #[TestWith(['mining'])]
+    #[TestWith(['environment'])]
+    #[TestWith(['ppt'])]
+    #[TestWith(['dgps'])]
+    #[TestWith(['drone'])]
+    #[TestWith(['ec_certificate'])]
+    #[TestWith(['ec_compliance'])]
+    #[TestWith(['nabet'])]
+    public function test_other_module_add_document_uses_only_its_own_active_folders(string $module): void
+    {
+        $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
+        app()->usePublicPath($root);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+        [$class] = ApplicationTrash::TYPES[$module];
+        $record = $class::findOrFail(1);
+        DB::table('modules')->insert([['id' => 38, 'code' => $module], ['id' => 1, 'code' => 'lease']]);
+        foreach ([[1, 1, 'Documents', 1], [67, 38, 'Documents', 1], [68, 38, 'Disabled', 0], [81, 38, 'Baseline Study', 1]] as [$id, $parent, $name, $status]) {
+            DB::table('folders')->insert(['id' => $id, 'module_id' => $parent, 'name' => $name, 'status' => $status]);
+        }
+        $this->grant($module);
+        $this->actingAs($this->staff);
+        $url = self::ROOT.$module.'/1/edit';
+        $upload = fn ($folder) => $this->post($url, $this->form($module) + [
+            'action' => 'submit', 'fields_json' => '{}',
+            'new_document' => ['title' => 'New attachment', 'folder' => (string) $folder],
+            'uploads' => ['new' => UploadedFile::fake()->createWithContent('new.pdf', "%PDF-1.4\n%%EOF")],
+        ], ['Accept' => 'application/json']);
+        $target = match ($module) {
+            'ec_certificate' => 'documents',
+            'ec_compliance' => 'site_analysis',
+            'nabet' => array_key_first(NabetApplication::APPLICATION_DOC_CATEGORIES),
+            default => 67,
+        };
+        if (is_int($target) && $module !== 'nabet') {
+            $this->assertSame(67, Folder::uploadId($module, null));
+            $upload(1)->assertUnprocessable();
+            $upload(68)->assertUnprocessable();
+        }
+        if ($module === 'environment') {
+            $upload(81)->assertUnprocessable();
+        }
+        $upload('invoice_doc')->assertUnprocessable();
+        $upload($target)->assertOk();
+        $saved = $record->documents()->sole();
+        $this->assertFileExists(public_path($saved->file_path));
+        if ($module === 'nabet') {
+            $this->assertSame('application_doc', $saved->section);
+            $this->assertEquals($target, $saved->category_key);
+        } elseif ($module === 'ec_compliance') {
+            $this->assertSame($target, $saved->folder_category);
+        } elseif ($module !== 'ec_certificate') {
+            $this->assertSame($target, $saved->folder_id);
+        }
+        $key = 'doc_'.$saved->id;
+        $remove = ['fields' => [], 'action' => 'remove', 'slot' => $key];
+        $this->getJson($url)->assertSee('Remove your upload for New attachment');
+        $first = $this->form($module);
+        $this->actingAs($this->other)->postJson($url, $first + $remove)->assertForbidden();
+        $this->actingAs($this->staff)->postJson($url, $first + array_replace($remove, ['slot' => 'doc_999']))->assertForbidden();
+        $table = DB::table($saved->getTable())->where('id', $saved->id);
+        $table->update(['uploaded_by' => $this->other->id]);
+        $this->getJson($url)->assertDontSee('Remove your upload for New attachment');
+        $this->postJson($url, $this->form($module) + $remove)->assertForbidden();
+        $review = $module === 'nabet' ? ['scrutiny_status' => 'approved', 'scrutiny_remarks' => 'Reviewed'] : ['status' => 'approved'];
+        $table->update(['uploaded_by' => $this->staff->id] + $review);
+        $this->postJson($url, $this->form($module) + $remove)->assertForbidden();
+
+        // A mistaken replacement restores the original bytes and its review result.
+        $this->post($url, $this->form($module) + [
+            'action' => 'submit', 'fields_json' => '{}',
+            'uploads' => [$key => UploadedFile::fake()->createWithContent('mistake.pdf', "%PDF-1.4\n%%EOF")],
+        ], ['Accept' => 'application/json'])->assertOk();
+        $this->postJson($url, $this->form($module) + $remove)->assertOk();
+        $this->assertSame($saved->file_path, $table->value('file_path'));
+        foreach ($review as $column => $value) {
+            $this->assertSame($value, $table->value($column));
+        }
+        $this->postJson($url, $this->form($module) + $remove)->assertForbidden();
+        $table->update($module === 'nabet' ? ['scrutiny_status' => 'pending', 'scrutiny_remarks' => null] : ['status' => 'uploaded']);
+        $this->postJson($url, $first + $remove)->assertConflict();
+        $this->postJson($url, $this->form($module) + $remove)->assertOk();
+        $this->assertSame(0, $record->documents()->count());
+        $this->assertFileExists(public_path($saved->file_path));
+        $this->assertSame(2, DB::table('application_document_originals')->where('slot', 'removed_'.$key)->count());
+        $this->assertEquals(100, $record->fresh()->paid_amount);
+        $this->assertSame($record->status, $record->fresh()->status);
+    }
+
+    #[TestWith(['mining'])]
+    #[TestWith(['environment'])]
+    #[TestWith(['ppt'])]
+    #[TestWith(['dgps'])]
+    #[TestWith(['drone'])]
+    #[TestWith(['ec_certificate'])]
+    #[TestWith(['ec_compliance'])]
+    public function test_removing_a_checklist_upload_keeps_its_slot_and_preserves_drafts(string $module): void
+    {
+        [$class] = ApplicationTrash::TYPES[$module];
+        $relation = (new $class)->documents();
+        $table = $relation->getRelated()->getTable();
+        DB::statement("ALTER TABLE $table DROP COLUMN is_current");
+        if (in_array($module, ['drone', 'dgps', 'ec_certificate'])) {
+            DB::statement("ALTER TABLE $table DROP COLUMN deleted_at");
+        }
+        if (in_array($module, ['drone', 'dgps'])) {
+            DB::statement("ALTER TABLE $table DROP COLUMN file_type");
+            DB::statement("ALTER TABLE $table DROP COLUMN uploaded_at");
+        }
+        DB::table($table)->insert(['id' => 21, $relation->getForeignKeyName() => 1, 'status' => 'uploaded',
+            'file_name' => 'wrong.pdf', 'file_path' => 'uploads/corrections/'.$module.'/1/wrong.pdf',
+            'is_mandatory' => 1, 'is_custom' => 0, 'uploaded_by' => $this->staff->id]);
+        $this->grant($module);
+        $url = self::ROOT.$module.'/1/edit';
+        $field = array_values(array_filter(self::cases(), fn ($row) => $row[0] === $module))[0][1];
+        $this->postJson($url, $this->form($module) + ['fields' => [$field => 'Draft text'], 'action' => 'draft'])->assertOk();
+        $this->postJson($url, $this->form($module) + ['fields' => [], 'action' => 'remove', 'slot' => 'doc_21'])->assertOk();
+        $row = DB::table($table)->sole();
+        $this->assertSame('pending', $row->status);
+        $this->assertSame(1, $row->is_mandatory);
+        $this->assertNull($row->file_path);
+        $this->assertNull($row->uploaded_by);
+        $this->getJson($url)->assertSee('Draft text')->assertDontSee('data-remove-slot');
+    }
+
+    #[TestWith(['ec_compliance', 'ec_certificate_file'])]
+    #[TestWith(['ppt', 'agenda_pdf_8'])]
+    public function test_standalone_attachments_require_proof_of_uploader_and_restore_original(string $module, string $key): void
+    {
+        $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
+        app()->usePublicPath($root);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+        if ($module === 'ppt') {
+            DB::statement('ALTER TABLE ppt_agendas ADD COLUMN agenda_pdf text');
+            DB::table('ppt_agendas')->insert(['id' => 8, 'ppt_application_id' => 1, 'agenda_pdf' => 'old/agenda.pdf']);
+        } else {
+            DB::statement('ALTER TABLE ec_compliances ADD COLUMN ec_certificate_file text');
+            DB::statement('ALTER TABLE ec_compliances ADD COLUMN ec_certificate_name text');
+            DB::table('ec_compliances')->update(['ec_certificate_file' => 'old/ec.pdf', 'ec_certificate_name' => 'Original EC.pdf']);
+        }
+        $grant = $this->grant($module);
+        $url = self::ROOT.$module.'/1/edit';
+        $remove = ['action' => 'remove', 'slot' => $key, 'fields' => []];
+        $this->postJson($url, $this->form($module) + $remove)->assertForbidden();
+        $this->post($url, $this->form($module) + [
+            'action' => 'submit', 'fields_json' => '{}',
+            'uploads' => [$key => UploadedFile::fake()->createWithContent('wrong.pdf', "%PDF-1.4\n%%EOF")],
+        ], ['Accept' => 'application/json'])->assertOk();
+        $this->getJson($url)->assertSee('data-remove-slot');
+        DB::table('application_edit_history')->where('action', 'Submitted')->update(['actor_id' => $this->other->id]);
+        $this->postJson($url, $this->form($module) + $remove)->assertForbidden();
+        DB::table('application_edit_history')->where('action', 'Submitted')->update(['actor_id' => $grant->user_id]);
+        $this->postJson($url, $this->form($module) + $remove)->assertOk();
+        if ($module === 'ppt') {
+            $this->assertSame('old/agenda.pdf', DB::table('ppt_agendas')->value('agenda_pdf'));
+        } else {
+            $this->assertSame('old/ec.pdf', DB::table('ec_compliances')->value('ec_certificate_file'));
+            $this->assertSame('Original EC.pdf', DB::table('ec_compliances')->value('ec_certificate_name'));
+        }
+    }
+
+    public function test_remove_requires_a_live_grant_and_own_unreviewed_lease_upload(): void
+    {
+        $this->seedLeaseFolders([7 => 13, 8 => 14, 9 => 15]);
+        DB::statement('ALTER TABLE lease_documents ADD COLUMN document_field_id integer');
+        foreach ([[11, 2, 1, 'uploaded'], [12, 3, 1, 'uploaded'], [13, 2, 1, 'approved'], [14, 2, 2, 'uploaded'], [15, 2, 1, 'uploaded']] as [$id, $user, $app, $status]) {
+            DB::table('lease_documents')->insert([
+                'id' => $id, 'lease_application_id' => $app, 'folder_id' => 13, 'document_field_id' => $id,
+                'status' => $status, 'uploaded_by' => $user, 'uploaded_at' => now()->subDay(),
+                'file_path' => ($id === 15 ? 'uploads/lease/' : 'uploads/corrections/lease/1/').$id.'.pdf',
+            ]);
+        }
+        $this->grant();
+        $url = self::ROOT.'lease/1/edit';
+        $form = $this->form('lease') + ['action' => 'remove', 'fields' => []];
+        $docs = new CorrectionDocuments('lease', LeaseApplication::findOrFail(1));
+        $this->assertSame(['doc_11'], $docs->removable);
+        foreach ([12, 13, 14, 15] as $id) {
+            $this->postJson($url, $form + ['slot' => 'doc_'.$id])->assertForbidden();
+        }
+        $this->actingAs($this->other)->postJson($url, $form + ['slot' => 'doc_11'])->assertForbidden();
+        $this->travel(61)->minutes();
+        $this->actingAs($this->staff)->postJson($url, $form + ['slot' => 'doc_11'])->assertForbidden();
+        $this->assertSame(5, DB::table('lease_documents')->whereNotNull('file_path')->count());
+    }
+
     private function seedLeaseFolders(array $ids): void
     {
         DB::table('modules')->insert([['id' => 2, 'code' => 'lease'], ['id' => 3, 'code' => 'mining']]);
@@ -244,7 +433,7 @@ class ApplicationEditAccessTest extends TestCase
         $url = self::ROOT.'lease/1/edit';
         $this->actingAs($this->staff);
         $model = LeaseApplication::findOrFail(1);
-        $form = new \App\Services\CorrectionFields('lease', $model);
+        $form = new CorrectionFields('lease', $model);
         $this->assertEquals($ids, $form->documents->leaseFolderIds);
         $upload = fn ($folder) => $this->post($url, $this->form('lease') + [
             'action' => 'submit', 'fields_json' => '{}',
@@ -267,6 +456,9 @@ class ApplicationEditAccessTest extends TestCase
             $this->assertFileExists(public_path($saved->file_path));
         }
         $this->assertSame(3, DB::table('lease_documents')->count());
+        $this->postJson($url, $this->form('lease') + ['action' => 'remove', 'fields' => [], 'slot' => 'doc_'.$saved->id])->assertOk();
+        $this->assertSame(2, $model->documents()->count());
+        $this->assertNotNull(DB::table('lease_documents')->where('id', $saved->id)->value('deleted_at'));
     }
 
     #[TestWith([true])]
@@ -322,6 +514,20 @@ class ApplicationEditAccessTest extends TestCase
         $this->assertNull(LeaseApplication::findOrFail(1)->village);
         $this->assertSame(3, DB::table('lease_documents')->where('lease_application_id', 1)->count());
         $this->assertSame(2, DB::table('application_document_originals')->count());
+        $undo = fn ($id) => $this->postJson($url, $this->form('lease') + ['action' => 'remove', 'fields' => [], 'slot' => 'doc_'.$id]);
+        $undo(10)->assertOk();
+        $this->assertSame($rows[1]->file_path, DB::table('lease_documents')->where('id', 10)->value('file_path'));
+        $undo(10)->assertOk();
+        $original = DB::table('lease_documents')->where('id', 10)->first();
+        $this->assertSame('uploads/original.pdf', $original->file_path);
+        $this->assertSame('approved', $original->status);
+        $undo(10)->assertForbidden();
+        $undo($rows[3]->id)->assertOk();
+        $empty = DB::table('lease_documents')->where('id', $rows[3]->id)->first();
+        $this->assertSame('pending', $empty->status);
+        $this->assertNull($empty->file_path);
+        $this->assertSame(1, $empty->is_mandatory);
+        $this->getJson($url)->assertSee('Unsaved text');
         $this->assertSame('approved', LeaseApplication::findOrFail(1)->status);
     }
 
