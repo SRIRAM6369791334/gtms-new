@@ -918,7 +918,7 @@
                 <i class="fa fa-check-circle me-1"></i> Gate Cleared
               </span>
             @elseif($isValidated)
-              <form method="POST" action="{{ route('ppt-department.approveStage', $ppt->id) }}" onsubmit="return confirm('Approve this presentation and advance the linked Environment Clearance project?');" class="m-0">
+              <form method="POST" action="{{ route('ppt-department.approveStage', $ppt->id) }}" data-confirm="Approve this presentation and advance the linked Environment Clearance project?" class="m-0">
                 @csrf
                 <button type="submit" class="btn btn-success btn-sm px-3 shadow-sm">
                   <i class="fa fa-check-circle me-1"></i>
@@ -1020,7 +1020,7 @@
                 </form>
               @endif
               @if(!$isApproved && $isValidated)
-                <form action="{{ route('ppt-department.approveStage', $ppt->id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Approve this PPT presentation dossier (Stage 6.3)?');">
+                <form action="{{ route('ppt-department.approveStage', $ppt->id) }}" method="POST" class="d-inline m-0" data-confirm="Approve this PPT presentation dossier (Stage 6.3)?">
                   @csrf
                   <button type="submit" class="btn-dossier-tool active-primary" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" title="Approve Presentation Application (Stage 6.3)">
                     <i class="bi bi-check-circle-fill text-success"></i>
@@ -1298,7 +1298,7 @@
 
               @elseif($isValidated && !$isApproved)
                 <!-- 1. Approve Presentation Button (Stage 6.3) -->
-                <form action="{{ route('ppt-department.approveStage', $ppt->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Approve this PPT presentation dossier (Stage 6.3)?');">
+                <form action="{{ route('ppt-department.approveStage', $ppt->id) }}" method="POST" class="d-inline" data-confirm="Approve this PPT presentation dossier (Stage 6.3)?">
                   @csrf
                   <button type="submit" class="btn btn-success btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
                     <i class="bi bi-check-circle-fill"></i> Approve Presentation (6.3)
@@ -2545,7 +2545,7 @@ document.addEventListener('DOMContentLoaded', function() {
         toast('success', (res.message || 'File uploaded successfully!'));
         setTimeout(() => window.location.reload(), 600);
       } else {
-        alert((res.errors && Object.values(res.errors)[0]?.[0]) || res.message || 'File upload failed');
+        GTMS.alert((res.errors && Object.values(res.errors)[0]?.[0]) || res.message || 'File upload failed');
         if (labelOrBtn) {
           labelOrBtn.style.pointerEvents = '';
           labelOrBtn.innerHTML = origHtml;
@@ -2554,7 +2554,7 @@ document.addEventListener('DOMContentLoaded', function() {
     })
     .catch(err => {
       console.error(err);
-      alert('Network error while uploading file.');
+      GTMS.alert('Network error while uploading file.');
       if (labelOrBtn) {
         labelOrBtn.style.pointerEvents = '';
         labelOrBtn.innerHTML = origHtml;
@@ -2591,13 +2591,13 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
           sel.value = prev;
           sel.disabled = false;
-          alert(res.message || 'Failed to update requirement');
+          GTMS.alert(res.message || 'Failed to update requirement');
         }
       })
       .catch(() => {
         sel.value = prev;
         sel.disabled = false;
-        alert('Network error while updating requirement.');
+        GTMS.alert('Network error while updating requirement.');
       });
     }
   });
@@ -2695,14 +2695,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Remove file handler
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', async function(e) {
     const btn = e.target.closest('.btn-ppt-show-remove');
     if (btn) {
       const docId = btn.dataset.docId;
       const folderId = btn.dataset.folderId;
       const docName = btn.dataset.docName || 'this file';
       const removeUrl = btn.dataset.removeUrl || '{{ route("ppt-department.remove") }}';
-      if (!confirm(`Are you sure you want to remove "${docName}"?`)) return;
+      if (!await GTMS.confirm(`Are you sure you want to remove "${docName}"?`)) return;
 
       btn.disabled = true;
       btn.innerHTML = '<i class="spinner-border spinner-border-sm text-danger"></i>';
@@ -2727,14 +2727,14 @@ document.addEventListener('DOMContentLoaded', function() {
           toast('success', res.message || 'Document removed successfully');
           setTimeout(() => window.location.reload(), 500);
         } else {
-          alert(res.message || 'Failed to remove file');
+          GTMS.alert(res.message || 'Failed to remove file');
           btn.disabled = false;
           btn.innerHTML = '<i class="bi bi-trash3 text-danger"></i>';
         }
       })
       .catch(err => {
         console.error(err);
-        alert('Network error while removing file');
+        GTMS.alert('Network error while removing file');
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-trash3 text-danger"></i>';
       });
@@ -2742,7 +2742,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Individual Document Status Action Handler (Mark Valid / Flag / Undo)
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', async function(e) {
     const btn = e.target.closest('.btn-ppt-doc-status');
     if (!btn) return;
     const docId = btn.dataset.docId;
@@ -2751,7 +2751,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let note = '';
     if (newStatus === 'revision_required') {
-      const inputReason = prompt('Please enter the reason for revision requirement / scrutiny note:');
+      const inputReason = await GTMS.prompt('Please enter the reason for revision requirement / scrutiny note:');
       if (inputReason === null) {
         return;
       }
@@ -2784,14 +2784,14 @@ document.addEventListener('DOMContentLoaded', function() {
         toast('success', res.message || 'Document status updated');
         setTimeout(() => window.location.reload(), 350);
       } else {
-        alert(res.message || 'Failed to update document status');
+        GTMS.alert(res.message || 'Failed to update document status');
         btn.disabled = false;
         btn.innerHTML = origHtml;
       }
     })
     .catch(err => {
       console.error(err);
-      alert('Network error while updating document status');
+      GTMS.alert('Network error while updating document status');
       btn.disabled = false;
       btn.innerHTML = origHtml;
     });

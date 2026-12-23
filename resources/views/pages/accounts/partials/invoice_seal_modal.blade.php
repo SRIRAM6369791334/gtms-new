@@ -1,3 +1,4 @@
+@include('partials.sweetalert')
 <!-- INVOICE SEAL & SIGNATURE MANAGEMENT MODAL & CONTROLS -->
 <style>
   .seal-modal-backdrop {
@@ -604,7 +605,7 @@
           applySealToInvoices();
           syncSealModalUI();
         } else {
-          alert(data.message || 'Error uploading seal image.');
+          GTMS.alert(data.message || 'Error uploading seal image.');
         }
       })
       .catch(function(err) {
@@ -623,8 +624,8 @@
       });
     };
 
-    window.deleteCustomSeal = function() {
-      if (!confirm('Are you sure you want to remove the uploaded seal? Invoices will revert to blank empty white space for manual physical stamping.')) {
+    window.deleteCustomSeal = async function() {
+      if (!await GTMS.confirm('Are you sure you want to remove the uploaded seal? Invoices will revert to blank empty white space for manual physical stamping.')) {
         return;
       }
 

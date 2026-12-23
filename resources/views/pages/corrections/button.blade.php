@@ -11,7 +11,7 @@
             <div class="ca-content"></div>
             <div class="ca-message" role="status" aria-live="polite" hidden></div>
         </dialog>
-        <script src="/js/application-corrections.js?v=6" defer></script>
+        <script src="/js/application-corrections.js?v=7" defer></script>
     @endpush
 @endonce
 @if($access = \App\Services\ApplicationEditAccess::button($module,$record))

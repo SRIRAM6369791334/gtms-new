@@ -1071,7 +1071,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.GTMS && GTMS.toast) {
           GTMS.toast('error', msg);
         } else {
-          alert(msg);
+          GTMS.alert(msg);
         }
         const scrollTarget = stats.missingMandRow || delivSection.querySelector('.ecc-row:not(.is-done)') || delivSection;
         scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });

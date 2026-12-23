@@ -460,7 +460,7 @@ $(document).ready(function() {
     } else if (typeof toastr !== 'undefined') {
       toastr[type](msg);
     } else {
-      alert(msg);
+      GTMS.alert(msg);
     }
   }
 

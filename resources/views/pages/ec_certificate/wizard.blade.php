@@ -455,7 +455,7 @@ body[data-theme-version="dark"] #gtms-ec-wizard-page .ec-file-box { background:#
       finally { prog.classList.add('d-none'); pick.disabled = false; }
     });
     document.getElementById('ec_file_remove').addEventListener('click', async () => {
-      const ok = await ((window.GTMS && GTMS.confirm) ? GTMS.confirm('Remove the certificate file?', { title: 'Remove file?', confirmText: 'Yes, remove', danger: true }) : Promise.resolve(window.confirm('Remove the certificate file?')));
+      const ok = await GTMS.confirm('Remove the certificate file?', { title: 'Remove file?', confirmText: 'Yes, remove', danger: true });
       if (!ok) return;
       const fd = new FormData(); fd.append('certificate_id', CERT_ID); fd.append('_token', CSRF);
       const r = await fetch(@json(route('ec-certificate.remove')), { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: fd });

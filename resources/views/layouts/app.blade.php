@@ -4,7 +4,7 @@
 <head>
     @isset($correctionWizard)
         <link rel="stylesheet" href="{{ asset('css/application-corrections.css') }}?v=7">
-        <script src="{{ asset('js/correction-wizard.js') }}?v=6"></script>
+        <script src="{{ asset('js/correction-wizard.js') }}?v=7"></script>
     @endisset
     <!-- PAGE TITLE HERE -->
     <title>@yield('title')</title>
@@ -35,7 +35,7 @@
      <!-- Toastr -->
     <link rel="stylesheet" href="/vendor/toastr/css/toastr.min.css">
 
-     <link href="/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+    @include('partials.sweetalert')
 
     <!-- Style css -->
     <link href="/vendor/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet">
@@ -591,10 +591,9 @@
     <!-- All init script -->
     <script src="/js/plugins-init/toastr-init.js"></script>
 
-      <script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
     <script src="/js/plugins-init/sweetalert.init.js"></script>
     <!-- Drag & drop for every file upload (one shared rule set) -->
-    <script src="/js/gtms-file-drop.js?v=4"></script>
+    <script src="/js/gtms-file-drop.js?v=5"></script>
     <script src="/vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
 
 
@@ -672,7 +671,7 @@
     <script src="/js/gtms-open-with.js?v=3"></script>
     {{-- every upload: a file over 20 MB goes in chunks (max 50 GB) --}}
     <script src="/js/gtms-chunk-uploader.js?v=1"></script>
-    <script src="/js/gtms-large-upload.js?v=1"></script>
+    <script src="/js/gtms-large-upload.js?v=2"></script>
 
     <!-- GTMS UI layer: SweetAlert confirms/toasts, button + input interactions -->
     @php
@@ -687,7 +686,7 @@
         }
     @endphp
     <script>window.GTMS_FLASH = @json($gtmsFlash);</script>
-    <script src="/js/gtms-ui.js?v=5"></script>
+    <script src="/js/gtms-ui.js?v=6"></script>
     <script src="/js/gtms-validate.js?v=12"></script>
     <script src="/js/gtms-paid-percent.js?v=1"></script>
 

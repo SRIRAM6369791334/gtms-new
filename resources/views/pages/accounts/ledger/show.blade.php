@@ -766,7 +766,7 @@
                 })
                 .catch(err => {
                     document.getElementById('modal_hist_loader').style.display = 'none';
-                    alert('Unable to load installment schedule: ' + err.message);
+                    GTMS.alert('Unable to load installment schedule: ' + err.message);
                 });
             });
         });

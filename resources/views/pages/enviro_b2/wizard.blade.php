@@ -599,6 +599,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 });
+</script>
 @endif
 
 @if($step === 4)
@@ -785,13 +786,13 @@ document.addEventListener('DOMContentLoaded', function() {
       if (data.status === 1 || data.success) {
         markRowUploaded(row, data.file_name, data.file_size, data.file_url, data.is_zip);
       } else {
-        alert(data.message || 'File upload failed.');
+        GTMS.alert(data.message || 'File upload failed.');
         markRowRemoved(row);
       }
     })
     .catch(err => {
       console.error(err);
-      alert('Network error while uploading file.');
+      GTMS.alert('Network error while uploading file.');
       markRowRemoved(row);
     });
   }
@@ -840,14 +841,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Remove handler
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', async function(e) {
     const btn = e.target.closest('.btn-remove-item');
     if (btn && btn.closest('#enviro_b2_docs_container')) {
       const row = btn.closest('.checklist-row');
       const docItem = row.getAttribute('data-doc-item');
       const docName = row.getAttribute('data-doc-name');
 
-      if (!confirm(`Are you sure you want to remove "${docName}"?`)) return;
+      if (!await GTMS.confirm(`Are you sure you want to remove "${docName}"?`)) return;
 
       const formData = new FormData();
       formData.append('_token', csrfToken);
@@ -867,12 +868,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (data.status === 1 || data.success) {
           markRowRemoved(row);
         } else {
-          alert(data.message || 'Failed to remove document.');
+          GTMS.alert(data.message || 'Failed to remove document.');
         }
       })
       .catch(err => {
         console.error(err);
-        alert('Network error while removing document.');
+        GTMS.alert('Network error while removing document.');
       });
     }
   });

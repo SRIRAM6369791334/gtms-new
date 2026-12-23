@@ -2740,9 +2740,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (form.dataset.confirmed === '1') return;
     e.preventDefault();
     const label = $(form).find('button[type="submit"]').text().trim();
-    const ask = (window.GTMS && GTMS.confirm)
-      ? GTMS.confirm('Move this project to "' + label + '"?', { title: 'Next Process Flow stage', confirmText: 'Yes, continue' })
-      : Promise.resolve(window.confirm('Move this project to "' + label + '"?'));
+    const ask = GTMS.confirm('Move this project to "' + label + '"?', { title: 'Next Process Flow stage', confirmText: 'Yes, continue' });
     ask.then(function(ok) {
       if (!ok) return;
       form.dataset.confirmed = '1';
@@ -2759,7 +2757,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof Swal !== 'undefined') {
       Swal.fire({ icon: 'warning', title: 'Stages 6.1 – 6.4 Required', text: msg, confirmButtonText: 'Understood', confirmButtonColor: '#0F1E4D' });
     } else {
-      alert(msg);
+      GTMS.alert(msg);
     }
   });
 
@@ -2847,8 +2845,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
           });
         } else {
-          alert('Promoted to PPT Department: ' + (resp.ppt_app_no || ''));
-          window.location.reload();
+          GTMS.alert('Promoted to PPT Department: ' + (resp.ppt_app_no || ''), 'success').then(() => window.location.reload());
         }
       },
       error: function(xhr) {
@@ -2871,7 +2868,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonColor: '#0F1E4D'
           });
         } else {
-          alert(errorMsg);
+          GTMS.alert(errorMsg);
         }
       }
     });
@@ -2935,7 +2932,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const title = 'Only one file allowed';
         const text = 'You dropped ' + dt.files.length + ' files. Each document takes one file, so nothing was uploaded. Drop one file at a time.';
         if (window.Swal) Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonText: 'OK', confirmButtonColor: '#0F1E4D' });
-        else alert(title + ': ' + text);
+        else GTMS.alert(title + ': ' + text);
         return;
       }
       uploadEnviroRowFile(row, dt.files[0]);
@@ -3044,7 +3041,7 @@ document.addEventListener('DOMContentLoaded', function() {
           toastr.success('Document "' + (data.file_name || docName) + '" uploaded successfully!');
         }
       } else {
-        alert(data.message || 'Upload failed.');
+        GTMS.alert(data.message || 'Upload failed.');
       }
     })
     .catch(function(err) {
@@ -3052,12 +3049,12 @@ document.addEventListener('DOMContentLoaded', function() {
         uploadBtn.disabled = false;
         uploadBtn.innerHTML = origBtnHtml;
       }
-      alert('Upload error: ' + err.message);
+      GTMS.alert('Upload error: ' + err.message);
     });
   }
 
-  function removeEnviroRowDocument(row) {
-    if (!confirm('Are you sure you want to remove this attached document?')) {
+  async function removeEnviroRowDocument(row) {
+    if (!await GTMS.confirm('Are you sure you want to remove this attached document?')) {
       return;
     }
 
@@ -3138,7 +3135,7 @@ document.addEventListener('DOMContentLoaded', function() {
           toastr.success('Document "' + docName + '" removed successfully.');
         }
       } else {
-        alert(data.message || 'Remove failed.');
+        GTMS.alert(data.message || 'Remove failed.');
       }
     })
     .catch(function(err) {
@@ -3146,7 +3143,7 @@ document.addEventListener('DOMContentLoaded', function() {
         removeBtn.disabled = false;
         removeBtn.innerHTML = origBtnHtml;
       }
-      alert('Remove error: ' + err.message);
+      GTMS.alert('Remove error: ' + err.message);
     });
   }
 
@@ -3231,11 +3228,10 @@ document.addEventListener('DOMContentLoaded', function() {
               }
             });
           } else {
-            alert(data.message || 'Moved to DGPS Land Survey!');
-            window.location.reload();
+            GTMS.alert(data.message || 'Moved to DGPS Land Survey!', 'success').then(() => window.location.reload());
           }
         } else {
-          alert(data.message || 'Failed to move to DGPS Survey.');
+          GTMS.alert(data.message || 'Failed to move to DGPS Survey.');
         }
       })
       .catch(function(err) {
@@ -3249,7 +3245,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonColor: '#0F1E4D'
           });
         } else {
-          alert(err.message);
+          GTMS.alert(err.message);
         }
       });
     };
@@ -3276,10 +3272,6 @@ document.addEventListener('DOMContentLoaded', function() {
           proceedWithMove();
         }
       });
-    } else {
-      if (confirm('Promote project ' + projCode + ' to DGPS Survey?')) {
-        proceedWithMove();
-      }
     }
   });
 });
@@ -3309,7 +3301,7 @@ document.addEventListener('change', async function (e) {
   } catch (err) {
     box.checked = !approved;
     box.disabled = false;
-    if (window.GTMS && GTMS.toast) GTMS.toast('error', err.message); else alert(err.message);
+    if (window.GTMS && GTMS.toast) GTMS.toast('error', err.message); else GTMS.alert(err.message);
   }
 });
 (function () {

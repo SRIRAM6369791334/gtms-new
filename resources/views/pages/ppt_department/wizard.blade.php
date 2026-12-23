@@ -1468,7 +1468,7 @@ body[data-theme-version="dark"] #gtms-ppt-wizard-page .ppt-review .badge.bg-ligh
     if (view && window.GtmsOpenWith) { e.preventDefault(); GtmsOpenWith.open({ url: view.dataset.fileUrl, name: view.dataset.fileName, docName: view.dataset.docName, isZip: view.dataset.isZip === '1' }); return; }
     if (e.target.closest('.doc-remove')) {
       const d = find(row.dataset.docId);
-      const ok = await ((window.GTMS && GTMS.confirm) ? GTMS.confirm('Remove "' + d.name + '"' + (d.file_url ? ' file' : '') + '?', { title: 'Remove document?', confirmText: 'Yes, remove', danger: true }) : Promise.resolve(window.confirm('Remove?')));
+      const ok = await GTMS.confirm('Remove "' + d.name + '"' + (d.file_url ? ' file' : '') + '?', { title: 'Remove document?', confirmText: 'Yes, remove', danger: true });
       if (!ok) return;
       const r = await fetch(d.remove_url, { method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
       const j = await r.json().catch(() => ({}));

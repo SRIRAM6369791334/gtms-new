@@ -1455,7 +1455,7 @@ document.addEventListener('DOMContentLoaded', function () {
             duesLoader.style.display = 'none';
 
             if (!data.success) {
-                alert('Failed to retrieve customer dues.');
+                GTMS.alert('Failed to retrieve customer dues.');
                 return;
             }
 
@@ -1490,7 +1490,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(err => {
             duesLoader.style.display = 'none';
             console.error('Dues fetch error:', err);
-            alert('Failed to load application dues.');
+            GTMS.alert('Failed to load application dues.');
         });
     }
 
@@ -1809,7 +1809,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     // SweetAlert in place of the browser's plain alert() box
     function showPayAlert(icon, title, html) {
-        if (typeof Swal === 'undefined') { alert(title + '\n\n' + String(html).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')); return Promise.resolve(); }
+        if (typeof Swal === 'undefined') { GTMS.alert(title + '\n\n' + String(html).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')); return Promise.resolve(); }
         return Swal.fire({ icon: icon, title: title, html: '<div style="text-align:left;font-size:14px;line-height:1.6">' + html + '</div>', confirmButtonText: 'OK' });
     }
 

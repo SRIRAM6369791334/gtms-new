@@ -1169,7 +1169,7 @@ $(document).ready(function() {
         // over 20 MB the file goes in chunks (gtms-large-upload.js); the limit is 50 GB
         var maxSize = 50 * 1024 * 1024 * 1024;
         if (file.size > maxSize) {
-            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.') : alert('The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.'));
+            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.') : GTMS.alert('The selected file is ' + (file.size / (1024 * 1024 * 1024)).toFixed(2) + ' GB. Maximum allowed size is 50 GB.'));
             return;
         }
 
@@ -1202,14 +1202,14 @@ $(document).ready(function() {
             if (res.status === 1 || res.success) {
                 window.location.reload();
             } else {
-                (window.GTMS && GTMS.toast ? GTMS.toast('error', res.message || 'File upload failed') : alert(res.message || 'File upload failed'));
+                (window.GTMS && GTMS.toast ? GTMS.toast('error', res.message || 'File upload failed') : GTMS.alert(res.message || 'File upload failed'));
                 $label.removeClass('disabled').css('pointer-events', '');
                 $label.find('.upload-text').text(origText);
             }
         })
         .catch(function(err) {
             console.error(err);
-            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'Network error while uploading file.') : alert('Network error while uploading file.'));
+            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'Network error while uploading file.') : GTMS.alert('Network error while uploading file.'));
             $label.removeClass('disabled').css('pointer-events', '');
             $label.find('.upload-text').text(origText);
         });
@@ -1225,22 +1225,13 @@ $(document).ready(function() {
     // -------------------------------------------------------------
     // AJAX Removal handler with unlinking
     // -------------------------------------------------------------
-    $(document).on('click', '.btn-mining-doc-remove', function() {
+    $(document).on('click', '.btn-mining-doc-remove', async function() {
         var $btn = $(this);
         var docId = $btn.data('doc-id');
         var appId = $btn.data('app-id');
         var docName = $btn.data('doc-name') || 'this document';
 
-        // SweetAlert confirm is async: ask once, then re-run this handler when confirmed
-        if (!$btn.data('confirmed')) {
-            if (window.GTMS && GTMS.confirm) {
-                GTMS.confirm('Remove "' + docName + '"? The uploaded file will be deleted.', { danger: true, confirmText: 'Remove' })
-                    .then(function (ok) { if (ok) { $btn.data('confirmed', 1); $btn.trigger('click'); } });
-                return;
-            }
-            if (!confirm('Are you sure you want to remove "' + docName + '"?')) return;
-        }
-        $btn.removeData('confirmed');
+        if (!await GTMS.confirm('Remove "' + docName + '"? The uploaded file will be deleted.', { danger: true, confirmText: 'Remove' })) return;
 
         $btn.prop('disabled', true).html('<i class="spinner-border spinner-border-sm"></i>');
 
@@ -1262,13 +1253,13 @@ $(document).ready(function() {
             if (res.status === 1 || res.success) {
                 window.location.reload();
             } else {
-                (window.GTMS && GTMS.toast ? GTMS.toast('error', res.message || 'Failed to remove document.') : alert(res.message || 'Failed to remove document.'));
+                (window.GTMS && GTMS.toast ? GTMS.toast('error', res.message || 'Failed to remove document.') : GTMS.alert(res.message || 'Failed to remove document.'));
                 $btn.prop('disabled', false).html('<i class="bi bi-trash3"></i>');
             }
         })
         .catch(function(err) {
             console.error(err);
-            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'Network error while removing document.') : alert('Network error while removing document.'));
+            (window.GTMS && GTMS.toast ? GTMS.toast('error', 'Network error while removing document.') : GTMS.alert('Network error while removing document.'));
             $btn.prop('disabled', false).html('<i class="bi bi-trash3"></i>');
         });
     });

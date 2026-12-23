@@ -2038,9 +2038,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const doc = findDoc(row.dataset.docId);
         if (!doc) return;
         const removeMessage = editMode ? 'Remove this file from the application?' : 'Remove this file from the draft?';
-        const ask = (window.GTMS && GTMS.confirm)
-          ? GTMS.confirm(removeMessage, { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true })
-          : Promise.resolve(window.confirm(removeMessage));
+        const ask = GTMS.confirm(removeMessage, { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true });
         const ok = await ask;
         if (!ok) return;
         const btn = e.target.closest('.env-doc-remove');
@@ -2094,7 +2092,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Drag & drop: drop a file on any document row to upload it into that document
     const dropAlert = (title, text) => {
       if (window.Swal) Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonText: 'OK', confirmButtonColor: '#0F1E4D' });
-      else alert(title + ': ' + text);
+      else GTMS.alert(title + ': ' + text);
     };
     const dropRow = (e) => {
       const row = e.target.closest('.env-doc-row');

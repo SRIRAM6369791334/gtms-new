@@ -523,6 +523,7 @@
     }
   </style>
 @include('layouts.partials.portal_gloss')
+  @include('partials.sweetalert')
 </head>
 <body data-theme="light">
 
@@ -1199,7 +1200,7 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summary).then(function() {
-          alert('Report executive summary copied to clipboard!');
+          GTMS.alert('Report executive summary copied to clipboard!', 'success');
         });
       } else {
         var temp = document.createElement('textarea');
@@ -1208,7 +1209,7 @@
         temp.select();
         document.execCommand('copy');
         document.body.removeChild(temp);
-        alert('Report executive summary copied to clipboard!');
+        GTMS.alert('Report executive summary copied to clipboard!', 'success');
       }
     }
   </script>

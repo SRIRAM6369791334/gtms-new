@@ -1866,7 +1866,7 @@ $(document).ready(function() {
 
     if (!fileUrl || fileUrl === '#' || fileUrl.endsWith('/#')) {
       if (typeof toastr !== 'undefined') toastr.warning('Document file path is not available.');
-      else alert('Document file path is not available.');
+      else GTMS.alert('Document file path is not available.');
       return;
     }
 
@@ -1909,7 +1909,7 @@ $(document).ready(function() {
     if (!url || url === '#' || url.endsWith('/#')) {
       e.preventDefault();
       if (typeof toastr !== 'undefined') toastr.warning('Document file path is not available or file was removed.');
-      else alert('Document file path is not available or file was removed.');
+      else GTMS.alert('Document file path is not available or file was removed.');
     }
   });
 
@@ -1964,7 +1964,7 @@ $(document).ready(function() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(pass).then(function() {
         if (typeof toastr !== 'undefined') toastr.success('MIMAS Password copied to clipboard!');
-        else alert('MIMAS Password copied to clipboard!');
+        else GTMS.alert('MIMAS Password copied to clipboard!', 'success');
       });
     } else {
       var temp = $('<input>');
@@ -1973,7 +1973,7 @@ $(document).ready(function() {
       document.execCommand('copy');
       temp.remove();
       if (typeof toastr !== 'undefined') toastr.success('MIMAS Password copied to clipboard!');
-      else alert('MIMAS Password copied to clipboard!');
+      else GTMS.alert('MIMAS Password copied to clipboard!', 'success');
     }
   }
 
@@ -1985,7 +1985,7 @@ $(document).ready(function() {
       if (typeof toastr !== 'undefined') {
         toastr.warning('Please confirm the statutory declaration checkbox before submitting.');
       } else {
-        alert('Please confirm the statutory declaration checkbox before submitting.');
+        GTMS.alert('Please confirm the statutory declaration checkbox before submitting.', 'warning');
       }
       $('#confirm_scrutiny_ack').focus();
       return;

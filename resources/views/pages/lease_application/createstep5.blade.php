@@ -1689,7 +1689,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (typeof toastr !== 'undefined') {
       toastr[icon === 'error' ? 'error' : (icon === 'success' ? 'success' : 'warning')](text);
     } else {
-      alert(text);
+      GTMS.alert(text);
     }
   }
 
@@ -2363,10 +2363,6 @@ document.addEventListener('DOMContentLoaded', function () {
             executeRemoveDoc(row, docItem, folderId, isCustom);
           }
         });
-      } else {
-        if (confirm('Are you sure you want to remove this attached file?')) {
-          executeRemoveDoc(row, docItem, folderId, isCustom);
-        }
       }
     }
   });
@@ -2476,10 +2472,6 @@ document.addEventListener('DOMContentLoaded', function () {
             performDiscard();
           }
         });
-      } else {
-        if (confirm('Discard paused upload and purge temporary files?')) {
-          performDiscard();
-        }
       }
     }
   });
@@ -2790,15 +2782,6 @@ document.addEventListener('DOMContentLoaded', function () {
               }
             }
           });
-        } else {
-          if (confirm('Upload is in progress. Are you sure you want to cancel the upload?')) {
-            isCustomDocAborted = true;
-            isCustomDocUploading = false;
-            activeCustomDocXhrs.forEach(x => { try { x.abort(); } catch (err) {} });
-            activeCustomDocXhrs = [];
-            const modalInstance = bootstrap.Modal.getInstance(modalCustomDocEl);
-            if (modalInstance) modalInstance.hide();
-          }
         }
       }
     });
@@ -3180,7 +3163,7 @@ document.addEventListener('DOMContentLoaded', function () {
             confirmButtonText: '<i class="bi bi-check2-circle me-1"></i> OK, I Will Complete or Discard'
           });
         } else {
-          alert('Please complete paused upload(s) or discard them before proceeding.');
+          GTMS.alert('Please complete paused upload(s) or discard them before proceeding.', 'warning');
         }
         return;
       }
@@ -3214,10 +3197,6 @@ document.addEventListener('DOMContentLoaded', function () {
               window.location.href = btnContinueMimas.dataset.overrideHref || btnContinueMimas.getAttribute('href');
             }
           });
-        } else {
-          if (confirm('Warning: ' + missingMandatory.length + ' mandatory documents are missing. Proceed anyway?')) {
-            window.location.href = btnContinueMimas.dataset.overrideHref || btnContinueMimas.getAttribute('href');
-          }
         }
       } else if (btnContinueMimas.dataset.overrideHref) {
         e.preventDefault();

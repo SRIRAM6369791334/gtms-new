@@ -2,10 +2,9 @@
    GTMS UI LAYER (behaviour)
    - Button ripple + loading state on form submit
    - Input focus label tint, invalid-field shake, focus first error
-   - SweetAlert2 confirm dialogs for `return confirm('...')` handlers and
-     for any element with a data-confirm attribute
+   - SweetAlert2 confirmations for data-confirm buttons and forms
    - SweetAlert2 toasts for session flash messages (window.GTMS_FLASH)
-   Exposes window.GTMS.toast(), window.GTMS.confirm() for page scripts.
+   Exposes window.GTMS.toast() for page scripts.
    ========================================================================== */
 (function () {
     'use strict';
@@ -13,18 +12,22 @@
     var reduceMotion = window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var hasSwal = typeof window.Swal !== 'undefined';
-    var DANGER_WORDS = /\b(delete|remove|clear|discard|purge|cancel|reject|revoke|drop)\b/i;
 
     /* ------------------------------------------------------------------
        SweetAlert helpers
        ------------------------------------------------------------------ */
     function toast(icon, title, timer) {
         if (!hasSwal || !title) return;
+        // A delayed flash must not replace an open confirmation or input.
+        if (Swal.isVisible() && !Swal.getPopup()?.classList.contains('swal2-toast')) {
+            setTimeout(function () { toast(icon, title, timer); }, 500);
+            return;
+        }
         Swal.fire({
             toast: true,
             position: 'top-end',
             icon: icon || 'success',
-            title: String(title),
+            titleText: String(title),
             showConfirmButton: false,
             showCloseButton: true,
             timer: timer || 4000,
@@ -37,34 +40,8 @@
         });
     }
 
-    function confirmDialog(message, opts) {
-        opts = opts || {};
-        var danger = opts.danger !== undefined ? opts.danger : DANGER_WORDS.test(message);
-        if (!hasSwal) {
-            return Promise.resolve(window.confirm(message));
-        }
-        return Swal.fire({
-            title: opts.title || (danger ? 'Are you sure?' : 'Please confirm'),
-            text: message,
-            icon: danger ? 'warning' : 'question',
-            showCancelButton: true,
-            confirmButtonText: opts.confirmText || (danger ? 'Yes, continue' : 'Confirm'),
-            cancelButtonText: opts.cancelText || 'Cancel',
-            reverseButtons: true,
-            focusCancel: danger,
-            buttonsStyling: false,
-            customClass: {
-                popup: 'gt-swal' + (danger ? ' gt-swal-danger' : ''),
-                confirmButton: 'swal2-confirm',
-                cancelButton: 'swal2-cancel'
-            },
-            showClass: { popup: reduceMotion ? '' : 'swal2-show' }
-        }).then(function (r) { return !!r.isConfirmed; });
-    }
-
     window.GTMS = window.GTMS || {};
     window.GTMS.toast = toast;
-    window.GTMS.confirm = confirmDialog;
 
     /* ------------------------------------------------------------------
        Portal credentials (Parivesh / Email passwords) are never printed
@@ -141,30 +118,20 @@
         }).catch(function (err) { toast('error', err.message); });
     });
 
-    /* ------------------------------------------------------------------
-       Convert inline `return confirm('...')` handlers to data-confirm
-       Only exact one-statement handlers are converted; anything more
-       complex keeps the native dialog.
-       ------------------------------------------------------------------ */
-    var CONFIRM_RE = /^\s*return\s+confirm\(\s*(['"])([\s\S]*)\1\s*\)\s*;?\s*$/;
-
-    function unescapeJs(s) {
-        return s.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
-    }
-
-    function convertInlineConfirms(root) {
-        (root || document).querySelectorAll('[onclick*="confirm("], form[onsubmit*="confirm("]').forEach(function (el) {
-            var attr = el.tagName === 'FORM' ? 'onsubmit' : 'onclick';
-            var src = el.getAttribute(attr);
-            var m = src && src.match(CONFIRM_RE);
-            if (!m) return;
-            el.setAttribute('data-confirm', unescapeJs(m[2]));
-            el.removeAttribute(attr);
-        });
-    }
-
     // Flags let the confirmed action run once without asking again.
     var bypass = new WeakSet();
+
+    function submitConfirmed(form, submitter) {
+        if (!form.isConnected || (submitter && (submitter.disabled || submitter.form !== form))) return;
+        bypass.add(form);
+        try {
+            if (form.requestSubmit) form.requestSubmit(submitter || undefined);
+            else form.submit();
+        } finally {
+            // Validation can block submission. Never carry consent to the next attempt.
+            bypass.delete(form);
+        }
+    }
 
     document.addEventListener('click', function (e) {
         var el = e.target.closest('[data-confirm]');
@@ -172,20 +139,18 @@
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        confirmDialog(el.getAttribute('data-confirm'), {
+        window.GTMS.confirm(el.getAttribute('data-confirm'), {
             title: el.getAttribute('data-confirm-title') || undefined,
             confirmText: el.getAttribute('data-confirm-button') || undefined
         }).then(function (ok) {
-            if (!ok) return;
+            if (!ok || !el.isConnected || el.disabled) return;
             bypass.add(el);
             var form = el.form || (el.tagName === 'BUTTON' || el.tagName === 'INPUT' ? el.closest('form') : null);
             if (el.tagName === 'A' && el.getAttribute('href') && el.getAttribute('href') !== '#') {
                 if (el.target === '_blank') window.open(el.href, '_blank', 'noopener');
                 else window.location.href = el.href;
             } else if (form && (el.type === 'submit' || el.type === 'image')) {
-                bypass.add(form);
-                if (form.requestSubmit) form.requestSubmit(el);
-                else form.submit();
+                submitConfirmed(form, el);
             } else {
                 el.click();
             }
@@ -200,11 +165,8 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         var submitter = e.submitter || null;
-        confirmDialog(form.getAttribute('data-confirm')).then(function (ok) {
-            if (!ok) return;
-            bypass.add(form);
-            if (form.requestSubmit) form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
-            else form.submit();
+        window.GTMS.confirm(form.getAttribute('data-confirm')).then(function (ok) {
+            if (ok) submitConfirmed(form, submitter);
         });
     }, true);
 
@@ -298,8 +260,6 @@
        Init
        ------------------------------------------------------------------ */
     function init() {
-        convertInlineConfirms(document);
-
         // Modals written inside page wrappers can sit in a lower stacking
         // context than the backdrop (which Bootstrap appends to <body>), so the
         // backdrop covers the dialog. Move each modal to <body> before it opens.
@@ -349,20 +309,5 @@
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
-    }
-
-    // Content injected later (AJAX tables, modals) may carry inline confirms.
-    if (window.MutationObserver) {
-        new MutationObserver(function (muts) {
-            for (var i = 0; i < muts.length; i++) {
-                for (var j = 0; j < muts[i].addedNodes.length; j++) {
-                    var n = muts[i].addedNodes[j];
-                    if (n.nodeType === 1 && n.querySelector) {
-                        if (n.matches('[onclick*="confirm("], form[onsubmit*="confirm("]')) convertInlineConfirms(n.parentNode);
-                        else if (n.querySelector('[onclick*="confirm("], form[onsubmit*="confirm("]')) convertInlineConfirms(n);
-                    }
-                }
-            }
-        }).observe(document.documentElement, { childList: true, subtree: true });
     }
 })();

@@ -1177,7 +1177,7 @@ $(document).ready(function() {
       } else if (typeof toastr !== 'undefined') {
         toastr.error('Please select at least one Mineral Type.');
       } else {
-        alert('Please select at least one Mineral Type.');
+        GTMS.alert('Please select at least one Mineral Type.', 'warning');
       }
       $('html, body').animate({ scrollTop: $('#minerals_selection_grid').offset().top - 100 }, 300);
       return false;
@@ -1201,7 +1201,7 @@ $(document).ready(function() {
       } else if (typeof toastr !== 'undefined') {
         toastr.error('Please specify the Other Mineral Name.');
       } else {
-        alert('Please specify the Other Mineral Name.');
+        GTMS.alert('Please specify the Other Mineral Name.', 'warning');
       }
       $('#field_other_mineral_name').focus();
       return false;
@@ -1276,7 +1276,7 @@ $(document).ready(function() {
         } else if (typeof toastr !== 'undefined') {
           toastr.error(msg);
         } else {
-          alert(msg.replace(/<br>/g, '\n'));
+          GTMS.alert(msg.replace(/<br>/g, '\n'));
         }
       }
     });
@@ -1349,7 +1349,7 @@ $(document).ready(function() {
         } else if (typeof toastr !== 'undefined') {
           toastr.error(msg);
         } else {
-          alert(msg.replace(/<br>/g, '\n'));
+          GTMS.alert(msg.replace(/<br>/g, '\n'));
         }
       }
     });

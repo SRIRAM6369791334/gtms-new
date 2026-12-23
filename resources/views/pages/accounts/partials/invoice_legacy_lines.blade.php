@@ -107,7 +107,7 @@
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (!act) return;
         if (act === 'discard') {
-          if (!confirm('Discard these extra lines from this browser? They are not on the saved invoice.')) return;
+          if (!await GTMS.confirm('Discard these extra lines from this browser? They are not on the saved invoice.')) return;
           dropExtra();
           bar.remove();
           return;

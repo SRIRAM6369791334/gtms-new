@@ -186,7 +186,12 @@
                 message('Save or clear pending files and passwords before removing an upload.',true);
                 return;
             }
-            if (!window.confirm('Remove your upload for '+(label || 'this document')+'? If you replaced a file, its previous version will be restored.')) return;
+            const confirmed = await GTMS.confirm(
+                'Remove your upload for ' + (label || 'this document') + '? If you replaced a file, its previous version will be restored.',
+                {title: 'Remove document?', confirmText: 'Yes, remove', danger: true}
+            );
+            // Access can expire while the confirmation is open.
+            if (!confirmed || stopped || busy || uploadsInProgress || !removable.has(slot)) return;
             busy=true;
             page.inert=true;
             clearTimeout(autosave);

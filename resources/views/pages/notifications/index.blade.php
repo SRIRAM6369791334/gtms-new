@@ -433,7 +433,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="scope" value="read">
-                                <button type="submit" class="dropdown-item py-2 text-secondary" onclick="return confirm('Clear all read notifications?');">
+                                <button type="submit" class="dropdown-item py-2 text-secondary" data-confirm="Clear all read notifications?">
                                     <i class="bi bi-check-circle me-2 text-muted"></i> Clear Read Alerts
                                 </button>
                             </form>
@@ -443,7 +443,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="scope" value="all">
-                                <button type="submit" class="dropdown-item py-2 text-danger" onclick="return confirm('Clear ALL notifications? This cannot be undone.');">
+                                <button type="submit" class="dropdown-item py-2 text-danger" data-confirm="Clear ALL notifications? This cannot be undone.">
                                     <i class="bi bi-trash3 me-2"></i> Clear All Alerts
                                 </button>
                             </form>
@@ -881,9 +881,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Delete Single Notification via AJAX
     document.querySelectorAll('.btn-delete-notif').forEach(button => {
-        button.addEventListener('click', function (e) {
+        button.addEventListener('click', async function (e) {
             e.preventDefault();
-            if (!confirm('Are you sure you want to delete this notification?')) return;
+            if (!await GTMS.confirm('Are you sure you want to delete this notification?')) return;
 
             const id = this.getAttribute('data-id');
             const row = document.getElementById('notif-row-' + id);
@@ -1021,10 +1021,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // Bulk Delete
     const btnBulkDelete = document.getElementById('btnBulkDelete');
     if (btnBulkDelete) {
-        btnBulkDelete.addEventListener('click', function () {
+        btnBulkDelete.addEventListener('click', async function () {
             const selected = Array.from(document.querySelectorAll('.notif-select-checkbox:checked')).map(cb => cb.value);
             if (!selected.length) return;
-            if (!confirm(`Are you sure you want to delete ${selected.length} selected notifications?`)) return;
+            if (!await GTMS.confirm(`Are you sure you want to delete ${selected.length} selected notifications?`)) return;
 
             Promise.all(selected.map(id => {
                 return fetch(`/notifications/${id}`, {

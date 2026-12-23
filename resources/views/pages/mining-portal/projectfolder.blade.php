@@ -2617,7 +2617,7 @@ $(document).ready(function() {
                 if (data.success || data.status === 1) {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Upload failed');
+                    GTMS.alert(data.message || 'Upload failed');
                     labelSpan.text('Replace');
                     icon.removeClass('fa-spinner fa-spin').addClass('fa-sync-alt');
                     label.removeClass('disabled').css('opacity', '1');

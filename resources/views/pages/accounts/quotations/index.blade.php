@@ -1274,10 +1274,6 @@
                     document.getElementById('delete-form-' + id).submit();
                 }
             });
-        } else {
-            if (confirm('Are you sure you want to delete quotation ' + quoteNo + '?')) {
-                document.getElementById('delete-form-' + id).submit();
-            }
         }
     }
 </script>

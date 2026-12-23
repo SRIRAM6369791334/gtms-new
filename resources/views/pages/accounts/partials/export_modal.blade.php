@@ -388,7 +388,7 @@
 
             const data = extractTableData();
             if (data.rows.length === 0 && selectedFormat !== 'print') {
-                alert('No data rows found to export.');
+                GTMS.alert('No data rows found to export.', 'warning');
                 return;
             }
 
@@ -530,7 +530,7 @@ ${xlHead}
         function exportToPrint(data, title, isPdf) {
             const printWin = window.open('', '_blank', 'width=1100,height=750');
             if (!printWin) {
-                alert('Pop-up blocked. Please allow pop-ups to open the print report.');
+                GTMS.alert('Pop-up blocked. Please allow pop-ups to open the print report.', 'warning');
                 return;
             }
 
@@ -621,10 +621,10 @@ ${xlHead}
                         showConfirmButton: false
                     });
                 } else {
-                    alert('Table data copied to clipboard! You can paste directly into Excel.');
+                    GTMS.alert('Table data copied to clipboard! You can paste directly into Excel.', 'success');
                 }
             }).catch(err => {
-                alert('Could not copy to clipboard: ' + err);
+                GTMS.alert('Could not copy to clipboard: ' + err);
             });
         }
     }

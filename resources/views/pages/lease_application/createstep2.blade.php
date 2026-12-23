@@ -546,13 +546,13 @@ $(document).ready(function() {
   function copyPassword(realPass) {
     if (!realPass) {
       if (typeof toastr !== 'undefined') toastr.info('No password entered to copy.');
-      else alert('No password entered to copy.');
+      else GTMS.alert('No password entered to copy.', 'warning');
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(realPass).then(function() {
         if (typeof toastr !== 'undefined') toastr.success('MIMAS Password copied to clipboard!');
-        else alert('MIMAS Password copied to clipboard!');
+        else GTMS.alert('MIMAS Password copied to clipboard!', 'success');
       });
     } else {
       var temp = $('<input>');
@@ -561,7 +561,7 @@ $(document).ready(function() {
       document.execCommand('copy');
       temp.remove();
       if (typeof toastr !== 'undefined') toastr.success('MIMAS Password copied to clipboard!');
-      else alert('MIMAS Password copied to clipboard!');
+      else GTMS.alert('MIMAS Password copied to clipboard!', 'success');
     }
   }
 
@@ -615,7 +615,7 @@ $(document).ready(function() {
         } else if (typeof toastr !== 'undefined') {
           toastr.error(msg);
         } else {
-          alert(msg.replace(/<br>/g, '\n'));
+          GTMS.alert(msg.replace(/<br>/g, '\n'));
         }
       }
     });
@@ -643,7 +643,7 @@ $(document).ready(function() {
           confirmButtonColor: '#0F1E4D'
         });
       } else if (typeof toastr !== 'undefined') toastr.error('Contact Person Name is required.');
-      else alert('Contact Person Name is required.');
+      else GTMS.alert('Contact Person Name is required.', 'warning');
       return;
     }
     if (!mobile || mobile.length < 10) {
@@ -655,7 +655,7 @@ $(document).ready(function() {
           confirmButtonColor: '#0F1E4D'
         });
       } else if (typeof toastr !== 'undefined') toastr.error('Valid 10-digit primary mobile number is required.');
-      else alert('Valid 10-digit primary mobile number is required.');
+      else GTMS.alert('Valid 10-digit primary mobile number is required.', 'warning');
       return;
     }
     if (!mimasUserId) {
@@ -667,7 +667,7 @@ $(document).ready(function() {
           confirmButtonColor: '#0F1E4D'
         });
       } else if (typeof toastr !== 'undefined') toastr.error('MIMAS User ID is required.');
-      else alert('MIMAS User ID is required.');
+      else GTMS.alert('MIMAS User ID is required.', 'warning');
       $('#field_mimas_user_id').focus();
       return;
     }
@@ -680,7 +680,7 @@ $(document).ready(function() {
           confirmButtonColor: '#0F1E4D'
         });
       } else if (typeof toastr !== 'undefined') toastr.error('MIMAS Email ID is required.');
-      else alert('MIMAS Email ID is required.');
+      else GTMS.alert('MIMAS Email ID is required.', 'warning');
       $('#field_mimas_email').focus();
       return;
     }
@@ -713,7 +713,7 @@ $(document).ready(function() {
         } else if (typeof toastr !== 'undefined') {
           toastr.error(msg);
         } else {
-          alert(msg.replace(/<br>/g, '\n'));
+          GTMS.alert(msg.replace(/<br>/g, '\n'));
         }
       }
     });

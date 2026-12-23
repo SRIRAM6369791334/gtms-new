@@ -985,7 +985,7 @@
                 .then(data => {
                     document.getElementById('modal_hist_loader').style.display = 'none';
                     if (!data.success) {
-                        alert('Could not load application payment history.');
+                        GTMS.alert('Could not load application payment history.');
                         return;
                     }
 
@@ -1054,7 +1054,7 @@
                 .catch(err => {
                     document.getElementById('modal_hist_loader').style.display = 'none';
                     console.error('Failed to load application history:', err);
-                    alert('Network error while retrieving application history.');
+                    GTMS.alert('Network error while retrieving application history.');
                 });
             });
         });

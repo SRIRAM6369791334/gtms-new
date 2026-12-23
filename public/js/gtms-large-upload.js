@@ -232,7 +232,7 @@
       HTMLFormElement.prototype.submit.call(clone);
     }, function (err) {
       Array.prototype.forEach.call(form.querySelectorAll('button[type=submit],input[type=submit]'), function (b) { b.disabled = false; });
-      alert((err && err.message) || 'Upload failed. Please try again.');
+      GTMS.alert((err && err.message) || 'Upload failed. Please try again.');
     });
   });
 

@@ -2447,11 +2447,10 @@ document.addEventListener('DOMContentLoaded', function() {
               }
             });
           } else {
-            alert(data.message || 'Moved to DGPS Land Survey!');
-            window.location.reload();
+            GTMS.alert(data.message || 'Moved to DGPS Land Survey!', 'success').then(() => window.location.reload());
           }
         } else {
-          alert(data.message || 'Failed to move to DGPS Survey.');
+          GTMS.alert(data.message || 'Failed to move to DGPS Survey.');
         }
       })
       .catch(function(err) {
@@ -2465,7 +2464,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonColor: '#0F1E4D'
           });
         } else {
-          alert(err.message);
+          GTMS.alert(err.message);
         }
       });
     };
@@ -2492,10 +2491,6 @@ document.addEventListener('DOMContentLoaded', function() {
           proceedWithMove();
         }
       });
-    } else {
-      if (confirm('Promote EC Certificate ' + ecRef + ' to DGPS Survey?')) {
-        proceedWithMove();
-      }
     }
   });
 });

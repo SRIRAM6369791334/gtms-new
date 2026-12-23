@@ -939,7 +939,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (res.status === 1 || res.success) {
         window.location.reload();
       } else {
-        alert(res.message || 'Certificate upload failed');
+        GTMS.alert(res.message || 'Certificate upload failed');
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<i class="bi bi-upload me-1"></i> Upload Certificate';
@@ -948,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function() {
     })
     .catch(err => {
       console.error(err);
-      alert('Network error while uploading certificate.');
+      GTMS.alert('Network error while uploading certificate.');
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-upload me-1"></i> Upload Certificate';
@@ -997,10 +997,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Remove handler
     const btnRemove = certCard.querySelector('.btn-ec-show-remove');
     if (btnRemove) {
-      btnRemove.addEventListener('click', function(e) {
+      btnRemove.addEventListener('click', async function(e) {
         e.preventDefault();
         e.stopPropagation();
-        if (!confirm('Are you sure you want to remove the certificate file?')) return;
+        if (!await GTMS.confirm('Are you sure you want to remove the certificate file?')) return;
 
         btnRemove.disabled = true;
         btnRemove.innerHTML = '<i class="spinner-border spinner-border-sm"></i>';
@@ -1023,14 +1023,14 @@ document.addEventListener('DOMContentLoaded', function() {
           if (res.status === 1 || res.success) {
             window.location.reload();
           } else {
-            alert(res.message || 'Failed to remove certificate file');
+            GTMS.alert(res.message || 'Failed to remove certificate file');
             btnRemove.disabled = false;
             btnRemove.innerHTML = '<i class="bi bi-trash3"></i>';
           }
         })
         .catch(err => {
           console.error(err);
-          alert('Network error while removing certificate file');
+          GTMS.alert('Network error while removing certificate file');
           btnRemove.disabled = false;
           btnRemove.innerHTML = '<i class="bi bi-trash3"></i>';
         });
@@ -1135,11 +1135,10 @@ document.addEventListener('DOMContentLoaded', function() {
               }
             });
           } else {
-            alert(data.message || 'Moved to DGPS Land Survey!');
-            window.location.reload();
+            GTMS.alert(data.message || 'Moved to DGPS Land Survey!', 'success').then(() => window.location.reload());
           }
         } else {
-          alert(data.message || 'Failed to move to DGPS Survey.');
+          GTMS.alert(data.message || 'Failed to move to DGPS Survey.');
         }
       })
       .catch(function(err) {
@@ -1153,7 +1152,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonColor: '#0F1E4D'
           });
         } else {
-          alert(err.message);
+          GTMS.alert(err.message);
         }
       });
     };
@@ -1180,10 +1179,6 @@ document.addEventListener('DOMContentLoaded', function() {
           proceedWithMove();
         }
       });
-    } else {
-      if (confirm('Promote EC Certificate ' + ecRef + ' to DGPS Survey?')) {
-        proceedWithMove();
-      }
     }
   });
 });

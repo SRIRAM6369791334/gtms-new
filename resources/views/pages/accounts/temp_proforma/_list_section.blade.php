@@ -77,7 +77,7 @@
                                     </a>
                                 @endcan
                                 @can('temp_bill.delete')
-                                    <form method="POST" action="{{ route('accounts.temp-proforma.destroy', $tpi->id) }}" class="d-inline" onsubmit="return confirm('Remove Temp Proforma Invoice {{ $tpi->invoice_no }}? This only removes this temporary record.');">
+                                    <form method="POST" action="{{ route('accounts.temp-proforma.destroy', $tpi->id) }}" class="d-inline" data-confirm="Remove Temp Proforma Invoice {{ $tpi->invoice_no }}? This only removes this temporary record.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-danger btn-sm" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" title="Remove Temp Proforma Invoice">

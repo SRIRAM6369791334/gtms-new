@@ -1254,7 +1254,7 @@ body[data-theme-version="dark"] .dos-chip-aadhaar {
                                                             @can('application.edit')
                                                             <form action="{{ route('application.moveToMining', $lease->id) }}" method="POST" class="d-inline">
                                                                 @csrf
-                                                                <button type="submit" class="btn btn-sm btn-dos-primary py-1 px-2" style="font-size: 0.76rem;" title="Move to Mining Plan" onclick="return confirm('Promote Lease {{ $lease->application_no }} to Mining Plan domain under Common ID {{ $lease->common_id }}?');">
+                                                                <button type="submit" class="btn btn-sm btn-dos-primary py-1 px-2" style="font-size: 0.76rem;" title="Move to Mining Plan" data-confirm="Promote Lease {{ $lease->application_no }} to Mining Plan domain under Common ID {{ $lease->common_id }}?">
                                                                     <i class="fa fa-rocket me-1"></i> Move
                                                                 </button>
                                                             </form>

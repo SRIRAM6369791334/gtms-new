@@ -218,7 +218,7 @@
 
         const delBtn = e.target.closest('.btn-nb-del');
         if (delBtn) {
-            if (!confirm('Delete this NABET bank account?\n\nIt will no longer be shown for new invoices. Invoices that already use it are not changed.')) return;
+            if (!await GTMS.confirm('Delete this NABET bank account?\n\nIt will no longer be shown for new invoices. Invoices that already use it are not changed.')) return;
             const res = await fetch(`${urls.base}/${delBtn.dataset.id}`, {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': csrf(), 'Accept': 'application/json' }

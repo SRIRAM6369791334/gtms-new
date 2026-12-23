@@ -2635,7 +2635,7 @@ table.pr-table thead th,
 
     function gateAlert(msg) {
         var text = msg || 'Complete Stage 6.4 (Final MIMAS Upload & Reports) first. Only completed Mining Plans can move to Environment Clearance.';
-        if (typeof Swal === 'undefined') { alert(text); return; }
+        if (typeof Swal === 'undefined') { GTMS.alert(text); return; }
         Swal.fire({
             icon: 'warning',
             title: 'Stage 6.4 Required',
@@ -2650,7 +2650,7 @@ table.pr-table thead th,
 
     function successAlert(r) {
         var go = function () { window.location.href = r.redirect || window.location.href; };
-        if (typeof Swal === 'undefined') { alert(r.message || 'Moved to Environment Clearance.'); go(); return; }
+        if (typeof Swal === 'undefined') { GTMS.alert(r.message || 'Moved to Environment Clearance.', 'success'); go(); return; }
         var esc = function (v) { return $('<div>').text(v == null ? '' : String(v)).html(); };
         Swal.fire({
             icon: 'success',
@@ -2705,7 +2705,7 @@ table.pr-table thead th,
             if (xhr.status === 422 && j.gate) { gateAlert(j.message); return; }
             var msg = j.message || 'Could not move this Mining Plan to Environment Clearance.';
             if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Action Failed', text: msg, confirmButtonColor: '#0F1E4D' });
-            else alert(msg);
+            else GTMS.alert(msg);
         });
     });
 })();

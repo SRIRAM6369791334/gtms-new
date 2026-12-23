@@ -445,6 +445,7 @@
     }
   </style>
 @include('layouts.partials.portal_gloss')
+  @include('partials.sweetalert')
 </head>
 <body data-theme="light">
 @php
@@ -1169,7 +1170,7 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summary).then(function() {
-          alert('NABET Dossier report summary copied to clipboard!');
+          GTMS.alert('NABET Dossier report summary copied to clipboard!', 'success');
         });
       } else {
         var temp = document.createElement('textarea');
@@ -1178,7 +1179,7 @@
         temp.select();
         document.execCommand('copy');
         document.body.removeChild(temp);
-        alert('NABET Dossier report summary copied to clipboard!');
+        GTMS.alert('NABET Dossier report summary copied to clipboard!', 'success');
       }
     }
   </script>

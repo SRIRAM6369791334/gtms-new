@@ -1645,7 +1645,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const descRow = itemsTbody.querySelector(`tr.item-desc-row[data-index="${idx}"]`);
 
             if (itemsTbody.querySelectorAll('.item-main-row').length <= 1) {
-                alert('A valid quotation must contain at least 1 service line item.');
+                GTMS.alert('A valid quotation must contain at least 1 service line item.', 'warning');
                 return;
             }
 
@@ -1984,8 +1984,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const btnReloadQ28 = document.getElementById('btnReloadQ28Items');
     if (btnReloadQ28) {
-        btnReloadQ28.addEventListener('click', function() {
-            if (confirm('Load standard 6 Q-28 services totaling ₹3,89,400.00? Any custom services will be replaced.')) {
+        btnReloadQ28.addEventListener('click', async function() {
+            if (await GTMS.confirm('Load standard 6 Q-28 services totaling ₹3,89,400.00? Any custom services will be replaced.')) {
                 loadQ28Defaults();
             }
         });
@@ -1993,8 +1993,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const btnHeaderQ28 = document.getElementById('btnHeaderLoadQ28');
     if (btnHeaderQ28) {
-        btnHeaderQ28.addEventListener('click', function() {
-            if (confirm('Load standard 6 Q-28 proposal services? Any custom services will be replaced.')) {
+        btnHeaderQ28.addEventListener('click', async function() {
+            if (await GTMS.confirm('Load standard 6 Q-28 proposal services? Any custom services will be replaced.')) {
                 loadQ28Defaults();
             }
         });

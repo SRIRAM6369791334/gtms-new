@@ -797,7 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const n = toNum(e.target.value);
         if (n >= 0) e.target.value = money(round2(n));
     });
-    list.addEventListener('click', e => {
+    list.addEventListener('click', async e => {
         const row = e.target.closest('.ei-item');
         if (!row) return;
         const move = e.target.closest('[data-move]');
@@ -814,7 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.closest('[data-remove]')) {
             const name = rowName(row);
             const hasContent = name || row.querySelector('[data-k="amount"]').value.trim() || row.querySelector('[data-k="bullets"]').value.trim();
-            if (hasContent && !confirm('Remove item "' + (name || 'New item') + '" from this invoice?')) return;
+            if (hasContent && !await GTMS.confirm('Remove item "' + (name || 'New item') + '" from this invoice?')) return;
             const next = row.nextElementSibling || row.previousElementSibling;
             row.remove(); renumber(); refreshDirty();
             next?.querySelector('[data-k="service_name"]').focus();
@@ -827,9 +827,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Leaving with unsaved changes asks first
     window.addEventListener('beforeunload', e => { if (!leaving && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-    document.querySelectorAll('[data-ei-leave]').forEach(a => a.addEventListener('click', e => {
-        if (isDirty() && !confirm('You have unsaved changes. Leave without saving?')) { e.preventDefault(); return; }
+    document.querySelectorAll('[data-ei-leave]').forEach(a => a.addEventListener('click', async e => {
+        if (!isDirty() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (!await GTMS.confirm('You have unsaved changes. Leave without saving?', {danger: true, confirmText: 'Leave without saving'})) return;
         leaving = true;
+        window.location.assign(a.href);
     }));
 
     form.addEventListener('submit', async e => {

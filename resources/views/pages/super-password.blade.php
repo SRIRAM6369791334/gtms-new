@@ -127,7 +127,7 @@
     if (!error && !sent) return;
     // Show one dialog instead of duplicating the layout's validation toast.
     window.GTMS_FLASH = [];
-    if (!window.Swal) return window.alert(error || sent);
+    if (!window.Swal) return GTMS.alert(error || sent);
     Swal.fire({
         icon: error ? 'error' : 'success',
         title: error ? 'Please try again' : 'OTP sent',

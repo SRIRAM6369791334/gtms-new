@@ -83,7 +83,7 @@
                                     </a>
                                 @endcan
                                 @can('temp_bill.delete')
-                                    <form method="POST" action="{{ route('accounts.temp-tax.destroy', $tpi->id) }}" class="d-inline" onsubmit="return confirm('Remove {{ $docLabel }} {{ $tpi->invoice_no }}? This removes the temporary record (both its Tax Invoice and Invoice).');">
+                                    <form method="POST" action="{{ route('accounts.temp-tax.destroy', $tpi->id) }}" class="d-inline" data-confirm="Remove {{ $docLabel }} {{ $tpi->invoice_no }}? This removes the temporary record (both its Tax Invoice and Invoice).">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-danger btn-sm" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" title="Remove {{ $docLabel }}">

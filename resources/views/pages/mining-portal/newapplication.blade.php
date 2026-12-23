@@ -6768,7 +6768,7 @@ function initMiningWizard() {
                                 cancelButtonText: 'Keep in Trash'}).then(result => {
                                 if (result.isConfirmed) window.location.assign(previous.url);
                             });
-                        } else if (window.confirm(message)) window.location.assign(previous.url);
+                        }
                     }
                     if (res.common_id) {
                         var cIdInput = document.getElementById('field_common_id');
@@ -7620,9 +7620,7 @@ function initMiningWizard() {
     }
 
     function confirmMiningRemove(row, isCustom) {
-        var ask = (window.GTMS && GTMS.confirm)
-            ? GTMS.confirm('Remove this attached file? It will be deleted from the dossier.', { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true })
-            : Promise.resolve(window.confirm('Remove this attached file?'));
+        var ask = GTMS.confirm('Remove this attached file? It will be deleted from the dossier.', { title: 'Remove document?', confirmText: 'Yes, remove it', danger: true });
         ask.then(function (ok) { if (ok) removeMiningRowFile(row, isCustom); });
     }
 

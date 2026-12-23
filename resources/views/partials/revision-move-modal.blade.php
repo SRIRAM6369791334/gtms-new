@@ -122,8 +122,6 @@ window.GtmsRevisionMove = (function () {
             confirmButtonColor: '#0F1E4D',
           });
           if (res.isConfirmed) { window.location.href = j.redirect; } else { window.location.reload(); }
-        } else if (window.confirm(j.message + '\n\nGo to ' + (j.target || 'the next page') + ' now?')) {
-          window.location.href = j.redirect;
         } else {
           window.location.reload();
         }

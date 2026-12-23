@@ -298,7 +298,7 @@ document.addEventListener('click', function(e) {
     if (window.Swal) {
         window.Swal.fire({ icon: 'warning', title: `Delete ${no}?`, text: 'This will remove the standalone NABET invoice.', showCancelButton: true, customClass: { popup: 'nabet-register-confirm' }, confirmButtonColor: '#dc2626', confirmButtonText: 'Delete' })
             .then(r => { if (r.isConfirmed) runDel(); });
-    } else if (confirm(`Delete ${no}?`)) runDel();
+    }
 });
 </script>
 @endpush

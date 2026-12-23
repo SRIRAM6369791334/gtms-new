@@ -607,7 +607,7 @@
                 const list = type === 'RA' ? state.raRecords : state.saRecords;
                 const rec = list.find(r => String(r.id) === String(editBtn.dataset.id));
                 if (!rec) return;
-                const nextVal = window.prompt(`Edit ${type} Serial Number (1 - 9999):`, String(rec.number));
+                const nextVal = await GTMS.prompt(`Edit ${type} Serial Number (1 - 9999):`, String(rec.number));
                 if (nextVal === null) return;
                 const parsed = parseInt(nextVal, 10);
                 if (!parsed || parsed < 1 || parsed > 9999) {
@@ -969,13 +969,14 @@
             if (editEmpBtn) {
                 const emp = state.step4Employees.find(x => String(x.id) === String(editEmpBtn.dataset.empId));
                 if (!emp) return;
-                const nextName = window.prompt('Edit Employee Name:', emp.name);
+                const nextName = await GTMS.prompt('Edit Employee Name:', emp.name);
                 if (nextName === null || !nextName.trim()) return;
-                const nextRole = window.prompt('Edit Designation / Role (optional):', emp.designation || '');
+                const nextRole = await GTMS.prompt('Edit Designation / Role (optional):', emp.designation || '');
+                if (nextRole === null) return;
                 try {
                     const res = await apiJson(`${baseApi}/employees/${emp.id}`, 'PUT', {
                         employee_name: nextName.trim(),
-                        designation: nextRole !== null ? nextRole.trim() : emp.designation
+                        designation: nextRole.trim()
                     });
                     emp.name = res.employee.name;
                     emp.designation = res.employee.designation;
@@ -996,7 +997,7 @@
                 const msg = fileCount > 0
                     ? `Remove "${emp.name}" and delete their ${fileCount} uploaded document(s)?`
                     : `Remove "${emp.name}"?`;
-                if (!window.confirm(msg)) return;
+                if (!await GTMS.confirm(msg)) return;
                 try {
                     await apiJson(`${baseApi}/employees/${emp.id}`, 'DELETE');
                     state.step4Employees = state.step4Employees.filter(x => String(x.id) !== String(emp.id));

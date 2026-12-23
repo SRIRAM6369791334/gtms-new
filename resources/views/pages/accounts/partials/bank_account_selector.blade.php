@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!btn) return;
             e.preventDefault();
             e.stopPropagation();
-            if (!confirm('Delete bank account "' + btn.dataset.label + '"?\n\nIt will no longer be shown for new documents. Quotations and invoices that already use it are not changed.')) return;
+            if (!await GTMS.confirm('Delete bank account "' + btn.dataset.label + '"?\n\nIt will no longer be shown for new documents. Quotations and invoices that already use it are not changed.')) return;
 
             btn.disabled = true;
             try {
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (window.GTMS && GTMS.toast) GTMS.toast('success', body.message);
             } catch (err) {
                 btn.disabled = false;
-                if (window.GTMS && GTMS.toast) GTMS.toast('error', err.message); else alert(err.message);
+                if (window.GTMS && GTMS.toast) GTMS.toast('error', err.message); else GTMS.alert(err.message);
             }
         });
     }

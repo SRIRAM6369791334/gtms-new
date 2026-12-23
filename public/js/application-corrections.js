@@ -298,15 +298,15 @@
         const editing = form.hasAttribute('data-edit');
         const body = editing ? {action:'submit',grant_id:form.dataset.grant,version:form.dataset.version,
             base:form.dataset.base, fields:changedFields(form)} : {...Object.fromEntries(new FormData(form)), action:event.submitter?.value || form.querySelector('button[type=submit]').value};
-        notify('Saving…');
         if (body.action === 'revoke') {
-            if (!window.confirm('Revoke edit access now? Any unsubmitted draft will be discarded.')) {
+            if (!await GTMS.confirm('Any unsubmitted draft will be discarded.', {title: 'Revoke edit access?', confirmText: 'Revoke', danger: true}) || !dialog.open || !form.isConnected) {
                 notify('');
                 return;
             }
             delete body.duration;
             delete body.until;
         }
+        notify('Saving…');
         form.inert = true;
         inflight = (async () => {
             try {
@@ -332,7 +332,7 @@
         }
         while (inflight) await inflight;
         const form = panel.querySelector('[data-edit]');
-        if (form?.dataset.draftFailed && !window.confirm('Draft could not be saved. Close and discard unsaved changes?')) return;
+        if (form?.dataset.draftFailed && !await GTMS.confirm('Draft could not be saved. Close and discard unsaved changes?', {confirmText: 'Discard changes'})) return;
         dialog.close();
         if (refreshOnClose) location.reload();
     }

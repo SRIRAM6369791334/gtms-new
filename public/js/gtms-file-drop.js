@@ -76,7 +76,7 @@
         if (window.Swal) {
             Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonText: 'OK', confirmButtonColor: '#0F1E4D' });
         } else {
-            alert(title + ': ' + text);
+            GTMS.alert(title + ': ' + text);
         }
     }
 

@@ -493,6 +493,7 @@
     });
   </script>
 @include('pages.accounts.partials.print_pdf_download')
-<script src="/js/gtms-file-drop.js?v=3"></script>
+@include('partials.sweetalert')
+<script src="/js/gtms-file-drop.js?v=5"></script>
 </body>
 </html>

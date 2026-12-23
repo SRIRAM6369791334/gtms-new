@@ -127,7 +127,7 @@ body[data-theme-version="dark"] .ecc-add { background:#0f172a; border-color:#334
       if (e.target.closest('.ecc-del')) {
         const d = docOf(row);
         const msg = d.custom ? `Remove "${d.name}" from the list?` : `Remove the file of "${d.name}"?`;
-        const ok = await ((window.GTMS && GTMS.confirm) ? GTMS.confirm(msg, { title: 'Remove?', confirmText: 'Yes, remove', danger: true }) : Promise.resolve(window.confirm(msg)));
+        const ok = await GTMS.confirm(msg, { title: 'Remove?', confirmText: 'Yes, remove', danger: true });
         if (!ok) return;
         try {
           const fd = new FormData(); fd.append('doc_id', d.id);

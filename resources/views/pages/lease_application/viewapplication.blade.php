@@ -2507,7 +2507,7 @@
         <div class="modal-footer border-top" style="border-color:var(--dossier-card-border) !important;">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-danger btn-sm">Request Revision</button>
-          <button type="submit" name="final_rejection" value="1" class="btn btn-danger btn-sm" onclick="return confirm('Reject this application instead of requesting corrections?')">Reject Application</button>
+          <button type="submit" name="final_rejection" value="1" class="btn btn-danger btn-sm" data-confirm="Reject this application instead of requesting corrections?">Reject Application</button>
         </div>
       </form>
     </div>
@@ -2936,7 +2936,7 @@ jQuery(document).ready(function($) {
 
     if (!note) {
       if (typeof toastr !== 'undefined') toastr.warning('Please enter a reason or note for flagging.');
-      else alert('Please enter a reason or note for flagging.');
+      else GTMS.alert('Please enter a reason or note for flagging.', 'warning');
       return;
     }
 
@@ -2993,7 +2993,7 @@ jQuery(document).ready(function($) {
     } else if (typeof toastr !== 'undefined') {
       toastr[icon === 'error' ? 'error' : (icon === 'warning' ? 'warning' : 'info')](text, title);
     } else {
-      alert(title + ': ' + text);
+      GTMS.alert(title + ': ' + text);
     }
   }
 
@@ -3270,10 +3270,6 @@ jQuery(document).ready(function($) {
           performDossierDiscard();
         }
       });
-    } else {
-      if (confirm('Discard paused upload and purge temporary files?')) {
-        performDossierDiscard();
-      }
     }
   });
 
@@ -3747,7 +3743,7 @@ jQuery(document).ready(function($) {
   // 5. Verification Gate: Step 6.3 (Approve Data) Must Be Completed Before Moving to Mining
   function triggerStep63ApprovalAlert() {
     if (typeof Swal === 'undefined') {
-      alert('Approval Required: Step 6.3 (Approve Data) must be approved before moving this lease application to Mining Plan.');
+      GTMS.alert('Approval Required: Step 6.3 (Approve Data) must be approved before moving this lease application to Mining Plan.', 'warning');
       return;
     }
 
@@ -3778,8 +3774,7 @@ jQuery(document).ready(function($) {
   // 6. Success Alert: Lease Application Transitioned to Mining Plan
   function triggerMiningTransitionSuccessAlert(commonId, miningAppNo, clonedCount) {
     if (typeof Swal === 'undefined') {
-      alert('Moved to Mining Plan: ' + (miningAppNo || '') + ' (Common ID: ' + (commonId || '') + '). Reloading page...');
-      window.location.reload();
+      GTMS.alert('Moved to Mining Plan: ' + (miningAppNo || '') + ' (Common ID: ' + (commonId || '') + '). Reloading page...', 'success').then(() => window.location.reload());
       return;
     }
 
@@ -3861,7 +3856,7 @@ jQuery(document).ready(function($) {
           confirmButtonText: '<i class="bi bi-check2-circle me-1"></i> OK, I Will Complete or Discard'
         });
       } else {
-        alert('Please complete paused upload(s) or discard them before proceeding.');
+        GTMS.alert('Please complete paused upload(s) or discard them before proceeding.', 'warning');
       }
       return false;
     }
@@ -3911,7 +3906,7 @@ jQuery(document).ready(function($) {
           confirmButtonText: '<i class="bi bi-check2-circle me-1"></i> OK, I Will Complete or Discard'
         });
       } else {
-        alert('Please complete paused upload(s) or discard them before proceeding.');
+        GTMS.alert('Please complete paused upload(s) or discard them before proceeding.', 'warning');
       }
       return false;
     }
@@ -3997,7 +3992,7 @@ jQuery(document).ready(function($) {
           confirmButtonText: '<i class="bi bi-check2-circle me-1"></i> OK, I Will Complete or Discard'
         });
       } else {
-        alert('Please complete paused upload(s) or discard them before proceeding.');
+        GTMS.alert('Please complete paused upload(s) or discard them before proceeding.', 'warning');
       }
     }
   });
