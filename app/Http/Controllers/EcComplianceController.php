@@ -206,7 +206,7 @@ class EcComplianceController extends Controller
     public function wizard(int $step, Request $request)
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS, 404);
-        $comp = $this->wizardCompliance($request);
+        $comp = $request->attributes->get('correctionRecord') ?? $this->wizardCompliance($request);
         if (!$comp && $step > 1) {
             return redirect()->route('ec-compliance.step', 1);
         }
@@ -237,7 +237,7 @@ class EcComplianceController extends Controller
             }
         }
         if (isset(self::DOC_STEPS[$step])) {
-            $this->ensureDocumentSlots($comp);
+            if (!$request->attributes->has('correctionRecord')) $this->ensureDocumentSlots($comp);
             $category = EcComplianceDocument::CATEGORY_BY_FOLDER[self::DOC_STEPS[$step]];
             $data['category'] = $category;
             $data['docs'] = $this->categoryDocuments($comp, $category)->map(fn ($d) => $this->docPayload($d))->all();
@@ -249,7 +249,7 @@ class EcComplianceController extends Controller
             $data['paymentNote'] = $comp->payment_notes;
         }
         if ($step === 8) {
-            $this->ensureDocumentSlots($comp);
+            if (!$request->attributes->has('correctionRecord')) $this->ensureDocumentSlots($comp);
             $data['docSummary'] = collect(self::DOC_STEPS)->mapWithKeys(function ($folder, $s) use ($comp) {
                 $rows = $this->categoryDocuments($comp, EcComplianceDocument::CATEGORY_BY_FOLDER[$folder]);
                 return [$s => ['folder' => $folder, 'total' => $rows->count(), 'uploaded' => $rows->filter->hasFile()->count()]];

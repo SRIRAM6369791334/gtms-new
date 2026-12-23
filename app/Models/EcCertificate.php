@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EcCertificate extends Model
 {
+    use \App\Models\Traits\HasApplicationCustomer;
     use HasFactory, SoftDeletes;
 
     protected $table = 'ec_certificates';

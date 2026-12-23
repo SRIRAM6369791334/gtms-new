@@ -117,7 +117,9 @@ class MiningController extends Controller
             ])->find($request->input('resume'));
 
             if ($resumeApp) {
-                \App\Services\ApplicationEditAccess::guardIntake('mining', $resumeApp, route('projectfolder'));
+                if (!$request->attributes->get('correctionRecord')?->is($resumeApp)) {
+                    \App\Services\ApplicationEditAccess::guardIntake('mining', $resumeApp, route('projectfolder'));
+                }
                 $customer = $resumeApp->customer;
                 $lease = $resumeApp->leaseApplication;
                 $mineralIds = $resumeApp->minerals->isNotEmpty()

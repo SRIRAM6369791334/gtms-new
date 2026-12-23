@@ -55,7 +55,7 @@
             <input type="hidden" name="duration" value="custom" disabled>
         </label>
     </div>
-    <p class="ca-muted">The selected user can submit corrections multiple times until access ends. Payments, documents and approvals stay unchanged.</p>
+    <p class="ca-muted">This allows repeated edits to application details, a local copy of customer details and documents. Payments, invoices and application approval stay unchanged.</p>
     <div class="ca-actions">
         @if($grant)
             <button class="ca-btn ca-primary" type="submit" value="extend">Extend Time</button>

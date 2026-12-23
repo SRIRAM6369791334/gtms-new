@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MiningApplication extends Model
 {
+    use \App\Models\Traits\HasApplicationCustomer;
     use HasFactory, SoftDeletes, BelongsToBranch;
 
     protected $fillable = [

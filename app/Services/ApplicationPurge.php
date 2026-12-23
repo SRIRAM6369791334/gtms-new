@@ -19,6 +19,7 @@ class ApplicationPurge
     ];
 
     private const FILES = [
+        'application_document_originals' => 'file_path', 'ppt_agendas' => 'agenda_pdf,mom_pdf',
         'lease_documents' => 'file_path', 'mining_documents' => 'file_path', 'environment_documents' => 'file_path',
         'ec_certificate_documents' => 'file_path', 'ec_compliance_documents' => 'file_path', 'ppt_documents' => 'file_path',
         'dgps_documents' => 'file_path', 'drone_documents' => 'file_path', 'nabet_documents' => 'file_path',
@@ -44,6 +45,7 @@ class ApplicationPurge
             $id = $row['record_id'];
             $class = ApplicationTrash::TYPES[$type][0];
             $roots[(new $class)->getTable()][] = $id;
+            $collect('application_document_originals', DB::table('application_document_originals')->where('module',$type)->where('application_id',$id));
             $tables = self::OWNED[$type];
             $field = array_shift($tables);
             foreach ($tables as $table) {

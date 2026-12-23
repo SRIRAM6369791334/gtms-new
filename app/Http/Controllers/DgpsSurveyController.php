@@ -208,7 +208,7 @@ class DgpsSurveyController extends Controller
     public function wizard(int $step, Request $request)
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS, 404);
-        $survey = $this->wizardSurvey($request);
+        $survey = $request->attributes->get('correctionRecord') ?? $this->wizardSurvey($request);
         if (!$survey && $step > 1) {
             return redirect()->route('dgps-survey.step', 1);
         }
@@ -244,7 +244,7 @@ class DgpsSurveyController extends Controller
             $data['pre'] = $pre;
         }
         if ($step === 3 || $step === 6) {
-            $this->ensureDocumentSlots($survey);
+            if (!$request->attributes->has('correctionRecord')) $this->ensureDocumentSlots($survey);
             $data['docGroups'] = $this->documentGroups($survey);
             $data['missing'] = $this->missingMandatory($survey);
         }

@@ -2,6 +2,10 @@
 <html lang="en">
 
 <head>
+    @isset($correctionWizard)
+        <link rel="stylesheet" href="{{ asset('css/application-corrections.css') }}?v=6">
+        <script src="{{ asset('js/correction-wizard.js') }}?v=3"></script>
+    @endisset
     <!-- PAGE TITLE HERE -->
     <title>@yield('title')</title>
 
@@ -501,6 +505,9 @@
             Content body start
         ***********************************-->
           @yield('main_content')
+          @isset($correctionWizard)
+              @include('pages.corrections.wizard', ['context'=>$correctionWizard])
+          @endisset
         <!--**********************************
             Content body end
         ***********************************-->

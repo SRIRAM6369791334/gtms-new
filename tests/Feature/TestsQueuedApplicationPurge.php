@@ -33,7 +33,7 @@ trait TestsQueuedApplicationPurge
             'nabet_assessment_records', 'nabet_nc_records', 'nabet_employees', 'nabet_payment_records',
             'nabet_invoices', 'nabet_invoice_items', 'nabet_invoice_documents'];
         foreach ($tables as $table) {
-            DB::statement("CREATE TABLE $table (id integer primary key,application_type text,application_id integer,flowable_type text,flowable_id integer,drone_survey_id integer,file_path text,source text,snapshot text,receipt_id integer,lease_application_id integer,mining_application_id integer,environment_project_id integer,ppt_application_id integer,ec_certificate_id integer,ec_compliance_id integer,dgps_survey_id integer,nabet_application_id integer,seal_image_path text)");
+            DB::statement("CREATE TABLE $table (id integer primary key,module text,agenda_pdf text,mom_pdf text,application_type text,application_id integer,flowable_type text,flowable_id integer,drone_survey_id integer,file_path text,source text,snapshot text,receipt_id integer,lease_application_id integer,mining_application_id integer,environment_project_id integer,ppt_application_id integer,ec_certificate_id integer,ec_compliance_id integer,dgps_survey_id integer,nabet_application_id integer,seal_image_path text)");
         }
     }
 

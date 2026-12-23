@@ -209,7 +209,7 @@ class PptDepartmentController extends Controller
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS, 404);
 
-        $app = $this->wizardApplication($request);
+        $app = $request->attributes->get('correctionRecord') ?? $this->wizardApplication($request);
         // Steps after 1 need the draft that Step 1 creates
         if (!$app && $step > 1) {
             return redirect()->route('ppt-department.step', 1);
@@ -217,7 +217,7 @@ class PptDepartmentController extends Controller
         if ($app) {
             $app->load(['customer', 'district', 'mineral', 'handlers', 'payments', 'documents']);
             if ($step >= 4) {
-                $this->ensureDocumentSlots($app);
+                if (!$request->attributes->has('correctionRecord')) $this->ensureDocumentSlots($app);
             }
         }
 

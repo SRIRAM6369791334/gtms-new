@@ -163,7 +163,7 @@
           <a href="{{ route('step2') }}" class="btn s3-btn-back lz-btn lz-btn-ghost">
             <i class="bi bi-arrow-left me-1"></i> Back to Step 2
           </a>
-          @can('application.create')
+          @if(isset($correctionWizard) || auth()->user()->can('application.create'))
           <div class="d-flex align-items-center gap-2">
             <button type="button" id="btn_save_later_step3" class="btn s3-btn-draft px-3 lz-btn lz-btn-outline">
               <i class="bi bi-save me-1"></i> Save &amp; Continue Later
@@ -173,7 +173,7 @@
               <i class="bi bi-arrow-right ms-1"></i>
             </button>
           </div>
-          @endcan
+          @endif
         </div>
 
       </div>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DgpsSurvey extends Model
 {
+    use \App\Models\Traits\HasApplicationCustomer;
     use HasFactory, SoftDeletes, BelongsToBranch;
 
     protected $table = 'dgps_surveys';

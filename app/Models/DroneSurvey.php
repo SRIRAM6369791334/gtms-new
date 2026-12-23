@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DroneSurvey extends Model
 {
+    use \App\Models\Traits\HasApplicationCustomer;
     use HasFactory, SoftDeletes, BelongsToBranch;
 
     protected $table = 'drone_surveys';

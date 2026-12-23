@@ -96,7 +96,7 @@ final class ApplicationEditAccess
         $cache = request()->attributes;
         if (! $cache->has($key)) {
             $cache->set($key, self::open($module)->when(! $admin, fn ($q) => $q->where('user_id', auth()->id()))
-                ->get(['application_id', 'expires_at', 'stage_key'])->keyBy('application_id'));
+                ->get(['id', 'application_id', 'expires_at', 'stage_key'])->keyBy('application_id'));
         }
         $grant = $cache->get($key)->get($app->id);
         if ($grant && $grant->stage_key !== self::stage($app)) {
@@ -106,7 +106,7 @@ final class ApplicationEditAccess
             return null;
         }
 
-        return ['url' => route($admin ? 'corrections.manage' : 'corrections.edit', [$module, $app->id]),
+        return ['url' => $admin ? route('corrections.manage', [$module, $app->id]) : route('corrections.wizard', [$module, $app->id, 1, 'grant' => $grant->id]),
             'label' => $admin ? ($grant ? 'Manage access' : 'Grant Edit Access') : 'Edit',
             'until' => $grant ? Carbon::parse($grant->expires_at)->timestamp : null, 'admin' => $admin];
     }

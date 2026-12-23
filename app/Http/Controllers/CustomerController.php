@@ -76,7 +76,7 @@ class CustomerController extends Controller
         }
         // A submitted dossier left in the session (opened via /step5?id=) is not
         // a draft: start a fresh application instead of showing its data.
-        if ($this->lockedDraftResponse()) {
+        if (!request()->routeIs('corrections.wizard') && $this->lockedDraftResponse()) {
             session()->forget('lease_draft');
         }
         $draft = session('lease_draft', []);
@@ -708,7 +708,7 @@ class CustomerController extends Controller
     public function step4()
     {
         $draft = session('lease_draft', []);
-        if (!empty($draft['application_id'])) {
+        if (!request()->routeIs('corrections.wizard') && !empty($draft['application_id'])) {
             $existingStep = (int)(LeaseApplication::where('id', $draft['application_id'])->value('current_step') ?? 1);
             if ($existingStep < 4) {
                 LeaseApplication::where('id', $draft['application_id'])->update(['current_step' => 4]);
@@ -754,7 +754,8 @@ class CustomerController extends Controller
         $uploadedDocs = $draft['uploaded_docs'] ?? [];
         $appId = $draft['application_id'] ?? (!empty($draft['application_no']) ? LeaseApplication::where('application_no', $draft['application_no'])->value('id') : null);
         if ($appId) {
-            $dbDocs = LeaseDocument::where('lease_application_id', $appId)->get();
+            $dbDocs = LeaseDocument::where('lease_application_id', $appId)
+                ->when($request->attributes->has('correctionRecord'), fn ($q) => $q->where('is_current', 1))->get();
             foreach ($dbDocs as $doc) {
                 $docItem = $doc->document_field_id ?: ('custom_' . $doc->id);
                 if (!isset($uploadedDocs[$docItem])) {
@@ -1295,7 +1296,7 @@ class CustomerController extends Controller
     public function step6()
     {
         $draft = session('lease_draft', []);
-        if (!empty($draft['application_id'])) {
+        if (!request()->routeIs('corrections.wizard') && !empty($draft['application_id'])) {
             $existingStep = (int)(LeaseApplication::where('id', $draft['application_id'])->value('current_step') ?? 1);
             if ($existingStep < 6) {
                 LeaseApplication::where('id', $draft['application_id'])->update(['current_step' => 6]);
@@ -1399,7 +1400,7 @@ class CustomerController extends Controller
     public function step7()
     {
         $draft = session('lease_draft', []);
-        if (!empty($draft['application_id'])) {
+        if (!request()->routeIs('corrections.wizard') && !empty($draft['application_id'])) {
             $existingStep = (int)(LeaseApplication::where('id', $draft['application_id'])->value('current_step') ?? 1);
             if ($existingStep < 7) {
                 LeaseApplication::where('id', $draft['application_id'])->update(['current_step' => 7]);
@@ -1581,7 +1582,7 @@ class CustomerController extends Controller
     public function step8()
     {
         $draft = session('lease_draft', []);
-        if (!empty($draft['application_id'])) {
+        if (!request()->routeIs('corrections.wizard') && !empty($draft['application_id'])) {
             $existingStep = (int)(LeaseApplication::where('id', $draft['application_id'])->value('current_step') ?? 1);
             if ($existingStep < 8) {
                 LeaseApplication::where('id', $draft['application_id'])->update(['current_step' => 8]);
@@ -1605,7 +1606,13 @@ class CustomerController extends Controller
             route('viewapplication', ['id' => $app->id])
         );
 
-        // Reconstruct lease_draft session from database
+        session(['lease_draft' => $this->leaseWizardData($app)]);
+        $step = $app->current_step ? min(max((int)$app->current_step, 1), 8) : 1;
+        return redirect("/step{$step}")->with('success', "Resumed draft application {$app->application_no} at Step {$step} of 8.");
+    }
+
+    public function leaseWizardData(LeaseApplication $app): array
+    {
         $draft = [
             'application_id' => $app->id,
             'application_no' => $app->application_no,
@@ -1689,10 +1696,7 @@ class CustomerController extends Controller
             ];
         }
 
-        session(['lease_draft' => $draft]);
-
-        $step = $app->current_step ? min(max((int)$app->current_step, 1), 8) : 1;
-        return redirect("/step{$step}")->with('success', "Resumed draft application {$app->application_no} at Step {$step} of 8.");
+        return $draft;
     }
 
     /**
@@ -1777,7 +1781,7 @@ class CustomerController extends Controller
         if ((empty($mimasPasswordPreview) || $mimasPasswordPreview === '__UNCHANGED__') && !empty($draft['application_id'])) {
             $cred = MimasCredential::where('lease_application_id', $draft['application_id'])->first();
             if ($cred) {
-                $mimasPasswordPreview = $cred->password;
+                $mimasPasswordPreview = $cred->getRawOriginal('password');
             }
         }
         // Only a flag: the password itself is fetched on demand (Show / Copy).

@@ -1,6 +1,6 @@
 @once
     @push('styles')
-        <link rel="stylesheet" href="/css/application-corrections.css?v=2">
+        <link rel="stylesheet" href="/css/application-corrections.css?v=6">
     @endpush
     @push('scripts')
         <dialog id="correction-dialog" aria-labelledby="correction-title">
@@ -11,7 +11,7 @@
             <div class="ca-content"></div>
             <div class="ca-message" role="status" aria-live="polite" hidden></div>
         </dialog>
-        <script src="/js/application-corrections.js?v=3" defer></script>
+        <script src="/js/application-corrections.js?v=6" defer></script>
     @endpush
 @endonce
 @if($access = \App\Services\ApplicationEditAccess::button($module,$record))

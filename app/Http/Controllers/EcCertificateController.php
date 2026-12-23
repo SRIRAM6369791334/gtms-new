@@ -145,7 +145,7 @@ class EcCertificateController extends Controller
     public function wizard(int $step, Request $request)
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS, 404);
-        $cert = $this->wizardCertificate($request);
+        $cert = $request->attributes->get('correctionRecord') ?? $this->wizardCertificate($request);
         if (!$cert && $step > 1) {
             return redirect()->route('ec-certificate.step', 1);
         }

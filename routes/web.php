@@ -62,6 +62,7 @@ Route::middleware('auth')->group(function () {
         ->prefix('application-corrections/{module}/{id}')->name('corrections.')->whereNumber('id')->group(function () {
             Route::match(['GET','POST'], '/access', 'manage')->name('manage');
             Route::get('/timing', 'timing')->name('timing');
+            Route::get('/wizard/{step}', 'wizard')->whereNumber('step')->name('wizard');
             Route::get('/edit', 'edit')->name('edit');
             Route::post('/edit', 'save')->name('save');
         });

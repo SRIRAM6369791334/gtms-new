@@ -254,7 +254,7 @@
             <span>Back to Step 3</span>
           </a>
 
-          @can('application.create')
+          @if(isset($correctionWizard) || auth()->user()->can('application.create'))
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="{{ route('application.index') }}" class="s4-btn-draft lz-btn lz-btn-outline">
               <i class="bi bi-floppy me-2"></i>
@@ -265,7 +265,7 @@
               <i class="bi bi-arrow-right ms-1"></i>
             </a>
           </div>
-          @endcan
+          @endif
         </div>
 
       </div>

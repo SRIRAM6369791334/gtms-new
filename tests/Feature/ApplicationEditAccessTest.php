@@ -2,13 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use App\Models\LeaseApplication;
 use App\Models\PptApplication;
 use App\Models\User;
 use App\Services\ApplicationEditAccess as Access;
 use App\Services\ApplicationTrash;
+use App\Services\CorrectionSchema;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -41,6 +46,30 @@ class ApplicationEditAccessTest extends TestCase
             DB::table($table)->insert(['id' => 1, $key => 'TEST-'.$module, 'created_by' => 2, 'status' => 'approved', 'survey_status' => 'completed', 'stage' => '6.3', 'paid_amount' => 100,
                 'submitted_at' => now(), 'branch_id' => 3, 'environment_project_id' => 1]);
             Permission::create(['name' => Access::permission($module)]);
+        }
+        (require database_path('migrations/2026_12_23_220000_expand_application_corrections.php'))->up();
+        foreach (['districts', 'applicant_types', 'minerals', 'nature_of_works', 'plan_types', 'lease_categories'] as $lookup) {
+            DB::statement("CREATE TABLE $lookup (id integer primary key, name text, status integer)");
+            DB::table($lookup)->insert(['id' => 1, 'name' => 'Example', 'status' => 1]);
+        }
+        DB::statement('CREATE TABLE folders (id integer primary key, module_id integer, name text, status integer, sort_order integer)');
+        DB::statement('CREATE TABLE modules (id integer primary key, code text)');
+        DB::statement('CREATE TABLE application_handlers (id integer primary key, application_id integer, application_type text, sort_order integer, name text, role text, notes text, updated_at text)');
+        foreach (ApplicationTrash::TYPES as $module => [$class]) {
+            $record = new $class;
+            $owner = $record->getForeignKey();
+            $docs = $record->documents()->getRelated()->getTable();
+            DB::statement("CREATE TABLE $docs (id integer primary key, $owner integer, deleted_at text, section text, is_current integer default 1, folder_id integer, document_name text, file_name text, file_path text, file_size integer, file_type text, uploaded_by integer, uploaded_at text, reviewed_by integer, reviewed_at text, review_note text, status text, is_mandatory integer, updated_at text,created_at text)");
+            foreach (CorrectionSchema::ROWS[$module] ?? [] as $table => [$label,$columns]) {
+                if (in_array($table, ['lease_survey_numbers', 'lease_application_land_parcels'])) {
+                    continue;
+                }
+                $extra = implode(' text, ', explode(' ', $columns)).' text';
+                DB::statement("CREATE TABLE $table (id integer primary key, $owner integer, sort_order integer, $extra, deleted_at text, created_at text,updated_at text)");
+            }
+        }
+        foreach (['lease', 'mining'] as $type) {
+            DB::statement('CREATE TABLE '.$type.'_application_minerals (id integer primary key, '.$type.'_application_id integer, mineral_id integer)');
         }
         DB::table('users')->insert([
             ['id' => 1, 'name' => 'Manager', 'status' => 1, 'branch_id' => null],
@@ -96,7 +125,11 @@ class ApplicationEditAccessTest extends TestCase
         $this->assertSame(now()->addHour()->toDateTimeString(), $grant->expires_at);
         $this->actingAs($this->other)->getJson($url)->assertForbidden();
         $form = $this->form($module);
-        $this->assertNotNull(Access::button($module, $class::findOrFail(1)));
+        $button = Access::button($module, $class::findOrFail(1));
+        $this->assertSame(route('corrections.wizard', [$module, 1, 1, 'grant' => $grant->id]), $button['url']);
+        $this->getJson(self::ROOT.$module.'/1/wizard/1?grant=999')->assertForbidden();
+        $this->actingAs($this->other)->getJson($button['url'])->assertForbidden();
+        $this->actingAs($this->staff);
         foreach (['paid_amount', 'status', 'branch_id', 'customer_id', 'invoice_id', 'document_id'] as $forbidden) {
             $this->postJson($url, $form + ['action' => 'submit', 'fields' => [$key => 'Wrong', $forbidden => '123']])->assertUnprocessable();
         }
@@ -115,16 +148,90 @@ class ApplicationEditAccessTest extends TestCase
         $this->assertSame($grant->expires_at, DB::table('application_edit_grants')->value('expires_at'));
         $form = $this->form($module);
         $this->travel(30)->minutes();
+        $this->getJson($button['url'])->assertForbidden();
         $this->getJson($url)->assertForbidden();
         $this->postJson($url, $form + ['action' => 'submit', 'fields' => [$key => 'Late']])->assertForbidden();
         $this->assertSame('Second', DB::table($table)->value($key));
         $this->actingAs($this->admin)->getJson(self::ROOT.$module.'/1/access')->assertOk()->assertSee('First')->assertSee('Second');
     }
 
+    public function test_multipart_edits_keep_customer_changes_on_the_selected_application_only(): void
+    {
+        DB::statement('ALTER TABLE lease_applications ADD COLUMN customer_id integer');
+        DB::statement('CREATE TABLE customers (id integer primary key, branch_id integer default 3, mimas_no text, customer_name text, company_name text, email text, deleted_at text)');
+        DB::table('customers')->insert(['id' => 9, 'customer_name' => 'Original', 'email' => 'first@example.test']);
+        DB::table('lease_applications')->update(['customer_id' => 9]);
+        DB::table('lease_applications')->insert(['id' => 2, 'customer_id' => 9, 'branch_id' => 3]);
+        $this->grant();
+        $this->post(self::ROOT.'lease/1/edit', $this->form('lease') + [
+            'action' => 'submit', 'fields_json' => json_encode(['customer_customer_name' => 'Corrected', 'customer_email' => 'new@example.test', 'village' => 'Hill']),
+        ], ['Accept' => 'application/json'])->assertOk();
+        $master = Customer::findOrFail(9);
+        $this->assertSame('Original', $master->customer_name);
+        $this->assertSame('first@example.test', $master->email);
+        $app = LeaseApplication::findOrFail(1);
+        $this->assertSame('Corrected', $app->applicationCustomer($master)->customer_name);
+        $this->assertSame('new@example.test', $app->applicationCustomer($master)->email);
+        $this->assertSame('Hill', $app->village);
+        $this->assertSame('Original', LeaseApplication::findOrFail(2)->applicationCustomer($master)->customer_name);
+        $this->assertSame('Original', $master->customer_name);
+        $this->getJson(self::ROOT.'lease/1/edit')->assertSee('Corrected');
+    }
+
+    public function test_native_lease_checklist_saves_only_owned_documents_and_preserves_originals(): void
+    {
+        $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
+        app()->usePublicPath($root);
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+        DB::statement('ALTER TABLE lease_documents ADD COLUMN document_field_id integer');
+        DB::table('lease_documents')->insert(['id' => 10, 'lease_application_id' => 1, 'folder_id' => 7, 'document_field_id' => 1, 'document_name' => 'Land', 'file_path' => 'uploads/original.pdf', 'status' => 'approved']);
+        DB::table('lease_documents')->insert(['id' => 12, 'lease_application_id' => 2, 'folder_id' => 7, 'document_field_id' => 2, 'file_path' => 'uploads/other.pdf']);
+        $this->grant();
+        $url = self::ROOT.'lease/1/edit';
+        $form = $this->form('lease') + ['action' => 'submit', 'fields_json' => '{}'];
+        $pdf = fn () => UploadedFile::fake()->createWithContent('replacement.pdf', "%PDF-1.4\n%%EOF");
+        foreach (['doc_12', 'lease_item_1', 'lease_item_888'] as $invalid) {
+            $this->post($url, $form + ['uploads' => [$invalid => $pdf()]], ['Accept' => 'application/json'])->assertUnprocessable();
+        }
+        $this->post($url, $form + ['uploads' => ['doc_10' => $pdf(), 'lease_item_3' => $pdf()]], ['Accept' => 'application/json'])->assertOk();
+        $this->assertSame('uploads/other.pdf', DB::table('lease_documents')->where('id', 12)->value('file_path'));
+        $this->assertSame('uploads/original.pdf', DB::table('application_document_originals')->value('file_path'));
+        $rows = DB::table('lease_documents')->where('lease_application_id', 1)->get()->keyBy('document_field_id');
+        $this->assertCount(2, $rows);
+        $this->assertSame(7, $rows[3]->folder_id);
+        $this->assertSame(1, $rows[3]->is_mandatory);
+        $this->assertSame('uploaded', $rows[1]->status);
+        foreach ($rows as $row) {
+            $this->assertFileExists(public_path($row->file_path));
+        }
+        $this->assertSame('approved', LeaseApplication::findOrFail(1)->status);
+        $this->assertEquals(100, LeaseApplication::findOrFail(1)->paid_amount);
+
+        // Simulate two rapid checklist selections. Do not submit unrelated draft fields.
+        $this->postJson($url, $this->form('lease') + ['action' => 'draft', 'fields' => ['village' => 'Unsaved text']])->assertOk();
+        $form = $this->form('lease') + ['action' => 'upload', 'fields_json' => '{}'];
+        $this->post($url, $form + ['uploads' => ['doc_12' => $pdf()]], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->post($url, array_replace($form, ['fields_json' => '{"village":"Unexpected"}', 'uploads' => ['lease_item_2' => $pdf()]]), ['Accept' => 'application/json'])->assertUnprocessable();
+        foreach (['lease_item_2', 'doc_10'] as $slot) {
+            $response = $this->post($url, $form + ['uploads' => [$slot => $pdf()]], ['Accept' => 'application/json'])->assertOk();
+            $response->assertJsonStructure(['base', 'version', 'document' => ['slot', 'name', 'size', 'url']]);
+            $this->assertStringStartsWith('doc_', $response->json('document.slot'));
+            $this->assertSame('replacement.pdf', $response->json('document.name'));
+            $form['base'] = $response->json('base');
+            $form['version'] = $response->json('version');
+            $this->assertSame($form['base'], $this->form('lease')['base']);
+        }
+        $this->getJson($url)->assertSee('Unsaved text');
+        $this->assertNull(LeaseApplication::findOrFail(1)->village);
+        $this->assertSame(3, DB::table('lease_documents')->where('lease_application_id', 1)->count());
+        $this->assertSame(2, DB::table('application_document_originals')->count());
+        $this->assertSame('approved', LeaseApplication::findOrFail(1)->status);
+    }
+
     public function test_access_lookup_shows_the_linked_customer_and_only_eligible_user_details(): void
     {
         DB::statement('ALTER TABLE lease_applications ADD COLUMN customer_id integer');
-        DB::statement('CREATE TABLE customers (id integer primary key, mimas_no text, customer_name text, company_name text, email text, deleted_at text)');
+        DB::statement('CREATE TABLE customers (id integer primary key, branch_id integer default 3, mimas_no text, customer_name text, company_name text, email text, deleted_at text)');
         DB::table('customers')->insert(['id' => 9, 'customer_name' => 'Test Customer', 'email' => 'customer@example.test']);
         DB::table('lease_applications')->update(['customer_id' => 9]);
         DB::table('users')->where('id', 2)->update(['user_code' => 'LUK_002', 'email' => 'test-staff@example.test']);

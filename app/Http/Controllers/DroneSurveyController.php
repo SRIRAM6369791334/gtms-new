@@ -223,7 +223,7 @@ class DroneSurveyController extends Controller
     public function wizard(int $step, Request $request)
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS, 404);
-        $survey = $this->wizardSurvey($request);
+        $survey = $request->attributes->get('correctionRecord') ?? $this->wizardSurvey($request);
         if (!$survey && $step > 1) {
             return redirect()->route('drone-survey.step', 1);
         }
@@ -266,7 +266,7 @@ class DroneSurveyController extends Controller
         if ($step === 3 || $step === 6) {
             $data['extractionRows'] = $survey->extractions->toArray();
             $data['dumpedRows'] = $survey->dumpedMinerals->toArray();
-            $this->ensureDocumentSlots($survey);
+            if (!$request->attributes->has('correctionRecord')) $this->ensureDocumentSlots($survey);
             $data['docGroups'] = $this->documentGroups($survey);
             $data['missing'] = $this->missingMandatory($survey);
         }

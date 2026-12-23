@@ -46,6 +46,7 @@ class ApplicationTrashTest extends TestCase
             };
             DB::table($table)->insert($links + ['id' => 1, $field => 'A1', 'status' => 'draft', 'survey_status' => 'draft']);
         }
+        (require database_path('migrations/2026_12_23_220000_expand_application_corrections.php'))->up();
         $this->loginAsRole('Super Admin');
     }
 

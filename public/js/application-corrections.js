@@ -126,6 +126,10 @@
         if (!button || dialog.open) return;
         event.preventDefault();
         event.stopPropagation();
+        if (button.dataset.manager === '0') {
+            location.assign(button.dataset.caUrl);
+            return;
+        }
         trigger = button;
         dialog.querySelector('h2').textContent = button.dataset.manager === '1' ? 'Edit access' : 'Edit application';
         dialog.showModal();

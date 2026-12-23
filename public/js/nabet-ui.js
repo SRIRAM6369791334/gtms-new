@@ -111,6 +111,7 @@
     }
 
     async function apiJson(url, method, payload) {
+        if (method !== 'GET' && document.getElementById('ca-wizard')) throw new Error('Use Save changes in the edit toolbar.');
         const res = await fetch(url, {
             method,
             headers: {
@@ -129,6 +130,7 @@
     }
 
     async function apiForm(url, formData) {
+        if (document.getElementById('ca-wizard')) throw new Error('Use Documents in the edit toolbar.');
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
@@ -154,7 +156,7 @@
         }
         try {
             const nextPath = `/nabet-infographic/${appId}?step=${state.currentStep}`;
-            window.history.replaceState({}, '', nextPath);
+            if (!document.getElementById('ca-wizard')) window.history.replaceState({}, '', nextPath);
         } catch (e) {}
     }
 
@@ -214,7 +216,7 @@
         try {
             const url = new URL(window.location.href);
             url.searchParams.set('step', String(target));
-            window.history.replaceState({}, '', url.toString());
+            if (!document.getElementById('ca-wizard')) window.history.replaceState({}, '', url.toString());
         } catch (e) {}
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2247,7 +2249,7 @@
         bindSharedEvents();
 
         const params = new URLSearchParams(window.location.search);
-        const initialStep = parseInt(params.get('step'), 10);
+        const initialStep = parseInt(document.getElementById('ca-wizard')?.dataset.step || params.get('step'), 10);
         if (initialStep >= 1 && initialStep <= 10) goToStep(initialStep);
     });
 })();

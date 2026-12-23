@@ -47,7 +47,7 @@
           @php
             $savedPlainPass = $draft['step6']['mimas_password'] ?? ($draft['step2']['mimas_password'] ?? null);
             if ((empty($savedPlainPass) || $savedPlainPass === '__UNCHANGED__') && !empty($draft['application_id'])) {
-                $savedPlainPass = \App\Models\MimasCredential::where('lease_application_id', $draft['application_id'])->value('password');
+                $savedPlainPass = \App\Models\MimasCredential::where('lease_application_id', $draft['application_id'])->toBase()->value('password');
             }
             // Only the flag reaches the page; the password is fetched on demand.
             $hasSavedPass = !empty($savedPlainPass);
@@ -250,7 +250,7 @@
           <a href="{{ route('step1') }}" class="btn s2-btn-back lz-btn lz-btn-ghost">
             <i class="bi bi-arrow-left me-1"></i> Back to Step 1
           </a>
-          @can('application.create')
+          @if(isset($correctionWizard) || auth()->user()->can('application.create'))
           <div class="d-flex align-items-center gap-2">
             <button type="button" id="btn_save_later_step2" class="btn s2-btn-draft px-3 lz-btn lz-btn-outline">
               <i class="bi bi-save me-1"></i> Save &amp; Continue Later
@@ -260,7 +260,7 @@
               <i class="bi bi-arrow-right ms-1"></i>
             </button>
           </div>
-          @endcan
+          @endif
         </div>
 
       </div>
