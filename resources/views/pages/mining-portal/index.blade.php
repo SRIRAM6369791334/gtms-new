@@ -1257,6 +1257,11 @@ table.mining-table thead th,
 </style>
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'mining']) }}">Trash</a></div> -->
+@endif
+
     <div class="container-fluid mining-directory-container">
 
         <!-- 1. Executive Cockpit Header Suite -->
@@ -1634,7 +1639,11 @@ table.mining-table thead th,
                                         @endif
                                     @endif
                                 </div>
-                            </td>
+                @include('pages.corrections.button', ['module'=>'mining', 'record'=>$app])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['mining',$app->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
+              </td>
                         </tr>
                         @empty
                         <tr>

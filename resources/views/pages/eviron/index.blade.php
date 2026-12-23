@@ -1333,6 +1333,11 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
 </style>
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'environment']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid env-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1775,6 +1780,10 @@ body[data-theme-version="dark"] .btn-env-resume { background: rgba(245,158,11,.1
                     @endif
                   @endif
                 </div>
+                @include('pages.corrections.button', ['module'=>'environment', 'record'=>$proj])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['environment',$proj->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
               </td>
             </tr>
             @endforeach

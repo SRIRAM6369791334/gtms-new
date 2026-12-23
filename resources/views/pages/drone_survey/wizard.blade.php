@@ -83,6 +83,15 @@
             @if($survey?->dgpsSurvey)
               <div class="alert alert-info py-2 small"><i class="fa fa-map-marker-alt me-1"></i> Linked to DGPS survey <strong>{{ $survey->dgpsSurvey->survey_no }}</strong>. Customer, lease and area were carried over — check and complete the request.</div>
             @endif
+            <div class="mb-3">
+              <label for="drone_unique_id" class="form-label fw-bold">Drone Unique ID @unless($survey)<span class="text-danger">*</span>@endunless</label>
+              <input id="drone_unique_id" class="form-control @error('survey_no') is-invalid @enderror"
+                     type="text" name="survey_no" maxlength="50" autocomplete="off"
+                     value="{{ $survey ? $survey->survey_no : old('survey_no') }}"
+                     placeholder="e.g. GTMS/DRONE/2026/001" @if($survey) readonly @else required @endif>
+              @error('survey_no')<div class="invalid-feedback">{{ $message }}</div>@enderror
+              <div class="form-text">{{ $survey ? 'This ID is locked after the first save.' : 'Use up to 50 characters. The ID must be unique across all branches and cannot be changed after saving.' }}</div>
+            </div>
             @include('partials.customer-mode', ['customers' => $customers])
             <div class="dg-lookup p-3 rounded-3 mb-3">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
@@ -170,7 +179,6 @@
                 @if($err('location'))<div class="invalid-feedback d-block">{{ $err('location') }}</div>@endif
               </div>
             </div>
-            @if($survey)<div class="small text-muted mt-3">Survey number: <strong class="font-monospace">{{ $survey->survey_no }}</strong></div>@else<div class="small text-muted mt-3">The survey number is given when you save this step.</div>@endif
 
           {{-- ============ STEP 2: DATA ACQUISITION ============ --}}
           @elseif($step === 2)
@@ -210,11 +218,15 @@
           @elseif($step === 3)
             <h4><i class="fa fa-cube me-2 text-primary"></i>Processing &amp; Deliverables</h4>
             <div class="wc-sub">Requisition papers, flight logs and processed outputs. Files are saved as soon as you choose them.</div>
-            @php $extRows = old('extractions', $extractionRows ?? [[]]); if (!$extRows) { $extRows = [[]]; } @endphp
+            @foreach ([
+                ['ext', 'extractions', 'Extracted Material', 'Extracted', $extractionRows ?? []],
+                ['dump', 'dumped', 'Dumped Mineral', 'Dumped', $dumpedRows ?? []],
+            ] as [$prefix, $field, $heading, $kind, $savedRows])
+            @php $extRows = old($field, $savedRows) ?: [[]]; @endphp
             <div class="dr-ext-card mb-4">
               <div class="dr-ext-head d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <span class="fw-bold" style="font-size:.88rem;color:#1e293b;"><i class="bi bi-layers-fill me-1 text-primary"></i>Extracted Material <span class="badge dr-ext-counter rounded-pill ms-1" id="ext_count_badge">1 row</span></span>
-                <button type="button" class="btn dr-ext-add" id="btn_add_ext"><i class="bi bi-plus-circle-fill me-1"></i>Add</button>
+                <span class="fw-bold" style="font-size:.88rem;color:#1e293b;"><i class="bi bi-layers-fill me-1 text-primary"></i>{{ $heading }} <span class="badge dr-ext-counter rounded-pill ms-1" id="{{ $prefix }}_count_badge">1 row</span></span>
+                <button type="button" class="btn dr-ext-add" id="btn_add_{{ $prefix }}"><i class="bi bi-plus-circle-fill me-1"></i>Add Row</button>
               </div>
               <div class="table-responsive">
                 <table class="table align-middle mb-0 dr-ext-table">
@@ -222,13 +234,13 @@
                     <tr>
                       <th style="width:38px;" class="text-center">#</th>
                       <th>Mineral</th>
-                      <th style="width:190px;">Extracted Volume (m³)</th>
+                      <th style="width:190px;">{{ $kind }} Volume (m³)</th>
                       <th style="width:150px;">Bulk Density</th>
-                      <th style="width:190px;">Extracted Volume (MT)</th>
+                      <th style="width:190px;">{{ $kind }} Volume (MT)</th>
                       <th style="width:50px;"></th>
                     </tr>
                   </thead>
-                  <tbody id="ext_rows">
+                  <tbody id="{{ $prefix }}_rows" data-material="{{ $field }}" data-prefix="{{ $prefix }}">
                     @foreach(array_values($extRows) as $xi => $xr)
                       @include('pages.drone_survey.partials.extraction_row', ['i' => $xi, 'row' => $xr, 'errors' => $errors])
                     @endforeach
@@ -237,19 +249,20 @@
                     <tr>
                       <td></td>
                       <td class="text-end fw-bold small text-muted">Total</td>
-                      <td class="fw-bold font-monospace" id="ext_total_vol">0</td>
+                      <td class="fw-bold font-monospace" id="{{ $prefix }}_total_vol">0</td>
                       <td></td>
-                      <td class="fw-bold font-monospace" id="ext_total_mt">0</td>
+                      <td class="fw-bold font-monospace" id="{{ $prefix }}_total_mt">0</td>
                       <td></td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
-              <div class="small text-muted px-3 py-2">Extracted Volume (MT) = Extracted Volume (m³) × Bulk Density. It is calculated for you.</div>
+              <div class="small text-muted px-3 py-2">{{ $kind }} Volume (MT) = {{ $kind }} Volume (m³) × Bulk Density. It is calculated for you.</div>
             </div>
-            <template id="ext_row_template">
+            <template id="{{ $prefix }}_row_template">
               <table><tbody>@include('pages.drone_survey.partials.extraction_row', ['i' => '__I__', 'row' => [], 'errors' => $errors])</tbody></table>
             </template>
+            @endforeach
             <style>
               .dr-ext-card { border:1.5px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff; }
               .dr-ext-head { background:#f8fafc; border-bottom:1.5px solid #e2e8f0; padding:10px 14px; }
@@ -386,7 +399,7 @@
                 <div class="p-3 border rounded h-100">
                   <h6 class="fw-bold text-navy mb-2"><i class="bi bi-geo-alt me-1"></i> Request</h6>
                   <dl class="row small mb-0">
-                    <dt class="col-5 text-muted fw-normal">Survey No.</dt><dd class="col-7 font-monospace fw-bold">{{ $survey->survey_no }}</dd>
+                    <dt class="col-5 text-muted fw-normal">Drone Unique ID</dt><dd class="col-7 font-monospace fw-bold text-break">{{ $survey->survey_no }}</dd>
                     <dt class="col-5 text-muted fw-normal">Customer</dt><dd class="col-7">{{ $survey->customer?->company_name ?: $survey->customer?->customer_name }}</dd>
                     <dt class="col-5 text-muted fw-normal">Lease</dt><dd class="col-7">{{ $survey->leaseApplication?->application_no ?: ($survey->lease_application_no ?: '—') }}</dd>
                     <dt class="col-5 text-muted fw-normal">Mining Plan</dt><dd class="col-7">{{ $survey->miningApplication?->application_no ?: ($survey->mining_application_no ?: '—') }}</dd>
@@ -394,11 +407,16 @@
                     <dt class="col-5 text-muted fw-normal">Location</dt><dd class="col-7">{{ $survey->location }}</dd>
                     <dt class="col-5 text-muted fw-normal">Lease Area</dt><dd class="col-7 font-monospace">{{ $survey->lease_area ? $survey->lease_area . ' Ha' : '—' }}</dd>
                     <dt class="col-5 text-muted fw-normal">Volume</dt><dd class="col-7 font-monospace">{{ $survey->extracted_volume_cbm !== null ? number_format((float) $survey->extracted_volume_cbm, 2) . ' m³' : '—' }}</dd>
-                    @foreach(($extractionRows ?? []) as $xr)
+                    @foreach (['Extracted Material' => $extractionRows ?? [], 'Dumped Mineral' => $dumpedRows ?? []] as $heading => $materials)
+                    @if ($materials)
+                      <dt class="col-12 mt-2">{{ $heading }}</dt>
+                    @endif
+                    @foreach($materials as $xr)
                       @if(!empty($xr['mineral_name']) || !empty($xr['volume_cbm']))
                         <dt class="col-5 text-muted fw-normal">{{ $xr['mineral_name'] ?: 'Mineral' }}</dt>
                         <dd class="col-7 font-monospace small">{{ $xr['volume_cbm'] !== null ? rtrim(rtrim(number_format((float) $xr['volume_cbm'], 3), '0'), '.') . ' m³' : '—' }}{{ $xr['bulk_density'] !== null ? ' × ' . rtrim(rtrim(number_format((float) $xr['bulk_density'], 4), '0'), '.') : '' }}{{ $xr['volume_mt'] !== null ? ' = ' . rtrim(rtrim(number_format((float) $xr['volume_mt'], 3), '0'), '.') . ' MT' : '' }}</dd>
                       @endif
+                    @endforeach
                     @endforeach
                   </dl>
                 </div>
@@ -473,34 +491,40 @@ body[data-theme-version="dark"] #gtms-drone-wizard-page .dg-kpi { background:#0f
   const unlock = () => { form.dataset.sending = '0'; form.querySelectorAll('.wizard-actions button').forEach((x) => (x.disabled = false)); };
   const isExit = () => document.getElementById('dg_exit').value === '1';
 
-  // ---- Step 3: extracted material rows (MT = m³ x bulk density)
-  const extBox = document.getElementById('ext_rows');
-  if (extBox) {
-    const tpl = document.getElementById('ext_row_template');
-    const num = (v) => { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; };
+  // Step 3: keep both sets of rows and their totals independent.
+  document.querySelectorAll('tbody[data-material]').forEach((extBox) => {
+    const { prefix, material } = extBox.dataset;
+    const addButton = document.getElementById('btn_add_' + prefix);
+    const tpl = document.getElementById(prefix + '_row_template');
+    const num = (value, scale) => {
+      const n = parseFloat(value);
+      return Number.isFinite(n) ? Math.round(n * scale) / scale : null;
+    };
     const fmt = (n) => (Math.round(n * 1000) / 1000).toLocaleString('en-IN', { maximumFractionDigits: 3 });
     const recalc = () => {
       let tv = 0, tm = 0;
       extBox.querySelectorAll('.dr-ext-row').forEach((tr) => {
-        const v = num(tr.querySelector('[data-f="volume_cbm"]').value), d = num(tr.querySelector('[data-f="bulk_density"]').value);
+        const v = num(tr.querySelector('[data-f="volume_cbm"]').value, 1000);
+        const d = num(tr.querySelector('[data-f="bulk_density"]').value, 10000);
         const out = tr.querySelector('.dr-ext-mt');
         if (v !== null && d !== null) { const m = Math.round(v * d * 1000) / 1000; out.value = m; tm += m; } else { out.value = ''; }
         if (v !== null) tv += v;
       });
-      document.getElementById('ext_total_vol').textContent = fmt(tv);
-      document.getElementById('ext_total_mt').textContent = fmt(tm);
+      document.getElementById(prefix + '_total_vol').textContent = fmt(tv);
+      document.getElementById(prefix + '_total_mt').textContent = fmt(tm);
     };
     const renumber = () => {
       const rows = extBox.querySelectorAll('.dr-ext-row');
+      addButton.disabled = rows.length >= 50;
       rows.forEach((tr, i) => {
         tr.querySelector('.row-num').textContent = i + 1;
-        tr.querySelectorAll('[data-f]').forEach((el) => { el.name = 'extractions[' + i + '][' + el.dataset.f + ']'; });
+        tr.querySelectorAll('[data-f]').forEach((el) => { el.name = material + '[' + i + '][' + el.dataset.f + ']'; });
         tr.querySelector('.dr-ext-remove').style.visibility = rows.length > 1 ? 'visible' : 'hidden';
       });
-      document.getElementById('ext_count_badge').textContent = rows.length + (rows.length === 1 ? ' row' : ' rows');
+      document.getElementById(prefix + '_count_badge').textContent = rows.length + (rows.length === 1 ? ' row' : ' rows');
       recalc();
     };
-    document.getElementById('btn_add_ext').addEventListener('click', () => {
+    addButton.addEventListener('click', () => {
       const wrap = document.createElement('div');
       wrap.innerHTML = tpl.innerHTML.replace(/__I__/g, String(extBox.querySelectorAll('.dr-ext-row').length));
       const tr = wrap.querySelector('.dr-ext-row');
@@ -514,7 +538,7 @@ body[data-theme-version="dark"] #gtms-drone-wizard-page .dg-kpi { background:#0f
       if (extBox.querySelectorAll('.dr-ext-row').length > 1) { b.closest('.dr-ext-row').remove(); renumber(); }
     });
     renumber();
-  }
+  });
 
   // ---- Step 2: several flights (Add New / remove)
   const flightBox = document.getElementById('flight_rows');

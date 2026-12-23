@@ -85,7 +85,7 @@ class DroneSurveyController extends Controller
     {
         $survey = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->with([
             'customer.district', 'leaseApplication.district', 'miningApplication', 'dgpsSurvey',
-            'handlers', 'payments', 'documents', 'creator', 'waivedByUser', 'flights', 'extractions',
+            'handlers', 'payments', 'documents', 'creator', 'waivedByUser', 'flights', 'extractions', 'dumpedMinerals',
         ])->findOrFail($id);
         if ($survey->isDraft() && DroneSurvey::whereKey($survey->id)->exists()) {
             return redirect()->route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]);
@@ -119,14 +119,14 @@ class DroneSurveyController extends Controller
         if ($request->filled('resume')) {
             $s = DroneSurvey::find((int) $request->input('resume'));
             if ($s) {
-                $this->guardCompleted($s);
+                \App\Services\ApplicationEditAccess::guardIntake('drone', $s, $s ? route('drone-survey.show', $s->id) : url()->previous());
                 session(['drone_wizard_id' => $s->id]);
                 return $s;
             }
         }
         $id = session('drone_wizard_id');
         $s = $id ? DroneSurvey::find($id) : null;
-        $this->guardCompleted($s);
+        \App\Services\ApplicationEditAccess::guardIntake('drone', $s, $s ? route('drone-survey.show', $s->id) : url()->previous());
         return $s;
     }
 
@@ -264,11 +264,8 @@ class DroneSurveyController extends Controller
             $data['flightRows'] = $rows;
         }
         if ($step === 3 || $step === 6) {
-            $data['extractionRows'] = $survey->extractions->map(fn ($x) => [
-                'mineral_name' => $x->mineral_name, 'volume_cbm' => $x->volume_cbm, 'bulk_density' => $x->bulk_density, 'volume_mt' => $x->volume_mt,
-            ])->all();
-        }
-        if ($step === 3 || $step === 6) {
+            $data['extractionRows'] = $survey->extractions->toArray();
+            $data['dumpedRows'] = $survey->dumpedMinerals->toArray();
             $this->ensureDocumentSlots($survey);
             $data['docGroups'] = $this->documentGroups($survey);
             $data['missing'] = $this->missingMandatory($survey);
@@ -280,6 +277,33 @@ class DroneSurveyController extends Controller
         return view('pages.drone_survey.wizard', $data);
     }
 
+    private function manualSurveyNumber(Request $request): string
+    {
+        $number = $request->validate([
+            'survey_no' => ['required', 'string', 'max:50', 'not_regex:/[[:cntrl:]]/', 'unique:drone_surveys,survey_no'],
+        ], [
+            'survey_no.unique' => 'This Drone Unique ID is already in use. Enter a different ID.',
+            'survey_no.not_regex' => 'Enter the Drone Unique ID on one line.',
+        ], ['survey_no' => 'Drone Unique ID']);
+
+        return $number['survey_no'];
+    }
+
+    private function createDroneDraft(array $attributes): DroneSurvey
+    {
+        try {
+            return DroneSurvey::create($attributes);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            // Another branch may have saved the same ID after validation.
+            if (!str_contains($e->getMessage(), 'survey_no')) {
+                throw $e;
+            }
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'survey_no' => 'This Drone Unique ID is already in use. Enter a different ID.',
+            ]);
+        }
+    }
+
     public function saveStep(int $step, Request $request)
     {
         abort_unless($step >= 1 && $step <= self::WIZARD_STEPS - 1, 404);
@@ -288,6 +312,9 @@ class DroneSurveyController extends Controller
             return redirect()->route('drone-survey.step', 1)->with('error', 'Start with the survey request.');
         }
         $exit = $request->boolean('exit');
+
+        // Check the ID before creating a customer. Existing surveys keep their original ID.
+        $surveyNo = $step === 1 && !$survey ? $this->manualSurveyNumber($request) : null;
 
         // Step 1 "New customer": create the customer from the typed details (customer_id is then set)
         if ($step === 1) {
@@ -323,6 +350,10 @@ class DroneSurveyController extends Controller
                 'extractions.*.mineral_name'     => 'required_with:extractions.*.volume_cbm,extractions.*.bulk_density|nullable|string|max:255',
                 'extractions.*.volume_cbm'       => 'required_with:extractions.*.mineral_name,extractions.*.bulk_density|nullable|numeric|min:0|max:99999999999',
                 'extractions.*.bulk_density'     => 'nullable|numeric|min:0|max:99999',
+                'dumped'                    => 'nullable|array|max:50',
+                'dumped.*.mineral_name'     => 'required_with:dumped.*.volume_cbm,dumped.*.bulk_density|nullable|string|max:255',
+                'dumped.*.volume_cbm'       => 'required_with:dumped.*.mineral_name,dumped.*.bulk_density|nullable|numeric|min:0|max:99999999999',
+                'dumped.*.bulk_density'     => 'nullable|numeric|min:0|max:99999',
             ],
             4 => [
                 'handlers'               => 'nullable|array',
@@ -348,6 +379,10 @@ class DroneSurveyController extends Controller
             'extractions.*.volume_cbm.required_with'   => 'Enter the extracted volume in m³.',
             'extractions.*.volume_cbm.numeric'         => 'Extracted volume must be a number.',
             'extractions.*.bulk_density.numeric'       => 'Bulk density must be a number.',
+            'dumped.*.mineral_name.required_with' => 'Enter the mineral name.',
+            'dumped.*.volume_cbm.required_with'   => 'Enter the dumped volume in m³.',
+            'dumped.*.volume_cbm.numeric'         => 'Dumped volume must be a number.',
+            'dumped.*.bulk_density.numeric'       => 'Bulk density must be a number.',
             'flights.required'                    => 'Add at least one flight.',
             'flights.*.flight_date.required'      => 'Enter the drone flight date.',
             'flights.*.drone_pilot_name.required' => 'Enter the drone pilot name.',
@@ -419,7 +454,7 @@ class DroneSurveyController extends Controller
 
         $opt = fn ($k) => ($data[$k] ?? '') !== '' && $data[$k] !== null ? (is_string($data[$k]) ? trim($data[$k]) : $data[$k]) : null;
 
-        DB::transaction(function () use ($step, $data, $request, $opt, &$survey) {
+        DB::transaction(function () use ($step, $data, $request, $opt, &$survey, $surveyNo) {
             if ($step === 1) {
                 $attrs = [
                     'customer_id'           => (int) $data['customer_id'],
@@ -442,8 +477,8 @@ class DroneSurveyController extends Controller
                 if ($survey) {
                     $survey->update($attrs);
                 } else {
-                    $survey = DroneSurvey::create($attrs + [
-                        'survey_no'      => $this->nextNumber(DroneSurvey::class, 'survey_no', 'DRN-' . date('Y') . '-'),
+                    $survey = $this->createDroneDraft($attrs + [
+                        'survey_no'      => $surveyNo,
                         'survey_status'  => 'draft',
                         'product_value'  => 0,
                         'paid_amount'    => 0,
@@ -478,27 +513,39 @@ class DroneSurveyController extends Controller
                     \App\Models\DroneFlight::create($row + ['drone_survey_id' => $survey->id, 'sort_order' => $i]);
                 }
             } elseif ($step === 3) {
-                $rows = [];
-                foreach (array_values((array) ($data['extractions'] ?? [])) as $x) {
-                    $name = trim((string) ($x['mineral_name'] ?? ''));
-                    $vol = ($x['volume_cbm'] ?? '') === '' ? null : (float) $x['volume_cbm'];
-                    $den = ($x['bulk_density'] ?? '') === '' ? null : (float) $x['bulk_density'];
-                    if ($name === '' && $vol === null && $den === null) {
-                        continue;   // empty row
+                foreach (['extractions' => 'extracted', 'dumped' => 'dumped'] as $field => $type) {
+                    if (!array_key_exists($field, $data)) {
+                        continue;
                     }
-                    $rows[] = [
-                        'mineral_name' => $name !== '' ? $name : null,
-                        'volume_cbm'   => $vol,
-                        'bulk_density' => $den,
-                        'volume_mt'    => ($vol !== null && $den !== null) ? round($vol * $den, 3) : null,   // MT = m³ x bulk density
-                    ];
+                    $rows = [];
+                    foreach ($data[$field] ?? [] as $index => $row) {
+                        if (!isset($row['volume_cbm'])) {
+                            continue;
+                        }
+                        $volume = round((float) $row['volume_cbm'], 3);
+                        $density = isset($row['bulk_density']) ? round((float) $row['bulk_density'], 4) : null;
+                        $weight = $density === null ? null : round($volume * $density, 3);
+                        if ($weight >= 1e13) {
+                            throw \Illuminate\Validation\ValidationException::withMessages([
+                                "$field.$index.volume_cbm" => 'Calculated weight must be below 10 trillion MT.',
+                            ]);
+                        }
+                        $rows[] = [
+                            'material_type' => $type,
+                            'mineral_name' => trim($row['mineral_name']),
+                            'volume_cbm' => $volume,
+                            'bulk_density' => $density,
+                            'volume_mt' => $weight,
+                            'sort_order' => count($rows),
+                        ];
+                    }
+                    $relation = $field === 'extractions' ? $survey->extractions() : $survey->dumpedMinerals();
+                    $relation->delete();
+                    $relation->createMany($rows);
+                    if ($field === 'extractions') {
+                        $survey->update(['extracted_volume_cbm' => $rows ? round(array_sum(array_column($rows, 'volume_cbm')), 2) : null]);
+                    }
                 }
-                \App\Models\DroneExtraction::where('drone_survey_id', $survey->id)->delete();
-                foreach ($rows as $i => $row) {
-                    \App\Models\DroneExtraction::create($row + ['drone_survey_id' => $survey->id, 'sort_order' => $i]);
-                }
-                // The survey keeps the total volume in its own column (lists, dossier and reports use it)
-                $survey->update(['extracted_volume_cbm' => $rows ? round(array_sum(array_column($rows, 'volume_cbm')), 2) : null]);
             } elseif ($step === 4) {
                 ApplicationHandler::where('application_type', 'drone')->where('application_id', $survey->id)->delete();
                 $order = 1;
@@ -676,9 +723,10 @@ class DroneSurveyController extends Controller
             return $wantsJson ? response()->json(['status' => 0, 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
-        $drone = DB::transaction(function () use ($dgps) {
-            $drone = DroneSurvey::create([
-                'survey_no'             => $this->nextNumber(DroneSurvey::class, 'survey_no', 'DRN-' . date('Y') . '-'),
+        $surveyNo = $this->manualSurveyNumber($request);
+        $drone = DB::transaction(function () use ($dgps, $surveyNo) {
+            $drone = $this->createDroneDraft([
+                'survey_no'             => $surveyNo,
                 'customer_id'           => $dgps->customer_id,
                 'lease_application_id'  => $dgps->lease_application_id,
                 'mining_application_id' => $dgps->mining_application_id,

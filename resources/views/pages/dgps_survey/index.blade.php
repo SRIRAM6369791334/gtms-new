@@ -1153,6 +1153,11 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 @endphp
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'dgps']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid dgps-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1513,6 +1518,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                      aria-label="View Dossier">
                     <i class="bi bi-eye"></i>
                   </a>
+                  @if(!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed())
                   <a href="{{ route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn-dgps-dock btn-dock-edit-survey"
                      data-bs-toggle="tooltip"
@@ -1522,7 +1528,12 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-pencil"></i>
                   </a>
                   @endif
+                  @endif
                 </div>
+                @include('pages.corrections.button', ['module'=>'dgps', 'record'=>$survey])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['dgps',$survey->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
               </td>
             </tr>
             @endforeach

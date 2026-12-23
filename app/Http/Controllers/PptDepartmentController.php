@@ -98,14 +98,14 @@ class PptDepartmentController extends Controller
         if ($request->filled('resume')) {
             $app = PptApplication::find((int) $request->input('resume'));
             if ($app) {
-                $this->guardCompleted($app);
+                \App\Services\ApplicationEditAccess::guardIntake('ppt', $app, $app ? route('ppt-department.show', $app->id) : url()->previous());
                 session(['ppt_wizard_id' => $app->id]);
                 return $app;
             }
         }
         $id = session('ppt_wizard_id');
         $app = $id ? PptApplication::find($id) : null;
-        $this->guardCompleted($app);
+        \App\Services\ApplicationEditAccess::guardIntake('ppt', $app, $app ? route('ppt-department.show', $app->id) : url()->previous());
         return $app;
     }
 

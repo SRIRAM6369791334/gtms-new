@@ -563,18 +563,7 @@
                 </a>
             </li> --}}
 
-            <li data-tone="pipeline" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}" style="display: none;">
-                <a href="{{ route('master-pipeline.index') }}" aria-expanded="false" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}">
-                    <i class="fas fa-project-diagram"></i>
-                    <span class="nav-text">Master Pipeline</span>
-                    @php
-                        $pipelineCorrectionCount = \App\Models\MasterProject::returnedForCorrection()->count();
-                    @endphp
-                    @if($pipelineCorrectionCount > 0)
-                        <span class="badge badge-xs badge-danger ms-auto" style="font-size: 0.65rem; padding: 2px 7px; border-radius: 9999px; background-color: #ef4444;">{{ $pipelineCorrectionCount }}</span>
-                    @endif
-                </a>
-            </li>
+            
 
             @canany(['branch.view', 'roles.view', 'users.view'])
             <li data-tone="auth"><a class="has-arrow " href="javascript:void()" aria-expanded="false">
@@ -705,7 +694,15 @@
             @canany(['account.view', 'account.create', 'receipt.view', 'temp_bill.view'])
             <li data-tone="accounts" class="{{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}">
                 <a class="has-arrow {{ request()->routeIs('accounts.*') ? 'mm-active' : '' }}" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('accounts.*') ? 'true' : 'false' }}">
-                    <i class="fas fa-file-invoice-dollar"></i>
+                    <i aria-hidden="true">
+                        <svg width="26" height="24" viewBox="0 0 36 32" fill="none">
+                            <path fill="#26b9d9" d="M1 24h4v6H1zm7-3h4v9H8zm7-5h4v14h-4zm7-7h4v21h-4z"/>
+                            <path d="M1.5 19.5C11 17 19 11.5 23 5" stroke="#17558b" stroke-width="2.2" stroke-linecap="round"/>
+                            <path fill="#17558b" d="M18.5 5.5 26 .5l-.4 9L23 5.8z"/>
+                            <path fill="#fa9822" stroke="#fff" stroke-width=".9" d="M25 17 23 13l3 .6 2-2 2 2 3-.6-2 4c2 2 4.5 5.7 4.5 9 0 3.2-2.1 4.5-7.5 4.5s-7.5-1.3-7.5-4.5c0-3.3 2.5-7 4.5-9Z"/>
+                            <path d="M25 17h6m-3 3v8m2-6.5c-3.7-1.8-5.8 1.4-2 2.4s1.7 4.3-2 2.5" stroke="#fff" stroke-width="1.45" stroke-linecap="round"/>
+                        </svg>
+                    </i>
                     <span class="nav-text">Accounts</span>
                 </a>
                 <ul aria-expanded="{{ request()->routeIs('accounts.*') ? 'true' : 'false' }}" class="{{ request()->routeIs('accounts.*') ? 'mm-show' : '' }}">
@@ -748,6 +745,32 @@
                 </ul>
             </li>
             @endcanany
+            @if(auth()->user()?->hasRole('Super Admin'))
+            <li>
+                <a href="{{ route('trash.index') }}">
+                    <i aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 32 32" fill="#25a9dc">
+                            <path d="M30 12A14.5 14.5 0 0 0 3.1 8.4L.5 7.3 2 14l6-3.6-2.4-1A13.4 13.4 0 0 1 30 12Z"/>
+                            <path transform="rotate(180 16 16)" d="M30 12A14.5 14.5 0 0 0 3.1 8.4L.5 7.3 2 14l6-3.6-2.4-1A13.4 13.4 0 0 1 30 12Z"/>
+                            <path fill-rule="evenodd" d="M13 10V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h2a1.5 1.5 0 0 1 1.5 1.5v1h-13v-1A1.5 1.5 0 0 1 11 10Zm1.5 0h3V9h-3ZM10.5 14h11l-1 9a1.6 1.6 0 0 1-1.6 1.4h-5.8a1.6 1.6 0 0 1-1.6-1.4Zm2 1.5.6 7h1.3l-.6-7Zm2.8 0v7h1.4v-7Zm2.9 0-.6 7h1.3l.6-7Z"/>
+                        </svg>
+                    </i>
+                    <span class="nav-text">Recycle Bin</span>
+                </a>
+            </li>
+            @endif
+            <li data-tone="pipeline" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}" style="display: none;">
+                <a href="{{ route('master-pipeline.index') }}" aria-expanded="false" class="{{ request()->routeIs('master-pipeline.*') ? 'mm-active' : '' }}">
+                    <i class="fas fa-project-diagram"></i>
+                    <span class="nav-text">Master Pipeline</span>
+                    @php
+                        $pipelineCorrectionCount = \App\Models\MasterProject::returnedForCorrection()->count();
+                    @endphp
+                    @if($pipelineCorrectionCount > 0)
+                        <span class="badge badge-xs badge-danger ms-auto" style="font-size: 0.65rem; padding: 2px 7px; border-radius: 9999px; background-color: #ef4444;">{{ $pipelineCorrectionCount }}</span>
+                    @endif
+                </a>
+            </li>
 
              {{--  <li><a class="has-arrow " href="javascript:void()" aria-expanded="false">
                             <i class="fas fa-info-circle"></i>

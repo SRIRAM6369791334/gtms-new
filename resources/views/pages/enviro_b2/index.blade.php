@@ -2,7 +2,12 @@
 @section('title', 'Environment Clearance B2 Applications')
 @section('main_content')
 @include('layouts.partials.workspace_theme')
-<div class="content-body gtms-workspace default-height"><div class="container-fluid">
+<div class="content-body gtms-workspace default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'environment']) }}">Trash</a></div> -->
+@endif
+<div class="container-fluid">
   <div class="row page-titles">
     <div class="col-lg-6">
       <ol class="breadcrumb">
@@ -125,7 +130,11 @@
                         <i class="fa fa-eye"></i>
                       </a>
                     </div>
-                  </td>
+                @include('pages.corrections.button', ['module'=>'environment', 'record'=>$app])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['environment',$app->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
+              </td>
                 </tr>
                 @empty
                 <tr>

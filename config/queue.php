@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'purge_upload_mount' => env('PURGE_UPLOAD_MOUNT', false),
 
     /*
     |--------------------------------------------------------------------------

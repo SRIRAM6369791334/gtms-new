@@ -14,6 +14,20 @@ class PaymentReceipt extends Model
 
     protected $table = 'payment_receipts';
 
+    // Use the same visibility for receipts, invoices, collections, ledger and reports.
+    // The underlying rows and numbers remain reserved until permanent deletion.
+    protected static function booted(): void
+    {
+        static::addGlobalScope('active_application', function ($builder) {
+            $builder->whereNotExists(function ($query) {
+                $query->selectRaw('1')->from('application_trash_events as trash')
+                    ->where('trash.in_trash', true)
+                    ->whereColumn('trash.record_id', 'payment_receipts.application_id')
+                    ->whereRaw("trash.module = CASE WHEN payment_receipts.application_type = 'ec' THEN 'ec_certificate' ELSE payment_receipts.application_type END");
+            });
+        });
+    }
+
     protected $fillable = [
         'receipt_number',
         'customer_id',

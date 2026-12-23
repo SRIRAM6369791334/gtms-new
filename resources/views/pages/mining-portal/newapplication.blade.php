@@ -6759,6 +6759,17 @@ function initMiningWizard() {
                             }
                         } catch (err) {}
                     }
+                    if (res.replacement) {
+                        const previous = res.replacement;
+                        const message = previous.new + ' was saved. Review permanent deletion of ' + previous.old + ' and its linked applications? You can keep them in Trash.';
+                        if (window.Swal) {
+                            Swal.fire({title: 'Previous mining plan in Trash', text: message, icon: 'warning',
+                                showCancelButton: true, focusCancel: true, confirmButtonText: 'Review deletion',
+                                cancelButtonText: 'Keep in Trash'}).then(result => {
+                                if (result.isConfirmed) window.location.assign(previous.url);
+                            });
+                        } else if (window.confirm(message)) window.location.assign(previous.url);
+                    }
                     if (res.common_id) {
                         var cIdInput = document.getElementById('field_common_id');
                         if (cIdInput && !cIdInput.value) cIdInput.value = res.common_id;

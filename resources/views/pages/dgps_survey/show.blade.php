@@ -381,7 +381,8 @@
         <button onclick="window.print()" class="btn btn-sm btn-outline-secondary px-3">
           <i class="bi bi-printer me-1"></i> Print Dossier
         </button>
-        @if(!$survey->isCompleted() || \App\Support\CompletedEdit::allowed())
+        @include('pages.corrections.button', ['module'=>'dgps', 'record'=>$survey])
+        @if(!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed())
         <a href="{{ route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]) }}" class="btn btn-sm btn-primary px-3 fw-semibold">
           <i class="bi bi-pencil-square me-1"></i> Edit Survey{{ $survey->isCompleted() ? ' (Super Admin)' : '' }}
         </a>
@@ -816,8 +817,10 @@
               </button>
             @else
               {{-- Lease -> Mining parity: creates a linked draft and opens its wizard --}}
-              <form method="POST" action="{{ route('dgps-survey.moveToDrone', $survey->id) }}" class="m-0" onsubmit="this.querySelector('button').disabled = true;">
+              <form method="POST" action="{{ route('dgps-survey.moveToDrone', $survey->id) }}" class="m-0" id="move-to-drone">
                 @csrf
+                <input class="form-control mb-2" name="survey_no" maxlength="50" required
+                       placeholder="Drone Unique ID" aria-label="Drone Unique ID" value="{{ old('survey_no') }}">
                 <button type="submit" class="btn btn-warning px-4 py-2 fw-bold text-white shadow-sm" style="background:#f97316; border:none;">
                   <i class="bi bi-send me-1"></i> Move to Drone Survey <i class="bi bi-arrow-right ms-1"></i>
                 </button>
@@ -834,3 +837,33 @@
 
 
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('move-to-drone');
+    if (!form || !window.Swal) return;
+    const input = form.elements.survey_no;
+    input.type = 'hidden';
+    const button = form.querySelector('button');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+        const result = await Swal.fire({
+            title: 'Move to Drone Survey',
+            text: 'Enter a unique Drone ID (up to 50 characters). It cannot be changed after saving.',
+            input: 'text',
+            inputValue: input.value,
+            inputPlaceholder: 'Drone Unique ID',
+            inputAttributes: { maxlength: '50', autocomplete: 'off' },
+            inputValidator: value => value.trim() ? undefined : 'Enter a Drone Unique ID.',
+            showCancelButton: true,
+            confirmButtonText: 'Create Drone Draft'
+        });
+        if (!result.isConfirmed) return;
+        input.value = result.value.trim();
+        button.disabled = true;
+        form.requestSubmit();
+    });
+})();
+</script>
+@endpush

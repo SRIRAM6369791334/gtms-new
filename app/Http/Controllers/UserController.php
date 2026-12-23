@@ -183,6 +183,10 @@ class UserController extends Controller
 
         $user = User::findOrFail($request->id);
 
+        if ($user->isProtectedFrom($currentUser)) {
+            return response()->json(['status' => 0, 'message' => 'This Super Admin account is protected.'], 403);
+        }
+
         // Security Check 1: Non-superadmin cannot modify a Super Admin or Admin account
         if (!$isSuperAdmin && ($user->hasRole('Super Admin') || $user->hasRole('Admin'))) {
             return response()->json([
@@ -304,6 +308,10 @@ class UserController extends Controller
 
         $user = User::findOrFail($request->id);
 
+        if ($user->isProtectedFrom($currentUser)) {
+            return response()->json(['status' => 0, 'message' => 'This Super Admin account is protected.'], 403);
+        }
+
         if (auth()->id() == $user->id) {
             return response()->json([
                 'status' => 0,
@@ -311,7 +319,8 @@ class UserController extends Controller
             ]);
         }
 
-        if (($user->hasRole('Admin') && User::whereHas('roles', fn($q) => $q->where('name', 'Admin'))->count() <= 1)
+        if (($user->hasRole('Admin') && !$currentUser->hasRole('Super Admin')
+                && User::whereHas('roles', fn($q) => $q->where('name', 'Admin'))->count() <= 1)
             || ($user->hasRole('Super Admin') && User::whereHas('roles', fn($q) => $q->where('name', 'Super Admin'))->count() <= 1)) {
             return response()->json([
                 'status' => 0,

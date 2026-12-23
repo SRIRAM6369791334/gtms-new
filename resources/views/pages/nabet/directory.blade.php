@@ -8,7 +8,15 @@
 @endpush
 
 @section('main_content')
+@foreach($applications as $entry)
+    <template id="ca-nabet-{{ $entry->id }}">@include('pages.corrections.button', ['module'=>'nabet','record'=>$entry])</template>
+@endforeach
 <div class="content-body default-height nabet-register-shell">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'nabet']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid">
     <div id="gtms-nabet-directory" class="lz-page nabet-page nabet-register-page" style="max-width: 100%;">
 
@@ -295,10 +303,11 @@
                   <div class="table-action-group">
                     <a href="${showUrl}" class="btn-action-icon btn-action-view" title="View Full NABET Dossier"><i class="bi bi-eye"></i></a>
                     <a href="${r.invoiceUrl || r.createInvoiceUrl}" class="btn-action-icon" style="background:#ecfdf5; border-color:#a7f3d0; color:#047857;" title="${r.invoiceNo ? 'View / Print Invoice ' + r.invoiceNo : 'Generate Invoice'}"><i class="bi bi-receipt"></i></a>
-                    <a href="${editUrl}?step=${isDraft ? (r.currentStep || 1) : 1}" class="btn-action-icon btn-action-edit" title="${isDraft ? 'Resume Draft in Wizard' : 'Edit in 10-Step Wizard'}"><i class="bi ${isDraft ? 'bi-play-fill' : 'bi-pencil'}"></i></a>
+                    ${document.getElementById('ca-nabet-' + r.id)?.innerHTML || ''}
+                    ${r.canOpenEditor ? `<a href="${editUrl}?step=${isDraft ? (r.currentStep || 1) : 1}" class="btn-action-icon btn-action-edit" title="${isDraft ? 'Resume Draft in Wizard' : 'Edit in 10-Step Wizard'}"><i class="bi ${isDraft ? 'bi-play-fill' : 'bi-pencil'}"></i></a>` : ''}
                     <a href="${editUrl}?step=6" class="btn-action-icon" style="background:#eef2ff; border-color:#c7d2fe; color:#4338ca;" title="Open 50-Folder Repository"><i class="bi bi-folder2-open"></i></a>
                     <a href="${showUrl}/print" target="_blank" class="btn-action-icon" style="background:#f1f5f9; border-color:#cbd5e1; color:#334155;" title="Print Dossier"><i class="bi bi-printer"></i></a>
-                    <button type="button" class="btn-action-icon btn-dir-archive" data-app-id="${r.id}" data-app-no="${r.appNo || r.id}" style="background:#fef2f2; border-color:#fecaca; color:#dc2626;" title="Archive Application"><i class="bi bi-trash3"></i></button>
+                    @if(auth()->user()?->hasRole('Super Admin'))<a class="btn btn-sm btn-outline-danger" href="{{ url('/deleted-applications/nabet') }}/${encodeURIComponent(r.id)}/trash">Delete</a>@endif
                   </div>
                 </td>
               </tr>
@@ -328,39 +337,6 @@
         if (!a || a.closest('.disabled')) return;
         currentPage = parseInt(a.dataset.pg, 10) || 1;
         render();
-    });
-
-    document.getElementById('nabet_directory_tbody')?.addEventListener('click', e => {
-        const btn = e.target.closest('.btn-dir-archive');
-        if (!btn) return;
-        const id = btn.dataset.appId;
-        const appNo = btn.dataset.appNo || id;
-        const doArchive = () => {
-            fetch(`${deleteApiBase}/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
-            }).then(r => r.json()).then(res => {
-                if (res.status === 1) {
-                    const rec = records.find(r => String(r.id) === String(id));
-                    if (rec) rec.archived = true;
-                    render();
-                    if (window.toastr) window.toastr.success(`${appNo} archived.`);
-                }
-            });
-        };
-        if (window.Swal) {
-            window.Swal.fire({
-                icon: 'warning',
-                title: `Archive ${appNo}?`,
-                text: 'This application will be soft-deleted from the active NABET register.',
-                showCancelButton: true,
-                customClass: { popup: 'nabet-register-confirm' },
-                confirmButtonColor: '#dc2626',
-                confirmButtonText: 'Yes, Archive'
-            }).then(res => { if (res.isConfirmed) doArchive(); });
-        } else if (confirm(`Archive ${appNo}?`)) {
-            doArchive();
-        }
     });
 
     document.querySelectorAll('.nabet-filter-chip').forEach(chip => {

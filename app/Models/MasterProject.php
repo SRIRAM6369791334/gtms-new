@@ -211,6 +211,19 @@ class MasterProject extends Model
         return $query->where('pipeline_status', 'returned_for_correction');
     }
 
+    public function scopeVisibleInPipeline(Builder $query): Builder
+    {
+        $links = ['lease_application_id'=>'leaseApplication','mining_application_id'=>'miningApplication',
+            'environment_project_id'=>'environmentProject','ppt_application_id'=>'pptApplication',
+            'dgps_survey_id'=>'dgpsSurvey','drone_survey_id'=>'droneSurvey'];
+        return $query->where(function ($q) use ($links) {
+            foreach ($links as $relation) $q->orWhereHas($relation);
+            $q->orWhere(function ($empty) use ($links) {
+                foreach ($links as $field=>$relation) $empty->whereNull($field);
+            });
+        });
+    }
+
     public function scopeStage(Builder $query, string $stage): Builder
     {
         return $query->where('current_stage', $stage);

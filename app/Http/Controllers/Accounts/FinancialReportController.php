@@ -40,8 +40,8 @@ class FinancialReportController extends Controller implements HasMiddleware
         // 1. KPI Summary Metrics
         // Collected = receipts + amounts paid inside applications (no receipt)
         $direct = $this->collections->directPayments();
-        $totalCollectedAllTime = round((float) PaymentReceipt::sum('amount_paid') + (float) $direct->sum('direct_paid'), 2);
-        $totalCollectedMtd = round((float) PaymentReceipt::whereMonth('transaction_date', date('m'))
+        $totalCollectedAllTime = round((float) PaymentReceipt::query()->sum('amount_paid') + (float) $direct->sum('direct_paid'), 2);
+        $totalCollectedMtd = round((float) PaymentReceipt::query()->whereMonth('transaction_date', date('m'))
             ->whereYear('transaction_date', date('Y'))
             ->sum('amount_paid')
             + (float) $direct->filter(fn ($a) => $a->direct_date && $a->direct_date->isSameMonth(now()))->sum('direct_paid'), 2);
@@ -205,7 +205,7 @@ class FinancialReportController extends Controller implements HasMiddleware
      */
     protected function buildFilteredQuery(Request $request): Builder
     {
-        $query = PaymentReceipt::with(['customer.district', 'creator', 'branch', 'bankAccount']);
+        $query = PaymentReceipt::query()->with(['customer.district', 'creator', 'branch', 'bankAccount']);
 
         // Date Range: from_date / start_date
         $fromDate = $request->query('from_date', $request->query('start_date'));

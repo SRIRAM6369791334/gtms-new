@@ -1161,6 +1161,11 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 @endphp
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'drone']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid drone-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1319,7 +1324,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
           <i class="fa fa-search drone-search-icon"></i>
           <input type="text" id="drone_table_search" class="drone-search-input"
                  value="{{ request('search') }}"
-                 placeholder="Search survey no, client, pilot, drone model, location, MIMAS...">
+                 placeholder="Search Unique ID, client, pilot, drone model, location, MIMAS...">
           <button type="button" id="drone_search_clear" class="drone-search-clear" title="Clear Search"
                   style="{{ request('search') ? 'display:block;' : '' }}">
             <i class="fa fa-times-circle"></i>
@@ -1380,7 +1385,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
           <thead>
             <tr>
               <th style="width: 44px;">#</th>
-              <th>Survey No.</th>
+              <th>Unique ID</th>
               <th>Client / Entity</th>
               <th>Location</th>
               <th>Lease Area</th>
@@ -1548,7 +1553,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-eye"></i>
                   </a>
                   @endcan
-                  @can('drone.edit')
+                  @if(auth()->user()->can('drone.edit') && (!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed()))
                   <a href="{{ route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn-drone-dock btn-dock-edit-survey"
                      data-bs-toggle="tooltip"
@@ -1557,9 +1562,13 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                      aria-label="Resume / Edit Survey">
                     <i class="bi bi-pencil"></i>
                   </a>
-                  @endcan
+                  @endif
                   @endif
                 </div>
+                @include('pages.corrections.button', ['module'=>'drone', 'record'=>$survey])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['drone',$survey->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
               </td>
             </tr>
             @endforeach

@@ -498,7 +498,8 @@
             <span>Completed &amp; Locked</span>
           </span>
         @endif
-        @if(!$survey->isCompleted() || \App\Support\CompletedEdit::allowed())
+        @include('pages.corrections.button', ['module'=>'drone', 'record'=>$survey])
+        @if(!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed())
         <a href="{{ route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]) }}" class="dossier-btn" style="background:#0F1E4D; color:#ffffff; border:1px solid #0F1E4D;">
           <i class="bi bi-pencil-square"></i>
           <span>Edit Survey{{ $survey->isCompleted() ? ' (Super Admin)' : '' }}</span>
@@ -737,12 +738,17 @@
                 <small class="text-muted" style="font-size:0.72rem;">Mines &amp; Minerals Rules</small>
               </div>
             </div>
-            @if($survey->extractions->isNotEmpty())
+            @foreach ([
+                ['extractions', 'Extracted Material', 'Extracted', $survey->extractions],
+                ['dumped', 'Dumped Mineral', 'Dumped', $survey->dumpedMinerals],
+            ] as [$key, $heading, $kind, $materials])
+            @if($materials->isNotEmpty())
               <div class="table-responsive mt-3">
-                <table class="table table-sm align-middle mb-0" id="drone_extractions_table">
-                  <thead><tr><th class="text-center" style="width:44px;">#</th><th>Mineral</th><th class="text-end">Extracted Volume (m³)</th><th class="text-end">Bulk Density</th><th class="text-end">Extracted Volume (MT)</th></tr></thead>
+                <h6 class="fw-bold">{{ $heading }}</h6>
+                <table class="table table-sm align-middle mb-0" id="drone_{{ $key }}_table">
+                  <thead><tr><th class="text-center" style="width:44px;">#</th><th>Mineral</th><th class="text-end">{{ $kind }} Volume (m³)</th><th class="text-end">Bulk Density</th><th class="text-end">{{ $kind }} Volume (MT)</th></tr></thead>
                   <tbody>
-                    @foreach($survey->extractions as $ex)
+                    @foreach($materials as $ex)
                       <tr>
                         <td class="text-center fw-bold text-muted">{{ $loop->iteration }}</td>
                         <td>{{ $ex->mineral_name ?: '—' }}</td>
@@ -752,12 +758,13 @@
                       </tr>
                     @endforeach
                   </tbody>
-                  @if($survey->extractions->count() > 1)
-                    <tfoot><tr class="fw-bold"><td></td><td class="text-end">Total</td><td class="text-end font-monospace">{{ rtrim(rtrim(number_format((float) $survey->extractions->sum('volume_cbm'), 3), '0'), '.') }}</td><td></td><td class="text-end font-monospace">{{ rtrim(rtrim(number_format((float) $survey->extractions->sum('volume_mt'), 3), '0'), '.') }}</td></tr></tfoot>
+                  @if($materials->count() > 1)
+                    <tfoot><tr class="fw-bold"><td></td><td class="text-end">Total</td><td class="text-end font-monospace">{{ rtrim(rtrim(number_format((float) $materials->sum('volume_cbm'), 3), '0'), '.') }}</td><td></td><td class="text-end font-monospace">{{ rtrim(rtrim(number_format((float) $materials->sum('volume_mt'), 3), '0'), '.') }}</td></tr></tfoot>
                   @endif
                 </table>
               </div>
             @endif
+            @endforeach
           </div>
         </div>
 
@@ -1076,7 +1083,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.GTMS && GTMS.confirm) {
         e.preventDefault();
         GTMS.confirm(
-          'Mark Drone Survey {{ $survey->survey_no }} as Completed? Uploaded deliverables will be locked and empty optional items hidden.',
+          'Mark Drone Survey ' + @js($survey->survey_no) + ' as Completed? Uploaded deliverables will be locked and empty optional items hidden.',
           { title: 'Complete Deliverables?', confirmText: 'Yes, Mark Completed' }
         ).then(function (ok) {
           if (ok) {

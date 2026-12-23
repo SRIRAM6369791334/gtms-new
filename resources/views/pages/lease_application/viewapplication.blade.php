@@ -1370,6 +1370,7 @@
 
           <!-- Quick Action Icon Toolbar (No Clunky Text Buttons) -->
           <div class="dossier-toolbar-actions">
+            @include('pages.corrections.button', ['module'=>'lease', 'record'=>$application])
             @if(isset($application->id) && !in_array($application->status, ['draft', 'revision_required'], true) && \App\Support\CompletedEdit::allowed())
             <a href="{{ route('application.resume', $application->id) }}" class="btn-dossier-tool active-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Super Admin: edit this submitted application (status stays unchanged)">
               <i class="bi bi-pencil-square"></i>
@@ -2499,13 +2500,14 @@
         <div class="modal-body">
           <p class="small text-muted mb-3">Please specify the reasons for rejecting or requesting revision. This will be logged in the audit trail.</p>
           <div class="mb-3">
-            <label class="form-label fw-bold small">Reason for Revision <span class="text-danger">*</span></label>
+            <label class="form-label fw-bold small">Reason <span class="text-danger">*</span></label>
             <textarea name="reason" class="form-control" rows="3" placeholder="e.g. FMB sketch is not clear, Adangal copy is outdated, etc." required style="background:var(--dossier-table-stripe); color:var(--dossier-text-body); border-color:var(--dossier-card-border);"></textarea>
           </div>
         </div>
         <div class="modal-footer border-top" style="border-color:var(--dossier-card-border) !important;">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-danger btn-sm">Submit Revision Request</button>
+          <button type="submit" class="btn btn-danger btn-sm">Request Revision</button>
+          <button type="submit" name="final_rejection" value="1" class="btn btn-danger btn-sm" onclick="return confirm('Reject this application instead of requesting corrections?')">Reject Application</button>
         </div>
       </form>
     </div>
@@ -3937,6 +3939,10 @@ jQuery(document).ready(function($) {
           if (modal) modal.hide();
         }
 
+        if (resp.replacement) {
+          window.location.assign(resp.replacement.url);
+          return;
+        }
         triggerMiningTransitionSuccessAlert(
           resp.common_id,
           resp.mining_app_no,

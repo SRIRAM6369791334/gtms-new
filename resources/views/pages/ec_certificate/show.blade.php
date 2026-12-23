@@ -209,6 +209,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
         <div class="d-flex flex-wrap gap-2 ecs-actions">
           <a href="{{ route('ec-certificate.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Register</a>
           <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalUpdateCertStatus"><i class="fa fa-tag me-1"></i> Update Status</button>
+          @include('pages.corrections.button', ['module'=>'ec_certificate', 'record'=>$certificate])
           @if(!$certificate->isCompleted() || \App\Support\CompletedEdit::allowed())
           <a href="{{ route('ec-certificate.step', ['step' => 1, 'resume' => $certificate->id]) }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-pen me-1"></i> Edit{{ $certificate->isCompleted() ? ' (Super Admin)' : '' }}</a>
           @endif

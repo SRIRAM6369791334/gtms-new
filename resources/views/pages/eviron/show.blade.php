@@ -492,13 +492,14 @@ body[data-theme-version="dark"] .table-admin .doc-name {
 
           {{-- Stage Action Buttons --}}
           <div class="d-flex gap-2 align-items-center env-summary-actions">
+            @include('pages.corrections.button', ['module'=>'environment', 'record'=>$project])
             @if(\App\Support\CompletedEdit::allowed())
             <a href="{{ route('eviron.edit', $project) }}" class="btn btn-primary btn-sm">
               <i class="fa fa-pen-to-square me-1"></i> Edit Application
             </a>
             @endif
             @canany(['environment.b2.upload', 'environment.create', 'environment.edit', 'environment.b2.create'])
-            @if(!$project->isCompleted() && !\App\Support\CompletedEdit::allowed())
+            @if(!\App\Services\ApplicationEditAccess::eligible('environment', $project) && !\App\Support\CompletedEdit::allowed())
             <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditEnvDetails">
               <i class="fa fa-pen-to-square me-1"></i> Edit Details
             </button>

@@ -14,13 +14,21 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
-    public function canResetSuperAdminPassword(): bool
+    public function isProtectedSuperAdmin(): bool
     {
         // The original seeded Super Admin has the Admin role.
-        return (int) $this->status === 1 && (
-            $this->hasRole('Super Admin') ||
-            ((int) $this->getKey() === 1 && $this->user_code === 'LUK_001' && $this->hasRole('Admin'))
-        );
+        return $this->hasRole('Super Admin') ||
+            ((int) $this->getKey() === 1 && $this->user_code === 'LUK_001' && $this->hasRole('Admin'));
+    }
+
+    public function canResetSuperAdminPassword(): bool
+    {
+        return (int) $this->status === 1 && $this->isProtectedSuperAdmin();
+    }
+
+    public function isProtectedFrom(User $actor): bool
+    {
+        return !$this->is($actor) && $this->isProtectedSuperAdmin() && !$actor->hasRole('Super Admin');
     }
 
     /**

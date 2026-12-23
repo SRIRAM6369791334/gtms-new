@@ -20,8 +20,21 @@ class MasterPipelineController extends Controller
     ) {}
 
     /**
-     * Display a paginated catalog of Master Projects with KPI metrics & branch filtering.
+     * Hide missing stages for this view without changing the stored workflow.
      */
+    private function hideDeletedStages(MasterProject $master): array
+    {
+        $hidden = $visible = [];
+        foreach (['lease'=>'leaseApplication','mining'=>'miningApplication','environment'=>'environmentProject',
+            'ppt'=>'pptApplication','survey_dgps'=>'dgpsSurvey','survey_drone'=>'droneSurvey'] as $key=>$relation) {
+            $field = \Illuminate\Support\Str::snake($relation).'_id';
+            if ($master->$relation) $visible[] = $key;
+            elseif ($master->$field) $hidden[] = $key;
+        }
+        if (in_array($master->current_stage,$hidden,true)) $master->current_stage = end($visible) ?: null;
+        return $hidden;
+    }
+
     public function index(Request $request): View
     {
         $branchId = $request->input('branch_id');
@@ -30,7 +43,7 @@ class MasterPipelineController extends Controller
         $search   = trim((string) $request->input('search', ''));
 
         // Base KPI Query respecting active branch tenancy
-        $kpiQuery = MasterProject::query();
+        $kpiQuery = MasterProject::query()->visibleInPipeline();
         if (!empty($branchId)) {
             $kpiQuery->where('branch_id', $branchId);
         }
@@ -44,7 +57,7 @@ class MasterPipelineController extends Controller
         ];
 
         // Filterable projects query with eager loaded relationships
-        $query = MasterProject::with([
+        $query = MasterProject::visibleInPipeline()->with([
             'customer',
             'branch',
             'district',
@@ -75,6 +88,7 @@ class MasterPipelineController extends Controller
 
         $projects = $query->orderBy('created_at', 'desc')->get();
 
+        $projects->each(fn ($project) => $this->hideDeletedStages($project));
         $branches = Branch::orderBy('branch_name')->get();
 
         $stages = [
@@ -112,7 +126,7 @@ class MasterPipelineController extends Controller
      */
     public function timeline(int|string $id): View
     {
-        $master = MasterProject::with([
+        $master = MasterProject::visibleInPipeline()->with([
             'customer',
             'branch',
             'district',
@@ -125,11 +139,13 @@ class MasterPipelineController extends Controller
             'movements.officer',
         ])->findOrFail($id);
 
+        $hiddenStages = $this->hideDeletedStages($master);
         $timelineData = $this->pipelineService->getTimelineData($master);
 
         $ecCertificate = \App\Models\EcCertificate::where('status', '!=', 'draft')
             ->where(function ($w) use ($master) {
-                $w->where('environment_project_id', $master->environment_project_id);
+                $w->whereRaw('1=0');
+                if ($master->environment_project_id) $w->orWhere('environment_project_id', $master->environment_project_id);
                 if ($master->lease_application_id) {
                     $w->orWhere('lease_application_id', $master->lease_application_id);
                 }
@@ -205,6 +221,13 @@ class MasterPipelineController extends Controller
                 'url'    => $master->droneSurvey ? route('drone-survey.show', $master->droneSurvey->id) : null,
             ],
         ];
+
+        foreach (['lease'=>'lease_application_id','mining'=>'mining_application_id','environment'=>'environment_project_id',
+            'ppt'=>'ppt_application_id','survey_dgps'=>'dgps_survey_id','survey_drone'=>'drone_survey_id'] as $key=>$column) {
+            if ($master->$column && !$departments[$key]['model']) {
+                unset($departments[$key], $timelineData['department_metrics'][$key]);
+            }
+        }
 
         // Standardize and compile customer-uploaded documents department-wise
         $departmentDocuments = [];
@@ -285,7 +308,21 @@ class MasterPipelineController extends Controller
                 }
             })->latest('id')->first();
 
+        if (!$ecCertificate && \App\Models\EcCertificate::onlyTrashed()->where(function ($q) use ($master) {
+            $q->where('environment_project_id',$master->environment_project_id ?: 0)
+                ->orWhere('lease_application_id',$master->lease_application_id ?: 0);
+        })->exists()) $hiddenStages[] = 'ec_certificate';
+        if (!$ecCompliance && \App\Models\EcCompliance::onlyTrashed()->where(function ($q) use ($master,$ecCertificate) {
+            $q->where('environment_project_id',$master->environment_project_id ?: 0)
+                ->orWhere('ec_certificate_id',$ecCertificate?->id ?: 0);
+        })->exists()) $hiddenStages[] = 'ec_compliance';
+        foreach ($hiddenStages as $hidden) unset($departments[$hidden],$timelineData['department_metrics'][$hidden],$departmentDocuments[$hidden]);
+        $timelineData['movements'] = $timelineData['movements']->reject(fn ($m) =>
+            in_array($m->from_department,$hiddenStages,true) || in_array($m->to_department,$hiddenStages,true))->values();
+        $master->setRelation('movements',$timelineData['movements']);
+
         return view('pages.master_pipeline.timeline', compact(
+            'hiddenStages',
             'master',
             'customer',
             'ecCompliance',

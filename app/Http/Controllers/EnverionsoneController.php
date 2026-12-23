@@ -1002,7 +1002,7 @@ class EnverionsoneController extends Controller
     public function updateDetails(Request $request, int $id)
     {
         $project = EnvironmentProject::findOrFail($id);
-        $this->guardCompleted($project);
+        \App\Services\ApplicationEditAccess::guardIntake('environment', $project, route('eviron.show', $project->id));
         if (\App\Support\CompletedEdit::isOverride($project->isCompleted())) {
             \App\Support\CompletedEdit::audit($project, "EC project {$project->project_code}", 'corrected details of');
         }

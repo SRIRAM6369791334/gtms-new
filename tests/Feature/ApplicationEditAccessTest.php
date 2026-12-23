@@ -1,0 +1,266 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\LeaseApplication;
+use App\Models\PptApplication;
+use App\Models\User;
+use App\Services\ApplicationEditAccess as Access;
+use App\Services\ApplicationTrash;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+class ApplicationEditAccessTest extends TestCase
+{
+    private User $admin;
+
+    private User $staff;
+
+    private User $other;
+
+    private const ROOT = '/application-corrections/';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['database.default' => 'corrections_test', 'database.connections.corrections_test' => ['driver' => 'sqlite', 'database' => ':memory:'],
+            'session.driver' => 'array', 'cache.default' => 'array']);
+        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+        $this->freezeTime();
+        (require database_path('migrations/2026_07_06_113339_create_permission_tables.php'))->up();
+        (require database_path('migrations/2026_12_23_210000_create_application_edit_grants.php'))->up();
+        DB::statement('CREATE TABLE users (id integer primary key, user_code text, name text, email text, status integer, branch_id integer, role_id integer)');
+        DB::statement('CREATE TABLE lease_survey_numbers (id integer primary key, lease_application_id integer, survey_no text,created_at text,updated_at text)');
+        DB::statement('CREATE TABLE lease_application_land_parcels (id integer primary key,lease_application_id integer, sort_order integer,survey_number text, village text,updated_at text)');
+        foreach (ApplicationTrash::TYPES as $module => [$class,$label,$key]) {
+            $table = (new $class)->getTable();
+            DB::statement("CREATE TABLE $table (id integer primary key,$key text, status text, survey_status text, branch_id integer, created_by integer, updated_at text,deleted_at text, submitted_at text,stage text, b1_stage text,category text,environment_project_id integer,revision_ppt_id integer,village text,location text,project_name text,organization_name text,applicant_name text,paid_amount numeric)");
+            DB::table($table)->insert(['id' => 1, $key => 'TEST-'.$module, 'created_by' => 2, 'status' => 'approved', 'survey_status' => 'completed', 'stage' => '6.3', 'paid_amount' => 100,
+                'submitted_at' => now(), 'branch_id' => 3, 'environment_project_id' => 1]);
+            Permission::create(['name' => Access::permission($module)]);
+        }
+        DB::table('users')->insert([
+            ['id' => 1, 'name' => 'Manager', 'status' => 1, 'branch_id' => null],
+            ['id' => 2, 'name' => 'Selected user', 'status' => 1, 'branch_id' => 3],
+            ['id' => 3, 'name' => 'Other user', 'status' => 1, 'branch_id' => 3],
+        ]);
+        $this->admin = User::findOrFail(1);
+        $this->admin->assignRole(Role::create(['name' => 'Super Admin']));
+        $this->staff = User::findOrFail(2);
+        $this->other = User::findOrFail(3);
+        $this->staff->givePermissionTo(Permission::all());
+        $this->other->givePermissionTo(Permission::all());
+    }
+
+    private function grant(string $module = 'lease', array $custom = []): object
+    {
+        $url = self::ROOT.$module.'/1/access';
+        $this->actingAs($this->admin)->getJson($url)->assertOk()->assertSee('Selected user')->assertSee('Enable Edit');
+        $this->postJson($url, $custom + ['action' => 'grant', 'duration' => '60', 'user_id' => 2])->assertOk()->assertSee('Revoke Access');
+
+        return DB::table('application_edit_grants')->latest('id')->first();
+    }
+
+    private function form(string $module): array
+    {
+        $response = $this->actingAs($this->staff)->getJson(self::ROOT.$module.'/1/edit')->assertOk()->assertSee('Submit Correction');
+        $data = [];
+        foreach (['grant' => 'grant_id', 'version' => 'version', 'base' => 'base'] as $name => $key) {
+            preg_match('/data-'.$name.'="([^"]+)"/', $response->json('html'), $matches);
+            $data[$key] = $matches[1];
+        }
+
+        return $data;
+    }
+
+    public static function cases(): array
+    {
+        return [['lease', 'village', 'submitted'], ['lease', 'village', 'under_scrutiny'], ['lease', 'village', 'approved'],
+            ['mining', 'village', 'scrutiny'], ['environment', 'location', 'draft'], ['environment', 'location', 'approved'],
+            ['ppt', 'project_name', 'approved'], ['ec_certificate', 'applicant_name', 'active'], ['ec_compliance', 'project_name', 'uploaded_to_parivesh'],
+            ['dgps', 'location', 'completed'], ['drone', 'location', 'report_signed'], ['nabet', 'organization_name', 'accredited']];
+    }
+
+    #[DataProvider('cases')]
+    public function test_timed_access_allows_repeated_submits_and_keeps_status_and_payments(string $module, string $key, string $status): void
+    {
+        [$class] = ApplicationTrash::TYPES[$module];
+        $table = (new $class)->getTable();
+        $statusField = in_array($module, ['dgps', 'drone']) ? 'survey_status' : 'status';
+        DB::table($table)->update([$statusField => $status, 'category' => $status === 'approved' ? 'B2' : 'B1']);
+        $url = self::ROOT.$module.'/1/edit';
+        $grant = $this->grant($module);
+        $this->assertSame(now()->addHour()->toDateTimeString(), $grant->expires_at);
+        $this->actingAs($this->other)->getJson($url)->assertForbidden();
+        $form = $this->form($module);
+        $this->assertNotNull(Access::button($module, $class::findOrFail(1)));
+        foreach (['paid_amount', 'status', 'branch_id', 'customer_id', 'invoice_id', 'document_id'] as $forbidden) {
+            $this->postJson($url, $form + ['action' => 'submit', 'fields' => [$key => 'Wrong', $forbidden => '123']])->assertUnprocessable();
+        }
+        $this->postJson($url, $form + ['action' => 'draft', 'fields' => [$key => 'Draft value']])->assertOk();
+        $this->assertNull(DB::table($table)->value($key));
+        $this->getJson($url)->assertSee('Draft value');
+        $this->postJson($url, $form + ['action' => 'submit', 'fields' => [$key => 'Old tab']])->assertConflict();
+        foreach (['First', 'Second'] as $value) {
+            $this->travel(15)->minutes();
+            $this->postJson($url, $this->form($module) + ['action' => 'submit', 'fields' => [$key => $value]])->assertOk();
+        }
+        $this->assertSame('Second', DB::table($table)->value($key));
+        $this->assertSame($status, DB::table($table)->value($statusField));
+        $this->assertEquals(100, DB::table($table)->value('paid_amount'));
+        $this->assertSame(2, DB::table('application_edit_history')->where('action', 'Submitted')->count());
+        $this->assertSame($grant->expires_at, DB::table('application_edit_grants')->value('expires_at'));
+        $form = $this->form($module);
+        $this->travel(30)->minutes();
+        $this->getJson($url)->assertForbidden();
+        $this->postJson($url, $form + ['action' => 'submit', 'fields' => [$key => 'Late']])->assertForbidden();
+        $this->assertSame('Second', DB::table($table)->value($key));
+        $this->actingAs($this->admin)->getJson(self::ROOT.$module.'/1/access')->assertOk()->assertSee('First')->assertSee('Second');
+    }
+
+    public function test_access_lookup_shows_the_linked_customer_and_only_eligible_user_details(): void
+    {
+        DB::statement('ALTER TABLE lease_applications ADD COLUMN customer_id integer');
+        DB::statement('CREATE TABLE customers (id integer primary key, mimas_no text, customer_name text, company_name text, email text, deleted_at text)');
+        DB::table('customers')->insert(['id' => 9, 'customer_name' => 'Test Customer', 'email' => 'customer@example.test']);
+        DB::table('lease_applications')->update(['customer_id' => 9]);
+        DB::table('users')->where('id', 2)->update(['user_code' => 'LUK_002', 'email' => 'test-staff@example.test']);
+        DB::table('users')->where('id', 3)->update(['email' => 'another-branch@example.test', 'branch_id' => 7]);
+        $url = self::ROOT.'lease/1/access';
+        $response = $this->actingAs($this->admin)->getJson($url)->assertOk();
+        $html = $response->json('html');
+        foreach (['CUST-0009', 'Test Customer', 'customer@example.test', 'role="combobox"', 'LUK_002', 'test-staff@example.test', 'Selected user', 'name="duration" value="1 hour"'] as $visible) {
+            $this->assertStringContainsString($visible, $html);
+        }
+        $this->assertStringNotContainsString('another-branch@example.test', $html);
+        $this->assertStringNotContainsString('<select', $html);
+        DB::table('customers')->update(['mimas_no' => 'TN-MMS-0009']);
+        $this->getJson($url)->assertSee('TN-MMS-0009');
+        $this->postJson($url, ['action' => 'grant', 'duration' => '45 min', 'user_id' => 9])->assertNotFound();
+        $this->postJson($url, ['action' => 'grant', 'duration' => '45 min', 'user_id' => 3])->assertForbidden();
+        $this->assertSame(0, DB::table('application_edit_grants')->count());
+        $this->postJson($url, ['action' => 'grant', 'duration' => '45 min', 'user_id' => 2])->assertOk()->assertSee('test-staff@example.test');
+        $this->assertSame(2, DB::table('application_edit_grants')->value('user_id'));
+    }
+
+    public function test_typed_durations_and_extensions_accept_minutes_or_hours_and_reject_bad_input(): void
+    {
+        $url = self::ROOT.'lease/1/access';
+        $this->actingAs($this->admin);
+        foreach (['0', '-12', '1 hour 70 min', 'soon', '1.5', '', []] as $invalid) {
+            $this->postJson($url, ['action' => 'grant', 'user_id' => 2, 'duration' => $invalid])->assertUnprocessable();
+        }
+        $this->assertSame(0, DB::table('application_edit_grants')->count());
+        $grant = $this->grant('lease', ['duration' => '1h 30m']);
+        $minutes = 90;
+        $this->assertSame(now()->addMinutes($minutes)->toDateTimeString(), $grant->expires_at);
+        foreach (['1 hour' => 60, '30m' => 30, '2 hours' => 120, '45 min' => 45, 90 => 90] as $input => $amount) {
+            $this->postJson($url, ['action' => 'extend', 'grant_id' => $grant->id, 'duration' => $input])->assertOk();
+            $minutes += $amount;
+            $this->assertSame(now()->addMinutes($minutes)->toDateTimeString(), DB::table('application_edit_grants')->value('expires_at'));
+        }
+    }
+
+    public function test_grant_cannot_reopen_the_full_mining_wizard(): void
+    {
+        $this->staff->givePermissionTo(Permission::create(['name' => 'mining.create']));
+        $this->grant('mining');
+        $this->form('mining');
+        foreach (['/newapplication', '/newapplication/autosave'] as $path) {
+            $this->postJson($path, ['mining_app_id' => 1])->assertForbidden()->assertSee('Use Edit');
+        }
+    }
+
+    public function test_ppt_revision_resume_stays_available_until_completion(): void
+    {
+        $ppt = PptApplication::findOrFail(1);
+        $ppt->status = 'agenda_scheduled';
+        $ppt->revision_resume_step = 4;
+        $this->assertFalse(Access::eligible('ppt', $ppt));
+        $ppt->status = 'approved';
+        $this->assertTrue(Access::eligible('ppt', $ppt));
+    }
+
+    public function test_phone_correction_validates_against_the_existing_secondary_number(): void
+    {
+        DB::statement('ALTER TABLE lease_applications ADD COLUMN contact_mobile text');
+        DB::statement('ALTER TABLE lease_applications ADD COLUMN secondary_contact_mobile text');
+        DB::table('lease_applications')->update(['secondary_contact_mobile' => '9876543210']);
+        $this->grant();
+        $form = $this->form('lease') + ['action' => 'submit'];
+        foreach (['123', '9876543210'] as $invalid) {
+            $this->postJson(self::ROOT.'lease/1/edit', $form + ['fields' => ['contact_mobile' => $invalid]])->assertUnprocessable();
+        }
+        $this->postJson(self::ROOT.'lease/1/edit', $form + ['fields' => ['contact_mobile' => '9876543211']])->assertOk();
+    }
+
+    public function test_only_one_of_six_leases_and_its_own_surveys_can_change(): void
+    {
+        foreach (range(2, 6) as $id) {
+            DB::table('lease_applications')->insert(['id' => $id, 'status' => 'submitted', 'branch_id' => 3, 'created_by' => 2]);
+        }
+        DB::table('lease_survey_numbers')->insert([['id' => 3, 'lease_application_id' => 1, 'survey_no' => '123'], ['id' => 4, 'lease_application_id' => 2, 'survey_no' => '555']]);
+        DB::table('lease_application_land_parcels')->insert(['id' => 6, 'lease_application_id' => 1, 'survey_number' => '200']);
+        $this->grant();
+        $form = $this->form('lease');
+        foreach (range(2, 6) as $id) {
+            $this->getJson(self::ROOT."lease/$id/edit")->assertForbidden();
+        }
+        $this->getJson(self::ROOT.'mining/1/edit')->assertForbidden();
+        $this->postJson(self::ROOT.'lease/1/edit', $form + ['action' => 'submit', 'fields' => ['survey_4' => 'Changed']])->assertUnprocessable();
+        $this->postJson(self::ROOT.'lease/1/edit', $form + ['action' => 'submit', 'fields' => ['survey_3' => '123A', 'parcel_6' => '200B']])->assertOk();
+        $this->assertSame(['123A', '555'], DB::table('lease_survey_numbers')->orderBy('id')->pluck('survey_no')->all());
+        $this->assertSame('200B', DB::table('lease_application_land_parcels')->value('survey_number'));
+    }
+
+    public function test_grant_extend_revoke_and_new_grant_reject_stale_forms(): void
+    {
+        $url = self::ROOT.'lease/1/access';
+        $this->actingAs($this->staff)->getJson($url)->assertForbidden();
+        $this->other->assignRole(Role::create(['name' => 'Admin']));
+        $this->actingAs($this->other)->postJson($url, ['action' => 'grant', 'user_id' => 2, 'duration' => '60'])->assertForbidden();
+        $grant = $this->grant('lease', ['duration' => 'custom', 'until' => now()->addMinutes(20)->format('Y-m-d\TH:i')]);
+        $this->postJson($url, ['action' => 'grant', 'user_id' => 2, 'duration' => '60'])->assertConflict();
+        $old = $this->form('lease');
+        $this->actingAs($this->admin)->postJson($url, ['action' => 'extend', 'grant_id' => $grant->id, 'duration' => '30'])->assertOk();
+        $this->travel(25)->minutes();
+        $this->form('lease');
+        $this->getJson(self::ROOT.'lease/1/timing')->assertOk()
+            ->assertJsonPath('until', now()->addMinutes(25)->startOfMinute()->timestamp);
+        $this->actingAs($this->admin)->postJson($url, ['action' => 'revoke', 'grant_id' => $grant->id])->assertOk();
+        $this->actingAs($this->staff)->getJson(self::ROOT.'lease/1/edit')->assertForbidden();
+        $this->getJson(self::ROOT.'lease/1/timing')->assertForbidden();
+        $this->grant();
+        $this->actingAs($this->staff)->postJson(self::ROOT.'lease/1/edit', $old + ['action' => 'submit', 'fields' => ['village' => 'Old']])->assertConflict();
+    }
+
+    public function test_disabled_user_wrong_branch_missing_permission_drafts_stage_change_and_trash(): void
+    {
+        $url = self::ROOT.'lease/1/access';
+        $body = ['action' => 'grant', 'user_id' => 2, 'duration' => '60'];
+        $this->actingAs($this->admin);
+        foreach ([['status' => 0], ['status' => 1, 'branch_id' => 7]] as $attrs) {
+            DB::table('users')->where('id', 2)->update($attrs);
+            $this->postJson($url, $body)->assertForbidden();
+        }
+        DB::table('users')->where('id', 2)->update(['branch_id' => 3]);
+        $this->staff->revokePermissionTo('application.view');
+        $this->postJson($url, $body)->assertForbidden();
+        $this->staff->givePermissionTo('application.view');
+        DB::table('lease_applications')->update(['status' => 'draft']);
+        $this->postJson($url, $body)->assertConflict();
+        DB::table('lease_applications')->update(['status' => 'submitted']);
+        $this->grant();
+        $app = LeaseApplication::findOrFail(1);
+        $app->update(['status' => 'approved']);
+        $app->update(['status' => 'submitted']);
+        $this->actingAs($this->staff)->getJson(self::ROOT.'lease/1/edit')->assertForbidden();
+        $this->grant();
+        $app->delete();
+        $app->restoreQuietly();
+        $this->actingAs($this->staff)->getJson(self::ROOT.'lease/1/edit')->assertForbidden();
+    }
+}

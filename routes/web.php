@@ -58,6 +58,22 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated System Routes
 Route::middleware('auth')->group(function () {
+    Route::controller(\App\Http\Controllers\ApplicationCorrectionController::class)
+        ->prefix('application-corrections/{module}/{id}')->name('corrections.')->whereNumber('id')->group(function () {
+            Route::match(['GET','POST'], '/access', 'manage')->name('manage');
+            Route::get('/timing', 'timing')->name('timing');
+            Route::get('/edit', 'edit')->name('edit');
+            Route::post('/edit', 'save')->name('save');
+        });
+
+    Route::controller(\App\Http\Controllers\ApplicationTrashController::class)
+        ->prefix('deleted-applications')->name('trash.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/progress', 'progress')->name('progress');
+            Route::get('/{module}/{id}/{action}', 'preview')->whereNumber('id')->name('preview');
+            Route::match(['POST','DELETE'], '/{module}/{id}/{action}', 'submit')->whereNumber('id')->name('submit');
+        });
+
     Route::controller(\App\Http\Controllers\SuperAdminPasswordController::class)
         ->prefix('profile/reset-password')->name('super-password.')->group(function () {
             Route::get('/', 'show')->name('show');

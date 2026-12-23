@@ -66,7 +66,7 @@ class InvoiceNumbering
      * A customer-level invoice (Customer Tracking). The same selection with the
      * same amounts is the same invoice; a change in either is a new invoice.
      */
-    public function forTracking(Customer $customer, string $type, string $signature): IssuedInvoice
+    public function forTracking(Customer $customer, string $type, string $signature, array $applicationKeys): IssuedInvoice
     {
         $existing = IssuedInvoice::where('source', 'tracking')
             ->where('customer_id', $customer->id)
@@ -78,6 +78,7 @@ class InvoiceNumbering
         }
         return $this->issue($type, [
             'source'       => 'tracking',
+            'snapshot'     => ['application_keys' => $applicationKeys],
             'customer_id'  => $customer->id,
             'signature'    => $signature,
             'invoice_date' => now()->toDateString(),

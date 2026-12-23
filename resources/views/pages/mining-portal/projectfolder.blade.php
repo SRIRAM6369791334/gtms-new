@@ -1782,6 +1782,7 @@ table.pf-table thead th,
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                            @include('pages.corrections.button', ['module'=>'mining', 'record'=>$application])
                             <a href="{{ route('projectfolder') }}" class="btn btn-sm btn-outline-secondary px-2 py-1" style="font-size:0.75rem;">
                                 <i class="fa fa-arrow-left me-1"></i>Back to Folders Index
                             </a>

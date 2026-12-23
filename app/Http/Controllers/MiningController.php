@@ -117,7 +117,7 @@ class MiningController extends Controller
             ])->find($request->input('resume'));
 
             if ($resumeApp) {
-                \App\Support\CompletedEdit::guard($resumeApp->isCompleted(), route('projectfolder'));
+                \App\Services\ApplicationEditAccess::guardIntake('mining', $resumeApp, route('projectfolder'));
                 $customer = $resumeApp->customer;
                 $lease = $resumeApp->leaseApplication;
                 $mineralIds = $resumeApp->minerals->isNotEmpty()
@@ -237,6 +237,10 @@ class MiningController extends Controller
      */
     public function store(Request $request)
     {
+        // Authorize an existing plan before any customer updates.
+        if ($request->filled('mining_app_id')) {
+            \App\Services\ApplicationEditAccess::guardIntake('mining', MiningApplication::findOrFail($request->integer('mining_app_id')), route('projectfolder'));
+        }
         $now = NatureOfWork::find($request->nature_of_work_id);
         $isMiningPlan = $now && strtolower(trim($now->name)) === 'mining plan';
         $isOthersNatureOfWork = $now && strtolower(trim($now->name)) === 'others';
@@ -412,7 +416,7 @@ class MiningController extends Controller
             $master = $this->resolveMasterProject($request, true, $customerId ?? null);
             $commonId = $master?->master_application_id;
 
-            $miningApp = MiningApplication::create([
+            $miningApp = app(\App\Services\MiningReplacement::class)->create([
                 'common_id'           => $commonId,
                 'master_project_id'   => $master?->id,
                 'lease_application_id'=> $request->input('lease_application_id') ?: null,
@@ -650,6 +654,10 @@ class MiningController extends Controller
 
         session()->forget('mining_wizard_draft_id');
 
+        if ($replacement = app(\App\Services\MiningReplacement::class)->review($miningApp)) {
+            return redirect()->to($replacement['url']);
+        }
+
         // PPT revision loop: corrections saved -> next choose Move to PPT / Move to EC
         if ($miningApp->fresh()->revision_ppt_id) {
             return redirect()->route('process', ['id' => $miningApp->id])
@@ -668,7 +676,7 @@ class MiningController extends Controller
         $appId = $request->input('mining_app_id');
         $step = max(1, min(9, (int)$request->input('current_step', 1)));
         if ($appId && ($lockedApp = MiningApplication::find($appId))) {
-            \App\Support\CompletedEdit::guard($lockedApp->isCompleted(), route('projectfolder'));
+            \App\Services\ApplicationEditAccess::guardIntake('mining', $lockedApp, route('projectfolder'));
         }
 
         $autoValidityUnit = $request->input('validity_unit') === 'months' ? 'months' : 'years';
@@ -841,7 +849,7 @@ class MiningController extends Controller
             $master = $this->resolveMasterProject($request, false, $customerId ?? null);
             $commonId = $master?->master_application_id;
 
-            $miningApp = MiningApplication::create([
+            $miningApp = app(\App\Services\MiningReplacement::class)->create([
                 'common_id'                 => $commonId,
                 'master_project_id'         => $master?->id,
                 'lease_application_id'      => $request->input('lease_application_id') ?: null,
@@ -900,6 +908,7 @@ class MiningController extends Controller
             'common_id'      => $miningApp->common_id,
             'current_step'   => $miningApp->current_step,
             'message'        => 'Step auto-saved successfully.',
+            'replacement' => app(\App\Services\MiningReplacement::class)->review($miningApp),
         ]);
     }
 

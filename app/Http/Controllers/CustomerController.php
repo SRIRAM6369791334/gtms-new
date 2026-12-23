@@ -2868,12 +2868,18 @@ class CustomerController extends Controller
             return redirect()->route('viewapplication', ['id' => $id])->with('error', $msg);
         }
 
+        if ($request->boolean('final_rejection')) {
+            $app->update(['status' => 'rejected']);
+            $this->logActivity($id, 'application_rejected', 'Rejected: '.$request->reason);
+            return redirect()->route('viewapplication', ['id'=>$id])->with('warning','Application rejected.');
+        }
+
         $app->update([
             'status'       => 'revision_required',
             'current_step' => 5,
         ]);
 
-        $this->logActivity($id, 'application_rejected', 'Sent back for revision. Reason: ' . $request->reason);
+        $this->logActivity($id, 'application_revision_requested', 'Sent back for revision. Reason: ' . $request->reason);
 
         if ($request->ajax()) {
             return response()->json(['status' => 1, 'message' => 'Application sent back for document correction.']);
@@ -3016,7 +3022,7 @@ class CustomerController extends Controller
         }
 
         // 4. Create Mining Application Record
-        $miningApp = MiningApplication::create([
+        $miningApp = app(\App\Services\MiningReplacement::class)->create([
             'common_id'            => $commonId,
             'application_no'       => $miningAppNo,
             'customer_id'          => $lease->customer_id,
@@ -3145,6 +3151,13 @@ class CustomerController extends Controller
         }
 
         $successMsg = "Successfully transitioned to Mining Plan domain under Common ID: {$commonId}! {$clonedCount} verified statutory documents auto-carried.";
+        $replacement = app(\App\Services\MiningReplacement::class)->review($miningApp);
+        if ($replacement) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['status'=>1,'replacement'=>$replacement,'redirect'=>$replacement['url']]);
+            }
+            return redirect()->to($replacement['url']);
+        }
         $redirectUrl = route('viewapplication', ['id' => $lease->id]);
 
         if ($request->ajax() || $request->wantsJson()) {

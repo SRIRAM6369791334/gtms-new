@@ -565,7 +565,8 @@ class PaymentReceiptController extends Controller implements HasMiddleware
         $set = DB::transaction(function () use ($receipts, $date, $fields) {
             // two users (or a double click) creating the same selection at once: the second waits
             // here until the first has its numbers, then finds and reuses them (no second set)
-            PaymentReceipt::whereIn('id', $receipts->pluck('id'))->orderBy('id')->lockForUpdate()->get(['id']);
+            $locked = PaymentReceipt::whereIn('id', $receipts->pluck('id'))->orderBy('id')->lockForUpdate()->get(['id']);
+            abort_unless($locked->count() === $receipts->count(), 409, 'A selected receipt is no longer available. Refresh and try again.');
             $set = app(\App\Services\InvoiceNumbering::class)
                 ->forCombined((int) $receipts->first()->customer_id, self::combinedSignature($receipts), $date);
             foreach ($set as $invoice) {

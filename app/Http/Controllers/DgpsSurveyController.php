@@ -94,7 +94,7 @@ class DgpsSurveyController extends Controller
         if ($request->filled('resume')) {
             $s = DgpsSurvey::find((int) $request->input('resume'));
             if ($s) {
-                $this->guardCompleted($s);
+                \App\Services\ApplicationEditAccess::guardIntake('dgps', $s, $s ? route('dgps-survey.show', $s->id) : url()->previous());
                 session(['dgps_wizard_id' => $s->id]);
                 return $s;
             }
@@ -102,7 +102,7 @@ class DgpsSurveyController extends Controller
         $id = session('dgps_wizard_id');
         $s = $id ? DgpsSurvey::find($id) : null;
         if ($s) {
-            $this->guardCompleted($s);
+            \App\Services\ApplicationEditAccess::guardIntake('dgps', $s, $s ? route('dgps-survey.show', $s->id) : url()->previous());
         }
         return $s;
     }

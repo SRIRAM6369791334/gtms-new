@@ -18,6 +18,7 @@
       </p>
     </div>
     <div class="d-flex gap-2">
+      @include('pages.corrections.button', ['module'=>'environment','record'=>$project])
       @if(in_array($project->status, ['approved', 'reported']))
         <a href="{{ route('ec-certificate.step', ['step' => 1, 'project_id' => $project->id]) }}" class="btn btn-success">
           <i class="fa fa-certificate me-1"></i> Issue EC Certificate

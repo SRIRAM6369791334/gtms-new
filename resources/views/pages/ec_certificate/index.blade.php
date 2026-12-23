@@ -1162,6 +1162,11 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 </style>
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'ec_certificate']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid ec-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1576,6 +1581,10 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                   @endif
                   @endif
                 </div>
+                @include('pages.corrections.button', ['module'=>'ec_certificate', 'record'=>$cert])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['ec_certificate',$cert->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
               </td>
             </tr>
             @endforeach

@@ -1043,7 +1043,8 @@ body[data-theme-version="dark"] .dataTables_paginate .paginate_button.current {
                                     <div class="usr-action-dock">
                                         @php
                                             $targetIsAdmin = $user->hasRole('Super Admin') || $user->hasRole('Admin');
-                                            $canManageTarget = ($isSuperAdmin ?? false) || !$targetIsAdmin;
+                                            $canManageTarget = (($isSuperAdmin ?? false) || !$targetIsAdmin)
+                                                && !$user->isProtectedFrom(auth()->user());
                                         @endphp
 
                                         @can('users.edit')
@@ -1070,7 +1071,7 @@ body[data-theme-version="dark"] .dataTables_paginate .paginate_button.current {
                                         @endcan
 
                                         @can('users.delete')
-                                        @if($user->id !== auth()->id() && !($user->hasRole('Admin') && $users->where('role_id', $user->role_id)->count() <= 1))
+                                        @if($user->id !== auth()->id() && (auth()->user()->hasRole('Super Admin') || !$user->hasRole('Admin') || $users->where('role_id', $user->role_id)->count() > 1))
                                             @if($canManageTarget)
                                             <button type="button" class="usr-action-btn btn-delete deleteuserBtn"
                                                 title="Delete User"

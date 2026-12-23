@@ -111,14 +111,14 @@ class EcComplianceController extends Controller
         if ($request->filled('resume')) {
             $c = EcCompliance::find((int) $request->input('resume'));
             if ($c) {
-                $this->guardCompleted($c);
+                \App\Services\ApplicationEditAccess::guardIntake('ec_compliance', $c, $c ? route('ec-compliance.show', $c->id) : url()->previous());
                 session(['ec_compliance_id' => $c->id]);
                 return $c;
             }
         }
         $id = session('ec_compliance_id');
         $c = $id ? EcCompliance::find($id) : null;
-        $this->guardCompleted($c);
+        \App\Services\ApplicationEditAccess::guardIntake('ec_compliance', $c, $c ? route('ec-compliance.show', $c->id) : url()->previous());
         return $c;
     }
 

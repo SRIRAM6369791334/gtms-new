@@ -1440,6 +1440,7 @@ body[data-theme-version="dark"] .mpt-tab-pill.active {
         'survey_drone'   => $master->droneSurvey ? (in_array(strtolower((string) $master->droneSurvey->survey_status), ['completed', 'verified', 'deliverables_ready', 'report_signed'], true) ? 'completed' : 'in_progress') : null,
     ];
 
+    $pipelineNodes = array_values(array_filter($pipelineNodes, fn ($node) => !in_array($node['key'], $hiddenStages, true)));
     $movements = $timelineData['movements'];
     $movementDepts = $movements->pluck('from_department')
         ->merge($movements->pluck('to_department'))

@@ -105,10 +105,14 @@ class DroneSurvey extends Model
         return $this->belongsTo(DgpsSurvey::class);
     }
 
-    /** public/uploads/drone/{survey no} */
+    /** Keep generated legacy folders. Free-form references must never become paths. */
     public function uploadDir(): string
     {
-        return 'uploads/drone/' . (preg_replace('/[^A-Za-z0-9_\-]/', '_', (string) $this->survey_no) ?: 'draft');
+        if (preg_match('/\ADRN-[0-9]{4}-[0-9]+\z/', (string) $this->survey_no)) {
+            return 'uploads/drone/' . $this->survey_no;
+        }
+
+        return 'uploads/drone/by-id/' . $this->getKey();
     }
 
     public function getLeaseAreaNumericAttribute(): ?float
@@ -160,7 +164,14 @@ class DroneSurvey extends Model
     /** Step 3 extracted material rows (mineral, m³, bulk density, MT). */
     public function extractions(): HasMany
     {
-        return $this->hasMany(DroneExtraction::class, 'drone_survey_id')->orderBy('sort_order')->orderBy('id');
+        return $this->hasMany(DroneExtraction::class, 'drone_survey_id')
+            ->where('material_type', 'extracted')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function dumpedMinerals(): HasMany
+    {
+        return $this->hasMany(DroneExtraction::class, 'drone_survey_id')
+            ->where('material_type', 'dumped')->orderBy('sort_order')->orderBy('id');
     }
 
     /** Step 2 flights (the first one is also kept in this survey's own columns). */

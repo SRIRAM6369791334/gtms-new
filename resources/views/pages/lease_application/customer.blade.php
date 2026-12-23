@@ -1290,6 +1290,11 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
 </style>
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'lease']) }}">Trash</a></div> -->
+@endif
+
     <div class="container-fluid app-directory-container">
 
         <!-- 1. Executive Cockpit Header Suite -->
@@ -1738,7 +1743,11 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                                         @endcan
                                     @endif
                                 </div>
-                            </td>
+                @include('pages.corrections.button', ['module'=>'lease', 'record'=>$app])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['lease',$app->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
+              </td>
                         </tr>
                         @empty
                         <tr>

@@ -593,6 +593,7 @@
 
           <!-- Quick Action Icon Toolbar (Single Clean Header Bar matching ViewApplication) -->
           <div class="dossier-toolbar-actions">
+            @include('pages.corrections.button', ['module'=>'nabet','record'=>$application])
             <a href="{{ route('nabet.print', ['id' => $application->id]) }}" target="_blank" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Open Official Dossier Report">
               <i class="bi bi-file-earmark-pdf text-danger"></i>
               <span class="tool-label">PDF</span>
@@ -620,6 +621,7 @@
               </a>
             @endcan
 
+            @if(!$application->submitted_at || \App\Support\CompletedEdit::allowed())
             @can('nabet.edit')
               <a href="{{ route('nabet.index', ['id' => $application->id]) }}?step=1" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Edit Application in 10-Step Wizard">
                 <i class="bi bi-pencil-square text-primary"></i>
@@ -627,6 +629,7 @@
               </a>
             @endcan
 
+            @endif
             @can('nabet.create')
               <a href="{{ route('nabet.index') }}" class="btn-dossier-tool active-primary" data-bs-toggle="tooltip" title="New NABET Application">
                 <i class="bi bi-plus-lg"></i>

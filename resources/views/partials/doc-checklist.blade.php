@@ -166,8 +166,28 @@ body[data-theme-version="dark"] .ecc-add { background:#0f172a; border-color:#334
               const x = new XMLHttpRequest(); x.open('POST', URLS.upload, true);
               x.setRequestHeader('Accept', 'application/json'); x.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
               x.upload.onprogress = (ev) => { if (ev.lengthComputable) bar.style.width = Math.round(ev.loaded / ev.total * 100) + '%'; };
-              x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch (er) {}
-                if (x.status < 300 && r.status) resolve(r); else reject(new Error((r.errors && Object.values(r.errors)[0]?.[0]) || r.message || 'Upload failed.')); };
+              x.onload = () => {
+                let r;
+                try { r = JSON.parse(x.responseText.trim()); } catch { /* Non-JSON server response */ }
+                if (x.status >= 200 && x.status < 300 && r?.status && r.doc) {
+                  resolve(r);
+                  return;
+                }
+                const messages = {
+                  401: 'Sign in again, then retry the upload.',
+                  403: 'You do not have permission to upload this document.',
+                  413: 'The file exceeds the server upload limit.',
+                  419: 'Your session expired. Refresh the page and sign in again.',
+                  429: 'Too many requests. Wait a minute and try again.'
+                };
+                const redirected = x.responseURL && new URL(x.responseURL).pathname !== new URL(URLS.upload, location.href).pathname;
+                const message = (r?.errors && Object.values(r.errors)[0]?.[0])
+                  || (x.status < 500 && r?.message)
+                  || messages[x.status]
+                  || (redirected ? 'Upload redirected. Refresh the page and check your login.'
+                    : 'Unexpected server response. Refresh the page to check whether the file was saved.');
+                reject(new Error(message + ' (HTTP ' + x.status + ')'));
+              };
               x.onerror = () => reject(new Error('Network error. Please try again.'));
               x.send(fd);
             });

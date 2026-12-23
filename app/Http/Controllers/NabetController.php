@@ -85,6 +85,7 @@ class NabetController extends Controller
 
             return [
                 'id'               => $app->id,
+                'canOpenEditor'    => !$app->submitted_at || \App\Support\CompletedEdit::allowed(),
                 'appNo'            => $app->application_no,
                 'commonId'         => $app->common_id ?: ('GTMS-' . $app->application_no),
                 'initials'         => $initials,
@@ -116,6 +117,7 @@ class NabetController extends Controller
         return view('pages.nabet.directory', [
             'kpis'    => $kpis,
             'records' => $records,
+            'applications' => $applications,
         ]);
     }
 
@@ -222,6 +224,11 @@ class NabetController extends Controller
         }
 
         $userId = Auth::id();
+
+        // Keep the repository and assessment workflow available independently.
+        if ($application->submitted_at && (in_array($step, [1, 2, 10], true) || $request->has('category_code'))) {
+            \App\Support\CompletedEdit::guard(true, route('nabet.show', $application->id));
+        }
 
         if ($step === 1 || $request->has('category_code')) {
             $code = strtoupper((string) $request->input('category_code', $application->category_code ?: 'EIA'));
@@ -892,10 +899,11 @@ class NabetController extends Controller
      */
     public function destroyApplication(NabetApplication $application): JsonResponse
     {
-        $application->update(['status' => 'archived', 'updated_by' => Auth::id()]);
-        $application->delete();
-
-        return response()->json(['status' => 1, 'message' => 'Application archived successfully.']);
+        $trash = app(\App\Services\ApplicationTrash::class);
+        $trash->authorize();
+        $input = request()->validate(['reason'=>'required|string|max:1000','token'=>'required|string|size:64','confirm'=>'accepted']);
+        $trash->apply('nabet', $application->id, 'trash', $input);
+        return response()->json(['status'=>1,'message'=>'Moved to Trash']);
     }
 
     /**

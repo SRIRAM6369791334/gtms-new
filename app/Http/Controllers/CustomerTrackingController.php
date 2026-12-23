@@ -1685,7 +1685,9 @@ class CustomerTrackingController extends Controller
         if (empty($data['items']) || empty($data['issueSignature'])) {
             return $this->noBillableItems($customerModel, $data);
         }
-        app(\App\Services\InvoiceNumbering::class)->forTracking($customerModel, $type, $data['issueSignature']);
+        app(\App\Services\InvoiceNumbering::class)->forTracking(
+            $customerModel, $type, $data['issueSignature'], array_column($data['items'], 'key')
+        );
         $params = ['customer' => $customerModel->slug ?: $customerModel->id];
         if ($request->filled('apps')) {
             $params['apps'] = $request->input('apps');

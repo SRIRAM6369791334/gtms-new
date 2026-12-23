@@ -1122,6 +1122,11 @@ body[data-theme-version="dark"] .content-body .text-secondary {
 @endphp
 
 <div class="content-body default-height">
+@if(auth()->user()?->hasRole('Super Admin'))
+<!-- <div class="d-flex justify-content-end align-items-center gap-3 mx-4 my-2"><strong>Active applications</strong>
+<a class="btn btn-sm btn-outline-secondary" href="{{ route('trash.index',['module'=>'ec_compliance']) }}">Trash</a></div> -->
+@endif
+
   <div class="container-fluid comp-directory-container">
 
     {{-- 1. Executive Cockpit Header Suite --}}
@@ -1495,6 +1500,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-eye"></i>
                   </a>
 
+                  @if(!\App\Services\ApplicationEditAccess::eligible('ec_compliance', $comp) || \App\Support\CompletedEdit::allowed())
                   <a href="{{ route('ec-compliance.step', ['step' => 1, 'resume' => $comp->id]) }}"
                      class="btn-comp-dock btn-dock-resume-edit"
                      data-bs-toggle="tooltip"
@@ -1503,6 +1509,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                      aria-label="Edit / Resume Filing">
                     <i class="bi bi-pencil"></i>
                   </a>
+                  @endif
 
                   <button type="button"
                           class="btn-comp-dock btn-dock-status btn-update-status"
@@ -1519,6 +1526,10 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                   </button>
                   @endif
                 </div>
+                @include('pages.corrections.button', ['module'=>'ec_compliance', 'record'=>$comp])
+                @if(auth()->user()?->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-outline-danger" href="{{ route('trash.preview',['ec_compliance',$comp->id,'trash']) }}" onclick="event.stopPropagation()">Delete</a>
+                @endif
               </td>
             </tr>
             @endforeach
