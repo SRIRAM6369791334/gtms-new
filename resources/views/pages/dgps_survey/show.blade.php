@@ -382,7 +382,7 @@
           <i class="bi bi-printer me-1"></i> Print Dossier
         </button>
         @include('pages.corrections.button', ['module'=>'dgps', 'record'=>$survey])
-        @if(!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed())
+        @if(\App\Http\Middleware\DraftAccess::canResume('dgps') && (!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed()))
         <a href="{{ route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]) }}" class="btn btn-sm btn-primary px-3 fw-semibold">
           <i class="bi bi-pencil-square me-1"></i> Edit Survey{{ $survey->isCompleted() ? ' (Super Admin)' : '' }}
         </a>
@@ -804,8 +804,8 @@
               </div>
             </div>
             @if($survey->droneSurvey)
-              <a href="{{ $survey->droneSurvey->isDraft() ? route('drone-survey.step', ['step' => 1, 'resume' => $survey->droneSurvey->id]) : route('drone-survey.show', $survey->droneSurvey->id) }}" class="btn btn-outline-warning px-4 py-2 fw-bold shadow-sm">
-                {{ $survey->droneSurvey->isDraft() ? 'Resume' : 'Open' }} Drone Survey ({{ $survey->droneSurvey->survey_no }}) <i class="bi bi-arrow-right ms-1"></i>
+              <a href="{{ $survey->droneSurvey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('drone') ? route('drone-survey.step', ['step' => 1, 'resume' => $survey->droneSurvey->id]) : route('drone-survey.show', $survey->droneSurvey->id) }}" class="btn btn-outline-warning px-4 py-2 fw-bold shadow-sm">
+                {{ $survey->droneSurvey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('drone') ? 'Resume' : 'Open' }} Drone Survey ({{ $survey->droneSurvey->survey_no }}) <i class="bi bi-arrow-right ms-1"></i>
               </a>
             @elseif($survey->isDraft() || $survey->missingMandatoryDocuments()->isNotEmpty())
               @php

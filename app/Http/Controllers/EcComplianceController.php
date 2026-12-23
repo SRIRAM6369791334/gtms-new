@@ -350,7 +350,7 @@ class EcComplianceController extends Controller
             $errs = [];
             if (!empty($data['environment_project_id'])) {
                 $proj = EnvironmentProject::find($data['environment_project_id']);
-                if ((int) $proj->customer_id !== (int) $data['customer_id']) {
+                if (! $proj || (int) $proj->customer_id !== (int) $data['customer_id']) {
                     $errs['environment_project_id'] = 'This EC project belongs to another customer.';
                 }
             }
@@ -573,10 +573,10 @@ class EcComplianceController extends Controller
     public function show($id)
     {
         $compliance = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'handlers', 'payments', 'documents'])->findOrFail($id);
-        if ($compliance->isDraft() && EcCompliance::whereKey($compliance->id)->exists()) {
+        if ($compliance->isDraft() && \App\Http\Middleware\DraftAccess::canResume('ec_compliance')) {
             return redirect()->route('ec-compliance.step', ['step' => 1, 'resume' => $compliance->id]);
         }
-        if (EcCompliance::whereKey($compliance->id)->exists()) {
+        if (!$compliance->isDraft() && EcCompliance::whereKey($compliance->id)->exists()) {
             $this->ensureDocumentSlots($compliance);
         }
         $compliance->load('documents');
@@ -591,7 +591,8 @@ class EcComplianceController extends Controller
                 'docs'     => $this->categoryDocuments($comp, $category)->map(fn ($d) => $this->docPayload($d))->all(),
             ];
         })->values()->all();
-        $canEditDocs = Auth::user()?->can('ec_compliance.edit') || Auth::user()?->can('ec_compliance.create');
+        $canEditDocs = !$compliance->isDraft() && \App\Models\Scopes\BranchScope::matchesBranch($compliance, Auth::user())
+            && Auth::user()->canAny(['ec_compliance.edit', 'ec_compliance.create']);
         return view('pages.ec_compliance.show', compact('compliance', 'comp', 'docGroups', 'canEditDocs'));
     }
 

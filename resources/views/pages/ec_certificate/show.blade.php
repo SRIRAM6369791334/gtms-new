@@ -210,7 +210,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
           <a href="{{ route('ec-certificate.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left me-1"></i> Register</a>
           <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalUpdateCertStatus"><i class="fa fa-tag me-1"></i> Update Status</button>
           @include('pages.corrections.button', ['module'=>'ec_certificate', 'record'=>$certificate])
-          @if(!$certificate->isCompleted() || \App\Support\CompletedEdit::allowed())
+          @if(\App\Http\Middleware\DraftAccess::canResume('ec_certificate') && (!$certificate->isCompleted() || \App\Support\CompletedEdit::allowed()))
           <a href="{{ route('ec-certificate.step', ['step' => 1, 'resume' => $certificate->id]) }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-pen me-1"></i> Edit{{ $certificate->isCompleted() ? ' (Super Admin)' : '' }}</a>
           @endif
           <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print();"><i class="fa fa-print me-1"></i> Print</button>
@@ -256,7 +256,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
               @if($certificate->conditions_summary)
                 <div class="ecs-note">{!! nl2br(e($certificate->conditions_summary)) !!}</div>
               @else
-                <div class="text-muted small fst-italic">No conditions recorded.@if(!$certificate->isCompleted() || \App\Support\CompletedEdit::allowed()) <a href="{{ route('ec-certificate.step', ['step' => 1, 'resume' => $certificate->id]) }}">Add them</a> from the EC letter.@endif</div>
+                <div class="text-muted small fst-italic">No conditions recorded.@if(\App\Http\Middleware\DraftAccess::canResume('ec_certificate') && (!$certificate->isCompleted() || \App\Support\CompletedEdit::allowed())) <a href="{{ route('ec-certificate.step', ['step' => 1, 'resume' => $certificate->id]) }}">Add them</a> from the EC letter.@endif</div>
               @endif
             </div>
           </div>
@@ -308,7 +308,7 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
                         <td>{{ $c->submission_date?->format('d M Y') ?: $dash }}</td>
                         <td><span class="ecs-pill {{ $c->status === 'draft' ? 'ecs-pill-slate' : 'ecs-pill-green' }}">{{ ucwords(str_replace('_', ' ', $c->status)) }}</span></td>
                         <td class="text-end">
-                          @if($c->status === 'draft')
+                          @if($c->status === 'draft' && \App\Http\Middleware\DraftAccess::canResume('ec_compliance'))
                             <a href="{{ route('ec-compliance.step', ['step' => 1, 'resume' => $c->id]) }}" class="btn btn-sm btn-outline-primary">Resume</a>
                           @else
                             <a href="{{ route('ec-compliance.show', $c->id) }}" class="btn btn-sm btn-outline-secondary">Open</a>
@@ -483,8 +483,8 @@ body[data-theme-version="dark"] #gtms-ec-cert-page { --ecs-bg:#1e2130; --ecs-sof
           <div class="ecs-card-head"><h6><i class="fa fa-route me-2 text-primary"></i>Next Stage</h6></div>
           <div class="ecs-card-body d-grid gap-2">
             @if($linkedDgps)
-              <a href="{{ $linkedDgps->isDraft() ? route('dgps-survey.step', ['step' => 1, 'resume' => $linkedDgps->id]) : route('dgps-survey.show', $linkedDgps->id) }}" class="btn btn-outline-info btn-sm">
-                <i class="fa fa-map-marker-alt me-1"></i> {{ $linkedDgps->isDraft() ? 'Resume' : 'Open' }} DGPS Survey ({{ $linkedDgps->survey_no }})
+              <a href="{{ $linkedDgps->isDraft() && \App\Http\Middleware\DraftAccess::canResume('dgps') ? route('dgps-survey.step', ['step' => 1, 'resume' => $linkedDgps->id]) : route('dgps-survey.show', $linkedDgps->id) }}" class="btn btn-outline-info btn-sm">
+                <i class="fa fa-map-marker-alt me-1"></i> {{ $linkedDgps->isDraft() && \App\Http\Middleware\DraftAccess::canResume('dgps') ? 'Resume' : 'Open' }} DGPS Survey ({{ $linkedDgps->survey_no }})
               </a>
             @elseif(auth()->user()->can('ec_certificate.edit') || \App\Services\ApplicationEditAccess::workflowButton('ec_certificate', $certificate))
               <button type="button" class="btn btn-primary btn-sm btn-trigger-move-dgps-from-ec"

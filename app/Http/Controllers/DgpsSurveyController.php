@@ -548,15 +548,16 @@ class DgpsSurveyController extends Controller
     public function show($id)
     {
         $survey = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'handlers', 'payments', 'documents', 'points', 'surveyor'])->findOrFail($id);
-        if ($survey->isDraft() && DgpsSurvey::whereKey($survey->id)->exists()) {
+        if ($survey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('dgps')) {
             return redirect()->route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]);
         }
-        if (DgpsSurvey::whereKey($survey->id)->exists()) {
+        if (!$survey->isDraft() && DgpsSurvey::whereKey($survey->id)->exists()) {
             $this->ensureDocumentSlots($survey);
         }
         $survey->load('documents');
         $docGroups = $this->documentGroups($survey);
-        $canEditDocs = Auth::user()?->can('dgps.edit') || Auth::user()?->can('dgps.create');
+        $canEditDocs = !$survey->isDraft() && \App\Models\Scopes\BranchScope::matchesBranch($survey, Auth::user())
+            && Auth::user()->canAny(['dgps.edit', 'dgps.create']);
         return view('pages.dgps_survey.show', compact('survey', 'docGroups', 'canEditDocs'));
     }
 

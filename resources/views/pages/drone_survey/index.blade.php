@@ -1536,7 +1536,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               </td>
               <td class="text-end" style="min-width: 115px; white-space: nowrap;">
                 <div class="drone-action-dock">
-                  @if($survey->isDraft())
+                  @if($survey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('drone'))
                   <a href="{{ route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn btn-sm btn-outline-primary px-3"
                      title="Resume this draft survey" aria-label="Resume draft {{ $survey->survey_no }}">
@@ -1553,7 +1553,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-eye"></i>
                   </a>
                   @endcan
-                  @if(auth()->user()->can('drone.edit') && (!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed()))
+                  @if(! $survey->isDraft() && auth()->user()->can('drone.create') && (auth()->user()->can('drone.edit') && (!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed())))
                   <a href="{{ route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn-drone-dock btn-dock-edit-survey"
                      data-bs-toggle="tooltip"

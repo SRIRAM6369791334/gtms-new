@@ -622,12 +622,12 @@
             @endcan
 
             @if(!$application->submitted_at || \App\Support\CompletedEdit::allowed())
-            @can('nabet.edit')
+            @canany(['nabet.edit', 'nabet.create', 'nabet.manage'])
               <a href="{{ route('nabet.index', ['id' => $application->id]) }}?step=1" class="btn-dossier-tool" data-bs-toggle="tooltip" title="Edit Application in 10-Step Wizard">
                 <i class="bi bi-pencil-square text-primary"></i>
                 <span class="tool-label">Edit</span>
               </a>
-            @endcan
+            @endcanany
 
             @endif
             @can('nabet.create')

@@ -87,15 +87,16 @@ class DroneSurveyController extends Controller
             'customer.district', 'leaseApplication.district', 'miningApplication', 'dgpsSurvey',
             'handlers', 'payments', 'documents', 'creator', 'waivedByUser', 'flights', 'extractions', 'dumpedMinerals',
         ])->findOrFail($id);
-        if ($survey->isDraft() && DroneSurvey::whereKey($survey->id)->exists()) {
+        if ($survey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('drone')) {
             return redirect()->route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]);
         }
-        if (DroneSurvey::whereKey($survey->id)->exists()) {
+        if (!$survey->isDraft() && DroneSurvey::whereKey($survey->id)->exists()) {
             $this->ensureDocumentSlots($survey);
         }
         $survey->load('documents');
         $docGroups = $this->documentGroups($survey);
-        $canEditDocs = Auth::user()?->can('drone.edit') || Auth::user()?->can('drone.create');
+        $canEditDocs = !$survey->isDraft() && \App\Models\Scopes\BranchScope::matchesBranch($survey, Auth::user())
+            && Auth::user()->canAny(['drone.edit', 'drone.create']);
 
         return view('pages.drone_survey.show', compact('survey', 'docGroups', 'canEditDocs'));
     }

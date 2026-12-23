@@ -1501,7 +1501,7 @@ table.mining-table thead th,
                             <td class="text-muted fw-semibold">{{ $loop->iteration }}</td>
                             <td>
                                 <div>
-                                    @if($app->status === 'draft')
+                                    @if($app->status === 'draft' && \App\Http\Middleware\DraftAccess::canResume('mining'))
                                         <a href="{{ route('newapplication', ['resume' => $app->id, 'step' => $app->current_step ?? 1]) }}" class="mining-ref-link" title="Resume Application Form">
                                             <i class="fa fa-file-contract text-warning" style="font-size:0.8rem;"></i>
                                             <span>{{ $app->application_no }}</span>
@@ -1604,11 +1604,13 @@ table.mining-table thead th,
                             </td>
                             <td class="text-end" style="min-width: 175px; white-space: nowrap;">
                                 <div class="mining-action-dock">
-                                    @if($app->status === 'draft')
+                                    @if($app->status === 'draft' && \App\Http\Middleware\DraftAccess::canResume('mining'))
                                         <a href="{{ route('newapplication', ['resume' => $app->id, 'step' => $app->current_step ?? 1]) }}" class="btn-dock-resume" title="Resume Application Form" data-bs-toggle="tooltip">
                                             <i class="fa fa-play" style="font-size: 8px;"></i>
                                             <span>Resume</span>
                                         </a>
+                                    @elseif($app->status === 'draft')
+                                        <a href="{{ route('process', ['id' => $app->id]) }}" class="btn-dock-icon btn-dock-process" title="View draft" aria-label="View draft"><i class="bi bi-eye"></i></a>
                                     @else
                                         <a href="{{ route('projectfolder', ['id' => $app->id]) }}" class="btn-dock-icon btn-dock-folders" title="Statutory Folders (6 Folders)" data-bs-toggle="tooltip">
                                             <i class="bi bi-folder2-open"></i>

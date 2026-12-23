@@ -63,7 +63,7 @@ class EcCertificateController extends Controller
     public function show(int $id)
     {
         $certificate = EcCertificate::with(['environmentProject.customer', 'environmentProject.district', 'environmentProject.dgpsSurvey', 'customer', 'dgpsSurvey'])->findOrFail($id);
-        if ($certificate->isDraft()) {
+        if ($certificate->isDraft() && \App\Http\Middleware\DraftAccess::canResume('ec_certificate')) {
             return redirect()->route('ec-certificate.step', ['step' => $certificate->current_step ?: 1, 'resume' => $certificate->id]);
         }
         $certificate->loadMissing(['environmentProject.miningApplication.mineral', 'environmentProject.leaseApplication.mineral', 'waivedByUser', 'creator']);
@@ -224,7 +224,7 @@ class EcCertificateController extends Controller
 
         if ($step === 1) {
             $project = EnvironmentProject::find($data['environment_project_id']);
-            $eligible = $this->eligibleProjects($cert)->contains('id', $project->id);
+            $eligible = $project && $this->eligibleProjects($cert)->contains('id', $project->id);
             if (!$eligible) {
                 return back()->withErrors(['environment_project_id' => 'This project is not approved yet or already has an issued certificate.'])->withInput();
             }

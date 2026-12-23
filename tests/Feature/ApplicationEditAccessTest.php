@@ -99,6 +99,134 @@ class ApplicationEditAccessTest extends TestCase
         return DB::table('application_edit_grants')->latest('id')->first();
     }
 
+    #[TestWith(['create'])]
+    #[TestWith(['edit'])]
+    public function test_cross_branch_lease_resumes_and_saves_the_selected_draft_only(string $permission): void
+    {
+        foreach (['current_step', 'contact_person', 'contact_mobile', 'secondary_contact_person', 'secondary_contact_mobile'] as $column) {
+            DB::statement("ALTER TABLE lease_applications ADD COLUMN $column text");
+        }
+        DB::statement('ALTER TABLE mimas_credentials ADD COLUMN portal_status text');
+        foreach ([59, 60] as $id) {
+            DB::table('lease_applications')->insert([
+                'id' => $id, 'application_no' => 'DRAFT-'.$id, 'branch_id' => 4, 'created_by' => 3,
+                'status' => 'draft', 'current_step' => 2,
+            ]);
+        }
+
+        $this->actingAs($this->staff)->get('/application/59/resume')->assertForbidden();
+        $this->staff->givePermissionTo(Permission::create(['name' => 'application.'.$permission]));
+        if ($permission === 'edit') {
+            $this->get('/step1')->assertForbidden();
+        }
+        $this->get('/application/59/resume')->assertRedirect('/step2')->assertSessionHas('lease_draft.application_id', 59);
+        $this->get('/application/60/resume')->assertRedirect('/step2')->assertSessionHas('lease_draft.application_id', 60);
+        $this->postJson('/step2', [
+            'contact_person' => 'Updated', 'contact_mobile' => '9876543210',
+            'mimas_user_id' => 'AB123', 'mimas_email' => 'mimas@example.org',
+        ])->assertOk();
+        $this->assertDatabaseHas('lease_applications', ['id' => 60, 'branch_id' => 4, 'contact_person' => 'Updated', 'created_by' => 3]);
+        $this->assertDatabaseHas('lease_applications', ['id' => 59, 'contact_person' => null]);
+        $this->assertDatabaseCount('lease_applications', 3);
+        DB::table('lease_applications')->where('id', 60)->update(['status' => 'approved']);
+        $this->postJson('/step2')->assertForbidden();
+        $this->get('/application/60/resume')->assertForbidden();
+        $this->staff->revokePermissionTo('application.'.$permission);
+        $this->get('/application/59/resume')->assertForbidden();
+        $this->actingAs($this->admin)->get('/application/59/resume')->assertRedirect('/step2');
+        DB::table('lease_applications')->where('id', 59)->update(['deleted_at' => now()]);
+        $this->get('/application/59/resume')->assertNotFound();
+    }
+
+    public function test_cross_branch_document_action_requires_the_matching_draft(): void
+    {
+        DB::table('dgps_surveys')->where('id', 1)->update(['branch_id' => 4, 'survey_status' => 'draft', 'submitted_at' => null]);
+        DB::table('dgps_documents')->insert(['id' => 8, 'dgps_survey_id' => 1, 'is_mandatory' => 0]);
+        $url = route('dgps-survey.documents.requirement');
+        $data = ['doc_id' => 8, 'is_mandatory' => true];
+        $this->actingAs($this->staff)->postJson($url, $data)->assertForbidden();
+        $this->staff->givePermissionTo(Permission::create(['name' => 'dgps.edit']));
+        $this->postJson($url, $data + ['survey_id' => 2])->assertForbidden();
+        $this->assertDatabaseHas('dgps_documents', ['id' => 8, 'is_mandatory' => 0]);
+        $this->postJson($url, $data)->assertOk();
+        $this->assertDatabaseHas('dgps_documents', ['id' => 8, 'is_mandatory' => 1]);
+        DB::table('dgps_surveys')->where('id', 1)->update(['survey_status' => 'completed']);
+        $this->postJson($url, $data)->assertForbidden();
+    }
+
+    public function test_environment_editor_without_view_can_load_only_draft_documents(): void
+    {
+        DB::table('environment_projects')->where('id', 1)->update(['branch_id' => 4, 'project_code' => 'ENV-DRAFT-59']);
+        $this->staff->revokePermissionTo('environment.view');
+        $url = route('eviron.draft-documents', 1);
+        $this->actingAs($this->staff)->getJson($url)->assertForbidden();
+        $this->staff->givePermissionTo(Permission::create(['name' => 'environment.edit']));
+        $this->getJson($url)->assertOk()->assertJson(['status' => 1]);
+        DB::table('environment_projects')->where('id', 1)->update(['branch_id' => 3, 'project_code' => 'ENV-59']);
+        $this->getJson($url)->assertForbidden();
+    }
+
+    public static function resumeModules(): iterable
+    {
+        foreach (['create', 'edit'] as $action) {
+            foreach (['mining', 'environment', 'ppt', 'ec_certificate', 'dgps', 'drone', 'ec_compliance', 'nabet'] as $module) {
+                yield "$module $action" => [$module, $action];
+            }
+        }
+    }
+
+    #[DataProvider('resumeModules')]
+    public function test_resume_permission_saves_existing_draft_without_changing_branch(string $module, string $action): void
+    {
+        $this->workflowTables();
+        [$class, , $key] = ApplicationTrash::TYPES[$module];
+        $table = (new $class)->getTable();
+        DB::statement("ALTER TABLE $table ADD COLUMN current_step integer");
+        DB::table($table)->where('id', 1)->update([
+            $key => 'ENV-DRAFT-59', 'branch_id' => 4, 'created_by' => 3, 'status' => 'draft',
+            'survey_status' => 'draft', 'stage' => '6.1', 'submitted_at' => null, 'current_step' => 1,
+        ]);
+        $this->actingAs($this->staff);
+        $route = match ($module) {
+            'mining' => 'newapplication.autosave',
+            'environment' => 'eviron.autosave',
+            'nabet' => 'nabet.api.save-step',
+            'ppt' => 'ppt-department.saveStep',
+            'ec_certificate' => 'ec-certificate.saveStep',
+            'ec_compliance' => 'ec-compliance.saveStep',
+            default => $module.'-survey.saveStep',
+        };
+        $step = ['ppt' => 5, 'ec_certificate' => 4, 'ec_compliance' => 6, 'drone' => 4, 'dgps' => 4][$module] ?? null;
+        $url = route($route, $step ? [$step] : []);
+        $this->postJson($url, [])->assertForbidden();
+        $this->staff->givePermissionTo(Permission::create(['name' => "$module.$action"]));
+        if ($action === 'edit') {
+            $this->postJson($url, [])->assertForbidden();
+        }
+        if ($step) {
+            foreach (['handlerable_type', 'handlerable_id', 'created_at'] as $column) {
+                DB::statement("ALTER TABLE application_handlers ADD COLUMN $column text");
+            }
+            $this->post($url, ['resume' => 1, 'exit' => 1, 'handlers' => [['person_name' => 'New handler', 'role' => 'Staff']]])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('application_handlers', ['name' => 'New handler', 'application_id' => 1]);
+            $this->postJson($url, ['resume' => 999])->assertNotFound();
+        } elseif ($module === 'mining') {
+            $this->postJson($url, ['mining_app_id' => 1, 'village' => 'Changed'])->assertOk();
+            $this->assertDatabaseHas($table, ['id' => 1, 'village' => 'Changed']);
+        } elseif ($module === 'environment') {
+            $this->postJson($url, ['resume_id' => 1, 'project_name' => 'Changed'])->assertOk();
+            $this->assertDatabaseHas($table, ['id' => 1, 'project_name' => 'Changed']);
+        } else {
+            DB::statement("ALTER TABLE $table ADD COLUMN category_code text");
+            DB::statement("ALTER TABLE $table ADD COLUMN category_name text");
+            DB::statement("ALTER TABLE $table ADD COLUMN updated_by integer");
+            $this->postJson($url, ['application_id' => 1, 'category_code' => 'EIA', 'step' => 1])->assertOk();
+            $this->assertDatabaseHas($table, ['id' => 1, 'category_code' => 'EIA']);
+        }
+        $this->assertDatabaseCount($table, 1);
+        $this->assertDatabaseHas($table, ['id' => 1, 'branch_id' => 4, 'created_by' => 3, 'status' => 'draft']);
+    }
 
     private function workflowTables(): void
     {

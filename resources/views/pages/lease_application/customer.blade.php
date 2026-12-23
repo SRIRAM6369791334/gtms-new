@@ -1669,8 +1669,11 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                             </td>
                             <td class="text-center" style="width: 85px; min-width: 85px; white-space: nowrap;">
                                 <div class="app-action-dock justify-content-center">
+                                    @php
+                                        $inBranch = \App\Models\Scopes\BranchScope::matchesBranch($app, auth()->user());
+                                    @endphp
                                     @if($app->status === 'draft')
-                                        @can('application.create')
+                                        @if(\App\Http\Middleware\DraftAccess::canResume('lease'))
                                         <a href="{{ route('application.resume', $app->id) }}" 
                                            class="btn-dock-icon btn-dock-resume" 
                                            data-bs-toggle="tooltip" 
@@ -1679,7 +1682,14 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                                            aria-label="Resume Draft">
                                             <i class="fa fa-play"></i>
                                         </a>
-                                        @endcan
+                                        @else
+                                        <a href="{{ route('viewapplication', ['id' => $app->id]) }}"
+                                           class="btn-dock-icon btn-dock-view" data-bs-toggle="tooltip"
+                                           title="View draft"
+                                           aria-label="View draft">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                        @endif
                                     @elseif($app->status === 'revision_required')
                                         <a href="{{ route('viewapplication', ['id' => $app->id]) }}" 
                                            class="btn-dock-icon btn-dock-revision" 
@@ -1704,7 +1714,7 @@ body[data-theme-version="dark"] .app-modal-details #dynCommonId {
                                                     <i class="fa fa-mountain"></i>
                                                 </a>
                                             @else
-                                                @if(auth()->user()->can('application.edit') || \App\Services\ApplicationEditAccess::workflowButton('lease', $app))
+                                                @if(($inBranch && auth()->user()->can('application.edit')) || \App\Services\ApplicationEditAccess::workflowButton('lease', $app))
                                                 <button type="button" 
                                                         class="btn-dock-icon btn-dock-move btn-trigger-move-to-mining" 
                                                         data-app-id="{{ $app->id }}"

@@ -55,7 +55,7 @@
           <i class="bi bi-printer me-1"></i> Print Compliance Dossier
         </button>
         @include('pages.corrections.button', ['module'=>'ec_compliance', 'record'=>$comp])
-        @if(!\App\Services\ApplicationEditAccess::eligible('ec_compliance', $comp) || \App\Support\CompletedEdit::allowed())
+        @if(\App\Http\Middleware\DraftAccess::canResume('ec_compliance') && (!\App\Services\ApplicationEditAccess::eligible('ec_compliance', $comp) || \App\Support\CompletedEdit::allowed()))
         <a href="{{ route('ec-compliance.step', ['step' => 1, 'resume' => $comp->id]) }}" class="btn btn-navy">
           <i class="bi bi-pencil-square me-1"></i> Edit Filing{{ $comp->isCompleted() ? ' (Super Admin)' : '' }}
         </a>

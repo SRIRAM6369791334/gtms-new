@@ -499,7 +499,7 @@
           </span>
         @endif
         @include('pages.corrections.button', ['module'=>'drone', 'record'=>$survey])
-        @if(!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed())
+        @if(\App\Http\Middleware\DraftAccess::canResume('drone') && (!\App\Services\ApplicationEditAccess::eligible('drone', $survey) || \App\Support\CompletedEdit::allowed()))
         <a href="{{ route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]) }}" class="dossier-btn" style="background:#0F1E4D; color:#ffffff; border:1px solid #0F1E4D;">
           <i class="bi bi-pencil-square"></i>
           <span>Edit Survey{{ $survey->isCompleted() ? ' (Super Admin)' : '' }}</span>

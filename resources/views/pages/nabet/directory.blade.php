@@ -41,9 +41,11 @@
           <a href="{{ route('nabet.invoices.index') }}" class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold">
             <i class="bi bi-receipt-cutoff me-1"></i>NABET Invoices
           </a>
+          @canany(['nabet.create', 'nabet.manage'])
           <a href="{{ route('nabet.index') }}" class="btn btn-navy px-4 py-2">
             <i class="bi bi-plus-circle-fill me-1"></i>New NABET Application
           </a>
+          @endcanany
         </div>
       </div>
 

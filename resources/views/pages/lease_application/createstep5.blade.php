@@ -486,7 +486,7 @@
             </div>
           @else
             <a href="{{ route('step4') }}" class="s5-btn-back lz-btn lz-btn-ghost"><i class="bi bi-arrow-left me-1"></i> Back to Step 4</a>
-            @if(isset($correctionWizard) || auth()->user()->can('application.create'))
+            @if(isset($correctionWizard) || \App\Http\Middleware\DraftAccess::canResume('lease'))
             <div class="d-flex align-items-center gap-2">
               <a href="{{ route('application.index') }}" class="s5-btn-draft lz-btn lz-btn-outline">
                 <i class="bi bi-floppy me-2"></i> Save Draft &amp; Exit

@@ -30,6 +30,7 @@ use App\Http\Controllers\Accounts\TempBillController;
 use App\Http\Controllers\Accounts\CustomerLedgerController;
 use App\Http\Controllers\Accounts\FinancialReportController;
 use App\Http\Middleware\CorrectionWorkflow;
+use App\Http\Middleware\DraftAccess;
 use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\MasterPipelineController;
@@ -329,7 +330,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/application', [CustomerController::class, 'index'])->name('application.index');
         Route::get('/viewapplication', [CustomerController::class, 'viewApplication'])->name('viewapplication');
     });
-    Route::middleware('permission:application.create')->group(function () {
+    Route::middleware(DraftAccess::class.':lease')->group(function () {
         Route::get('/step1', [CustomerController::class, 'step1'])->name('step1');
         Route::post('/step1', [CustomerController::class, 'saveStep1'])->name('step1.save');
         Route::get('/step2', [CustomerController::class, 'step2'])->name('step2');
@@ -405,15 +406,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/mining/documents/{id?}', [MiningController::class, 'Document'])->name('mining.documents');
         Route::get('/process', [MiningController::class, 'Process'])->name('process');
     });
-    Route::middleware('permission:mining.create')->group(function () {
+    Route::middleware(DraftAccess::class.':mining')->group(function () {
         Route::get('/newapplication', [MiningController::class, 'newApplication'])->name('newapplication');
         Route::post('/newapplication', [MiningController::class, 'store'])->name('newapplication.store');
         Route::post('/newapplication/autosave', [MiningController::class, 'autoSaveStep'])->name('newapplication.autosave');
     });
     Route::middleware('permission:mining.create|mining.edit')->group(function () {
-        Route::post('/mining/document/upload', [MiningController::class, 'uploadDocument'])->name('mining.document.upload');
-        Route::post('/mining/document/remove', [MiningController::class, 'removeDocument'])->name('mining.document.remove');
-        Route::post('/mining/document/{id}/requirement', [MiningController::class, 'setDocumentRequirement'])->name('mining.document.requirement');
+        Route::post('/mining/document/upload', [MiningController::class, 'uploadDocument'])->middleware(DraftAccess::class.':mining,document')->name('mining.document.upload');
+        Route::post('/mining/document/remove', [MiningController::class, 'removeDocument'])->middleware(DraftAccess::class.':mining,document')->name('mining.document.remove');
+        Route::post('/mining/document/{id}/requirement', [MiningController::class, 'setDocumentRequirement'])->middleware(DraftAccess::class.':mining,document')->name('mining.document.requirement');
         // Revision loop: revised mining plan moves on to PPT or EC
         Route::post('/mining/application/{id}/revision-move', [\App\Http\Controllers\PptRevisionController::class, 'fromMining'])->whereNumber('id')->name('mining.application.revisionMove');
     });
@@ -422,6 +423,18 @@ Route::middleware('auth')->group(function () {
     });
 
     // ─── Environment Clearance — Unified Routes ───────────────────────────
+    // Create Wizard — Step 1: Category Selection, Step 2: Project Details
+    Route::middleware(DraftAccess::class.':environment')->group(function () {
+        Route::get('/eviron/create', [EnverionsoneController::class, 'create'])->name('eviron.create');
+        Route::post('/eviron', [EnverionsoneController::class, 'store'])->name('eviron.store');
+        Route::post('/eviron/autosave', [EnverionsoneController::class, 'autosave'])->name('eviron.autosave');
+    });
+
+    Route::get('/eviron/{id}/draft-documents', [EnverionsoneController::class, 'draftDocuments'])
+        ->whereNumber('id')
+        ->middleware(['permission:environment.view|environment.create|environment.b2.create|environment.edit', DraftAccess::class.':environment,document'])
+        ->name('eviron.draft-documents');
+
     Route::middleware('permission:environment.view')->group(function () {
         // Unified Landing Page (B1 + B2 all projects)
         Route::get('/eviron', [EnverionsoneController::class, 'index'])->name('eviron.index');
@@ -430,14 +443,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/eviron/{id}', [EnverionsoneController::class, 'show'])->whereNumber('id')->name('eviron.show');
         Route::get('/eviron/{id}/edit', [EnverionsoneController::class, 'edit'])->whereNumber('id')->middleware('permission:environment.edit')->name('eviron.edit');
         Route::post('/eviron/{id}/edit-step', [EnverionsoneController::class, 'updateStep'])->whereNumber('id')->middleware('permission:environment.edit')->name('eviron.update-step');
-        Route::get('/eviron/{id}/draft-documents', [EnverionsoneController::class, 'draftDocuments'])->whereNumber('id')->name('eviron.draft-documents');
 
-        // Create Wizard — Step 1: Category Selection, Step 2: Project Details
-        Route::middleware('permission:environment.create|environment.b2.create')->group(function () {
-            Route::get('/eviron/create', [EnverionsoneController::class, 'create'])->name('eviron.create');
-            Route::post('/eviron', [EnverionsoneController::class, 'store'])->name('eviron.store');
-            Route::post('/eviron/autosave', [EnverionsoneController::class, 'autosave'])->name('eviron.autosave');
-        });
         Route::get('/eviron/api/customer-lookup/{mimas_no}', [CustomerDirectoryController::class, 'lookupByMimas'])->where('mimas_no', '.*')->name('eviron.customer-lookup');
 
         // Backward-compatible routes (still accessible, now redirect to show page)
@@ -464,14 +470,14 @@ Route::middleware('auth')->group(function () {
         // Edit project details of a submitted EC project (revision parity with Mining "Edit details")
         Route::post('/eviron/{id}/details', [EnverionsoneController::class, 'updateDetails'])->whereNumber('id')->name('eviron.updateDetails');
         // Unified document upload (for B1 & B2 via eviron/{id})
-        Route::post('/eviron/{id}/documents/{document}/upload', [EnverionsoneController::class, 'uploadDocument'])->name('eviron.documents.upload');
-        Route::post('/eviron/{id}/documents/add', [EnverionsoneController::class, 'addDocument'])->name('eviron.documents.add');
-        Route::post('/eviron/{id}/documents/{document}/remove', [EnverionsoneController::class, 'removeDocument'])->name('eviron.documents.remove');
-        Route::post('/eviron/{id}/documents/{document}/requirement', [EnverionsoneController::class, 'setDocumentRequirement'])->whereNumber(['id', 'document'])->name('eviron.documents.requirement');
-        Route::post('/eviron/{id}/documents/custom', [EnverionsoneController::class, 'addDraftDocument'])->whereNumber('id')->name('eviron.documents.custom');
+        Route::post('/eviron/{id}/documents/{document}/upload', [EnverionsoneController::class, 'uploadDocument'])->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.upload');
+        Route::post('/eviron/{id}/documents/add', [EnverionsoneController::class, 'addDocument'])->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.add');
+        Route::post('/eviron/{id}/documents/{document}/remove', [EnverionsoneController::class, 'removeDocument'])->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.remove');
+        Route::post('/eviron/{id}/documents/{document}/requirement', [EnverionsoneController::class, 'setDocumentRequirement'])->whereNumber(['id', 'document'])->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.requirement');
+        Route::post('/eviron/{id}/documents/custom', [EnverionsoneController::class, 'addDraftDocument'])->whereNumber('id')->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.custom');
         // Report approval tick (B1 ToR / B2): approved Report files are copied to Signed Reports
         Route::post('/eviron/{id}/report-approval', [EnverionsoneController::class, 'approveReport'])->whereNumber('id')->name('eviron.report-approval');
-        Route::post('/eviron/documents/remove', [EnverionsoneController::class, 'removeDocument'])->name('eviron.documents.remove_direct');
+        Route::post('/eviron/documents/remove', [EnverionsoneController::class, 'removeDocument'])->middleware(DraftAccess::class.':environment,document')->name('eviron.documents.remove_direct');
         Route::post('/enviro_b1/upload-document', [EnverionsoneController::class, 'uploadDocument'])->name('enviro_b1.upload_document');
         Route::post('/enviro-b1/upload', [EnverionsoneController::class, 'uploadDocument'])->name('enviro-b1.upload');
         Route::post('/enviro_b1/remove-document', [EnverionsoneController::class, 'removeDocument'])->name('enviro_b1.remove_document');
@@ -500,7 +506,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/ec-certificate', [EcCertificateController::class, 'index'])->name('ec-certificate.index');
         Route::get('/ec-certificate/{id}', [EcCertificateController::class, 'show'])->whereNumber('id')->name('ec-certificate.show');
     });
-    Route::middleware('permission:ec_certificate.create')->group(function () {
+    Route::middleware(DraftAccess::class.':ec_certificate')->group(function () {
         Route::get('/ec-certificate/step/{step}', [EcCertificateController::class, 'wizard'])->whereNumber('step')->name('ec-certificate.step');
         Route::post('/ec-certificate/step/{step}', [EcCertificateController::class, 'saveStep'])->whereNumber('step')->name('ec-certificate.saveStep');
         Route::post('/ec-certificate', [EcCertificateController::class, 'store'])->name('ec-certificate.store');
@@ -525,19 +531,19 @@ Route::middleware('auth')->group(function () {
         Route::get('/ppt-department/{id}/report', [PptDepartmentController::class, 'generateReport'])->whereNumber('id')->name('ppt-department.report');
         Route::get('/ppt-department/documents/{document}/download', [PptDepartmentController::class, 'downloadDocument'])->whereNumber('document')->name('ppt-department.documents.download');
     });
-    Route::middleware('permission:ppt.create')->group(function () {
+    Route::middleware(DraftAccess::class.':ppt')->group(function () {
         Route::get('/ppt-department/step/{step}', [PptDepartmentController::class, 'wizard'])->whereNumber('step')->name('ppt-department.step');
         Route::post('/ppt-department/step/{step}', [PptDepartmentController::class, 'saveStep'])->whereNumber('step')->name('ppt-department.saveStep');
         Route::post('/ppt-department', [PptDepartmentController::class, 'store'])->name('ppt-department.store');
     });
     Route::middleware('permission:ppt.create|ppt.edit')->group(function () {
-        Route::post('/ppt-department/upload', [PptDepartmentController::class, 'uploadDocument'])->name('ppt-department.upload');
-        Route::post('/ppt-department/remove', [PptDepartmentController::class, 'removeDocument'])->name('ppt-department.remove');
+        Route::post('/ppt-department/upload', [PptDepartmentController::class, 'uploadDocument'])->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.upload');
+        Route::post('/ppt-department/remove', [PptDepartmentController::class, 'removeDocument'])->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.remove');
         // Wizard: files go straight into the draft
-        Route::post('/ppt-department/{id}/documents/{document}/upload', [PptDepartmentController::class, 'uploadDraftDocument'])->whereNumber(['id', 'document'])->name('ppt-department.documents.upload');
-        Route::post('/ppt-department/{id}/documents/{document}/remove', [PptDepartmentController::class, 'removeDraftDocument'])->whereNumber(['id', 'document'])->name('ppt-department.documents.remove');
-        Route::post('/ppt-department/{id}/documents/{document}/requirement', [PptDepartmentController::class, 'setDocumentRequirement'])->whereNumber(['id', 'document'])->name('ppt-department.documents.requirement');
-        Route::post('/ppt-department/{id}/documents/custom', [PptDepartmentController::class, 'addCustomDocument'])->whereNumber('id')->name('ppt-department.documents.custom');
+        Route::post('/ppt-department/{id}/documents/{document}/upload', [PptDepartmentController::class, 'uploadDraftDocument'])->whereNumber(['id', 'document'])->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.documents.upload');
+        Route::post('/ppt-department/{id}/documents/{document}/remove', [PptDepartmentController::class, 'removeDraftDocument'])->whereNumber(['id', 'document'])->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.documents.remove');
+        Route::post('/ppt-department/{id}/documents/{document}/requirement', [PptDepartmentController::class, 'setDocumentRequirement'])->whereNumber(['id', 'document'])->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.documents.requirement');
+        Route::post('/ppt-department/{id}/documents/custom', [PptDepartmentController::class, 'addCustomDocument'])->whereNumber('id')->middleware(DraftAccess::class.':ppt,document')->name('ppt-department.documents.custom');
         // Revision loop: send the application back to Mining / EC after the SEAC / SEIAA Agenda
         Route::post('/ppt-department/{id}/revision-move', [\App\Http\Controllers\PptRevisionController::class, 'fromPpt'])->whereNumber('id')->name('ppt-department.revisionMove');
         // A PPT created on its own: link it to the client's EC project
@@ -555,17 +561,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/dgps-survey/{id}', [DgpsSurveyController::class, 'show'])->whereNumber('id')->name('dgps-survey.show');
         Route::get('/dgps-survey/documents/{id}/download', [DgpsSurveyController::class, 'downloadDocument'])->whereNumber('id')->name('dgps-survey.documents.download');
     });
-    Route::middleware('permission:dgps.create')->group(function () {
+    Route::middleware(DraftAccess::class.':dgps')->group(function () {
         Route::get('/dgps-survey/step/{step}', [DgpsSurveyController::class, 'wizard'])->whereNumber('step')->name('dgps-survey.step');
         Route::post('/dgps-survey/step/{step}', [DgpsSurveyController::class, 'saveStep'])->whereNumber('step')->name('dgps-survey.saveStep');
         Route::post('/dgps-survey', [DgpsSurveyController::class, 'store'])->name('dgps-survey.store');
     });
     Route::middleware('permission:dgps.edit|dgps.create')->group(function () {
-        Route::post('/dgps-survey/upload', [DgpsSurveyController::class, 'uploadDocument'])->name('dgps-survey.upload');
-        Route::post('/dgps-survey/remove', [DgpsSurveyController::class, 'removeDocument'])->name('dgps-survey.remove');
-        Route::post('/dgps_survey/remove-document', [DgpsSurveyController::class, 'removeDocument'])->name('dgps_survey.remove_document');
-        Route::post('/dgps-survey/documents/requirement', [DgpsSurveyController::class, 'setDocumentRequirement'])->name('dgps-survey.documents.requirement');
-        Route::post('/dgps-survey/documents/custom', [DgpsSurveyController::class, 'addCustomDocument'])->name('dgps-survey.documents.custom');
+        Route::post('/dgps-survey/upload', [DgpsSurveyController::class, 'uploadDocument'])->middleware(DraftAccess::class.':dgps,document')->name('dgps-survey.upload');
+        Route::post('/dgps-survey/remove', [DgpsSurveyController::class, 'removeDocument'])->middleware(DraftAccess::class.':dgps,document')->name('dgps-survey.remove');
+        Route::post('/dgps_survey/remove-document', [DgpsSurveyController::class, 'removeDocument'])->middleware(DraftAccess::class.':dgps,document')->name('dgps_survey.remove_document');
+        Route::post('/dgps-survey/documents/requirement', [DgpsSurveyController::class, 'setDocumentRequirement'])->middleware(DraftAccess::class.':dgps,document')->name('dgps-survey.documents.requirement');
+        Route::post('/dgps-survey/documents/custom', [DgpsSurveyController::class, 'addCustomDocument'])->middleware(DraftAccess::class.':dgps,document')->name('dgps-survey.documents.custom');
     });
 
     // Drone Survey
@@ -574,17 +580,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/drone-survey/{id}', [DroneSurveyController::class, 'show'])->whereNumber('id')->name('drone-survey.show');
         Route::get('/drone-survey/documents/{id}/download', [DroneSurveyController::class, 'downloadDocument'])->whereNumber('id')->name('drone-survey.documents.download');
     });
-    Route::middleware('permission:drone.create')->group(function () {
+    Route::middleware(DraftAccess::class.':drone')->group(function () {
         Route::get('/drone-survey/step/{step}', [DroneSurveyController::class, 'wizard'])->whereNumber('step')->name('drone-survey.step');
         Route::post('/drone-survey/step/{step}', [DroneSurveyController::class, 'saveStep'])->whereNumber('step')->name('drone-survey.saveStep');
         Route::post('/drone-survey', [DroneSurveyController::class, 'store'])->name('drone-survey.store');
     });
     Route::middleware('permission:drone.edit|drone.create')->group(function () {
-        Route::post('/drone-survey/upload', [DroneSurveyController::class, 'uploadDocument'])->name('drone-survey.upload');
-        Route::post('/drone-survey/remove', [DroneSurveyController::class, 'removeDocument'])->name('drone-survey.remove');
-        Route::post('/drone_survey/remove-document', [DroneSurveyController::class, 'removeDocument'])->name('drone_survey.remove_document');
-        Route::post('/drone-survey/documents/requirement', [DroneSurveyController::class, 'setDocumentRequirement'])->name('drone-survey.documents.requirement');
-        Route::post('/drone-survey/documents/custom', [DroneSurveyController::class, 'addCustomDocument'])->name('drone-survey.documents.custom');
+        Route::post('/drone-survey/upload', [DroneSurveyController::class, 'uploadDocument'])->middleware(DraftAccess::class.':drone,document')->name('drone-survey.upload');
+        Route::post('/drone-survey/remove', [DroneSurveyController::class, 'removeDocument'])->middleware(DraftAccess::class.':drone,document')->name('drone-survey.remove');
+        Route::post('/drone_survey/remove-document', [DroneSurveyController::class, 'removeDocument'])->middleware(DraftAccess::class.':drone,document')->name('drone_survey.remove_document');
+        Route::post('/drone-survey/documents/requirement', [DroneSurveyController::class, 'setDocumentRequirement'])->middleware(DraftAccess::class.':drone,document')->name('drone-survey.documents.requirement');
+        Route::post('/drone-survey/documents/custom', [DroneSurveyController::class, 'addCustomDocument'])->middleware(DraftAccess::class.':drone,document')->name('drone-survey.documents.custom');
         Route::post('/drone-survey/{id}/complete', [DroneSurveyController::class, 'markComplete'])->whereNumber('id')->name('drone-survey.complete');
     });
 
@@ -594,17 +600,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/ec-compliance/{id}', [EcComplianceController::class, 'show'])->whereNumber('id')->name('ec-compliance.show');
         Route::get('/ec-compliance/documents/{id}/download', [EcComplianceController::class, 'downloadDocument'])->whereNumber('id')->name('ec-compliance.documents.download');
     });
-    Route::middleware('permission:ec_compliance.create')->group(function () {
+    Route::middleware(DraftAccess::class.':ec_compliance')->group(function () {
         Route::get('/ec-compliance/step/{step}', [EcComplianceController::class, 'wizard'])->whereNumber('step')->name('ec-compliance.step');
         Route::post('/ec-compliance/step/{step}', [EcComplianceController::class, 'saveStep'])->whereNumber('step')->name('ec-compliance.saveStep');
         Route::post('/ec-compliance', [EcComplianceController::class, 'store'])->name('ec-compliance.store');
     });
     Route::middleware('permission:ec_compliance.edit|ec_compliance.create')->group(function () {
         Route::post('/ec-compliance/{id}/status', [EcComplianceController::class, 'updateStatus'])->whereNumber('id')->name('ec-compliance.status');
-        Route::post('/ec-compliance/upload', [EcComplianceController::class, 'uploadDocument'])->name('ec-compliance.upload');
-        Route::post('/ec-compliance/remove', [EcComplianceController::class, 'removeDocument'])->name('ec-compliance.remove');
-        Route::post('/ec-compliance/documents/requirement', [EcComplianceController::class, 'setDocumentRequirement'])->name('ec-compliance.documents.requirement');
-        Route::post('/ec-compliance/documents/custom', [EcComplianceController::class, 'addCustomDocument'])->name('ec-compliance.documents.custom');
+        Route::post('/ec-compliance/upload', [EcComplianceController::class, 'uploadDocument'])->middleware(DraftAccess::class.':ec_compliance,document')->name('ec-compliance.upload');
+        Route::post('/ec-compliance/remove', [EcComplianceController::class, 'removeDocument'])->middleware(DraftAccess::class.':ec_compliance,document')->name('ec-compliance.remove');
+        Route::post('/ec-compliance/documents/requirement', [EcComplianceController::class, 'setDocumentRequirement'])->middleware(DraftAccess::class.':ec_compliance,document')->name('ec-compliance.documents.requirement');
+        Route::post('/ec-compliance/documents/custom', [EcComplianceController::class, 'addCustomDocument'])->middleware(DraftAccess::class.':ec_compliance,document')->name('ec-compliance.documents.custom');
     });
 
     // Accounts & Financial Management Module

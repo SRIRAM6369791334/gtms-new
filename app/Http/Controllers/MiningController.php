@@ -319,7 +319,7 @@ class MiningController extends Controller
             if (!$customer && !empty($request->aadhaar_no)) {
                 $customer = Customer::withTrashed()->where('aadhaar_no', $request->aadhaar_no)->first();
             }
-            if ($customer && $customer->trashed()) {
+            if ($customer && $customer->trashed() && \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user())) {
                 $customer->restore();
             }
             if (!$customer) {
@@ -350,7 +350,7 @@ class MiningController extends Controller
                 if (!empty($request->secondary_mobile_num) && empty($customer->secondary_mobile_num)) {
                     $custUpdates['secondary_mobile_num'] = $request->secondary_mobile_num;
                 }
-                if (!empty($custUpdates)) {
+                if (!empty($custUpdates) && \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user())) {
                     $customer->update($custUpdates);
                 }
             }
@@ -736,7 +736,7 @@ class MiningController extends Controller
             if (!$customer && $request->filled('aadhaar_no')) {
                 $customer = Customer::withTrashed()->where('aadhaar_no', $request->input('aadhaar_no'))->first();
             }
-            if ($customer && $customer->trashed()) {
+            if ($customer && $customer->trashed() && \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user())) {
                 $customer->restore();
             }
             if (!$customer) {
@@ -772,7 +772,7 @@ class MiningController extends Controller
                 'gstin'                    => $request->input('gstin'),
                 'address'                  => $request->input('address'),
             ], fn($v) => !is_null($v));
-            if (!empty($customerUpdates)) {
+            if (!empty($customerUpdates) && \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user())) {
                 $customer->update($customerUpdates);
             }
             $customerId = $customer->id;

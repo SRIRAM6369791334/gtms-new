@@ -28,7 +28,9 @@
   $status = $application->status ?? 'under_scrutiny';
   $isApproved = ($status === 'approved');
   $temporaryReview = \App\Services\ApplicationEditAccess::workflowButton('lease', $application);
-  $canManageDocuments = auth()->user()->can('application.edit') && (!$isApproved || \App\Support\CompletedEdit::allowed());
+  $inBranch = \App\Models\Scopes\BranchScope::matchesBranch($application, auth()->user());
+  $canEditLease = $inBranch && auth()->user()->can('application.edit');
+  $canManageDocuments = $canEditLease && (!$isApproved || \App\Support\CompletedEdit::allowed());
   $isValidated = in_array($status, ['validated', 'approved']);
   $isRevision = ($status === 'revision_required');
   $linkedMining = $application->miningApplications ? $application->miningApplications->first() : null;
@@ -1272,6 +1274,12 @@
       </div>
       @endif
 
+      @if(!$inBranch && $status !== 'draft' && !session('warning'))
+      <div class="alert alert-info" role="status">
+        <i class="bi bi-eye me-1"></i> View only. This application is outside your branch.
+      </div>
+      @endif
+
       @if(session('warning'))
       <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center gap-2 mb-3 shadow-sm rounded-3" role="alert">
         <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
@@ -1373,7 +1381,11 @@
           <!-- Quick Action Icon Toolbar (No Clunky Text Buttons) -->
           <div class="dossier-toolbar-actions">
             @include('pages.corrections.button', ['module'=>'lease', 'record'=>$application])
-            @if(isset($application->id) && !in_array($application->status, ['draft', 'revision_required'], true) && \App\Support\CompletedEdit::allowed())
+            @if($status === 'draft' && \App\Http\Middleware\DraftAccess::canResume('lease'))
+            <a href="{{ route('application.resume', $application->id) }}" class="btn-dossier-tool active-primary">
+              <i class="bi bi-play-fill"></i><span class="tool-label">Resume</span>
+            </a>
+            @elseif(isset($application->id) && $status !== 'revision_required' && \App\Support\CompletedEdit::allowed())
             <a href="{{ route('application.resume', $application->id) }}" class="btn-dossier-tool active-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Super Admin: edit this submitted application (status stays unchanged)">
               <i class="bi bi-pencil-square"></i>
               <span class="tool-label">Edit</span>
@@ -1407,7 +1419,7 @@
                 <span class="tool-label">Mining Plan</span>
               </a>
             @else
-              @if(auth()->user()->can('application.edit') || $temporaryReview)
+              @if($canEditLease || $temporaryReview)
               <button type="button" class="btn-dossier-tool btn-trigger-move-mining" id="btn_masthead_move_mining" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Promote to Mining Plan Domain">
                 <i class="bi bi-rocket-takeoff text-warning"></i>
                 <span class="tool-label">Promote</span>
@@ -1810,9 +1822,9 @@
               <div class="data-cell-label">MIMAS Password</div>
               <div class="data-cell-value">
                 @php
-                  $passwordStatus = 'Not saved';
+                  $passwordStatus = $inBranch ? 'Not saved' : 'Restricted';
                   try {
-                      $hasMimasPass = $mimas && !empty($mimas->password);
+                      $hasMimasPass = $inBranch && $mimas && !empty($mimas->password);
                   } catch (\Illuminate\Contracts\Encryption\DecryptException $e) {
                       $hasMimasPass = false;
                       $passwordStatus = 'Unavailable';
@@ -2344,7 +2356,7 @@
               </div>
             </div>
 
-            @if(auth()->user()->can('application.edit') || $temporaryReview)
+            @if($canEditLease || $temporaryReview)
             <div class="d-flex gap-2 align-items-center flex-wrap">
               @if(!$isApproved && !$isValidated)
                 <!-- Validate Pass Button -->

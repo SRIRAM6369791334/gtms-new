@@ -1571,7 +1571,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-eye"></i>
                   </a>
 
-                  @if(!\App\Services\ApplicationEditAccess::eligible('ppt', $app) || \App\Support\CompletedEdit::allowed())
+                  @if(\App\Http\Middleware\DraftAccess::canResume('ppt') && (!\App\Services\ApplicationEditAccess::eligible('ppt', $app) || \App\Support\CompletedEdit::allowed()))
                   <a href="{{ route('ppt-department.step', ['step' => 1, 'resume' => $app->id]) }}"
                      class="btn-ppt-dock btn-dock-resume-edit"
                      data-bs-toggle="tooltip"

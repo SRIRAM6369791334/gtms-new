@@ -1056,7 +1056,7 @@
             </a>
 
             @include('pages.corrections.button', ['module'=>'ppt', 'record'=>$ppt])
-            @if(!\App\Services\ApplicationEditAccess::eligible('ppt', $ppt) || \App\Support\CompletedEdit::allowed())
+            @if(\App\Http\Middleware\DraftAccess::canResume('ppt') && (!\App\Services\ApplicationEditAccess::eligible('ppt', $ppt) || \App\Support\CompletedEdit::allowed()))
             <a href="{{ route('ppt-department.step', ['step' => 1, 'resume' => $ppt->id]) }}" class="btn-dossier-tool active-primary" title="Edit Application in Wizard">
               <i class="bi bi-pencil-square"></i>
               <span class="tool-label">Edit{{ $isApproved ? ' (Super Admin)' : '' }}</span>

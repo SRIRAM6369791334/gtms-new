@@ -719,7 +719,7 @@
             <a href="{{ route('step7') }}" class="btn s8-btn-back lz-btn lz-btn-ghost">
               <i class="bi bi-arrow-left me-2"></i>Back to Payment
             </a>
-            @if(isset($correctionWizard) || auth()->user()->can('application.create'))
+            @if(isset($correctionWizard) || \App\Http\Middleware\DraftAccess::canResume('lease'))
             <form action="{{ route('application.submit') }}" method="POST" class="d-inline" id="final_submit_form">
               @csrf
               <input type="hidden" name="mimas_no" value="{{ $previewData['mimas_no'] ?? '' }}">

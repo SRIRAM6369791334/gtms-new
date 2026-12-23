@@ -85,7 +85,8 @@ class NabetController extends Controller
 
             return [
                 'id'               => $app->id,
-                'canOpenEditor'    => !$app->submitted_at || \App\Support\CompletedEdit::allowed(),
+                'canOpenEditor'    => (!$app->submitted_at || \App\Support\CompletedEdit::allowed())
+                    && auth()->user()->canAny(['nabet.edit', 'nabet.create', 'nabet.manage']),
                 'appNo'            => $app->application_no,
                 'commonId'         => $app->common_id ?: ('GTMS-' . $app->application_no),
                 'initials'         => $initials,
@@ -220,6 +221,7 @@ class NabetController extends Controller
         $application = $appId ? NabetApplication::findOrFail($appId) : null;
 
         if (!$application) {
+            abort_unless($request->user()->canAny(['nabet.create', 'nabet.manage']), 403);
             $application = $this->createFreshApplication($request);
         }
 

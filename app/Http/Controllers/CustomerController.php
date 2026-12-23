@@ -393,7 +393,7 @@ class CustomerController extends Controller
         }
         if ($customer) {
             // Linking a visible customer must not modify another branch's record.
-            $locallyAccessible = Customer::withTrashed()->whereKey($customer->id)->exists();
+            $locallyAccessible = \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user());
             if ($customer->trashed() && !$locallyAccessible) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'mimas_no' => 'This customer is archived. Ask an administrator to restore the record.',
@@ -434,7 +434,7 @@ class CustomerController extends Controller
         // 2. Resolve or create LeaseApplication Draft in Database
         $draft = session('lease_draft', []);
         $draftAppId = $draft['application_id'] ?? null;
-        $leaseApp = $draftAppId ? LeaseApplication::find($draftAppId) : null;
+        $leaseApp = $draftAppId ? LeaseApplication::findOrFail($draftAppId) : null;
 
         if (!$leaseApp) {
             $appNo = $this->generateDraftAppNumber();
@@ -733,10 +733,9 @@ class CustomerController extends Controller
         $queryId = $request->query('id');
         if ($queryId) {
             $draftAppId = (int)$queryId;
-            $draft['application_id'] = $draftAppId;
-            $appRecord = LeaseApplication::find($draftAppId);
-            if ($appRecord) {
-                $draft['application_no'] = $appRecord->application_no;
+            $appRecord = LeaseApplication::findOrFail($draftAppId);
+            if ((int) ($draft['application_id'] ?? 0) !== $appRecord->id) {
+                $draft = $this->leaseWizardData($appRecord);
             }
             session(['lease_draft' => $draft]);
         } else {
@@ -1970,11 +1969,14 @@ class CustomerController extends Controller
             $customer = Customer::withTrashed()->where('aadhaar_no', $step1['aadhaar_no'])->first();
         }
         if ($customer) {
-            if ($customer->trashed()) {
+            $local = \App\Models\Scopes\BranchScope::matchesBranch($customer, Auth::user());
+            if ($local && $customer->trashed()) {
                 $customer->restore();
             }
             // Same fill as Step 1, for drafts saved before that fix existed.
-            $this->fillMissingCustomerDetails($customer, $step1, false);
+            if ($local) {
+                $this->fillMissingCustomerDetails($customer, $step1, false);
+            }
         } else {
             $customer = Customer::create([
                 // Step 1 data is guaranteed above; no placeholder identities.
@@ -2023,7 +2025,7 @@ class CustomerController extends Controller
 
             // Check if this was a saved draft in DB
             $existingAppId = $draft['application_id'] ?? null;
-            $leaseApp = $existingAppId ? LeaseApplication::lockForUpdate()->find($existingAppId) : null;
+            $leaseApp = $existingAppId ? LeaseApplication::lockForUpdate()->findOrFail($existingAppId) : null;
             $oldAppNo = $leaseApp ? $leaseApp->application_no : null;
 
             // A re-submit after revision keeps its official number; only a

@@ -1500,7 +1500,9 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               </td>
               <td class="text-end" style="min-width: 150px; white-space: nowrap;">
                 <div class="ec-action-dock">
-                  @if($cert->isDraft())
+                  @if($cert->isDraft() && !\App\Http\Middleware\DraftAccess::canResume('ec_certificate'))
+                    <a href="{{ route('ec-certificate.show', $cert->id) }}" class="btn-ec-dock btn-dock-view-cert" title="View draft" aria-label="View draft"><i class="fa fa-eye"></i></a>
+                  @elseif($cert->isDraft())
                   <a href="{{ route('ec-certificate.step', ['step' => $cert->current_step ?: 1, 'resume' => $cert->id]) }}"
                      class="btn btn-sm btn-outline-primary px-3"
                      title="Resume this draft certificate" aria-label="Resume draft {{ $cert->ec_ref_no }}">

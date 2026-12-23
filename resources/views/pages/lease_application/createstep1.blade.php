@@ -415,7 +415,7 @@
           <a href="{{ route('application.index') }}" class="btn btn-outline-secondary s1-btn-cancel lz-btn lz-btn-ghost lz-btn-cancel">
             <i class="bi bi-x-lg me-1"></i> Cancel
           </a>
-          @if(isset($correctionWizard) || auth()->user()->can('application.create'))
+          @if(isset($correctionWizard) || \App\Http\Middleware\DraftAccess::canResume('lease'))
           <div class="d-flex align-items-center gap-2">
             <button type="button" id="btn_save_later_step1" class="btn s1-btn-draft px-3 lz-btn lz-btn-outline">
               <i class="bi bi-save me-1"></i> Save &amp; Continue Later

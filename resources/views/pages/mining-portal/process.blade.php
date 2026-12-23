@@ -2020,7 +2020,7 @@ table.pr-table thead th,
                         </div>
                     @endif
 
-                    @if($application->status === 'draft' || $application->stage === '6.1')
+                    @if(($application->status === 'draft' && \App\Http\Middleware\DraftAccess::canResume('mining')) || ($application->status !== 'draft' && $application->stage === '6.1' && auth()->user()->can('mining.create')))
                         <a href="{{ route('newapplication', ['resume' => $application->id, 'step' => $application->current_step ?? 1]) }}" class="pr-btn-resume">
                             <i class="bi bi-play-fill me-1"></i>Resume / Edit Application
                         </a>
@@ -2262,7 +2262,7 @@ table.pr-table thead th,
                             <a href="{{ route('eviron.show', $linkedEnv->id) }}" class="btn btn-outline-success btn-sm px-3 d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-tree"></i> Open EC Project ({{ $linkedEnv->project_code }})
                             </a>
-                        @elseif(auth()->user()->canAny(['environment.create', 'environment.b2.create']))
+                        @elseif(\App\Http\Middleware\DraftAccess::canResume('environment'))
                             <a href="{{ route('eviron.create', ['resume' => $linkedEnv->id]) }}" class="btn btn-warning btn-sm px-3 d-inline-flex align-items-center gap-1">
                                 <i class="bi bi-play-fill"></i> Resume EC Draft ({{ $linkedEnv->project_code }})
                             </a>

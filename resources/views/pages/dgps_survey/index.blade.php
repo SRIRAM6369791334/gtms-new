@@ -1503,7 +1503,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               </td>
               <td class="text-end" style="min-width: 115px; white-space: nowrap;">
                 <div class="dgps-action-dock">
-                  @if($survey->isDraft())
+                  @if($survey->isDraft() && \App\Http\Middleware\DraftAccess::canResume('dgps'))
                   <a href="{{ route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn btn-sm btn-outline-primary px-3"
                      title="Resume this draft survey" aria-label="Resume draft {{ $survey->survey_no }}">
@@ -1518,7 +1518,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                      aria-label="View Dossier">
                     <i class="bi bi-eye"></i>
                   </a>
-                  @if(!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed())
+                  @if(! $survey->isDraft() && auth()->user()->can('dgps.create') && (!\App\Services\ApplicationEditAccess::eligible('dgps', $survey) || \App\Support\CompletedEdit::allowed()))
                   <a href="{{ route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]) }}"
                      class="btn-dgps-dock btn-dock-edit-survey"
                      data-bs-toggle="tooltip"

@@ -1484,7 +1484,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
               </td>
               <td class="text-end" style="min-width: 135px; white-space: nowrap;">
                 <div class="comp-action-dock">
-                  @if($comp->isDraft())
+                  @if($comp->isDraft() && \App\Http\Middleware\DraftAccess::canResume('ec_compliance'))
                   <a href="{{ route('ec-compliance.step', ['step' => 1, 'resume' => $comp->id]) }}"
                      class="btn btn-sm btn-outline-primary px-3"
                      title="Resume this draft filing" aria-label="Resume draft {{ $comp->compliance_no }}">
@@ -1500,7 +1500,7 @@ body[data-theme-version="dark"] .content-body .text-secondary {
                     <i class="bi bi-eye"></i>
                   </a>
 
-                  @if(!\App\Services\ApplicationEditAccess::eligible('ec_compliance', $comp) || \App\Support\CompletedEdit::allowed())
+                  @if(! $comp->isDraft() && auth()->user()->can('ec_compliance.create') && (!\App\Services\ApplicationEditAccess::eligible('ec_compliance', $comp) || \App\Support\CompletedEdit::allowed()))
                   <a href="{{ route('ec-compliance.step', ['step' => 1, 'resume' => $comp->id]) }}"
                      class="btn-comp-dock btn-dock-resume-edit"
                      data-bs-toggle="tooltip"
