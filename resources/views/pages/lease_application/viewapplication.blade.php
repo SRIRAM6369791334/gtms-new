@@ -1806,20 +1806,28 @@
             <div class="data-cell">
               <div class="data-cell-label">MIMAS Password</div>
               <div class="data-cell-value">
-                @php $hasMimasPass = $mimas && !empty($mimas->password); @endphp
-                <span id="mimas_pass_masked" class="font-monospace" style="letter-spacing: 2px;">{{ $hasMimasPass ? '••••••••••••' : 'Not saved' }}</span>
+                @php
+                  $passwordStatus = 'Not saved';
+                  try {
+                      $hasMimasPass = $mimas && !empty($mimas->password);
+                  } catch (\Illuminate\Contracts\Encryption\DecryptException $e) {
+                      $hasMimasPass = false;
+                      $passwordStatus = 'Unavailable';
+                  }
+                @endphp
+                <span id="mimas_pass_masked" class="font-monospace" style="letter-spacing: 2px;">{{ $hasMimasPass ? '••••••••••••' : $passwordStatus }}</span>
                 <span id="mimas_pass_plain" class="font-monospace" style="display: none; color: var(--dossier-text-title);"></span>
                 {{-- Show / copy are always visible; disabled until a password is saved --}}
                 <span class="mimas-pass-actions">
                   <button type="button" class="btn-copy-chip btn-pass-tool ms-1" id="btn_toggle_view_pass"
-                          title="{{ $hasMimasPass ? 'Show / Hide Password' : 'No MIMAS password saved' }}"
+                          title="{{ $hasMimasPass ? 'Show / Hide Password' : $passwordStatus }}"
                           aria-label="Show or hide MIMAS password" aria-pressed="false"
                           data-bs-toggle="tooltip" data-bs-placement="bottom" @disabled(!$hasMimasPass)>
                     <i class="fa fa-eye" id="icon_view_pass"></i>
                   </button>
                   <button type="button" class="btn-copy-chip btn-pass-tool" id="btn_copy_view_pass"
                           data-pass-url="{{ route('application.mimasPassword', $application->id) }}"
-                          title="{{ $hasMimasPass ? 'Copy Password' : 'No MIMAS password saved' }}"
+                          title="{{ $hasMimasPass ? 'Copy Password' : $passwordStatus }}"
                           aria-label="Copy MIMAS password"
                           data-bs-toggle="tooltip" data-bs-placement="bottom" @disabled(!$hasMimasPass)>
                     <i class="fa fa-copy"></i>
