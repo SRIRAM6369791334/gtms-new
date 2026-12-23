@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -105,6 +106,43 @@ class ApplicationEditAccessTest extends TestCase
         return $data;
     }
 
+    public static function documentSchemas(): iterable
+    {
+        foreach (array_keys(ApplicationTrash::TYPES) as $module) {
+            yield "$module with is_current" => [$module, true];
+            yield "$module without is_current" => [$module, false];
+        }
+    }
+
+    #[DataProvider('documentSchemas')]
+    public function test_edit_documents_follow_each_module_schema(string $module, bool $versioned): void
+    {
+        [$class] = ApplicationTrash::TYPES[$module];
+        $relation = (new $class)->documents();
+        $table = $relation->getRelated()->getTable();
+        $owner = $relation->getForeignKeyName();
+        if (! $versioned) {
+            DB::statement("ALTER TABLE $table DROP COLUMN is_current");
+        }
+        $rows = DB::table($table);
+        $rows->insert(['id' => 1, $owner => 1, 'section' => 'application_doc', 'file_name' => 'selected.pdf']);
+        $rows->insert(['id' => 2, $owner => 2, 'section' => 'application_doc', 'file_name' => 'unrelated.pdf']);
+        if ($versioned) {
+            $rows->insert(['id' => 3, $owner => 1, 'section' => 'application_doc', 'file_name' => 'obsolete.pdf', 'is_current' => 0]);
+        }
+        if ($module === 'nabet') {
+            $rows->insert(['id' => 4, $owner => 1, 'section' => 'invoice_doc', 'file_name' => 'invoice.pdf']);
+        }
+        if ($module === 'lease') {
+            $rows->insert(['id' => 5, $owner => 1, 'deleted_at' => now(), 'file_name' => 'removed.pdf']);
+        }
+        $this->grant($module);
+        $url = self::ROOT.$module.'/1/edit';
+        $this->actingAs($this->staff)->getJson($url)->assertOk()->assertSee('selected.pdf')
+            ->assertDontSee('unrelated.pdf')->assertDontSee('obsolete.pdf')->assertDontSee('invoice.pdf')->assertDontSee('removed.pdf');
+        $this->postJson($url, $this->form($module) + ['action' => 'draft', 'fields' => []])->assertOk();
+    }
+
     public static function cases(): array
     {
         return [['lease', 'village', 'submitted'], ['lease', 'village', 'under_scrutiny'], ['lease', 'village', 'approved'],
@@ -178,8 +216,13 @@ class ApplicationEditAccessTest extends TestCase
         $this->getJson(self::ROOT.'lease/1/edit')->assertSee('Corrected');
     }
 
-    public function test_native_lease_checklist_saves_only_owned_documents_and_preserves_originals(): void
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_native_lease_checklist_saves_only_owned_documents_and_preserves_originals(bool $versioned): void
     {
+        if (! $versioned) {
+            DB::statement('ALTER TABLE lease_documents DROP COLUMN is_current');
+        }
         $root = sys_get_temp_dir().'/gtms-corrections-'.Str::uuid();
         app()->usePublicPath($root);
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));

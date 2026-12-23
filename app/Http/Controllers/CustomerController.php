@@ -753,9 +753,9 @@ class CustomerController extends Controller
 
         $uploadedDocs = $draft['uploaded_docs'] ?? [];
         $appId = $draft['application_id'] ?? (!empty($draft['application_no']) ? LeaseApplication::where('application_no', $draft['application_no'])->value('id') : null);
-        if ($appId) {
-            $dbDocs = LeaseDocument::where('lease_application_id', $appId)
-                ->when($request->attributes->has('correctionRecord'), fn ($q) => $q->where('is_current', 1))->get();
+        // A correction draft already contains the locked documents from leaseWizardData().
+        if ($appId && ! $request->attributes->has('correctionRecord')) {
+            $dbDocs = LeaseDocument::where('lease_application_id', $appId)->get();
             foreach ($dbDocs as $doc) {
                 $docItem = $doc->document_field_id ?: ('custom_' . $doc->id);
                 if (!isset($uploadedDocs[$docItem])) {

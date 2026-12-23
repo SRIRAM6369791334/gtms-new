@@ -99,7 +99,8 @@ final class ApplicationCorrectionController extends Controller
             try {
                 if ($module === 'lease') {
                     $lease = app(CustomerController::class);
-                    $record->load(['customer', 'district', 'category', 'mineral', 'minerals', 'mimasCredentials', 'documents' => fn ($q) => $q->where('is_current', 1), 'handlers']);
+                    $record->load(['customer', 'district', 'category', 'mineral', 'minerals', 'mimasCredentials', 'handlers']);
+                    $record->setRelation('documents', $form->documents->records);
                     $session->put('lease_draft', $lease->leaseWizardData($record));
                     $view = $lease->{'step'.$step}($request);
                     if ($step === 5) {

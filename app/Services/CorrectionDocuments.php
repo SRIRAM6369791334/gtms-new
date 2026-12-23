@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Nabet\NabetApplication;
 use App\Support\LeaseChecklist;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -36,6 +37,8 @@ final class CorrectionDocuments
         return '.'.implode(',.', array_keys(self::MIME));
     }
 
+    public readonly Collection $records;
+
     public array $slots = [];
 
     public array $checklist = [];
@@ -63,10 +66,14 @@ final class CorrectionDocuments
         };
         if ($module === 'nabet') {
             $relation->where('section', '!=', 'invoice_doc');
-        } else {
+        }
+        // Document versioning is optional and can differ between module tables.
+        $schema = $relation->getRelated()->getConnection()->getSchemaBuilder();
+        if ($schema->hasColumn($this->table, 'is_current')) {
             $relation->where('is_current', 1);
         }
-        foreach ($relation->orderBy('id')->lockForUpdate()->get() as $document) {
+        $this->records = $relation->orderBy('id')->lockForUpdate()->get();
+        foreach ($this->records as $document) {
             $row = $document->getRawOriginal();
             $label = $row['document_name'] ?? $row['document_title'] ?? 'Document';
             $folder = $this->folders[$row['folder_id'] ?? $row['folder_category'] ?? $row['category_key'] ?? ''] ?? ($row['section'] ?? '');
