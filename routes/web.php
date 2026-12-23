@@ -58,6 +58,12 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated System Routes
 Route::middleware('auth')->group(function () {
+    Route::controller(\App\Http\Controllers\SuperAdminPasswordController::class)
+        ->prefix('profile/reset-password')->name('super-password.')->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/send', 'send')->name('send');
+            Route::post('/', 'update')->name('update');
+        });
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

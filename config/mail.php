@@ -36,6 +36,17 @@ return [
     */
 
     'mailers' => [
+        'super_admin' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'host' => 'smtp.gmail.com',
+            'source_ip' => env('GTMS_OTP_SOURCE_IP') ?: null,
+            'port' => 587,
+            'require_tls' => true,
+            'username' => env('GTMS_OTP_EMAIL'),
+            'password' => env('GTMS_OTP_APP_PASSWORD'),
+            'timeout' => 7,
+        ],
 
         'smtp' => [
             'transport' => 'smtp',

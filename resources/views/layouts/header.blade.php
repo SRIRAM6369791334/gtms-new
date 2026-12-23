@@ -648,6 +648,12 @@
                                     <i class="bi bi-shield-check text-muted"></i>
                                     <span>Roles & Permissions</span>
                                 </a>
+                                @if(auth()->user()?->canResetSuperAdminPassword())
+                                    <a href="{{ route('super-password.show') }}" class="dropdown-item d-flex align-items-center gap-2 px-3 py-2 text-dark" style="font-size: 0.82rem;">
+                                        <i class="bi bi-key text-muted"></i>
+                                        <span>Reset Password</span>
+                                    </a>
+                                @endif
                             </div>
                             <div class="border-top py-1 bg-white">
                                 <form method="POST" action="{{ route('logout') }}" id="header-logout-form" style="display: none;">
