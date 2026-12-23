@@ -32,15 +32,15 @@ class MiningController extends Controller
      */
     public function index()
     {
-        $totalApplications = MiningApplication::count();
-        $draftCount = MiningApplication::where('status', 'draft')->count();
-        $approvedCount = MiningApplication::where('status', 'approved')->count();
-        $scrutinyCount = MiningApplication::whereIn('status', ['scrutiny', 'inspection', 'presentation'])->count();
+        $totalApplications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->count();
+        $draftCount = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->where('status', 'draft')->count();
+        $approvedCount = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->where('status', 'approved')->count();
+        $scrutinyCount = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->whereIn('status', ['scrutiny', 'inspection', 'presentation'])->count();
         
         $districts = District::where('status', 1)->orderBy('name')->get();
         $natureOfWorks = NatureOfWork::where('status', 1)->orderBy('name')->get();
 
-        $applications = MiningApplication::with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication', 'environmentProjects'])
+        $applications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication', 'environmentProjects'])
             ->latest()
             ->get();
 
@@ -914,7 +914,7 @@ class MiningController extends Controller
 
         // If specific ID is provided -> Show Full Application Dossier
         if ($appId) {
-            $application = MiningApplication::with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication', 'handlers'])->find($appId);
+            $application = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication', 'handlers'])->find($appId);
             
             if (!$application) {
                 return redirect()->route('projectfolder')->with('error', 'The requested mining application dossier was not found.');
@@ -949,7 +949,7 @@ class MiningController extends Controller
             $activeFolderId = (int)$request->query('folder', $folders->first()->id ?? 1);
 
             // Also load other applications for quick-switch dropdown
-            $allApplications = MiningApplication::with(['customer', 'natureOfWork'])->latest()->get();
+            $allApplications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'natureOfWork'])->latest()->get();
 
             return view('pages.mining-portal.projectfolder', compact(
                 'application',
@@ -964,7 +964,7 @@ class MiningController extends Controller
         }
 
         // When NO ID is provided -> Show Table of All Applications with Folder Progress
-        $applications = MiningApplication::with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication'])
+        $applications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication'])
             ->latest()
             ->get();
 
@@ -1002,7 +1002,7 @@ class MiningController extends Controller
             return redirect()->route('projectfolder')->with('warning', 'Please select an application to view documents.');
         }
 
-        $application = MiningApplication::with(['customer', 'district', 'mineral', 'planType', 'natureOfWork'])->findOrFail($appId);
+        $application = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'planType', 'natureOfWork'])->findOrFail($appId);
 
         $miningModuleId = DB::table('modules')->where('code', 'mining')->value('id');
         $folders = Folder::where('module_id', $miningModuleId)->orderBy('sort_order')->get();
@@ -1034,7 +1034,7 @@ class MiningController extends Controller
             ->sortBy(fn ($d) => [$d->documentField?->sort_order ?? 999999, $d->id])
             ->values();
 
-        $allApplications = MiningApplication::with('customer')->orderBy('id', 'desc')->get();
+        $allApplications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with('customer')->orderBy('id', 'desc')->get();
         $totalAppDocs = MiningDocument::where('mining_application_id', $application->id)->count();
         $uploadedAppDocs = MiningDocument::where('mining_application_id', $application->id)
             ->whereIn('status', ['uploaded', 'validated', 'approved'])->count();
@@ -1448,7 +1448,7 @@ class MiningController extends Controller
 
         // If specific ID is provided -> Show Full Process Workflow & Validation Loop
         if ($appId) {
-            $application = MiningApplication::with([
+            $application = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with([
                 'customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork',
                 'documents.documentField', 'documents.folder',
                 'leaseApplication.documents', 'leaseApplication.category', 'leaseApplication.surveyNumbers'
@@ -1469,7 +1469,7 @@ class MiningController extends Controller
             $pendingCount = $documents->where('status', 'pending')->count();
 
             // Also load all applications for quick-switch dropdown
-            $allApplications = MiningApplication::with(['customer', 'natureOfWork'])->latest()->get();
+            $allApplications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'natureOfWork'])->latest()->get();
 
             // Unified Lifecycle Activity Logs (Lease + Mining)
             $leaseId = $application->lease_application_id;
@@ -1501,16 +1501,16 @@ class MiningController extends Controller
         }
 
         // When NO ID is provided -> Show Table of All Applications with Stage & Validation Queue
-        $applications = MiningApplication::with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication'])
+        $applications = \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->with(['customer', 'district', 'mineral', 'minerals', 'planType', 'natureOfWork', 'documents', 'leaseApplication'])
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
         $stats = [
-            'total' => MiningApplication::count(),
-            'stage_61' => MiningApplication::where('stage', '6.1')->count(),
-            'stage_62' => MiningApplication::where('stage', '6.2')->count(),
-            'stage_advanced' => MiningApplication::where('stage', '>=', '6.3')->count(),
+            'total' => \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->count(),
+            'stage_61' => \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->where('stage', '6.1')->count(),
+            'stage_62' => \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->where('stage', '6.2')->count(),
+            'stage_advanced' => \App\Support\BranchRead::query(MiningApplication::class, 'mining.view')->where('stage', '>=', '6.3')->count(),
         ];
 
         return view('pages.mining-portal.process', compact('applications', 'stats'));
@@ -1938,7 +1938,7 @@ class MiningController extends Controller
             // user completes the EC wizard and picks the category.
             $year   = date('Y');
             $prefix = "ENV-DRAFT-{$year}-";
-            $last = EnvironmentProject::withTrashed()
+            $last = EnvironmentProject::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)->withTrashed()
                 ->where('project_code', 'like', $prefix . '%')
                 ->lockForUpdate()
                 ->orderByRaw("CAST(SUBSTRING_INDEX(project_code, '-', -1) AS UNSIGNED) DESC")
@@ -1947,7 +1947,7 @@ class MiningController extends Controller
             do {
                 $code = $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
                 $seq++;
-            } while (EnvironmentProject::withTrashed()->where('project_code', $code)->exists());
+            } while (EnvironmentProject::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)->withTrashed()->where('project_code', $code)->exists());
 
             $cust = $mining->customer;
             $location = trim(implode(', ', array_filter([$mining->village, $mining->taluk])));

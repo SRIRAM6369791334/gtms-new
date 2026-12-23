@@ -127,15 +127,19 @@ if [ "$DB_CONNECTION" = "mysql" ] && [ -n "$DB_HOST" ]; then
         echo "Database connection verified."
         # Execute safe incremental database migrations from web container on startup
         if [ "$1" = "/usr/bin/supervisord" ] || [ -z "$1" ]; then
-            echo "Running safe incremental database migrations..."
-            if ! php artisan migrate --force; then
-                echo "WARNING: php artisan migrate --force failed! Check DB/migrations above. Continuing container startup..."
+            if [ "${GTMS_BACKUP_ON_START:-true}" = "true" ] && ! sh /var/www/html/docker/startup-backup.sh; then
+                echo "WARNING: Startup backup FAILED. Skipping migrations and continuing app startup." >&2
+            else
+                echo "Running safe incremental database migrations..."
+                if ! php artisan migrate --force; then
+                    echo "WARNING: php artisan migrate --force failed! Check DB/migrations above. Continuing container startup..."
+                fi
             fi
             echo "Clearing optimization cache..."
             php artisan optimize:clear || true
         fi
     else
-        echo "WARNING: Could not connect to MySQL at $DB_HOST:${DB_PORT:-3306} (db=${DB_DATABASE:-}, user=${DB_USERNAME:-}). Skipping migrations and continuing startup..."
+        echo "WARNING: MySQL unavailable. Skipping startup backup and migrations. Continuing startup..." >&2
     fi
 fi
 

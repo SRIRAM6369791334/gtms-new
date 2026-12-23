@@ -31,7 +31,7 @@ class EcComplianceController extends Controller
      */
     public function index(Request $request)
     {
-        $query = EcCompliance::with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'documents']);
+        $query = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'documents']);
 
         // Search
         if ($request->filled('search')) {
@@ -65,10 +65,10 @@ class EcComplianceController extends Controller
         $districts = District::where('status', 1)->orderBy('name')->get();
 
         // Real KPI Counts (a wizard draft is not a filing yet)
-        $totalCount    = EcCompliance::where('status', '!=', 'draft')->count();
-        $labStageCount = EcCompliance::whereIn('status', ['documents_collected', 'lab_analysed', 'report_prepared'])->count();
-        $uploadedCount = EcCompliance::where('status', 'uploaded_to_parivesh')->count();
-        $completeCount = EcCompliance::where('status', 'completed')->count();
+        $totalCount    = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->where('status', '!=', 'draft')->count();
+        $labStageCount = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->whereIn('status', ['documents_collected', 'lab_analysed', 'report_prepared'])->count();
+        $uploadedCount = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->where('status', 'uploaded_to_parivesh')->count();
+        $completeCount = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->where('status', 'completed')->count();
 
         return view('pages.ec_compliance.index', compact(
             'compliances',
@@ -572,11 +572,13 @@ class EcComplianceController extends Controller
      */
     public function show($id)
     {
-        $compliance = EcCompliance::with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'handlers', 'payments', 'documents'])->findOrFail($id);
-        if ($compliance->isDraft()) {
+        $compliance = \App\Support\BranchRead::query(EcCompliance::class, 'ec_compliance.view')->with(['customer', 'environmentProject', 'ecCertificate', 'district', 'mineral', 'handlers', 'payments', 'documents'])->findOrFail($id);
+        if ($compliance->isDraft() && EcCompliance::whereKey($compliance->id)->exists()) {
             return redirect()->route('ec-compliance.step', ['step' => 1, 'resume' => $compliance->id]);
         }
-        $this->ensureDocumentSlots($compliance);
+        if (EcCompliance::whereKey($compliance->id)->exists()) {
+            $this->ensureDocumentSlots($compliance);
+        }
         $compliance->load('documents');
         $comp = $compliance;
         $icons = ['documents' => 'fa-folder-open text-primary', 'site_analysis' => 'fa-flask text-warning', 'report' => 'fa-file-alt text-info', 'parivesh_upload' => 'fa-cloud-upload-alt text-success'];

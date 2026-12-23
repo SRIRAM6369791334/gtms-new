@@ -12,6 +12,7 @@ services:
     ports:
       - "${APP_PORT:-8000}:80"
     environment:
+      GTMS_BACKUP_ON_START: "${GTMS_BACKUP_ON_START:-true}"
       APP_NAME: "${APP_NAME:-GTMS}"
       APP_ENV: "${APP_ENV:-production}"
       APP_KEY: "${APP_KEY:?APP_KEY must be set in .env}"

@@ -30,7 +30,7 @@ class DroneSurveyController extends Controller
      */
     public function index(Request $request)
     {
-        $query = DroneSurvey::with(['customer.district', 'leaseApplication.district', 'miningApplication', 'documents']);
+        $query = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->with(['customer.district', 'leaseApplication.district', 'miningApplication', 'documents']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -67,10 +67,10 @@ class DroneSurveyController extends Controller
         $surveys = $query->latest()->get();
 
         // a wizard draft is not a survey request yet
-        $totalRequests          = DroneSurvey::where('survey_status', '!=', 'draft')->count();
-        $dataAcquisitionCount   = DroneSurvey::whereIn('survey_status', ['scheduled', 'flying', 'data_acquisition', 'processing', 'data_processing'])->count();
-        $deliverablesReadyCount = DroneSurvey::where('survey_status', 'deliverables_ready')->count();
-        $gtmsUploadedCount      = DroneSurvey::whereIn('survey_status', ['completed', 'gtms_uploaded'])->count();
+        $totalRequests          = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->where('survey_status', '!=', 'draft')->count();
+        $dataAcquisitionCount   = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->whereIn('survey_status', ['scheduled', 'flying', 'data_acquisition', 'processing', 'data_processing'])->count();
+        $deliverablesReadyCount = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->where('survey_status', 'deliverables_ready')->count();
+        $gtmsUploadedCount      = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->whereIn('survey_status', ['completed', 'gtms_uploaded'])->count();
 
         return view('pages.drone_survey.index', compact(
             'surveys',
@@ -83,14 +83,16 @@ class DroneSurveyController extends Controller
 
     public function show(int $id)
     {
-        $survey = DroneSurvey::with([
+        $survey = \App\Support\BranchRead::query(DroneSurvey::class, 'drone.view')->with([
             'customer.district', 'leaseApplication.district', 'miningApplication', 'dgpsSurvey',
             'handlers', 'payments', 'documents', 'creator', 'waivedByUser', 'flights', 'extractions',
         ])->findOrFail($id);
-        if ($survey->isDraft()) {
+        if ($survey->isDraft() && DroneSurvey::whereKey($survey->id)->exists()) {
             return redirect()->route('drone-survey.step', ['step' => 1, 'resume' => $survey->id]);
         }
-        $this->ensureDocumentSlots($survey);
+        if (DroneSurvey::whereKey($survey->id)->exists()) {
+            $this->ensureDocumentSlots($survey);
+        }
         $survey->load('documents');
         $docGroups = $this->documentGroups($survey);
         $canEditDocs = Auth::user()?->can('drone.edit') || Auth::user()?->can('drone.create');

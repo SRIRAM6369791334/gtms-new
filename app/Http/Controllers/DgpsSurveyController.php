@@ -29,7 +29,7 @@ class DgpsSurveyController extends Controller
      */
     public function index(Request $request)
     {
-        $query = DgpsSurvey::with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'documents']);
+        $query = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'documents']);
 
         // Search filter
         if ($request->filled('search')) {
@@ -60,10 +60,10 @@ class DgpsSurveyController extends Controller
         $surveys = $query->latest()->get();
 
         // Real KPI Counts (a wizard draft is not a survey request yet)
-        $totalRequests     = DgpsSurvey::where('survey_status', '!=', 'draft')->count();
-        $fieldSurveyCount  = DgpsSurvey::where('survey_status', 'in_progress')->count();
-        $reportsReadyCount = DgpsSurvey::where('survey_status', 'completed')->count();
-        $gtmUploadedCount  = DgpsSurvey::where('report_status', 'verified')->count();
+        $totalRequests     = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->where('survey_status', '!=', 'draft')->count();
+        $fieldSurveyCount  = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->where('survey_status', 'in_progress')->count();
+        $reportsReadyCount = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->where('survey_status', 'completed')->count();
+        $gtmUploadedCount  = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->where('report_status', 'verified')->count();
 
         return view('pages.dgps_survey.index', compact(
             'surveys',
@@ -548,11 +548,13 @@ class DgpsSurveyController extends Controller
      */
     public function show($id)
     {
-        $survey = DgpsSurvey::with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'handlers', 'payments', 'documents', 'points', 'surveyor'])->findOrFail($id);
-        if ($survey->isDraft()) {
+        $survey = \App\Support\BranchRead::query(DgpsSurvey::class, 'dgps.view')->with(['customer', 'leaseApplication', 'miningApplication', 'environmentProject', 'ecCertificate', 'handlers', 'payments', 'documents', 'points', 'surveyor'])->findOrFail($id);
+        if ($survey->isDraft() && DgpsSurvey::whereKey($survey->id)->exists()) {
             return redirect()->route('dgps-survey.step', ['step' => 1, 'resume' => $survey->id]);
         }
-        $this->ensureDocumentSlots($survey);
+        if (DgpsSurvey::whereKey($survey->id)->exists()) {
+            $this->ensureDocumentSlots($survey);
+        }
         $survey->load('documents');
         $docGroups = $this->documentGroups($survey);
         $canEditDocs = Auth::user()?->can('dgps.edit') || Auth::user()?->can('dgps.create');

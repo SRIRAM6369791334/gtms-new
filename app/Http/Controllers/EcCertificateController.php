@@ -702,7 +702,7 @@ class EcCertificateController extends Controller
         $dgpsSurvey = DB::transaction(function () use ($certificate) {
             $year = date('Y');
             $prefix = "DGPS-{$year}-";
-            $last = \App\Models\DgpsSurvey::withTrashed()
+            $last = \App\Models\DgpsSurvey::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)->withTrashed()
                 ->where('survey_no', 'like', $prefix . '%')
                 ->lockForUpdate()
                 ->orderByRaw("CAST(SUBSTRING_INDEX(survey_no, '-', -1) AS UNSIGNED) DESC")
@@ -711,7 +711,7 @@ class EcCertificateController extends Controller
             do {
                 $surveyNo = $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
                 $seq++;
-            } while (\App\Models\DgpsSurvey::withTrashed()->where('survey_no', $surveyNo)->exists());
+            } while (\App\Models\DgpsSurvey::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)->withTrashed()->where('survey_no', $surveyNo)->exists());
 
             $survey = \App\Models\DgpsSurvey::create([
                 'survey_no'              => $surveyNo,

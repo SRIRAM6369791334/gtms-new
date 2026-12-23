@@ -17,25 +17,25 @@ class CustomerDirectoryController extends Controller
      */
     public function index()
     {
-        $customers = Customer::with(['district', 'mineral', 'creator'])
+        $customers = \App\Support\BranchRead::query(Customer::class, 'customer.view')->with(['district', 'mineral', 'creator'])
             ->latest()
             ->get();
 
         $districts = District::where('status', 1)->orderBy('name')->get();
         $minerals = Mineral::where('status', 1)->orderBy('name')->get();
 
-        $totalCustomers = Customer::count();
-        $activeCustomers = Customer::where('status', 1)->count();
-        $pendingCustomers = Customer::where('status', 0)->count();
+        $totalCustomers = \App\Support\BranchRead::query(Customer::class, 'customer.view')->count();
+        $activeCustomers = \App\Support\BranchRead::query(Customer::class, 'customer.view')->where('status', 1)->count();
+        $pendingCustomers = \App\Support\BranchRead::query(Customer::class, 'customer.view')->where('status', 0)->count();
         $totalLeases = \App\Models\LeaseApplication::count();
 
-        $existingCompanies = Customer::whereNotNull('company_name')
+        $existingCompanies = \App\Support\BranchRead::query(Customer::class, 'customer.view')->whereNotNull('company_name')
             ->where('company_name', '!=', '')
             ->distinct()
             ->orderBy('company_name')
             ->pluck('company_name');
 
-        $companyContactCounts = Customer::whereNotNull('company_name')
+        $companyContactCounts = \App\Support\BranchRead::query(Customer::class, 'customer.view')->whereNotNull('company_name')
             ->where('company_name', '!=', '')
             ->groupBy('company_name')
             ->selectRaw('company_name, count(*) as count')
@@ -164,7 +164,7 @@ class CustomerDirectoryController extends Controller
      */
     public function show(Request $request, $slug)
     {
-        $customer = Customer::with([
+        $customer = \App\Support\BranchRead::query(Customer::class, 'customer.view')->with([
             'district',
             'leaseApplications.surveyNumbers',
             'leaseApplications.category',
@@ -217,7 +217,7 @@ class CustomerDirectoryController extends Controller
         $currentStockpileCbm = $customer->stockpiles ? $customer->stockpiles->sum('current_stock_cbm') : 0;
 
         $companyPartners = !empty($customer->company_name)
-            ? Customer::where('company_name', $customer->company_name)
+            ? \App\Support\BranchRead::query(Customer::class, 'customer.view')->where('company_name', $customer->company_name)
                 ->where('id', '!=', $customer->id)
                 ->get()
             : collect();
@@ -361,7 +361,7 @@ class CustomerDirectoryController extends Controller
 
         $cleanDigits = preg_replace('/[^0-9]/', '', $mimas_no);
 
-        $customer = Customer::withTrashed()->with(['district', 'mineral'])
+        $customer = \App\Support\BranchRead::query(Customer::class, 'customer.view')->withTrashed()->with(['district', 'mineral'])
             ->where(function ($query) use ($mimas_no, $cleanDigits) {
                 $query->where('mimas_no', $mimas_no)
                     ->orWhere('id', $mimas_no)
@@ -386,7 +386,7 @@ class CustomerDirectoryController extends Controller
                 ?? \App\Models\PptApplication::where('application_no', $mimas_no)->orWhere('common_id', $mimas_no)->value('customer_id');
 
             if ($linkedCustomerId) {
-                $customer = Customer::withTrashed()->with(['district', 'mineral'])->find($linkedCustomerId);
+                $customer = \App\Support\BranchRead::query(Customer::class, 'customer.view')->withTrashed()->with(['district', 'mineral'])->find($linkedCustomerId);
             }
         }
 

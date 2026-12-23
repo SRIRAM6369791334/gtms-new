@@ -1,0 +1,17 @@
+services:
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    restart: "no"
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    networks:
+      - gtms
+
+networks:
+  gtms:
+    external: true
+    # Verify the network attached to gtms_db in Container Manager.
+    name: gtms-data_gtms_network

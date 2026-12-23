@@ -11,6 +11,13 @@
 /public/uploads/*
 /public/screenshots/*
 /database/backups/*
+# NAS data may share the Compose build directory.
+/backups/
+/mysql/
+/redis/
+/chunks/
+/nginx-temp/
+/php-temp/
 *.sql
 *.log
 *.zip

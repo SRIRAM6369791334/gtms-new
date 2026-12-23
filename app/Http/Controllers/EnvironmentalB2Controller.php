@@ -21,13 +21,13 @@ class EnvironmentalB2Controller extends Controller
     public function index()
     {
         $kpis = [
-            'total'      => EnvironmentProject::where('category', 'B2')->count(),
-            'validation' => EnvironmentProject::where('category', 'B2')->where('status', 'validation')->count(),
-            'approved'   => EnvironmentProject::where('category', 'B2')->where('status', 'approved')->count(),
-            'archived'   => EnvironmentProject::where('category', 'B2')->where('status', 'archived')->count(),
+            'total'      => \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->where('category', 'B2')->count(),
+            'validation' => \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->where('category', 'B2')->where('status', 'validation')->count(),
+            'approved'   => \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->where('category', 'B2')->where('status', 'approved')->count(),
+            'archived'   => \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->where('category', 'B2')->where('status', 'archived')->count(),
         ];
 
-        $applications = EnvironmentProject::with(['customer', 'district', 'documents.folder'])
+        $applications = \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')->with(['customer', 'district', 'documents.folder'])
             ->where('category', 'B2')
             ->latest()
             ->paginate(15)
@@ -200,8 +200,10 @@ class EnvironmentalB2Controller extends Controller
     /**
      * Display B2 Project Dossier & Folder Management View
      */
-    public function show(EnvironmentProject $project)
+    public function show(int $project)
     {
+        $project = \App\Support\BranchRead::query(EnvironmentProject::class, 'environment.view')
+            ->where('category', 'B2')->findOrFail($project);
         $project->load(['customer', 'district', 'documents.folder']);
 
         // Group documents by folder name

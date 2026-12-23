@@ -37,18 +37,25 @@ class CustomerController extends Controller
 
     public function index()
     {
-        $applications = LeaseApplication::with(['customer', 'district', 'category', 'mineral', 'minerals', 'documents', 'miningApplications'])
+        // application.view grants read access across branches on these pages.
+        $applications = $this->leaseReadQuery()->with(['customer', 'district', 'category', 'mineral', 'minerals', 'documents', 'miningApplications'])
             ->latest()
             ->get();
 
         $kpis = [
-            'total'            => LeaseApplication::count(),
-            'under_validation' => LeaseApplication::whereIn('status', ['submitted', 'under_scrutiny', 'validated'])->count(),
-            'approved'         => LeaseApplication::where('status', 'approved')->count(),
-            'needs_review'     => LeaseApplication::whereIn('status', ['draft', 'revision_required'])->count(),
+            'total'            => $this->leaseReadQuery()->count(),
+            'under_validation' => $this->leaseReadQuery()->whereIn('status', ['submitted', 'under_scrutiny', 'validated'])->count(),
+            'approved'         => $this->leaseReadQuery()->where('status', 'approved')->count(),
+            'needs_review'     => $this->leaseReadQuery()->whereIn('status', ['draft', 'revision_required'])->count(),
         ];
 
         return view('pages.lease_application.customer', compact('applications', 'kpis'));
+    }
+
+    private function leaseReadQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        abort_unless(Auth::user()?->can('application.view'), 403);
+        return LeaseApplication::withoutGlobalScope(\App\Models\Scopes\BranchScope::class);
     }
 
     // ───────────────────────────────────────
@@ -258,6 +265,26 @@ class CustomerController extends Controller
 
     public function saveStep1(Request $request)
     {
+        // Application numbers are globally unique across branches. Serialize
+        // draft creation on MySQL, including the insert and transaction commit.
+        $lockName = 'lease-draft-' . substr(hash('sha256', DB::connection()->getDatabaseName()), 0, 32);
+        $lock = DB::selectOne('SELECT GET_LOCK(?, 10) AS acquired', [$lockName], false);
+        if ((int) ($lock->acquired ?? 0) !== 1) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Another application is being saved. Please try again.',
+            ], 503);
+        }
+
+        try {
+            return DB::transaction(fn () => $this->saveLeaseStep1($request));
+        } finally {
+            DB::selectOne('SELECT RELEASE_LOCK(?) AS released', [$lockName], false);
+        }
+    }
+
+    private function saveLeaseStep1(Request $request)
+    {
         if ($locked = $this->lockedDraftResponse()) {
             return $locked;
         }
@@ -353,16 +380,26 @@ class CustomerController extends Controller
 
         // 1. Resolve or create Customer record
         $customer = null;
+        $customerQuery = fn () => Auth::user()?->can('customer.view')
+            ? Customer::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)->withTrashed()
+            : Customer::withTrashed();
         if (!empty($validated['customer_id'])) {
-            $customer = Customer::withTrashed()->find($validated['customer_id']);
+            $customer = $customerQuery()->find($validated['customer_id']);
         }
         if (!$customer && !empty($validated['mimas_no'])) {
-            $customer = Customer::withTrashed()->where('mimas_no', $validated['mimas_no'])->first();
+            $customer = $customerQuery()->where('mimas_no', $validated['mimas_no'])->first();
         }
         if (!$customer && !empty($validated['aadhaar_no'])) {
-            $customer = Customer::withTrashed()->where('aadhaar_no', $validated['aadhaar_no'])->first();
+            $customer = $customerQuery()->where('aadhaar_no', $validated['aadhaar_no'])->first();
         }
         if ($customer) {
+            // Linking a visible customer must not modify another branch's record.
+            $locallyAccessible = Customer::withTrashed()->whereKey($customer->id)->exists();
+            if ($customer->trashed() && !$locallyAccessible) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'mimas_no' => 'This customer is archived. Ask an administrator to restore the record.',
+                ]);
+            }
             if ($customer->trashed()) {
                 $customer->restore();
             }
@@ -370,7 +407,9 @@ class CustomerController extends Controller
             // email, ...) from what was entered in Step 1. Existing values are
             // never overwritten; an Aadhaar held by another customer is a
             // field error instead of a silent drop.
-            $this->fillMissingCustomerDetails($customer, $validated, true);
+            if ($locallyAccessible) {
+                $this->fillMissingCustomerDetails($customer, $validated, true);
+            }
         } else {
             $customer = Customer::create([
                 'customer_name'            => $validated['client_name'],
@@ -401,7 +440,7 @@ class CustomerController extends Controller
         if (!$leaseApp) {
             $appNo = $this->generateDraftAppNumber();
             $defaultCategory = LeaseCategory::first();
-            $branch = Branch::first();
+            $branchId = Auth::user()?->branch_id ?? Branch::first()?->id;
 
             // category_id is NOT NULL with a foreign key; the real category is
             // picked in Step 3. Without any configured category the insert
@@ -431,7 +470,7 @@ class CustomerController extends Controller
                 'secondary_contact_mobile' => $validated['secondary_mobile_num'] ?? ($customer->secondary_mobile_num ?? null),
                 'current_step'             => 1,
                 'status'                   => 'draft',
-                'branch_id'                => $branch ? $branch->id : null,
+                'branch_id'                => $branchId,
                 'created_by'               => Auth::id(),
             ]);
             if (!empty($mineralIds)) {
@@ -1967,13 +2006,13 @@ class CustomerController extends Controller
         $mineralIds = $step1['mineral_ids'] ?? ($mineralId ? [$mineralId] : [1]);
         $otherMineralName = $step1['other_mineral_name'] ?? null;
 
-        $branch = Branch::first();
         $user = Auth::user();
+        $branchId = $user?->branch_id ?? Branch::first()?->id;
 
         $appNo = null;
         $submittedAppId = null;
 
-        DB::transaction(function() use (&$appNo, &$submittedAppId, $adminEditStatus, $customer, $district, $category, $mineral, $mineralIds, $otherMineralName, $branch, $user, $request, $draft, $step1, $step2, $step3, $step6) {
+        DB::transaction(function() use (&$appNo, &$submittedAppId, $adminEditStatus, $customer, $district, $category, $mineral, $mineralIds, $otherMineralName, $branchId, $user, $request, $draft, $step1, $step2, $step3, $step6) {
             $currentYear = (int)date('Y');
 
             // Check if this was a saved draft in DB
@@ -2014,7 +2053,6 @@ class CustomerController extends Controller
                     'secondary_contact_mobile' => $step2['secondary_contact_mobile'] ?? ($step1['secondary_mobile_num'] ?? ($customer->secondary_mobile_num ?? null)),
                     'current_step'             => 8,
                     'status'                   => $adminEditStatus ?? 'under_scrutiny',
-                    'branch_id'                => $branch ? $branch->id : null,
                 ]);
             } else {
                 $leaseApp = LeaseApplication::create([
@@ -2039,7 +2077,7 @@ class CustomerController extends Controller
                     'secondary_contact_mobile' => $step2['secondary_contact_mobile'] ?? ($step1['secondary_mobile_num'] ?? ($customer->secondary_mobile_num ?? null)),
                     'current_step'             => 8,
                     'status'                   => 'under_scrutiny',
-                    'branch_id'                => $branch ? $branch->id : null,
+                    'branch_id'                => $branchId,
                     'created_by'               => $user ? $user->id : 1,
                 ]);
             }
@@ -2437,7 +2475,7 @@ class CustomerController extends Controller
         if (!$id) {
             return redirect('/application')->with('error', 'Select an application to open its dossier.');
         }
-        $application = LeaseApplication::with($withRelations)->find($id);
+        $application = $this->leaseReadQuery()->with($withRelations)->find($id);
 
         if (!$application) {
             return redirect('/application')->with('error', 'The requested lease application dossier was not found.');
@@ -2849,7 +2887,7 @@ class CustomerController extends Controller
 
     public function generateReport($id)
     {
-        $application = LeaseApplication::with([
+        $application = $this->leaseReadQuery()->with([
             'customer',
             'district',
             'category',
@@ -3138,7 +3176,9 @@ class CustomerController extends Controller
         $year = date('Y');
         $prefix = "LA-DRAFT-{$year}-";
 
-        $maxApp = LeaseApplication::withTrashed()
+        // Number uniqueness is global, including other branches and deleted rows.
+        $maxApp = LeaseApplication::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)
+            ->withTrashed()
             ->where('application_no', 'like', "{$prefix}%")
             ->orderByRaw("CAST(SUBSTRING_INDEX(application_no, '-', -1) AS UNSIGNED) DESC")
             ->lockForUpdate()
@@ -3157,7 +3197,8 @@ class CustomerController extends Controller
         $year = date('Y');
         $prefix = "LA-{$year}-";
 
-        $maxApp = LeaseApplication::withTrashed()
+        $maxApp = LeaseApplication::withoutGlobalScope(\App\Models\Scopes\BranchScope::class)
+            ->withTrashed()
             ->where('status', '!=', 'draft')
             ->where('application_no', 'like', "{$prefix}%")
             ->where('application_no', 'not like', 'LA-DRAFT-%')

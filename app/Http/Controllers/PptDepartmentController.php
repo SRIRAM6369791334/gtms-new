@@ -29,7 +29,7 @@ class PptDepartmentController extends Controller
      */
     public function index(Request $request)
     {
-        $query = PptApplication::with(['customer', 'district', 'mineral', 'documents', 'environmentProject']);
+        $query = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->with(['customer', 'district', 'mineral', 'documents', 'environmentProject']);
 
         // Search filter
         if ($request->filled('search')) {
@@ -61,10 +61,10 @@ class PptDepartmentController extends Controller
         $minerals  = Mineral::where('status', 1)->orderBy('name')->get();
 
         // Real KPI Counts
-        $totalCount      = PptApplication::count();
-        $validationCount = PptApplication::whereIn('status', ['draft', 'agenda_scheduled'])->count();
-        $approvedCount   = PptApplication::whereIn('status', ['presented', 'approved'])->count();
-        $archivedCount   = PptApplication::where('status', 'archived')->count();
+        $totalCount      = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->count();
+        $validationCount = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->whereIn('status', ['draft', 'agenda_scheduled'])->count();
+        $approvedCount   = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->whereIn('status', ['presented', 'approved'])->count();
+        $archivedCount   = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->where('status', 'archived')->count();
 
         return view('pages.ppt_department.index', compact(
             'applications',
@@ -573,9 +573,11 @@ class PptDepartmentController extends Controller
      */
     public function show($id)
     {
-        $ppt = PptApplication::with(['customer', 'district', 'mineral', 'handlers', 'payments', 'documents.folder', 'agendas', 'environmentProject'])->findOrFail($id);
+        $ppt = \App\Support\BranchRead::query(PptApplication::class, 'ppt.view')->with(['customer', 'district', 'mineral', 'handlers', 'payments', 'documents.folder', 'agendas', 'environmentProject'])->findOrFail($id);
         if (!in_array(strtolower((string) $ppt->status), ['approved', 'completed'], true)) {
-            $this->ensureDocumentSlots($ppt);
+            if (PptApplication::whereKey($ppt->id)->exists()) {
+                $this->ensureDocumentSlots($ppt);
+            }
             $ppt->load('documents.folder');
         }
         $pptFolders = $this->pptFolders();
